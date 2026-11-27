@@ -3,6 +3,7 @@ import { z } from "zod";
 import { GG8_PLAN, isPosition, POSITIONS, type Position } from "@/content/gg8-membership-copy";
 import type { Gg8PrismaClient } from "./gg8-db";
 import type { Mailer } from "./mailer";
+import { RATE_LIMITS, type RateLimiter } from "./rate-limit";
 import type { AdminUser } from "./session-service";
 
 // GG8 membership applications. They live only in the GG8 section's own database; this module
@@ -10,7 +11,7 @@ import type { AdminUser } from "./session-service";
 
 export type MembershipReceipt =
   | { ok: true; id: string }
-  | { ok: false; error: "INVALID" | "NO_CONSENT" | "RATE_LIMITED" | "ALREADY_APPLIED" };
+  | { ok: false; error: "INVALID" | "NO_CONSENT" | "RATE_LIMITED" | "ALREADY_APPLIED" | "ALREADY_MEMBER" };
 
 export interface MembershipService {
   submit(input: unknown, account: AdminUser): Promise<MembershipReceipt>;
@@ -18,8 +19,14 @@ export interface MembershipService {
   openApplication(accountId: string): Promise<{ id: string; createdAt: Date } | null>;
 }
 
-export const APPLY_WINDOW_MS = 10 * 60 * 1000;
-export const APPLY_MAX_ATTEMPTS = 5;
+// "Rp 5.000.000 per month" for a stored monthly price, the listing's own format.
+export function gg8PriceLabel(priceIdr: number): string {
+  return `Rp ${priceIdr.toLocaleString("id-ID")} per month`;
+}
+
+// The application limit, from the shared limiter's table. The route uses the window for Retry-After.
+export const APPLY_WINDOW_MS = RATE_LIMITS["gg8.apply.account"].windowMs;
+export const APPLY_MAX_ATTEMPTS = RATE_LIMITS["gg8.apply.account"].max;
 
 const text = (min: number, max: number) =>
   z
@@ -68,28 +75,31 @@ function isUniqueViolation(err: unknown): boolean {
   return (err as { code?: string }).code === "P2002";
 }
 
-export function createMembershipService(deps: { prisma: Gg8PrismaClient; mailer: Mailer }): MembershipService {
-  const { prisma, mailer } = deps;
+export function createMembershipService(deps: { prisma: Gg8PrismaClient; mailer: Mailer; limiter: RateLimiter }): MembershipService {
+  const { prisma, mailer, limiter } = deps;
 
   return {
     async submit(input, account) {
+      // Every post counts toward the account's limit (5 per 10 minutes) before anything else:
+      // invalid, duplicate and spam-trap posts included. The count lives in the shared limiter, so
+      // a rolled-back insert can't drop it; membership_attempt is no longer written.
+      const limit = await limiter.hit("gg8.apply.account", account.id);
+      if (!limit.allowed) return { ok: false, error: "RATE_LIMITED" };
       const verdict = judgeMembershipInput(input);
 
-      // Every post counts toward the account's limit, valid or not. The attempt and the
-      // application commit together; the email goes out after (as LeadService does).
+      // The application and its APPLY audit event commit together; the email goes out after.
       let outcome:
-        | { kind: "rate_limited" }
         | { kind: "already" }
+        | { kind: "member" }
         | Exclude<Verdict, { kind: "ok" }>
-        | { kind: "saved"; row: { id: string; message: string | null; position: string; company: string; phone: string } };
+        | { kind: "saved"; row: { id: string; message: string | null; position: string; company: string; phone: string | null } };
       try {
         outcome = await prisma.$transaction(async (tx) => {
-          await tx.membershipAttempt.create({ data: { accountId: account.id } });
-          const recent = await tx.membershipAttempt.count({
-            where: { accountId: account.id, createdAt: { gte: new Date(Date.now() - APPLY_WINDOW_MS) } },
-          });
-          if (recent > APPLY_MAX_ATTEMPTS) return { kind: "rate_limited" as const };
           if (verdict.kind !== "ok") return verdict;
+          // A member (pending payment, active or lapsed) doesn't apply again until cancelled.
+          if (await tx.membership.findFirst({ where: { accountId: account.id, cancelledAt: null }, select: { id: true } })) {
+            return { kind: "member" as const };
+          }
 
           const { application } = verdict;
           const row = await tx.membershipApplication.create({
@@ -108,6 +118,15 @@ export function createMembershipService(deps: { prisma: Gg8PrismaClient; mailer:
               emailStatus: "PENDING",
             },
           });
+          await tx.gg8AuditEvent.create({
+            data: {
+              id: randomUUID(),
+              actorAccountId: account.id,
+              actorName: account.name,
+              action: "APPLY",
+              applicationId: row.id,
+            },
+          });
           return { kind: "saved" as const, row };
         });
       } catch (err) {
@@ -117,8 +136,8 @@ export function createMembershipService(deps: { prisma: Gg8PrismaClient; mailer:
       }
 
       switch (outcome.kind) {
-        case "rate_limited":
-          return { ok: false, error: "RATE_LIMITED" };
+        case "member":
+          return { ok: false, error: "ALREADY_MEMBER" };
         case "already":
           return { ok: false, error: "ALREADY_APPLIED" };
         case "no_consent":
@@ -136,7 +155,7 @@ export function createMembershipService(deps: { prisma: Gg8PrismaClient; mailer:
             email: account.email,
             position: POSITION_LABEL[row.position as Position] ?? row.position,
             company: row.company,
-            phone: row.phone,
+            phone: row.phone ?? "",
             message: row.message,
             priceLabel: GG8_PLAN.priceLabel,
           });

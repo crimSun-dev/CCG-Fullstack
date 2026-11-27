@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { env } from "@/lib/env";
-import { isSameOrigin, seeOther } from "@/lib/http";
-import { authPage, escapeHtml, submitButton } from "@/lib/login-page";
-import { accountService } from "@/lib/services";
+import { isSameOrigin, requestMeta, seeOther } from "@/lib/http";
+import { authPage, escapeHtml, submitButton, tooManyAttempts } from "@/lib/login-page";
+import { waitMinutes } from "@/lib/rate-limit";
+import { accountService, rateLimiter } from "@/lib/services";
 import { PASSWORD_MIN } from "@/lib/session-service";
 
 // Step two of a reset: the emailed code plus a new password. A spent code never works twice.
@@ -43,7 +44,18 @@ export async function POST(req: NextRequest) {
     return typeof v === "string" ? v : "";
   };
   const email = text("email");
+  // Wrong codes from one address, across emails: 10 per 15 minutes. Over it, the code isn't checked,
+  // so a guess spends none of the code's own five tries.
+  const limiter = rateLimiter();
+  const ip = requestMeta(req).ip;
+  const allowed = await limiter.peek("reset.verify.ip", ip);
+  if (!allowed.allowed) {
+    const res = resetPage(429, { email, error: tooManyAttempts(waitMinutes(allowed.retryAfterSeconds)) });
+    res.headers.set("Retry-After", String(allowed.retryAfterSeconds));
+    return res;
+  }
   const result = await accountService().resetPassword({ email, code: text("code"), password: text("password") });
+  if (!result.ok && result.error === "invalid_code") await limiter.hit("reset.verify.ip", ip);
   if (!result.ok) return resetPage(400, { email, error: result.message });
   return seeOther(req, "/login?reset=1");
 }

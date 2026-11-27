@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { CODE_MAX_ATTEMPTS, CODE_RESEND_SECONDS, CODE_TTL_MINUTES, createAccountService } from "@/lib/account-service";
 import type { CodeMessage, EmailChangedMessage, Mailer, MailResult } from "@/lib/mailer";
 import { createSessionService, hashPassword, hashToken } from "@/lib/session-service";
+import { createRateLimiter } from "@/lib/rate-limit";
 import { prisma } from "./client";
+import { META, ok as signedIn, testLimiter } from "./limiter";
 
 const PASSWORD = "the original password";
 const NEW_PASSWORD = "a brand new password";
@@ -16,6 +18,9 @@ function capturingMailer() {
       return { status: "SENT" };
     },
     async sendMembershipNotice(): Promise<MailResult> {
+      return { status: "SENT" };
+    },
+    async sendMembershipDecision(): Promise<MailResult> {
       return { status: "SENT" };
     },
     async sendCode(m) {
@@ -34,7 +39,7 @@ let clock = new Date("2026-10-19T10:00:00Z");
 const advance = (seconds: number) => (clock = new Date(clock.getTime() + seconds * 1000));
 let mail: ReturnType<typeof capturingMailer>;
 let accounts: ReturnType<typeof createAccountService>;
-const sessions = createSessionService(prisma);
+const sessions = createSessionService(prisma, testLimiter);
 let userId: string;
 
 beforeEach(async () => {
@@ -53,25 +58,25 @@ beforeEach(async () => {
 describe("account maintenance", () => {
   it("saves a new full name", async () => {
     expect(await accounts.updateName(userId, "  Draven   Chen ")).toEqual({ ok: true });
-    const { token } = (await sessions.login("member@test.ccg", PASSWORD))!;
+    const { token } = signedIn(await sessions.login("member@test.ccg", PASSWORD, META));
     expect((await sessions.read(token))?.name).toBe("Draven Chen");
     expect(await accounts.updateName(userId, " ")).toMatchObject({ ok: false, error: "invalid_name" });
   });
 
   it("changes the password only with the right current one, and signs out other sessions", async () => {
-    const mine = (await sessions.login("member@test.ccg", PASSWORD))!;
-    const other = (await sessions.login("member@test.ccg", PASSWORD))!;
+    const mine = signedIn(await sessions.login("member@test.ccg", PASSWORD, META));
+    const other = signedIn(await sessions.login("member@test.ccg", PASSWORD, META));
 
     expect(await accounts.changePassword(userId, { current: "wrong password!!", next: NEW_PASSWORD })).toMatchObject({
       error: "wrong_password",
     });
     expect(await accounts.changePassword(userId, { current: PASSWORD, next: "short" })).toMatchObject({ error: "weak_password" });
-    expect(await sessions.login("member@test.ccg", PASSWORD)).not.toBeNull();
+    expect((await sessions.login("member@test.ccg", PASSWORD, META)).ok).toBe(true);
 
     const ok = await accounts.changePassword(userId, { current: PASSWORD, next: NEW_PASSWORD, keepTokenHash: hashToken(mine.token) });
     expect(ok).toEqual({ ok: true });
-    expect(await sessions.login("member@test.ccg", PASSWORD)).toBeNull();
-    expect(await sessions.login("member@test.ccg", NEW_PASSWORD)).not.toBeNull();
+    expect((await sessions.login("member@test.ccg", PASSWORD, META)).ok).toBe(false);
+    expect((await sessions.login("member@test.ccg", NEW_PASSWORD, META)).ok).toBe(true);
     expect(await sessions.read(mine.token)).not.toBeNull();
     expect(await sessions.read(other.token)).toBeNull();
   });
@@ -79,7 +84,7 @@ describe("account maintenance", () => {
 
 describe("password reset", () => {
   it("emails a code that sets the password once, then never again", async () => {
-    const session = (await sessions.login("member@test.ccg", PASSWORD))!;
+    const session = signedIn(await sessions.login("member@test.ccg", PASSWORD, META));
     await accounts.requestPasswordReset("Member@Test.ccg", ORIGIN);
     expect(mail.codes).toHaveLength(1);
     const [msg] = mail.codes;
@@ -90,14 +95,14 @@ describe("password reset", () => {
     expect(row.codeHash).not.toContain(msg.code);
 
     expect(await accounts.resetPassword({ email: "member@test.ccg", code: msg.code, password: NEW_PASSWORD })).toEqual({ ok: true });
-    expect(await sessions.login("member@test.ccg", NEW_PASSWORD)).not.toBeNull();
-    expect(await sessions.login("member@test.ccg", PASSWORD)).toBeNull();
+    expect((await sessions.login("member@test.ccg", NEW_PASSWORD, META)).ok).toBe(true);
+    expect((await sessions.login("member@test.ccg", PASSWORD, META)).ok).toBe(false);
     // A reset ends every existing session.
     expect(await sessions.read(session.token)).toBeNull();
 
     const again = await accounts.resetPassword({ email: "member@test.ccg", code: msg.code, password: "yet another password" });
     expect(again).toMatchObject({ ok: false, error: "invalid_code" });
-    expect(await sessions.login("member@test.ccg", NEW_PASSWORD)).not.toBeNull();
+    expect((await sessions.login("member@test.ccg", NEW_PASSWORD, META)).ok).toBe(true);
   });
 
   it("says nothing and sends nothing for an unknown email", async () => {
@@ -111,7 +116,7 @@ describe("password reset", () => {
     advance(CODE_TTL_MINUTES * 60 + 1);
     const result = await accounts.resetPassword({ email: "member@test.ccg", code: mail.codes[0].code, password: NEW_PASSWORD });
     expect(result).toMatchObject({ error: "invalid_code" });
-    expect(await sessions.login("member@test.ccg", PASSWORD)).not.toBeNull();
+    expect((await sessions.login("member@test.ccg", PASSWORD, META)).ok).toBe(true);
   });
 
   it("kills a code after too many wrong tries, even if the right one follows", async () => {
@@ -144,6 +149,24 @@ describe("password reset", () => {
   });
 });
 
+describe("email change limit (5 per account per hour)", () => {
+  it("refuses the sixth request in an hour without sending, and the 60-second throttle still answers first", async () => {
+    await prisma.rateLimitCounter.deleteMany();
+    const limiter = createRateLimiter({ prisma, salt: "test-salt-long-enough-for-env", now: () => clock.getTime(), random: () => 1 });
+    const admit = () => limiter.hit("email-change.account", userId);
+    for (let i = 0; i < 5; i += 1) {
+      expect(await accounts.requestEmailChange(userId, `n${i}@test.ccg`, ORIGIN, admit)).toEqual({ ok: true });
+      // Within 60 seconds: the throttle answers, and that try is not counted.
+      expect(await accounts.requestEmailChange(userId, `again${i}@test.ccg`, ORIGIN, admit)).toMatchObject({ error: "throttled" });
+      advance(61);
+    }
+    expect(mail.codes).toHaveLength(5);
+    const sixth = await accounts.requestEmailChange(userId, "n6@test.ccg", ORIGIN, admit);
+    expect(sixth).toMatchObject({ ok: false, error: "too_many" });
+    expect(mail.codes).toHaveLength(5);
+  });
+});
+
 describe("email change", () => {
   it("moves the account to the new email after its code, and tells the old address", async () => {
     expect(await accounts.requestEmailChange(userId, "New@Test.ccg", ORIGIN)).toEqual({ ok: true });
@@ -155,8 +178,8 @@ describe("email change", () => {
     expect(await accounts.confirmEmailChange(userId, mail.codes[0].code, ORIGIN)).toEqual({ ok: true });
     expect((await prisma.adminUser.findUniqueOrThrow({ where: { id: userId } })).email).toBe("new@test.ccg");
     expect(mail.changed).toEqual([{ to: "member@test.ccg", name: "Member One", newEmail: "new@test.ccg", origin: ORIGIN }]);
-    expect(await sessions.login("new@test.ccg", PASSWORD)).not.toBeNull();
-    expect(await sessions.login("member@test.ccg", PASSWORD)).toBeNull();
+    expect((await sessions.login("new@test.ccg", PASSWORD, META)).ok).toBe(true);
+    expect((await sessions.login("member@test.ccg", PASSWORD, META)).ok).toBe(false);
 
     expect(await accounts.confirmEmailChange(userId, mail.codes[0].code, ORIGIN)).toMatchObject({ error: "invalid_code" });
   });

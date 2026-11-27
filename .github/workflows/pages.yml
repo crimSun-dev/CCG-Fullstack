@@ -75,7 +75,7 @@ jobs:
       - name: Generate Prisma client
         working-directory: web
         # Both clients: src/lib/gg8-db.ts stays in the build even though the GG8 pages are pruned.
-        run: pnpm exec prisma generate && pnpm exec prisma generate --config prisma.gg8.config.ts
+        run: pnpm exec prisma generate && pnpm exec prisma generate --config prisma.gg8.config.ts && node scripts/gg8-schema-version.mjs
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 

@@ -2,8 +2,9 @@ import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createSessionService, hashPassword, homeForRole } from "@/lib/session-service";
 import { prisma } from "./client";
+import { META, ok, testLimiter } from "./limiter";
 
-const sessions = createSessionService(prisma);
+const sessions = createSessionService(prisma, testLimiter);
 const PASSWORD = "a long enough password";
 
 beforeEach(async () => {
@@ -24,7 +25,7 @@ describe("public registration", () => {
     expect(row.passwordHash).toMatch(/^\$2[aby]\$12\$/);
     expect(await bcrypt.compare(PASSWORD, row.passwordHash)).toBe(true);
     expect(await sessions.read(result.token)).toMatchObject({ role: "MEMBER" });
-    expect(await sessions.login("new@test.ccg", PASSWORD)).not.toBeNull();
+    expect((await sessions.login("new@test.ccg", PASSWORD, META)).ok).toBe(true);
   });
 
   it("refuses an existing email and leaves that account unchanged", async () => {
@@ -37,7 +38,7 @@ describe("public registration", () => {
 
     expect(await prisma.adminUser.count({ where: { email: "dup@test.ccg" } })).toBe(1);
     expect(await prisma.adminUser.findUniqueOrThrow({ where: { email: "dup@test.ccg" } })).toEqual(before);
-    expect(await sessions.login("dup@test.ccg", "another long password")).toBeNull();
+    expect((await sessions.login("dup@test.ccg", "another long password", META)).ok).toBe(false);
   });
 
   it("never grants a staff role on sign-up", async () => {
@@ -63,7 +64,7 @@ describe("every kind of account still signs in and lands on its home", () => {
     }
     await sessions.register({ email: "member@test.ccg", password: PASSWORD, name: "Member" });
 
-    const home = async (email: string) => homeForRole((await sessions.login(email, PASSWORD))!.user.role);
+    const home = async (email: string) => homeForRole(ok(await sessions.login(email, PASSWORD, META)).user.role);
     expect(await home("admin@test.ccg")).toBe("/admin");
     expect(await home("editor@test.ccg")).toBe("/admin");
     expect(await home("staff@test.ccg")).toBe("/admin");
@@ -80,6 +81,6 @@ describe("every kind of account still signs in and lands on its home", () => {
     const member = await sessions.loginWithGoogle({ sub: "g-member", email: "member@test.ccg", emailVerified: true });
     expect(member?.user).toMatchObject({ role: "MEMBER", name: "Member" });
     // The password still works after the Google link.
-    expect(await sessions.login("member@test.ccg", PASSWORD)).not.toBeNull();
+    expect((await sessions.login("member@test.ccg", PASSWORD, META)).ok).toBe(true);
   });
 });

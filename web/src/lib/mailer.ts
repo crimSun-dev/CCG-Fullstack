@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { GG8_DECISION_MAIL } from "@/content/gg8-membership-copy";
 import { GG8_NAMES } from "./gg8-brand";
 
 export type MailResult = { status: "SENT" } | { status: "FAILED"; reason: string };
@@ -28,6 +29,15 @@ export type MembershipNotice = {
   priceLabel: string;
 };
 
+// The applicant's email after a staff decision (gg8-membership-lifecycle).
+export type MembershipDecisionMessage = {
+  to: string;
+  name: string;
+  decision: "ACCEPTED" | "DECLINED";
+  planName: string;
+  priceLabel: string;
+};
+
 export type CodePurpose = "PASSWORD_RESET" | "EMAIL_CHANGE";
 
 // `origin` is the canonical public site (siteOrigin()), never the bind address.
@@ -37,6 +47,7 @@ export type EmailChangedMessage = { to: string; name: string; newEmail: string; 
 export interface Mailer {
   sendLeadNotice(lead: LeadNotice): Promise<MailResult>;
   sendMembershipNotice(application: MembershipNotice): Promise<MailResult>;
+  sendMembershipDecision(message: MembershipDecisionMessage): Promise<MailResult>;
   sendCode(message: CodeMessage): Promise<MailResult>;
   sendEmailChanged(message: EmailChangedMessage): Promise<MailResult>;
 }
@@ -91,6 +102,12 @@ export function membershipText(a: MembershipNotice): string {
     `Application id: ${a.id}`,
     `Payment is arranged by hand; the site took none.`,
   ].join("\n");
+}
+
+export function renderMembershipDecision(m: MembershipDecisionMessage): { subject: string; text: string } {
+  const copy = m.decision === "ACCEPTED" ? GG8_DECISION_MAIL.accepted : GG8_DECISION_MAIL.declined;
+  const lines = m.decision === "ACCEPTED" ? GG8_DECISION_MAIL.accepted.lines(m.name, m.priceLabel) : GG8_DECISION_MAIL.declined.lines(m.name);
+  return { subject: copy.subject, text: [...lines, "", GG8_NAMES.full].join("\n") };
 }
 
 export function noticeText(lead: LeadNotice): string {
@@ -220,6 +237,14 @@ export function createResendMailer(opts: { apiKey: string; from: string; to: str
         .then(({ error }): MailResult => (error ? { status: "FAILED", reason: error.message } : { status: "SENT" }));
       return withTimeout(send);
     },
+    sendMembershipDecision(message) {
+      const mail = renderMembershipDecision(message);
+      const html = `<!doctype html><html><body>${mail.text
+        .split("\n")
+        .map((l) => (l ? `<p>${esc(l)}</p>` : ""))
+        .join("")}</body></html>`;
+      return sendRendered(message.to, { subject: mail.subject, text: mail.text, html });
+    },
     sendCode(message) {
       return sendRendered(message.to, renderCode(message));
     },
@@ -238,6 +263,11 @@ export function createLogMailer(to: string): Mailer {
     },
     async sendMembershipNotice(application) {
       console.info(`[mailer:dev] membership notice to ${to}\n${membershipText(application)}`);
+      return { status: "SENT" };
+    },
+    async sendMembershipDecision(message) {
+      const mail = renderMembershipDecision(message);
+      console.info(`[mailer:dev] membership decision to ${message.to}: ${mail.subject}\n${mail.text}`);
       return { status: "SENT" };
     },
     async sendCode(message) {

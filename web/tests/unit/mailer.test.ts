@@ -60,3 +60,43 @@ describe("membership notice", () => {
     }
   });
 });
+
+describe("membership decision email", () => {
+  it("accepts with the plan and its price, and says payment will be arranged", async () => {
+    const { renderMembershipDecision } = await import("@/lib/mailer");
+    const mail = renderMembershipDecision({ to: "r@x.co", name: "Rina", decision: "ACCEPTED", planName: "p", priceLabel: "Rp 5.000.000 per month" });
+    expect(mail.subject).toBe("Grand Golf Business Training Club Membership: your application is accepted");
+    expect(mail.text).toContain("Hello Rina,");
+    expect(mail.text).toContain("Rp 5.000.000 per month");
+    expect(mail.text).toContain("We will contact you to arrange payment.");
+  });
+
+  it("declines briefly and neutrally, with no price", async () => {
+    const { renderMembershipDecision } = await import("@/lib/mailer");
+    const mail = renderMembershipDecision({ to: "r@x.co", name: "Rina", decision: "DECLINED", planName: "p", priceLabel: "Rp 5.000.000 per month" });
+    expect(mail.subject).toBe("Grand Golf Business Training Club Membership: your application");
+    expect(mail.text).not.toMatch(/Rp|IDR/);
+  });
+
+  it("names no other amount and no bank or payment details", async () => {
+    const { renderMembershipDecision } = await import("@/lib/mailer");
+    for (const decision of ["ACCEPTED", "DECLINED"] as const) {
+      const { text } = renderMembershipDecision({ to: "r@x.co", name: "R", decision, planName: "p", priceLabel: "Rp 5.000.000 per month" });
+      const amounts = text.match(/Rp\s?[\d.,]+|IDR\s?[\d.,]+/g) ?? [];
+      expect(amounts.every((a) => a === "Rp 5.000.000")).toBe(true);
+      expect(text).not.toMatch(/bank|account number|rekening|transfer|BCA|Mandiri|BNI|BRI/i);
+    }
+  });
+
+  it("the log mailer sends it without a Resend key", async () => {
+    const { createLogMailer } = await import("@/lib/mailer");
+    const result = await createLogMailer("staff@x.co").sendMembershipDecision({
+      to: "r@x.co",
+      name: "R",
+      decision: "ACCEPTED",
+      planName: "p",
+      priceLabel: "Rp 5.000.000 per month",
+    });
+    expect(result).toEqual({ status: "SENT" });
+  });
+});

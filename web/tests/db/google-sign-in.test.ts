@@ -5,6 +5,7 @@ import { createGoogleOidc } from "@/lib/google-oidc";
 import { createSessionService, hashPassword, hashToken, SESSION_COOKIE } from "@/lib/session-service";
 import { CLIENT, fakeGoogleFetch, idToken, NONCE, REDIRECT_URI } from "../google-fake";
 import { prisma } from "./client";
+import { META, ok, testLimiter } from "./limiter";
 
 // The route round trip below needs a configured Google client. The token endpoint answers with
 // whatever ID token the test put in `routeToken`.
@@ -23,7 +24,7 @@ const { GET: googleCallback } = await import("@/app/login/google/callback/route"
 // Google's token endpoint is mocked (tests/google-fake.ts). Everything after the ID token is the
 // real link order against real admin_user and admin_session rows.
 
-const sessions = createSessionService(prisma);
+const sessions = createSessionService(prisma, testLimiter);
 const EMAIL = "google-editor@test.ccg";
 const PASSWORD = "correct horse battery staple";
 const SUB = "google-sub-editor";
@@ -86,8 +87,8 @@ describe("Google sign-in link order", () => {
   });
 
   it("(e) email and password login still works and still rejects a wrong password", async () => {
-    expect(await sessions.login(EMAIL, "wrong password")).toBeNull();
-    const result = await sessions.login(EMAIL, PASSWORD);
+    expect((await sessions.login(EMAIL, "wrong password", META)).ok).toBe(false);
+    const result = ok(await sessions.login(EMAIL, PASSWORD, META));
     expect(result?.user.email).toBe(EMAIL);
     expect(await sessions.read(result!.token)).toMatchObject({ email: EMAIL });
   });

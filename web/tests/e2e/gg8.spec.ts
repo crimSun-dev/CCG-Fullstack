@@ -8,13 +8,15 @@ import { freshIp, gg8, prisma } from "./fixtures";
 const PASSWORD = "gg8 e2e password long enough";
 const MEMBER = { email: "gg8-e2e-member@test.ccg", name: "Rina Wijaya" };
 const STAFF = { email: "gg8-e2e-staff@test.ccg", name: "GG8 Staff" };
+const ADMIN = { email: "gg8-e2e-admin@test.ccg", name: "GG8 Admin" };
+const LIFE = { email: "gg8-e2e-life@test.ccg", name: "Budi Santoso" };
 const REGISTERED = "gg8-e2e-new@test.ccg";
 const APPLY = "/gg8/membership/apply";
 const PUBLIC_PAGES = ["/gg8", "/gg8/program", "/gg8/about", "/gg8/membership", "/gg8/sign-in"];
 
 test.beforeAll(async () => {
   const passwordHash = await hashPassword(PASSWORD);
-  for (const [role, a] of [["MEMBER", MEMBER], ["STAFF", STAFF]] as const) {
+  for (const [role, a] of [["MEMBER", MEMBER], ["STAFF", STAFF], ["ADMIN", ADMIN], ["MEMBER", LIFE]] as const) {
     await prisma.adminUser.upsert({
       where: { email: a.email },
       create: { email: a.email, name: a.name, role, passwordHash },
@@ -23,8 +25,11 @@ test.beforeAll(async () => {
   }
   await prisma.adminSession.deleteMany({ where: { user: { email: REGISTERED } } });
   await prisma.adminUser.deleteMany({ where: { email: REGISTERED } });
+  await gg8.membershipPayment.deleteMany();
+  await gg8.membership.deleteMany();
   await gg8.membershipAttempt.deleteMany();
   await gg8.membershipApplication.deleteMany();
+  await prisma.rateLimitCounter.deleteMany();
 });
 
 test.afterAll(async () => {
@@ -241,5 +246,108 @@ test.describe("signing in with a CCG account, and applying, without JavaScript",
     await signIn(page, MEMBER.email, "/gg8/sign-in");
     await page.goto("/gg8/staff");
     await expect(page).toHaveURL(/\/gg8$/);
+  });
+});
+
+test.describe("the membership lifecycle, without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test.describe.configure({ mode: "serial" });
+
+  async function apply(page: Page) {
+    await page.getByLabel("Position").selectOption("CEO");
+    await page.getByLabel("Company", { exact: true }).fill("PT Lifecycle");
+    await page.getByLabel("Phone").fill("+62 811 1111 1111");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Send application" }).click();
+    await expect(page).toHaveURL(/application=sent$/);
+  }
+
+  test("an applicant withdraws, then applies again", async ({ page }) => {
+    await signIn(page, LIFE.email);
+    await apply(page);
+    await expect(page.getByText(/Your application is already with GG8 TC, since \d{1,2} \w+ \d{4}\./)).toBeVisible();
+    await page.getByRole("button", { name: "Withdraw my application" }).click();
+    await expect(page).toHaveURL(/application=withdrawn$/);
+    await expect(page.getByRole("button", { name: "Send application" })).toBeVisible();
+    await apply(page);
+  });
+
+  test("STAFF sees no decision controls; an ADMIN accepts and records a payment; the member sees it", async ({ page, browser }) => {
+    const staff = await browser.newContext({ javaScriptEnabled: false });
+    const staffPage = await staff.newPage();
+    await signIn(staffPage, STAFF.email, "http://localhost:3200/gg8/sign-in");
+    await staffPage.goto("http://localhost:3200/gg8/staff?status=SUBMITTED");
+    await expect(staffPage.locator("tr", { hasText: "PT Lifecycle" })).toBeVisible();
+    await expect(staffPage.getByRole("button", { name: "Accept" })).toHaveCount(0);
+    await staffPage.goto("http://localhost:3200/gg8/staff/members");
+    await expect(staffPage.getByRole("button", { name: "Record payment" })).toHaveCount(0);
+    await staff.close();
+
+    const admin = await browser.newContext({ javaScriptEnabled: false });
+    const adminPage = await admin.newPage();
+    await signIn(adminPage, ADMIN.email, "http://localhost:3200/gg8/sign-in");
+    await adminPage.goto("http://localhost:3200/gg8/staff?status=SUBMITTED");
+    const row = adminPage.locator("tr", { hasText: "PT Lifecycle" });
+    await row.getByRole("button", { name: "Accept" }).click();
+    await expect(adminPage).toHaveURL(/\/gg8\/staff\?done=accepted$/);
+    await expect(adminPage.getByRole("status")).toHaveText("Application accepted; the membership is created.");
+
+    await adminPage.goto("http://localhost:3200/gg8/staff/members");
+    const section = adminPage.getByRole("region", { name: LIFE.name });
+    await expect(section).toContainText("PENDING_PAYMENT");
+    const paidOn = await section.getByLabel("Paid on").inputValue();
+    await section.getByLabel("Reference").fill("INV-E2E-1");
+    await section.getByRole("button", { name: "Record payment" }).click();
+    await expect(adminPage).toHaveURL(/done=payment$/);
+    await expect(adminPage.getByRole("region", { name: LIFE.name })).toContainText("ACTIVE");
+    await admin.close();
+
+    // The member's own page: paid through the end of the month the payment was made in.
+    const [y, mo] = paidOn.split("-").map(Number);
+    const endOfMonth = new Date(Date.UTC(y!, mo!, 0));
+    const expected = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(endOfMonth);
+    await signIn(page, LIFE.email);
+    await expect(page.getByText(`You are a member, paid through ${expected}.`)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send application" })).toHaveCount(0);
+  });
+
+  test("a lapsed membership says so", async ({ page }) => {
+    await gg8.membership.updateMany({ where: { accountEmail: LIFE.email }, data: { paidThrough: new Date("2026-01-31T00:00:00Z") } });
+    await signIn(page, LIFE.email);
+    await expect(page.getByText("Your membership was paid through 31 January 2026, which has passed. We will contact you.")).toBeVisible();
+  });
+
+  test("the staff list pages by 50 and filters by status", async ({ browser }) => {
+    const ids = Array.from({ length: 52 }, (_, i) => i);
+    await gg8.membershipApplication.createMany({
+      data: ids.map((i) => ({
+        accountId: crypto.randomUUID(),
+        accountName: `Paging ${String(i).padStart(2, "0")}`,
+        accountEmail: `paging${i}@example.com`,
+        position: "GM",
+        company: "PT Paging",
+        phone: "0812",
+        planCode: "gg8-monthly",
+        priceIdr: 5_000_000,
+        consentAt: new Date(),
+        status: i % 2 === 0 ? "DECLINED" : "SUBMITTED",
+        decidedAt: i % 2 === 0 ? new Date() : null,
+        createdAt: new Date(Date.UTC(2026, 0, 1, 0, i)),
+      })),
+    });
+    const admin = await browser.newContext({ javaScriptEnabled: false });
+    const page = await admin.newPage();
+    await signIn(page, ADMIN.email, "http://localhost:3200/gg8/sign-in");
+    await page.goto("http://localhost:3200/gg8/staff");
+    await expect(page.locator("tbody tr")).toHaveCount(50);
+    await page.goto("http://localhost:3200/gg8/staff?page=2");
+    const total = await gg8.membershipApplication.count();
+    await expect(page.locator("tbody tr")).toHaveCount(total - 50);
+    await page.goto("http://localhost:3200/gg8/staff?status=DECLINED");
+    const rows = page.locator("tbody tr");
+    const n = await rows.count();
+    for (let i = 0; i < n; i += 1) await expect(rows.nth(i)).toContainText("DECLINED");
+    await expect(page.getByRole("button", { name: "Accept" })).toHaveCount(0);
+    await admin.close();
   });
 });

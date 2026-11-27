@@ -162,6 +162,23 @@ export function scopeCookie(cookie: string): string {
   return cookie.replace(/;\s*Path=\/(?=\s*;|\s*$)/i, `; Path=${LAB_PREFIX}`);
 }
 
+// The headers the lab receives. The lab checks Origin against Host and its scheme, and rate-limits
+// per visitor: give it the public view, and the trusted client address (src/lib/client-ip.ts) as
+// its only X-Forwarded-For entry, never the visitor's own forgeable header.
+export function labForwardHeaders(req: NextRequest, hops?: number): Record<string, string> {
+  const pub = publicUrl(req, "/");
+  const headers: Record<string, string> = {};
+  for (const name of FORWARD) {
+    const value = req.headers.get(name);
+    if (value) headers[name] = value;
+  }
+  headers.host = pub.host;
+  headers["x-forwarded-proto"] = pub.protocol.replace(/:$/, "");
+  const ip = requestMeta(req, hops).ip;
+  if (ip !== "unknown") headers["x-forwarded-for"] = ip;
+  return headers;
+}
+
 // Relays one request to the lab. `rest` is the path after /lab, without a leading slash.
 export async function proxyLab(req: NextRequest, rest: string): Promise<Response> {
   let lab: Lab;
@@ -170,17 +187,7 @@ export async function proxyLab(req: NextRequest, rest: string): Promise<Response
   } catch {
     return Response.json({ error: { code: "lab_unavailable", message: "CK Virtual Lab is not available" } }, { status: 503 });
   }
-  const pub = publicUrl(req, "/");
-  const headers: Record<string, string> = {};
-  for (const name of FORWARD) {
-    const value = req.headers.get(name);
-    if (value) headers[name] = value;
-  }
-  // The lab checks Origin against Host and its scheme, and rate-limits per visitor: give it the public view.
-  headers.host = pub.host;
-  headers["x-forwarded-proto"] = pub.protocol.replace(/:$/, "");
-  const ip = requestMeta(req).ip;
-  if (ip !== "unknown") headers["x-forwarded-for"] = ip;
+  const headers = labForwardHeaders(req);
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.from(await req.arrayBuffer());
   if (body) headers["content-length"] = String(body.length);
   // One in-memory connection per request.

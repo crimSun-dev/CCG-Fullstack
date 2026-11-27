@@ -92,6 +92,19 @@ model LeadAttempt {
   @@map("lead_attempt")
 }
 
+// The shared rate limiter's counts (src/lib/rate-limit.ts): one row per bucket, salted key hash and
+// window. The bucket CHECK lives in the migration SQL.
+model RateLimitCounter {
+  bucket      String
+  keyHash     String   @map("key_hash")
+  windowStart DateTime @map("window_start")
+  count       Int      @default(0)
+
+  @@id([bucket, keyHash, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_counter")
+}
+
 model AdminUser {
   id           String         @id @default(uuid()) @db.Uuid
   email        String         @unique

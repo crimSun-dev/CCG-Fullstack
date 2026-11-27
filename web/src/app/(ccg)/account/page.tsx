@@ -6,6 +6,7 @@ import { LabButton } from "@/components/LabButton";
 import { currentAdmin } from "@/lib/admin-auth";
 import { AVATAR_MAX_BYTES, AVATAR_SIZE, avatarPath } from "@/lib/avatar";
 import { env } from "@/lib/env";
+import { tooManyAttempts } from "@/lib/login-page";
 import { avatarStore } from "@/lib/services";
 import { NAME_MAX, PASSWORD_MIN, isStaffRole } from "@/lib/session-service";
 import { canManageRoles } from "@/lib/staff-roles";
@@ -30,6 +31,7 @@ const ERRORS: Record<string, string> = {
   owner_email: "The owner email cannot be changed or claimed.",
   throttled: "A code was sent less than a minute ago. Check your inbox.",
   invalid_code: "That code is wrong or has expired. Ask for a new one.",
+  too_many: "Too many email-change requests.",
   email_taken: "That email now belongs to another account.",
   avatar_missing: "Choose a photo first.",
   avatar_type: "That file is not a photo this site can use. Choose a JPEG, PNG or WebP image.",
@@ -41,7 +43,7 @@ function initialsOf(name: string): string {
   return ((words[0]?.[0] ?? "?") + (words.length > 1 ? (words.at(-1)?.[0] ?? "") : "")).toUpperCase();
 }
 
-type Props = { searchParams: Promise<{ saved?: string; error?: string }> };
+type Props = { searchParams: Promise<{ saved?: string; error?: string; wait?: string }> };
 
 export default async function AccountPage({ searchParams }: Props) {
   const user = await currentAdmin();
@@ -53,7 +55,13 @@ export default async function AccountPage({ searchParams }: Props) {
       : params.saved
         ? SAVED[params.saved]
         : undefined;
-  const error = params.error ? (ERRORS[params.error] ?? "Not saved.") : undefined;
+  const wait = Number(params.wait);
+  const error =
+    params.error === "too_many"
+      ? tooManyAttempts(Number.isInteger(wait) && wait >= 1 && wait <= 60 ? wait : 60)
+      : params.error
+        ? (ERRORS[params.error] ?? "Not saved.")
+        : undefined;
   const pictured = await avatarStore().version(user.id);
 
   // The root layout already provides <main>; this page is an Operate surface on the paper field.

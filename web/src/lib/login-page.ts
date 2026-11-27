@@ -6,6 +6,12 @@ import { nextQuery, type ReturnPage } from "./return-to";
 
 export const LOGIN_FAILED = "Email or password is incorrect.";
 
+// Shown when a limit refuses an action (src/lib/rate-limit.ts). The same text whether or not the
+// email has an account, so the lockout reveals nothing.
+export function tooManyAttempts(minutes: number): string {
+  return `Too many attempts. Please wait about ${minutes} minute${minutes === 1 ? "" : "s"} and try again.`;
+}
+
 // Google's four-colour "G", per its sign-in branding guidelines. Decorative: the label names the action.
 const GOOGLE_MARK = `<svg class="auth-google__mark" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" focusable="false">
 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>

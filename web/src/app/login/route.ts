@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { adminFromRequest, sessionCookie } from "@/lib/admin-auth";
-import { isSameOrigin, seeOther } from "@/lib/http";
-import { LOGIN_FAILED, loginPage } from "@/lib/login-page";
+import { isSameOrigin, requestMeta, seeOther } from "@/lib/http";
+import { LOGIN_FAILED, loginPage, tooManyAttempts } from "@/lib/login-page";
+import { waitMinutes } from "@/lib/rate-limit";
 import { landingFor, safeNext } from "@/lib/return-to";
 import { googleOidc, sessionService } from "@/lib/services";
 
@@ -13,7 +14,13 @@ export async function GET(req: NextRequest) {
   const user = await adminFromRequest(req);
   if (user) return seeOther(req, landingFor(user.role, next));
   const notice = req.nextUrl.searchParams.get("reset") ? "Your password is set. Sign in with it now." : undefined;
-  return loginPage(200, { googleAvailable: googleOidc() !== null, notice, next });
+  // Sent back by the Google start limit. The wait is a whole number of minutes, never echoed text.
+  const wait = Number(req.nextUrl.searchParams.get("wait"));
+  const error =
+    req.nextUrl.searchParams.get("error") === "too_many"
+      ? tooManyAttempts(Number.isInteger(wait) && wait >= 1 && wait <= 60 ? wait : 15)
+      : undefined;
+  return loginPage(200, { googleAvailable: googleOidc() !== null, notice, error, next });
 }
 
 export async function POST(req: NextRequest) {
@@ -30,8 +37,17 @@ export async function POST(req: NextRequest) {
     return failed();
   }
 
-  const result = await sessionService().login(email, password);
-  if (!result) return failed();
+  const result = await sessionService().login(email, password, requestMeta(req));
+  if (!result.ok && result.reason === "RATE_LIMITED") {
+    const res = loginPage(429, {
+      googleAvailable: googleOidc() !== null,
+      error: tooManyAttempts(waitMinutes(result.retryAfterSeconds)),
+      next,
+    });
+    res.headers.set("Retry-After", String(result.retryAfterSeconds));
+    return res;
+  }
+  if (!result.ok) return failed();
 
   const res = seeOther(req, landingFor(result.user.role, next));
   res.headers.append("Set-Cookie", sessionCookie(result.token));

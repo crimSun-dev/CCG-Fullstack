@@ -10,6 +10,7 @@ export default function setup() {
   const env = { ...process.env, DATABASE_URL: url };
   execSync("npx prisma migrate deploy", { stdio: "inherit", env });
   execSync("npx prisma db seed", { stdio: "inherit", env });
+  execSync("node scripts/gg8-schema-version.mjs", { stdio: "inherit" });
   execSync("npx prisma migrate deploy --config prisma.gg8.config.ts", {
     stdio: "inherit",
     env: { ...process.env, GG8_DATABASE_URL: gg8, GG8_DIRECT_URL: gg8 },

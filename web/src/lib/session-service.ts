@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GoogleIdentity } from "./google-oidc";
+import type { RateLimiter } from "./rate-limit";
 
 // MEMBER is a general visitor who registered or used Google. STAFF is granted by ADMIN or OWNER
 // at /admin/users. ADMIN is granted only by OWNER there (or historically by `pnpm admin:create`).
@@ -61,8 +62,17 @@ export type RegisterResult =
 
 export type AdminUser = { id: string; email: string; name: string; role: AdminRole };
 
+// A password sign-in either starts a session, fails on the credentials, or is refused by the
+// lockout (request-rate-limits) before the password is even checked.
+export type LoginResult =
+  | { ok: true; user: AdminUser; token: string }
+  | { ok: false; reason: "INVALID" }
+  | { ok: false; reason: "RATE_LIMITED"; retryAfterSeconds: number };
+
 export interface SessionService {
-  login(email: string, password: string): Promise<{ user: AdminUser; token: string } | null>;
+  // `meta.ip` is the trusted client address (src/lib/client-ip.ts). /login and /gg8/sign-in share
+  // the same counts, because both come here.
+  login(email: string, password: string, meta: { ip: string }): Promise<LoginResult>;
   loginWithGoogle(identity: GoogleIdentity): Promise<{ user: AdminUser; token: string } | null>;
   // Public sign-up. Always MEMBER. An existing email is left exactly as it was.
   register(input: { email: string; password: string; name: string }): Promise<RegisterResult>;
@@ -89,7 +99,8 @@ function toAdminUser(u: { id: string; email: string; name: string; role: string 
   return { id: u.id, email: u.email, name: u.name, role: u.role as AdminRole };
 }
 
-export function createSessionService(prisma: PrismaClient): SessionService {
+// `limiter` is needed only by login(); everything else works without it.
+export function createSessionService(prisma: PrismaClient, limiter?: RateLimiter): SessionService {
   // The owner mailbox always stays OWNER, even if a row was created as MEMBER before the migration.
   async function withOwnerRole(user: { id: string; email: string; name: string; role: string }) {
     if (!isOwnerEmail(user.email) || user.role === "OWNER") return user;
@@ -112,11 +123,28 @@ export function createSessionService(prisma: PrismaClient): SessionService {
   }
 
   return {
-    async login(email, password) {
+    async login(email, password, meta) {
+      if (!limiter) throw new Error("SessionService.login needs a rate limiter");
+      // Locked out (5 failures per email or 20 per address in 15 minutes): refuse before bcrypt, so
+      // the limit can't be used to burn CPU, and the same way whether or not the email exists.
+      const [byEmail, byIp] = await Promise.all([limiter.peek("login.email", email), limiter.peek("login.ip", meta.ip)]);
+      if (!byEmail.allowed || !byIp.allowed) {
+        return {
+          ok: false,
+          reason: "RATE_LIMITED",
+          retryAfterSeconds: Math.max(byEmail.retryAfterSeconds, byIp.retryAfterSeconds),
+        };
+      }
+
       const user = await prisma.adminUser.findUnique({ where: { email: normalizeEmail(email) } });
       const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-      if (!user || !ok) return null;
-      return startSession(user);
+      if (!user || !ok) {
+        // Only failures count; a correct password never adds to them.
+        await Promise.all([limiter.hit("login.email", email), limiter.hit("login.ip", meta.ip)]);
+        return { ok: false, reason: "INVALID" };
+      }
+      await limiter.clear("login.email", email);
+      return { ok: true, ...(await startSession(user)) };
     },
 
     // A verified email is required. A stored Google subject wins. A verified email can attach

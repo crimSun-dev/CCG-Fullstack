@@ -1,9 +1,10 @@
 import type { NextRequest } from "next/server";
 import { adminFromRequest, sessionCookie } from "@/lib/admin-auth";
-import { isSameOrigin, seeOther } from "@/lib/http";
-import { authPage, escapeHtml, nextField, submitButton } from "@/lib/login-page";
+import { isSameOrigin, requestMeta, seeOther } from "@/lib/http";
+import { authPage, escapeHtml, nextField, submitButton, tooManyAttempts } from "@/lib/login-page";
+import { waitMinutes } from "@/lib/rate-limit";
 import { landingFor, nextQuery, safeNext, type ReturnPage } from "@/lib/return-to";
-import { sessionService } from "@/lib/services";
+import { rateLimiter, sessionService } from "@/lib/services";
 import { PASSWORD_MIN } from "@/lib/session-service";
 
 // Public sign-up. Every new account is MEMBER; STAFF comes from an ADMIN at /admin/users.
@@ -44,6 +45,19 @@ export async function POST(req: NextRequest) {
   };
   const input = { email: text("email"), password: text("password"), name: text("name") };
   const next = safeNext(form.get("next"));
+
+  // Every submission counts: 5 per client address per hour. Over it, no account is created.
+  const limit = await rateLimiter().hit("register.ip", requestMeta(req).ip);
+  if (!limit.allowed) {
+    const res = registerPage(429, {
+      error: tooManyAttempts(waitMinutes(limit.retryAfterSeconds)),
+      email: input.email,
+      name: input.name,
+      next,
+    });
+    res.headers.set("Retry-After", String(limit.retryAfterSeconds));
+    return res;
+  }
 
   const result = await sessionService().register(input);
   if (!result.ok) {

@@ -2,9 +2,10 @@ import { randomBytes } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { oidcCookie } from "@/lib/admin-auth";
 import { GOOGLE_CALLBACK_PATH } from "@/lib/google-oidc";
-import { publicUrl, seeOther } from "@/lib/http";
+import { publicUrl, requestMeta, seeOther } from "@/lib/http";
+import { waitMinutes } from "@/lib/rate-limit";
 import { nextQuery, safeNext } from "@/lib/return-to";
-import { googleOidc } from "@/lib/services";
+import { googleOidc, rateLimiter } from "@/lib/services";
 
 // Starts the OpenID Connect round trip. `state` is the CSRF check on the callback, `nonce` ties
 // the ID token to this browser. Both ride back in a short-lived HttpOnly cookie, with the allowed
@@ -14,6 +15,10 @@ export async function GET(req: NextRequest) {
   const next = safeNext(req.nextUrl.searchParams.get("next"));
   const google = googleOidc();
   if (!google) return seeOther(req, `/login${nextQuery(next)}`);
+
+  // 30 starts per client address per 15 minutes. Over it, the visitor is not sent to Google.
+  const limit = await rateLimiter().hit("google.start.ip", requestMeta(req).ip);
+  if (!limit.allowed) return seeOther(req, `/login?error=too_many&wait=${waitMinutes(limit.retryAfterSeconds)}`);
 
   const state = randomBytes(32).toString("base64url");
   const nonce = randomBytes(32).toString("base64url");

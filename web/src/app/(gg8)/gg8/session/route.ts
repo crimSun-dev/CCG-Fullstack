@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { sessionCookie } from "@/lib/admin-auth";
 import { GG8_HOME_AFTER_SIGN_IN } from "@/lib/gg8-access";
-import { isSameOrigin, seeOther } from "@/lib/http";
+import { isSameOrigin, requestMeta, seeOther } from "@/lib/http";
+import { waitMinutes } from "@/lib/rate-limit";
 import { nextQuery, safeNext } from "@/lib/return-to";
 import { sessionService } from "@/lib/services";
 
@@ -16,14 +17,18 @@ export async function POST(req: NextRequest) {
   const next = safeNext(form.get("next"));
   const email = form.get("email");
   const password = form.get("password");
-  const failed = () => {
+  // Back to the GG8 sign-in page with a fixed error code; the page picks the message.
+  const failed = (error: string) => {
     const query = nextQuery(next);
-    return seeOther(req, `/gg8/sign-in${query ? `${query}&` : "?"}error=signin`);
+    return seeOther(req, `/gg8/sign-in${query ? `${query}&` : "?"}${error}`);
   };
 
-  if (typeof email !== "string" || typeof password !== "string" || !email || !password) return failed();
-  const result = await sessionService().login(email, password);
-  if (!result) return failed();
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password) return failed("error=signin");
+  const result = await sessionService().login(email, password, requestMeta(req));
+  if (!result.ok && result.reason === "RATE_LIMITED") {
+    return failed(`error=too_many&wait=${waitMinutes(result.retryAfterSeconds)}`);
+  }
+  if (!result.ok) return failed("error=signin");
 
   const res = seeOther(req, next ?? GG8_HOME_AFTER_SIGN_IN);
   res.headers.append("Set-Cookie", sessionCookie(result.token));

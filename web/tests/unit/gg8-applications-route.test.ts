@@ -8,7 +8,7 @@ let open = true;
 vi.mock("@/lib/admin-auth", () => ({ adminFromRequest: async () => current, currentAdmin: async () => current }));
 const submit = vi.fn(async (): Promise<MembershipReceipt> => ({ ok: true, id: "app-1" }));
 vi.mock("@/lib/services", () => ({
-  membershipService: () => (open ? { submit, openApplication: async () => null } : null),
+  gg8Services: async () => (open ? { status: "OPEN", membership: { submit }, lifecycle: {} } : { status: "NOT_CONFIGURED" }),
 }));
 
 const { POST } = await import("@/app/(gg8)/gg8/membership/applications/route");
@@ -52,7 +52,7 @@ describe("POST /gg8/membership/applications", () => {
     open = false;
     const res = await json(valid);
     expect(res.status).toBe(503);
-    expect(await res.json()).toEqual({ error: "NOT_OPEN" });
+    expect(await res.json()).toEqual({ error: "NOT_OPEN", reason: "NOT_CONFIGURED" });
   });
 
   it("answers a signed-out JSON caller with 401 and stores nothing", async () => {
@@ -79,6 +79,7 @@ describe("POST /gg8/membership/applications", () => {
     ["INVALID", 400],
     ["NO_CONSENT", 400],
     ["ALREADY_APPLIED", 409],
+    ["ALREADY_MEMBER", 409],
   ] as const)("maps %s to %i", async (error, status) => {
     submit.mockResolvedValueOnce({ ok: false, error });
     const res = await json(valid);

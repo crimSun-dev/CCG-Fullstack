@@ -2,16 +2,17 @@ import { readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { NextRequest } from "next/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AdminUser } from "@/lib/session-service";
 
-// Walks every page.tsx and route.ts of the GG8 section, signed out. Public pages render; the apply
-// page sends the visitor to the GG8 sign-in page with itself as the return page; the staff page
-// sends them to sign in; the application handler answers 401. Every GG8 file must be listed below,
-// so none can ship without a decision about its gate.
+// Walks every page.tsx and route.ts of the GG8 section, signed out and as a plain MEMBER. Every GG8
+// file must be listed below, so none can ship without a decision about its gate, and removing a
+// gate call fails here.
 
+let current: AdminUser | null = null;
 vi.mock("@/lib/admin-auth", () => ({
-  currentAdmin: async () => null,
-  adminFromRequest: async () => null,
+  currentAdmin: async () => current,
+  adminFromRequest: async () => current,
   sessionCookie: () => "ccg_session=x",
   clearedSessionCookie: () => "ccg_session=; Max-Age=0",
 }));
@@ -24,16 +25,28 @@ vi.mock("next/navigation", () => ({
   },
 }));
 const submit = vi.fn();
-const login = vi.fn(async () => null);
-const revoke = vi.fn();
+const lifecycle = {
+  decide: vi.fn(),
+  withdraw: vi.fn(async () => ({ ok: false, error: "NOTHING_TO_WITHDRAW" })),
+  recordPayment: vi.fn(),
+  cancel: vi.fn(),
+  accountView: vi.fn(async () => ({ kind: "FORM", lastStatus: null })),
+  redactExpired: vi.fn(async () => 0),
+};
 vi.mock("@/lib/services", () => ({
-  membershipService: () => ({ submit, openApplication: async () => null }),
-  sessionService: () => ({ login, revoke }),
+  gg8Services: async () => ({ status: "OPEN", membership: { submit }, lifecycle }),
+  sessionService: () => ({ login: async () => ({ ok: false, reason: "INVALID" }), revoke: async () => {} }),
+  rateLimiter: () => ({ hit: async () => ({ allowed: true, retryAfterSeconds: 0 }) }),
 }));
 vi.mock("@/lib/gg8-db", () => ({ gg8Db: () => null }));
+vi.mock("@/lib/env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/env")>()),
+  env: () => ({ TRUSTED_PROXY_HOPS: 1 }),
+}));
 
 const APP = fileURLToPath(new URL("../../src/app", import.meta.url));
 const GG8 = join(APP, "(gg8)", "gg8");
+const ID = "11111111-1111-4111-8111-111111111111";
 
 function files(dir: string, name: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -52,39 +65,61 @@ const routeOf = (file: string) =>
 const pages = files(GG8, "page.tsx");
 const handlers = files(GG8, "route.ts");
 
-// Every GG8 page and what a signed-out visitor gets from it.
-const PAGES: Record<string, "public" | "not-found" | `REDIRECT ${string}`> = {
-  "/gg8": "public",
-  "/gg8/program": "public",
-  "/gg8/about": "public",
-  "/gg8/membership": "public",
-  "/gg8/sign-in": "public",
-  "/gg8/[...missing]": "not-found",
-  "/gg8/membership/apply": "REDIRECT /gg8/sign-in?next=/gg8/membership/apply",
-  "/gg8/staff": "REDIRECT /gg8/sign-in",
+type PageOutcome = "public" | "not-found" | `REDIRECT ${string}`;
+// Every GG8 page: what a signed-out visitor gets, and what a signed-in MEMBER gets.
+const PAGES: Record<string, { anonymous: PageOutcome; member: PageOutcome }> = {
+  "/gg8": { anonymous: "public", member: "public" },
+  "/gg8/program": { anonymous: "public", member: "public" },
+  "/gg8/about": { anonymous: "public", member: "public" },
+  "/gg8/membership": { anonymous: "public", member: "public" },
+  "/gg8/sign-in": { anonymous: "public", member: "REDIRECT /gg8/membership" },
+  "/gg8/[...missing]": { anonymous: "not-found", member: "not-found" },
+  "/gg8/membership/apply": { anonymous: "REDIRECT /gg8/sign-in?next=/gg8/membership/apply", member: "public" },
+  "/gg8/staff": { anonymous: "REDIRECT /gg8/sign-in", member: "REDIRECT /gg8" },
+  "/gg8/staff/members": { anonymous: "REDIRECT /gg8/sign-in", member: "REDIRECT /gg8" },
 };
 
-// Every GG8 handler, the request a signed-out browser would send it, and the answer.
-const HANDLERS: Record<string, { type: string; body: string; status: number; location?: string }> = {
-  // The application write refuses a signed-out caller outright.
-  "/gg8/membership/applications": {
-    type: "application/json",
-    body: JSON.stringify({ position: "CEO", company: "x", phone: "1", consent: true }),
-    status: 401,
-  },
-  // Signing in is the one thing a signed-out visitor may post; wrong credentials go back to the form.
-  "/gg8/session": {
-    type: "application/x-www-form-urlencoded",
-    body: "email=a%40b.co&password=wrong",
-    status: 303,
-    location: "http://localhost/gg8/sign-in?error=signin",
-  },
-  // Signing out with no session just returns to the GG8 home.
-  "/gg8/sign-out": { type: "application/x-www-form-urlencoded", body: "", status: 303, location: "http://localhost/gg8" },
+// Every GG8 handler: the JSON answer to a signed-out POST and to a MEMBER's POST.
+const HANDLERS: Record<string, { anonymous: number; member: number; body?: string; form?: boolean }> = {
+  "/gg8/membership/applications": { anonymous: 401, member: 202 },
+  "/gg8/membership/withdraw": { anonymous: 401, member: 409 },
+  "/gg8/session": { anonymous: 303, member: 303, form: true, body: "email=a%40b.co&password=wrong" },
+  "/gg8/sign-out": { anonymous: 303, member: 303, form: true, body: "" },
+  // Staff actions: a MEMBER is refused before anything else happens.
+  "/gg8/staff/applications/[id]/decision": { anonymous: 401, member: 403 },
+  "/gg8/staff/memberships/[id]/payments": { anonymous: 401, member: 403 },
+  "/gg8/staff/memberships/[id]/cancel": { anonymous: 401, member: 403 },
 };
 
 type PageModule = { default: (props: unknown) => unknown };
 const props = { searchParams: Promise.resolve({}), params: Promise.resolve({ missing: ["x"] }) };
+const member: AdminUser = { id: "m", email: "m@x.co", name: "Member", role: "MEMBER" };
+
+beforeEach(() => {
+  submit.mockReset();
+  submit.mockResolvedValue({ ok: true, id: "a" });
+  Object.values(lifecycle).forEach((f) => f.mockClear());
+});
+
+async function expectPage(file: string, outcome: PageOutcome) {
+  const mod = (await import(pathToFileURL(file).href)) as PageModule;
+  const render = async () => mod.default(props);
+  if (outcome === "public") await expect(render()).resolves.toBeTruthy();
+  else if (outcome === "not-found") await expect(render()).rejects.toThrow("NOT_FOUND");
+  else await expect(render()).rejects.toThrow(outcome);
+}
+
+async function post(file: string, route: string) {
+  const mod = (await import(pathToFileURL(file).href)) as Record<string, (req: NextRequest, ctx?: unknown) => Promise<Response>>;
+  expect(Object.keys(mod).filter((k) => /^[A-Z]+$/.test(k))).toEqual(["POST"]);
+  const spec = HANDLERS[route]!;
+  const req = new NextRequest(`http://localhost${route.replace("[id]", ID)}`, {
+    method: "POST",
+    headers: { host: "localhost", "content-type": spec.form ? "application/x-www-form-urlencoded" : "application/json" },
+    body: spec.body ?? JSON.stringify({ position: "CEO", company: "x", phone: "1", consent: true }),
+  });
+  return mod.POST!(req, { params: Promise.resolve({ id: ID }) });
+}
 
 describe("GG8 gate coverage", () => {
   it("knows every GG8 page and handler", () => {
@@ -92,28 +127,26 @@ describe("GG8 gate coverage", () => {
     expect(handlers.map(routeOf).sort()).toEqual(Object.keys(HANDLERS).sort());
   });
 
-  it.each(pages.map((f) => [routeOf(f), f]))("page %s behaves as expected for a signed-out visitor", async (route, file) => {
-    const mod = (await import(pathToFileURL(file).href)) as PageModule;
-    const expected = PAGES[route]!;
-    const render = async () => mod.default(props);
-    if (expected === "public") await expect(render()).resolves.toBeTruthy();
-    else if (expected === "not-found") await expect(render()).rejects.toThrow("NOT_FOUND");
-    else await expect(render()).rejects.toThrow(expected);
+  it.each(pages.map((f) => [routeOf(f), f]))("page %s, signed out", async (route, file) => {
+    current = null;
+    await expectPage(file, PAGES[route]!.anonymous);
   });
 
-  it.each(handlers.map((f) => [routeOf(f), f]))("handler %s answers a signed-out POST as expected", async (route, file) => {
-    const mod = (await import(pathToFileURL(file).href)) as Record<string, (req: NextRequest) => Promise<Response>>;
-    expect(Object.keys(mod).filter((k) => /^[A-Z]+$/.test(k))).toEqual(["POST"]);
-    const expected = HANDLERS[route]!;
-    const res = await mod.POST!(
-      new NextRequest(`http://localhost${route}`, {
-        method: "POST",
-        headers: { host: "localhost", "content-type": expected.type },
-        body: expected.body,
-      }),
-    );
-    expect(res.status).toBe(expected.status);
-    if (expected.location) expect(res.headers.get("location")).toBe(expected.location);
+  it.each(pages.map((f) => [routeOf(f), f]))("page %s, as a MEMBER", async (route, file) => {
+    current = member;
+    await expectPage(file, PAGES[route]!.member);
+  });
+
+  it.each(handlers.map((f) => [routeOf(f), f]))("handler %s, signed out", async (route, file) => {
+    current = null;
+    expect((await post(file, route)).status).toBe(HANDLERS[route]!.anonymous);
     expect(submit).not.toHaveBeenCalled();
+    for (const f of Object.values(lifecycle)) expect(f).not.toHaveBeenCalled();
+  });
+
+  it.each(handlers.map((f) => [routeOf(f), f]))("handler %s, as a MEMBER", async (route, file) => {
+    current = member;
+    expect((await post(file, route)).status).toBe(HANDLERS[route]!.member);
+    for (const f of [lifecycle.decide, lifecycle.recordPayment, lifecycle.cancel]) expect(f).not.toHaveBeenCalled();
   });
 });

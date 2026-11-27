@@ -31,7 +31,14 @@ export interface AccountService {
   // Always resolves the same way, whether or not the email has an account.
   requestPasswordReset(email: string, origin: string): Promise<void>;
   resetPassword(input: { email: string; code: string; password: string }): Promise<AccountResult>;
-  requestEmailChange(userId: string, newEmail: string, origin: string): Promise<AccountResult>;
+  // `admit` is the email-change rate limit (src/lib/rate-limit.ts). It runs after the 60-second resend
+  // throttle, so a quick repeat still gets "a code was just sent" first.
+  requestEmailChange(
+    userId: string,
+    newEmail: string,
+    origin: string,
+    admit?: () => Promise<{ allowed: boolean; retryAfterSeconds: number }>,
+  ): Promise<AccountResult | { ok: false; error: "too_many"; message: string; retryAfterSeconds: number }>;
   confirmEmailChange(userId: string, code: string, origin: string): Promise<AccountResult>;
 }
 
@@ -61,6 +68,15 @@ export function createAccountService(deps: {
   const { prisma, mailer } = deps;
   const now = deps.now ?? (() => new Date());
   const generateCode = deps.generateCode ?? newCode;
+
+  // A code for this purpose was issued within the resend window.
+  async function recentlyIssued(userId: string, purpose: CodePurpose): Promise<boolean> {
+    const at = now();
+    const recent = await prisma.verificationCode.findFirst({
+      where: { userId, purpose, createdAt: { gt: new Date(at.getTime() - CODE_RESEND_SECONDS * 1000) } },
+    });
+    return recent !== null;
+  }
 
   // Voids any live code for this purpose, then stores a fresh one. Returns null inside the resend window.
   async function issueCode(userId: string, purpose: CodePurpose, newEmail: string | null): Promise<string | null> {
@@ -150,10 +166,25 @@ export function createAccountService(deps: {
       return { ok: true };
     },
 
-    async requestEmailChange(userId, newEmail, origin) {
+    async requestEmailChange(userId, newEmail, origin, admit) {
+      const user = await prisma.adminUser.findUniqueOrThrow({ where: { id: userId } });
+      if (await recentlyIssued(user.id, "EMAIL_CHANGE")) {
+        return fail("throttled", `A code was sent less than ${CODE_RESEND_SECONDS} seconds ago. Check your inbox.`);
+      }
+      // Every other submission counts toward the limit, valid or not.
+      if (admit) {
+        const decision = await admit();
+        if (!decision.allowed) {
+          return {
+            ok: false,
+            error: "too_many",
+            message: "Too many email-change requests.",
+            retryAfterSeconds: decision.retryAfterSeconds,
+          };
+        }
+      }
       const target = normalizeEmail(newEmail);
       if (!isEmail(target)) return fail("invalid_email", "Enter a valid email address.");
-      const user = await prisma.adminUser.findUniqueOrThrow({ where: { id: userId } });
       if (target === user.email) return fail("same_email", "That is already your email.");
       // The owner mailbox stays on that address; nobody may claim it from another account either.
       if (user.role === "OWNER" || isOwnerEmail(user.email) || isOwnerEmail(target)) {

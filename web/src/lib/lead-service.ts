@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { LeadChannel, Mailer } from "./mailer";
+import { RATE_LIMITS, type RateLimiter } from "./rate-limit";
 import { isPublicPath, type ProgramCode } from "./publish-gate";
 
 export type LeadInterest = ProgramCode | "general";
@@ -29,8 +30,9 @@ export interface LeadService {
   submit(input: unknown, meta: RequestMeta): Promise<LeadReceipt>;
 }
 
-export const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-export const RATE_LIMIT_MAX_ATTEMPTS = 5;
+// The enquiry limit, from the shared limiter's table. The route uses the window for Retry-After.
+export const RATE_LIMIT_WINDOW_MS = RATE_LIMITS["lead.ip"].windowMs;
+export const RATE_LIMIT_MAX_ATTEMPTS = RATE_LIMITS["lead.ip"].max;
 
 const optionalText = (max: number) =>
   z
@@ -97,27 +99,24 @@ type LeadRow = {
   accountId: string | null;
 };
 
-export function createLeadService(deps: { prisma: PrismaClient; mailer: Mailer; ipSalt: string }): LeadService {
-  const { prisma, mailer, ipSalt } = deps;
+export function createLeadService(deps: { prisma: PrismaClient; mailer: Mailer; limiter: RateLimiter }): LeadService {
+  const { prisma, mailer, limiter } = deps;
 
   async function record<T>(verdict: Verdict<T>, meta: RequestMeta, toRow: (lead: T) => LeadRow): Promise<LeadReceipt> {
-    const ipHash = hashIp(meta.ip, ipSalt);
-
-    // Every post counts toward the limit, valid or not. The attempt and the lead commit together;
-    // the email call stays outside this transaction (TDD 5.3).
-    const outcome = await prisma.$transaction(async (tx) => {
-      await tx.leadAttempt.create({ data: { ipHash } });
-      const recent = await tx.leadAttempt.count({
-        where: { ipHash, createdAt: { gte: new Date(Date.now() - RATE_LIMIT_WINDOW_MS) } },
-      });
-      if (recent > RATE_LIMIT_MAX_ATTEMPTS) return { kind: "rate_limited" as const };
-      if (verdict.kind !== "ok") return verdict;
-
-      const row = await tx.lead.create({
-        data: { ...toRow(verdict.lead), consentAt: new Date(), emailStatus: "PENDING" },
-      });
-      return { kind: "saved" as const, row };
-    });
+    // Every post counts toward the limit (5 per client address per 10 minutes), valid or not,
+    // before anything is stored. The count lives in the shared limiter; lead_attempt is no longer
+    // written. The email call stays outside the transaction (TDD 5.3).
+    const limit = await limiter.hit("lead.ip", meta.ip);
+    const outcome = !limit.allowed
+      ? { kind: "rate_limited" as const }
+      : verdict.kind !== "ok"
+        ? verdict
+        : await prisma.$transaction(async (tx) => {
+            const row = await tx.lead.create({
+              data: { ...toRow(verdict.lead), consentAt: new Date(), emailStatus: "PENDING" },
+            });
+            return { kind: "saved" as const, row };
+          });
 
     switch (outcome.kind) {
       case "rate_limited":

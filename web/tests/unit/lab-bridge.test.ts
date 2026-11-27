@@ -3,7 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { labTarget, parseEnv } from "@/lib/env";
-import { labRoot, scopeCookie, withLabBase } from "@/lib/lab-bridge";
+import { NextRequest } from "next/server";
+import { labForwardHeaders, labRoot, scopeCookie, withLabBase } from "@/lib/lab-bridge";
 
 const base = {
   NODE_ENV: "development",
@@ -108,5 +109,21 @@ describe("in-memory connection into the lab (no listen)", () => {
     expect(JSON.parse(reply.json)).toEqual({ method: "POST", url: "/v1/ccg/enter?x=1", host: "ajarin.org", body: '{"token":"t"}' });
     expect(reply.cookie).toEqual(["lab_session=x; Path=/; HttpOnly"]);
     expect(listen).not.toHaveBeenCalled();
+  });
+});
+
+describe("what the lab is told about the visitor", () => {
+  it("forwards the trusted client address, never the visitor's forged leftmost entry", () => {
+    const req = new NextRequest("https://0.0.0.0:3000/lab/api/x", {
+      headers: { host: "ajarin.org", "x-forwarded-proto": "https", "x-forwarded-for": "1.2.3.4, 203.0.113.9" },
+    });
+    const headers = labForwardHeaders(req, 1);
+    expect(headers["x-forwarded-for"]).toBe("203.0.113.9");
+    expect(headers.host).toBe("ajarin.org");
+  });
+
+  it("forwards no address when none is trusted", () => {
+    const req = new NextRequest("https://0.0.0.0:3000/lab", { headers: { host: "ajarin.org", "x-forwarded-for": "1.2.3.4" } });
+    expect(labForwardHeaders(req, 0)).not.toHaveProperty("x-forwarded-for");
   });
 });

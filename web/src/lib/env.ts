@@ -27,6 +27,13 @@ const schema = z
     // The GG8 section's own database (src/lib/gg8-db.ts), never this site's or the lab's. Without it
     // the GG8 pages still render and the membership application says it is not open yet.
     GG8_DATABASE_URL: blankIsUnset(z.string()),
+    // How many proxies in front of the app append to X-Forwarded-For (src/lib/client-ip.ts). The
+    // client address is that many entries from the right; anything further left is the client's
+    // own claim. 0 ignores forwarded headers. Set from Hostinger's real chain (PRODUCT.md).
+    TRUSTED_PROXY_HOPS: z.preprocess(
+      (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+      z.coerce.number().int().min(0).max(5).default(1),
+    ),
     // Optional. Without both, /admin/login offers email and password only (see googleConfig).
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),

@@ -2,7 +2,10 @@
 // inclusions come from the 27 Nov 2026 planning call (Voice261127_161434 transcription); every
 // line marked "owner to confirm" is a draft until the owner signs it off. Left out on purpose until
 // confirmed: venues, launch months, guest names, the per-event price and any yearly price.
-// The GG8 database pins the same plan and price (CHECK membership_plan_price); change both in one commit.
+// The GG8 database must hold a membership_plan row with this code and price (gg8-membership-pricing);
+// a new price is a new plan there, added in the same commit as this constant changes.
+
+import { GG8_NAMES } from "@/lib/gg8-brand";
 
 export const GG8_PLAN = {
   code: "gg8-monthly",
@@ -40,4 +43,24 @@ export const GG8_MEMBERSHIP = {
   payment:
     "Apply with your CCG account. We review every application and arrange payment with you directly. This site takes no payment.",
   applyLabel: "Apply for membership",
+} as const;
+
+// The email an applicant gets after a staff decision. No price other than the plan price, and no
+// bank or payment details: payment is arranged by hand. All of it owner to confirm.
+export const GG8_DECISION_MAIL = {
+  accepted: {
+    subject: `${GG8_NAMES.membership}: your application is accepted`, // owner to confirm
+    lines: (name: string, priceLabel: string) => [
+      `Hello ${name},`,
+      `Your application for ${GG8_NAMES.membership} (${priceLabel}) is accepted.`, // owner to confirm
+      `We will contact you to arrange payment.`, // owner to confirm
+    ],
+  },
+  declined: {
+    subject: `${GG8_NAMES.membership}: your application`, // owner to confirm
+    lines: (name: string) => [
+      `Hello ${name},`,
+      `Thank you for applying for ${GG8_NAMES.membership}. We are not able to offer you a place at this time.`, // owner to confirm
+    ],
+  },
 } as const;

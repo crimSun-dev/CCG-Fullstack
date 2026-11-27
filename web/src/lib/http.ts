@@ -1,12 +1,11 @@
 import type { NextRequest } from "next/server";
+import { clientIp } from "./client-ip";
+import { env } from "./env";
 import type { RequestMeta } from "./lead-service";
 
-export function requestMeta(req: NextRequest): RequestMeta {
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return {
-    ip: forwarded || req.headers.get("x-real-ip") || "unknown",
-    userAgent: req.headers.get("user-agent"),
-  };
+// The trusted client address (src/lib/client-ip.ts), never the client's own leftmost claim.
+export function requestMeta(req: NextRequest, hops: number = env().TRUSTED_PROXY_HOPS ?? 1): RequestMeta {
+  return { ip: clientIp(req, hops), userAgent: req.headers.get("user-agent") };
 }
 
 // A form post from a browser with JavaScript off, as opposed to the enhanced fetch() path.

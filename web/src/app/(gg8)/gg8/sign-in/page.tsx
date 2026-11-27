@@ -4,11 +4,18 @@ import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin-auth";
 import { GG8_HOME_AFTER_SIGN_IN } from "@/lib/gg8-access";
 import { GG8_NAMES } from "@/lib/gg8-brand";
+import { tooManyAttempts } from "@/lib/login-page";
 import { RETURN_PAGES, safeNext } from "@/lib/return-to";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
-type Props = { searchParams: Promise<{ next?: string; error?: string }> };
+type Props = { searchParams: Promise<{ next?: string; error?: string; wait?: string }> };
+
+// The wait from the query, as a whole number of minutes from 1 to 60; anything else reads as 15.
+function waitFrom(raw: string | undefined): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 60 ? n : 15;
+}
 
 // The GG8 section's sign-in page. GG8 has no accounts of its own: members sign in with their CCG
 // account, and the form posts to /gg8/session, which uses the CCG session service. Creating an
@@ -30,6 +37,7 @@ export default async function Gg8SignInPage({ searchParams }: Props) {
         email and password of your CCG account, or create one.
       </p>
       {params.error === "signin" && <p role="alert">Email or password is incorrect.</p>}
+      {params.error === "too_many" && <p role="alert">{tooManyAttempts(waitFrom(params.wait))}</p>}
 
       <form method="post" action="/gg8/session">
         {next && <input type="hidden" name="next" value={next} />}

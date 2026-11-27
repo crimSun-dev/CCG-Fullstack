@@ -12,7 +12,10 @@ export default async function setup() {
     stdio: "inherit",
     env: { ...process.env, GG8_DATABASE_URL: gg8Url, GG8_DIRECT_URL: gg8Url },
   });
+  await gg8.membershipPayment.deleteMany();
+  await gg8.membership.deleteMany();
   await gg8.membershipAttempt.deleteMany();
+  await prisma.rateLimitCounter.deleteMany();
   await gg8.membershipApplication.deleteMany();
 
   await prisma.leadAttempt.deleteMany();

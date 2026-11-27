@@ -38,6 +38,16 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...base, GG8_DATABASE_URL: gg8, LAB_DATABASE_URL: gg8 })).toThrow(/the lab's database/);
   });
 
+  it("reads TRUSTED_PROXY_HOPS as an integer 0 to 5, defaulting to 1", () => {
+    expect(parseEnv(base).TRUSTED_PROXY_HOPS).toBe(1);
+    expect(parseEnv({ ...base, TRUSTED_PROXY_HOPS: "" }).TRUSTED_PROXY_HOPS).toBe(1);
+    expect(parseEnv({ ...base, TRUSTED_PROXY_HOPS: "2" }).TRUSTED_PROXY_HOPS).toBe(2);
+    expect(parseEnv({ ...base, TRUSTED_PROXY_HOPS: "0" }).TRUSTED_PROXY_HOPS).toBe(0);
+    for (const bad of ["-1", "6", "x", "1.5"]) {
+      expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: bad }), bad).toThrow(/TRUSTED_PROXY_HOPS/);
+    }
+  });
+
   it("requires a Resend key on the production deployment only", () => {
     expect(() => parseEnv({ ...base, NODE_ENV: "production", VERCEL_ENV: "production" })).toThrow(/RESEND_API_KEY/);
     expect(parseEnv({ ...base, NODE_ENV: "production", VERCEL_ENV: "preview" }).RESEND_API_KEY).toBeUndefined();
