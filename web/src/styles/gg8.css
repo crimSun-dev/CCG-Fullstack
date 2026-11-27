@@ -535,10 +535,11 @@ body.gg8 {
 .gg8-hero__finial {
   position: absolute;
   z-index: 2;
-  top: -96px;
-  right: -86px;
-  width: 210px;
-  height: 210px;
+  top: 30px;
+  right: 26px;
+  width: 168px;
+  height: 168px;
+  pointer-events: none;
 }
 
 .gg8-hero__board {
@@ -1734,10 +1735,10 @@ body.gg8 {
     padding: 30px 26px 26px;
   }
   .gg8-hero__finial {
-    top: -74px;
-    right: -18px;
-    width: 140px;
-    height: 140px;
+    top: 14px;
+    right: 10px;
+    width: 116px;
+    height: 116px;
   }
   .gg8-hero__board h1 {
     font-size: 34px;
