@@ -41,7 +41,7 @@ jobs:
         working-directory: web
         run: |
           find src/app -name route.ts -delete
-          rm -rf src/app/account src/app/admin src/app/login src/app/api
+          rm -rf src/app/account src/app/admin src/app/login src/app/api src/app/gg8 tests
 
       - name: Point public files at the project site
         working-directory: web

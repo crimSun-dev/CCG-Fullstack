@@ -6,6 +6,7 @@ import { LabButton } from "@/components/LabButton";
 import { currentAdmin } from "@/lib/admin-auth";
 import { AVATAR_MAX_BYTES, AVATAR_SIZE, avatarPath } from "@/lib/avatar";
 import { env } from "@/lib/env";
+import { GG8_NAMES } from "@/lib/gg8-brand";
 import { avatarStore } from "@/lib/services";
 import { NAME_MAX, PASSWORD_MIN, isStaffRole } from "@/lib/session-service";
 import { canManageRoles } from "@/lib/staff-roles";
@@ -68,12 +69,12 @@ export default async function AccountPage({ searchParams }: Props) {
             </p>
           </div>
           <LabButton role={user.role} />
-          {isStaffRole(user.role) && (
-            <p className="admin-links">
-              <Link href="/admin">Staff page</Link>
-              {canManageRoles(user.role) && <Link href="/admin/users">Accounts</Link>}
-            </p>
-          )}
+          {/* Every signed-in account may enter GG8 (src/lib/gg8-access.ts). */}
+          <p className="admin-links">
+            <Link href="/gg8">{GG8_NAMES.short}</Link>
+            {isStaffRole(user.role) && <Link href="/admin">Staff page</Link>}
+            {canManageRoles(user.role) && <Link href="/admin/users">Accounts</Link>}
+          </p>
           <form method="post" action="/admin/logout">
             <button type="submit" className="op-quiet">
               Sign out

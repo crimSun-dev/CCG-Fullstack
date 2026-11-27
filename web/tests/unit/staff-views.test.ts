@@ -8,7 +8,9 @@ const SECRET = "s".repeat(40);
 let current: AdminUser | null = null;
 let labConfigured = true;
 let labEmbedded = false;
-const findMany = vi.fn(async (_args?: unknown) => []);
+type LeadRow = { id: string; channel: string; createdAt: Date; name: string; email: string; phone: null; organization: null; interest: string; message: null; emailStatus: string };
+const findMany = vi.fn(async (_args?: unknown): Promise<LeadRow[]> => []);
+const count = vi.fn(async (_args?: unknown) => 0);
 const listPeople = vi.fn(async () => []);
 
 vi.mock("@/lib/admin-auth", () => ({ currentAdmin: async () => current, adminFromRequest: async () => current }));
@@ -21,7 +23,7 @@ vi.mock("@/lib/env", async (importOriginal) => ({
         ? { LAB_URL: "https://lab.example/", LAB_ASSERTION_SECRET: SECRET }
         : {},
 }));
-vi.mock("@/lib/db", () => ({ db: () => ({ lead: { findMany, count: async () => 0 } }) }));
+vi.mock("@/lib/db", () => ({ db: () => ({ lead: { findMany, count } }) }));
 vi.mock("@/lib/services", () => ({
   liveContent: () => ({ listPublicPrograms: async () => [], listPeople }),
   avatarStore: () => ({ version: async () => null }),
@@ -36,6 +38,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const { default: AdminPage } = await import("@/app/admin/page");
+const { default: AccountPage } = await import("@/app/account/page");
 const { LabButton } = await import("@/components/LabButton");
 const { POST: launch } = await import("@/app/lab/launch/route");
 
@@ -62,6 +65,8 @@ function text(node: unknown): string {
 
 beforeEach(() => {
   findMany.mockClear();
+  findMany.mockResolvedValue([]);
+  count.mockClear();
   listPeople.mockClear();
   labConfigured = true;
   labEmbedded = false;
@@ -174,5 +179,62 @@ describe("POST /lab/launch", () => {
     const res = await post();
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toMatch(/\/admin\?error=lab$/);
+  });
+});
+
+describe("enquiry channel (/admin)", () => {
+  const lead = (id: string, channel: string, interest: string): LeadRow => ({
+    id, channel, interest, createdAt: new Date("2026-11-27T00:00:00Z"), name: "N", email: "n@x.co",
+    phone: null, organization: null, message: null, emailStatus: "SENT",
+  });
+  const open = (channel?: string) => AdminPage({ searchParams: Promise.resolve(channel === undefined ? {} : { channel }) });
+
+  it("STAFF filtering to GG8 queries and counts only GG8, and sees each row's channel", async () => {
+    current = user("STAFF");
+    findMany.mockResolvedValueOnce([lead("g1", "GG8", "gg8-event")]);
+    const tree = await open("GG8");
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { channel: "GG8" } }));
+    expect(count).toHaveBeenCalledWith({ where: { channel: "GG8" } });
+    const headers = findAll(tree, (el) => el.type === "th").map(text);
+    expect(headers[1]).toBe("Channel");
+    const cells = findAll(tree, (el) => el.type === "td").map(text);
+    expect(cells).toContain("GG8");
+  });
+
+  it("filters to CCG the same way, and ignores any other value", async () => {
+    current = user("STAFF");
+    await open("CCG");
+    expect(findMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: { channel: "CCG" } }));
+    for (const other of ["gg8", "OTHER", ""]) {
+      await open(other);
+      expect(findMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: undefined }));
+      expect(count).toHaveBeenLastCalledWith({ where: undefined });
+    }
+  });
+
+  it("keeps the filter on the pager links", async () => {
+    current = user("ADMIN");
+    count.mockResolvedValueOnce(120);
+    const tree = await AdminPage({ searchParams: Promise.resolve({ channel: "GG8", page: "2" }) });
+    const hrefs = findAll(tree, (el) => typeof (el.props as { href?: unknown }).href === "string").map(
+      (el) => (el.props as { href: string }).href,
+    );
+    expect(hrefs).toEqual(expect.arrayContaining(["/admin?channel=GG8&page=1", "/admin?channel=GG8&page=3"]));
+  });
+
+  it("a MEMBER is still redirected to /account, whatever the filter", async () => {
+    current = user("MEMBER");
+    await expect(open("GG8")).rejects.toThrow("REDIRECT /account");
+    expect(findMany).not.toHaveBeenCalled();
+    expect(count).not.toHaveBeenCalled();
+  });
+});
+
+describe("GG8 entry point (/account)", () => {
+  it.each(["MEMBER", "STAFF"] as const)("a signed-in %s sees GG8 TC -> /gg8", async (role) => {
+    current = user(role);
+    const tree = await AccountPage({ searchParams: Promise.resolve({}) });
+    const links = findAll(tree, (el) => (el.props as { href?: unknown }).href === "/gg8");
+    expect(links.map(text)).toEqual(["GG8 TC"]);
   });
 });

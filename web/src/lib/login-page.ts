@@ -2,6 +2,9 @@
 // render the same screen. Kept out of route.ts, which may export only HTTP handlers.
 // This screen is for a general visitor. Admin is a role assigned from the staff command, not a label here.
 
+import { GG8_NAMES } from "./gg8-brand";
+import { nextQuery, type ReturnPage } from "./return-to";
+
 export const LOGIN_FAILED = "Email or password is incorrect.";
 
 // Google's four-colour "G", per its sign-in branding guidelines. Decorative: the label names the action.
@@ -52,10 +55,28 @@ ${opts.body}
   });
 }
 
-export function loginPage(status: number, opts: { googleAvailable: boolean; error?: string; notice?: string }): Response {
+// The return page rides along as a hidden field. The value is one of RETURN_PAGES (already
+// validated), and the POST validates it again, so nothing a visitor typed reaches the page.
+export function nextField(next: ReturnPage | null): string {
+  return next ? `<input type="hidden" name="next" value="${escapeHtml(next)}">\n` : "";
+}
+
+// Shown on the sign-in and sign-up screens when a GG8 page sent the visitor there.
+export function gg8Gate(next: ReturnPage | null): string {
+  return next
+    ? `<p class="auth-gate">${GG8_NAMES.motif}: ${GG8_NAMES.short} is open to every CCG account. Sign in, or create an account, to continue.</p>\n`
+    : "";
+}
+
+export function loginPage(
+  status: number,
+  opts: { googleAvailable: boolean; error?: string; notice?: string; next?: ReturnPage | null },
+): Response {
+  const next = opts.next ?? null;
+  const carry = nextQuery(next);
   // No client configured: no link to Google at all, only the explanation.
   const google = opts.googleAvailable
-    ? `<p><a class="auth-google" href="/login/google">${GOOGLE_MARK}<span>Continue with Google</span></a></p>`
+    ? `<p><a class="auth-google" href="/login/google${carry}">${GOOGLE_MARK}<span>Continue with Google</span></a></p>`
     : `<p><button class="auth-google" type="button" disabled aria-describedby="google-unavailable">${GOOGLE_MARK}<span>Continue with Google</span></button></p>
 <p id="google-unavailable">Google sign-in is unavailable: this server has no Google client configured. Use your email and password.</p>`;
   return authPage(status, {
@@ -63,12 +84,12 @@ export function loginPage(status: number, opts: { googleAvailable: boolean; erro
     heading: "Sign in",
     error: opts.error,
     notice: opts.notice,
-    body: `<form method="post" action="/login">
-<p><label>Email <input name="email" type="email" required autocomplete="username"></label></p>
+    body: `${gg8Gate(next)}<form method="post" action="/login">
+${nextField(next)}<p><label>Email <input name="email" type="email" required autocomplete="username"></label></p>
 <p><label>Password <input name="password" type="password" required autocomplete="current-password"></label></p>
 ${submitButton("Sign in")}
 </form>
-<p class="auth-links"><a href="/forgot-password">Forgot your password?</a> · <a href="/register">Create an account</a></p>
+<p class="auth-links"><a href="/forgot-password">Forgot your password?</a> · <a href="/register${carry}">Create an account</a></p>
 <section aria-label="Google sign-in">
 ${google}
 </section>`,

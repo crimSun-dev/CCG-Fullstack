@@ -24,6 +24,42 @@ describe("CHECK constraints", () => {
     }
   });
 
+  describe("lead.channel (GG8 Training Club)", () => {
+    const lead = (channel: string, interest: string) =>
+      prisma.lead.create({ data: { name: "n", email: "a@b", interest, channel, consentAt: new Date() } });
+
+    it("rejects a GG8 row with a CCG interest, and a CCG row with a GG8 interest", async () => {
+      await expect(lead("GG8", "general")).rejects.toThrow(/lead_channel_interest|check constraint/i);
+      await expect(lead("CCG", "gg8-event")).rejects.toThrow(/lead_channel_interest|check constraint/i);
+    });
+
+    it("rejects a channel outside CCG and GG8", async () => {
+      await expect(lead("OTHER", "general")).rejects.toThrow(/lead_channel|check constraint/i);
+    });
+
+    it("accepts a GG8 row with a GG8 interest, and defaults a row to CCG", async () => {
+      const gg8 = await lead("GG8", "gg8-partnership");
+      const plain = await prisma.lead.create({
+        data: { name: "n", email: "a@b", interest: "general", consentAt: new Date() },
+      });
+      expect(gg8.channel).toBe("GG8");
+      expect(plain.channel).toBe("CCG");
+      await prisma.lead.deleteMany({ where: { id: { in: [gg8.id, plain.id] } } });
+    });
+
+    it("keeps the enquiry and clears account_id when the account is deleted", async () => {
+      const user = await prisma.adminUser.create({
+        data: { email: "gg8-delete@test.ccg", name: "Gone", passwordHash: "h", role: "MEMBER" },
+      });
+      const row = await prisma.lead.create({
+        data: { name: "Gone", email: user.email, interest: "gg8-event", channel: "GG8", accountId: user.id, consentAt: new Date() },
+      });
+      await prisma.adminUser.delete({ where: { id: user.id } });
+      expect((await prisma.lead.findUniqueOrThrow({ where: { id: row.id } })).accountId).toBeNull();
+      await prisma.lead.delete({ where: { id: row.id } });
+    });
+  });
+
   it("office.kind, lead.email_status, and admin_user.role are closed sets", async () => {
     await expect(prisma.office.create({ data: { city: "Bali", kind: "POPUP" } })).rejects.toThrow();
     await expect(
@@ -32,7 +68,8 @@ describe("CHECK constraints", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      prisma.adminUser.create({ data: { email: "x@y", name: "x", passwordHash: "h", role: "OWNER" } }),
+      // OWNER is a valid role since the owner_role migration; SUPERUSER never is.
+      prisma.adminUser.create({ data: { email: "x@y", name: "x", passwordHash: "h", role: "SUPERUSER" } }),
     ).rejects.toThrow();
   });
 });

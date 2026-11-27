@@ -5,9 +5,8 @@ vi.mock("@/lib/db", () => {
   throw new Error("PublishGate must not import the database layer");
 });
 
-const { assertPublicCode, isPublicPath, OfferNotPublicError, PUBLIC_PROGRAM_CODES } = await import(
-  "@/lib/publish-gate"
-);
+const { assertPublicCode, GG8_INTEREST_CODES, isGg8Interest, isPublicPath, OfferNotPublicError, PUBLIC_PROGRAM_CODES } =
+  await import("@/lib/publish-gate");
 
 describe("PublishGate", () => {
   it("test_assert_public_code_accepts_group_coaching", () => {
@@ -31,6 +30,17 @@ describe("PublishGate", () => {
     expect(PUBLIC_PROGRAM_CODES).toEqual(["leadership-advisory", "group-coaching", "premium-coaching"]);
     expect(isPublicPath("premium-coaching")).toBe(true);
     expect(isPublicPath("internship")).toBe(false);
+  });
+
+  it("lists exactly three GG8 interests, none of them a program", () => {
+    expect(GG8_INTEREST_CODES).toEqual(["gg8-event", "gg8-partnership", "gg8-general"]);
+    for (const code of GG8_INTEREST_CODES) {
+      expect(isGg8Interest(code)).toBe(true);
+      expect(isPublicPath(code)).toBe(false);
+    }
+    for (const other of ["general", "group-coaching", "gg8", "GG8-event", " gg8-event", ""]) {
+      expect(isGg8Interest(other)).toBe(false);
+    }
   });
 
   it("error carries the stable code and slug", () => {

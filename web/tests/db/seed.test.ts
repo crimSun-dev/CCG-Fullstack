@@ -37,8 +37,9 @@ describe("seed", () => {
     const jakarta = offices.find((o) => o.city === "Jakarta");
     expect(seoul).toMatchObject({ kind: "BRANCH", address: null });
     expect(jakarta?.kind).toBe("HEAD");
-    expect(jakarta?.address).toContain("Sudirman");
-    expect(jakarta?.address).toContain("12190");
+    // The owner-confirmed head office (commit 8f0f897).
+    expect(jakarta?.address).toContain("The Prominence");
+    expect(jakarta?.address).toContain("15143");
   });
 
   it("seeds the seven deck pressures and no eighth", async () => {
