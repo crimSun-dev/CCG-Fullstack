@@ -24,3 +24,15 @@ export function assertPublicCode(slug: string): ProgramCode {
   if (!isPublicPath(slug)) throw new OfferNotPublicError(slug);
   return slug;
 }
+
+// Interests a signed-in account may pick on /gg8/contact. GG8 is not a program: these never
+// appear in PUBLIC_PROGRAM_CODES or on the public /contact form. The lead table's `lead_interest`
+// and `lead_channel_interest` CHECKs list the same strings (migration 20261127000000_gg8_channel);
+// change both in one commit.
+export const GG8_INTEREST_CODES = ["gg8-event", "gg8-partnership", "gg8-general"] as const;
+
+export type Gg8Interest = (typeof GG8_INTEREST_CODES)[number];
+
+export function isGg8Interest(value: string): value is Gg8Interest {
+  return (GG8_INTEREST_CODES as readonly string[]).includes(value);
+}

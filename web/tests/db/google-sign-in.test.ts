@@ -1,8 +1,24 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { NextRequest } from "next/server";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { OIDC_COOKIE } from "@/lib/admin-auth";
 import { createGoogleOidc } from "@/lib/google-oidc";
-import { createSessionService, hashPassword, hashToken } from "@/lib/session-service";
+import { createSessionService, hashPassword, hashToken, SESSION_COOKIE } from "@/lib/session-service";
 import { CLIENT, fakeGoogleFetch, idToken, NONCE, REDIRECT_URI } from "../google-fake";
 import { prisma } from "./client";
+
+// The route round trip below needs a configured Google client. The token endpoint answers with
+// whatever ID token the test put in `routeToken`.
+let routeToken = "";
+vi.mock("@/lib/services", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/services")>("@/lib/services");
+  const { createGoogleOidc: create } = await vi.importActual<typeof import("@/lib/google-oidc")>("@/lib/google-oidc");
+  const fake = await import("../google-fake");
+  const fetchImpl = ((input: RequestInfo | URL, init?: RequestInit) =>
+    fake.fakeGoogleFetch(routeToken).fetch(input, init)) as typeof fetch;
+  return { ...actual, googleOidc: () => create(fake.CLIENT, { fetch: fetchImpl }) };
+});
+const { GET: googleStart } = await import("@/app/login/google/route");
+const { GET: googleCallback } = await import("@/app/login/google/callback/route");
 
 // Google's token endpoint is mocked (tests/google-fake.ts). Everything after the ID token is the
 // real link order against real admin_user and admin_session rows.
@@ -81,5 +97,71 @@ describe("Google sign-in link order", () => {
     await sessions.revoke(token);
     expect(await sessions.read(token)).toBeNull();
     expect((await prisma.adminSession.findUniqueOrThrow({ where: { tokenHash: hashToken(token) } })).revokedAt).not.toBeNull();
+  });
+});
+
+describe("Google sign-in returns to an allowed GG8 page", () => {
+  const ORIGIN = "http://localhost:3200";
+  const MEMBER_SUB = "google-sub-gg8-member";
+  const MEMBER_EMAIL = "gg8-google@gmail.test";
+
+  async function start(query = "") {
+    const res = await googleStart(new NextRequest(`${ORIGIN}/login/google${query}`, { headers: { host: "localhost:3200" } }));
+    expect(res.status).toBe(303);
+    const cookie = res.headers.getSetCookie().find((c) => c.startsWith(`${OIDC_COOKIE}=`))!;
+    const value = cookie.split(";")[0]!.slice(OIDC_COOKIE.length + 1);
+    const [state, nonce] = value.split(".");
+    return { value, state: state!, nonce: nonce! };
+  }
+
+  async function callback(cookieValue: string, state: string, nonce: string) {
+    routeToken = idToken({ sub: MEMBER_SUB, email: MEMBER_EMAIL, email_verified: true, nonce });
+    return googleCallback(
+      new NextRequest(`${ORIGIN}/login/google/callback?code=auth-code&state=${state}`, {
+        headers: { host: "localhost:3200", cookie: `${OIDC_COOKIE}=${cookieValue}` },
+      }),
+    );
+  }
+
+  const signedIn = (res: Response) => res.headers.getSetCookie().some((c) => c.startsWith(`${SESSION_COOKIE}=`) && !c.includes("Max-Age=0"));
+
+  it("stores next=/gg8 in the cookie and lands on /gg8", async () => {
+    const { value, state, nonce } = await start("?next=/gg8");
+    expect(value).toBe(`${state}.${nonce}./gg8`);
+    const res = await callback(value, state, nonce);
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/gg8`);
+    expect(signedIn(res)).toBe(true);
+  });
+
+  it("drops a disallowed next before it reaches the cookie", async () => {
+    const { value, state, nonce } = await start("?next=%2F%2Fevil.example");
+    expect(value).toBe(`${state}.${nonce}.`);
+  });
+
+  it("re-validates the cookie: a tampered next=/admin lands on the role home", async () => {
+    const { state, nonce } = await start("?next=/gg8");
+    const res = await callback(`${state}.${nonce}./admin`, state, nonce);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/account`);
+  });
+
+  it("still accepts the old two-part cookie and lands on the role home", async () => {
+    const { state, nonce } = await start();
+    const res = await callback(`${state}.${nonce}`, state, nonce);
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/account`);
+    expect(signedIn(res)).toBe(true);
+  });
+
+  it("keeps the return page on the failure screen", async () => {
+    const { value, state } = await start("?next=/gg8/contact");
+    // Wrong state: the CSRF check fails before Google is asked.
+    const res = await googleCallback(
+      new NextRequest(`${ORIGIN}/login/google/callback?code=auth-code&state=not-${state}`, {
+        headers: { host: "localhost:3200", cookie: `${OIDC_COOKIE}=${value}` },
+      }),
+    );
+    expect(res.status).toBe(401);
+    expect(await res.text()).toContain('<input type="hidden" name="next" value="/gg8/contact">');
   });
 });

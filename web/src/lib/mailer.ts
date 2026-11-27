@@ -1,6 +1,10 @@
 import { Resend } from "resend";
+import { GG8_NAMES } from "./gg8-brand";
 
 export type MailResult = { status: "SENT" } | { status: "FAILED"; reason: string };
+
+// CCG is the public /contact form; GG8 is the members-only /gg8/contact form.
+export type LeadChannel = "CCG" | "GG8";
 
 export type LeadNotice = {
   id: string;
@@ -8,6 +12,7 @@ export type LeadNotice = {
   email: string;
   interest: string;
   message: string | null;
+  channel: LeadChannel;
 };
 
 export type CodePurpose = "PASSWORD_RESET" | "EMAIL_CHANGE";
@@ -46,9 +51,18 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-function noticeText(lead: LeadNotice): string {
+// The staff inbox sorts on the subject, so a GG8 notice names the club in its formal form.
+export function leadSubject(lead: Pick<LeadNotice, "channel" | "interest">): string {
+  return lead.channel === "GG8"
+    ? `GG8 enquiry (${GG8_NAMES.formal}): ${lead.interest}`
+    : `Website enquiry: ${lead.interest}`;
+}
+
+export function noticeText(lead: LeadNotice): string {
   return [
-    `New enquiry from the CK Coaching Group website`,
+    lead.channel === "GG8"
+      ? `New ${GG8_NAMES.formal} enquiry from a signed-in CCG account (channel GG8)`
+      : `New enquiry from the CK Coaching Group website`,
     ``,
     `Name: ${lead.name}`,
     `Email: ${lead.email}`,
@@ -153,7 +167,7 @@ export function createResendMailer(opts: { apiKey: string; from: string; to: str
           from: opts.from,
           to: opts.to,
           replyTo: lead.email,
-          subject: `Website enquiry: ${lead.interest}`,
+          subject: leadSubject(lead),
           text: noticeText(lead),
         })
         .then(({ error }): MailResult => (error ? { status: "FAILED", reason: error.message } : { status: "SENT" }));

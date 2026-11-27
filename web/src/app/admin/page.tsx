@@ -13,7 +13,15 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 
 const LEADS_PER_PAGE = 50;
 
-type Props = { searchParams: Promise<{ page?: string; saved?: string; error?: string }> };
+// The enquiry list's channel filter. CCG is the public /contact form, GG8 the members-only one.
+// Any other value lists every channel.
+const CHANNELS = ["CCG", "GG8"] as const;
+type Channel = (typeof CHANNELS)[number];
+function channelFilter(value: string | undefined): Channel | undefined {
+  return (CHANNELS as readonly string[]).includes(value ?? "") ? (value as Channel) : undefined;
+}
+
+type Props = { searchParams: Promise<{ page?: string; saved?: string; error?: string; channel?: string }> };
 
 export default async function AdminPage({ searchParams }: Props) {
   const admin = await currentAdmin();
@@ -25,15 +33,20 @@ export default async function AdminPage({ searchParams }: Props) {
 
   const params = await searchParams;
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const channel = channelFilter(params.channel);
+  const where = channel ? { channel } : undefined;
   const repo = liveContent();
+  // Keeps the filter on the pager links.
+  const pageHref = (n: number) => `/admin?${channel ? `channel=${channel}&` : ""}page=${n}`;
 
   const [leads, leadCount, programs, people] = await Promise.all([
     db().lead.findMany({
+      where,
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * LEADS_PER_PAGE,
       take: LEADS_PER_PAGE,
     }),
-    db().lead.count(),
+    db().lead.count({ where }),
     editor ? repo.listPublicPrograms() : [],
     editor ? repo.listPeople() : [],
   ]);
@@ -69,11 +82,26 @@ export default async function AdminPage({ searchParams }: Props) {
         <section className="admin-section">
           <h2>Leads ({leadCount})</h2>
           <p>PENDING and FAILED mean the notice email did not go out. Reply by hand.</p>
+          <p className="admin-links" aria-label="Filter by channel">
+            {channel ? <Link href="/admin">All channels</Link> : <span aria-current="true">All channels</span>}
+            {CHANNELS.map((c) =>
+              c === channel ? (
+                <span key={c} aria-current="true">
+                  {c}
+                </span>
+              ) : (
+                <Link key={c} href={`/admin?channel=${c}`}>
+                  {c}
+                </Link>
+              ),
+            )}
+          </p>
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead>
                 <tr>
                   <th>Received</th>
+                  <th>Channel</th>
                   <th>Name</th>
                   <th>Email</th>
                   <th>Phone</th>
@@ -87,6 +115,7 @@ export default async function AdminPage({ searchParams }: Props) {
                 {leads.map((l) => (
                   <tr key={l.id}>
                     <td>{l.createdAt.toISOString()}</td>
+                    <td>{l.channel}</td>
                     <td>{l.name}</td>
                     <td>{l.email}</td>
                     <td>{l.phone}</td>
@@ -106,13 +135,13 @@ export default async function AdminPage({ searchParams }: Props) {
             {page > 1 && (
               <>
                 {" "}
-                <Link href={`/admin?page=${page - 1}`}>Newer</Link>
+                <Link href={pageHref(page - 1)}>Newer</Link>
               </>
             )}
             {page < lastPage && (
               <>
                 {" "}
-                <Link href={`/admin?page=${page + 1}`}>Older</Link>
+                <Link href={pageHref(page + 1)}>Older</Link>
               </>
             )}
           </p>

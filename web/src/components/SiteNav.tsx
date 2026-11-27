@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { GG8_NAMES } from "@/lib/gg8-brand";
 import { LogoMark } from "./LogoMark";
 
 const LINKS = [
@@ -15,6 +16,11 @@ const LINKS = [
   ["/contact", "Contact"],
 ] as const;
 
+// The members-only GG8 section. Only the server app has it; the static GitHub Pages copy does not.
+export function navLinks(gg8: boolean): readonly (readonly [string, string])[] {
+  return gg8 ? [...LINKS, ["/gg8", GG8_NAMES.short]] : LINKS;
+}
+
 // The last nav item: "Sign in", or "Your account" once the session answers. Unknown until then.
 type Session = "unknown" | "signed-in" | "signed-out";
 
@@ -22,7 +28,8 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function SiteNav() {
+// `gg8` comes from the server root layout, never from an env read in this client bundle.
+export function SiteNav({ gg8 = false }: { gg8?: boolean }) {
   const pathname = usePathname() ?? "/";
   const menu = useRef<HTMLDetailsElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -87,7 +94,7 @@ export function SiteNav() {
 
   const items = (
     <ul>
-      {LINKS.map(([href, label]) => (
+      {navLinks(gg8).map(([href, label]) => (
         <li key={href}>
           <Link href={href} aria-current={isCurrent(pathname, href) ? "page" : undefined}>
             {label}
