@@ -30,50 +30,63 @@ export default async function Gg8SignInPage({ searchParams }: Props) {
   const back = next ?? RETURN_PAGES[0];
 
   return (
-    <>
-      <h1>Sign in with your CCG account</h1>
-      <p>
-        {GG8_NAMES.full} uses your CCG account. There is no separate {GG8_NAMES.short} password: sign in with the
-        email and password of your CCG account, or create one.
-      </p>
-      {params.error === "signin" && <p role="alert">Email or password is incorrect.</p>}
-      {params.error === "too_many" && <p role="alert">{tooManyAttempts(waitFrom(params.wait))}</p>}
+    <div className="gg8-operate gg8-signin">
+      <div className="gg8-signin__gate">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="gg8-signin__photo" src="/gg8/gate-1600.webp" alt="" />
+        <div className="gg8-signin__mark">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/gg8/emblem.webp" alt="" width={391} height={264} />
+          <p>{GG8_NAMES.gate}</p>
+        </div>
+      </div>
 
-      <form method="post" action="/gg8/session">
-        {next && <input type="hidden" name="next" value={next} />}
-        <p>
-          <label>
+      <div className="gg8-panel">
+        <h1>Sign in with your CCG account</h1>
+        <p className="gg8-panel__meta">
+          {GG8_NAMES.full} uses your CCG account. There is no separate {GG8_NAMES.short} password: sign in with the
+          email and password of your CCG account, or create one.
+        </p>
+        {next && <p className="gg8-panel__meta">After signing in you&apos;ll return to your application.</p>}
+        {params.error === "signin" && <p role="alert">Email or password is incorrect.</p>}
+        {params.error === "too_many" && <p role="alert">{tooManyAttempts(waitFrom(params.wait))}</p>}
+
+        <form method="post" action="/gg8/session" className="gg8-form">
+          {next && <input type="hidden" name="next" value={next} />}
+          <label className="gg8-field">
             Email <input name="email" type="email" required autoComplete="username" />
           </label>
-        </p>
-        <p>
-          <label>
+          <label className="gg8-field">
             Password <input name="password" type="password" required autoComplete="current-password" />
           </label>
-        </p>
+          <p>
+            <button type="submit" className="gg8-btn">
+              Sign in
+            </button>
+          </p>
+        </form>
+
+        <section className="gg8-ways" aria-labelledby="gg8-other-ways">
+          <h2 id="gg8-other-ways">Other ways in</h2>
+          <ul>
+            <li>
+              No CCG account yet? <Link href={`/register?next=${back}`}>Create a CCG account</Link>
+            </li>
+            <li>
+              <Link href={`/login/google?next=${back}`}>Continue with Google</Link> (uses a CCG account linked to Google)
+            </li>
+            <li>
+              <Link href="/forgot-password">Forgot your password?</Link>
+            </li>
+          </ul>
+        </section>
+
         <p>
-          <button type="submit">Sign in</button>
+          <Link className="gg8-back" href="/gg8/membership">
+            Back to {GG8_NAMES.membership}
+          </Link>
         </p>
-      </form>
-
-      <section aria-labelledby="gg8-other-ways">
-        <h2 id="gg8-other-ways">Other ways in</h2>
-        <ul>
-          <li>
-            No CCG account yet? <Link href={`/register?next=${back}`}>Create a CCG account</Link>
-          </li>
-          <li>
-            <Link href={`/login/google?next=${back}`}>Continue with Google</Link> (uses a CCG account linked to Google)
-          </li>
-          <li>
-            <Link href="/forgot-password">Forgot your password?</Link>
-          </li>
-        </ul>
-      </section>
-
-      <p>
-        <Link href="/gg8/membership">Back to {GG8_NAMES.membership}</Link>
-      </p>
-    </>
+      </div>
+    </div>
   );
 }

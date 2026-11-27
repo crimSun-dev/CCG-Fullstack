@@ -39,17 +39,19 @@ export default async function Gg8ApplyPage({ searchParams }: Props) {
   }
 
   return (
-    <>
-      <h1>Apply: {GG8_NAMES.membership}</h1>
-      <p>
-        <strong>{GG8_PLAN.priceLabel}</strong>
-      </p>
-      <p>
-        Applying as {account.name} ({account.email})
-      </p>
-      {outcome && <p role={outcome.role}>{outcome.text}</p>}
-      <AccountState view={view} />
-    </>
+    <div className="gg8-operate">
+      <div className="gg8-panel">
+        <h1>Apply: {GG8_NAMES.membership}</h1>
+        <p className="gg8-panel__price">
+          <strong>{GG8_PLAN.priceLabel}</strong>
+        </p>
+        <p className="gg8-panel__meta">
+          Applying as {account.name} ({account.email})
+        </p>
+        {outcome && <p role={outcome.role}>{outcome.text}</p>}
+        <AccountState view={view} />
+      </div>
+    </div>
   );
 }
 
@@ -58,7 +60,7 @@ function AccountState({ view }: { view: AccountView | null }) {
 
   if (view.kind === "SUBMITTED") {
     return (
-      <section aria-labelledby="gg8-your-application">
+      <section className="gg8-ticket gg8-ticket--gold" aria-labelledby="gg8-your-application">
         <h2 id="gg8-your-application">Your application</h2>
         <p>
           Your application is already with {GG8_NAMES.short}, since {longDate(view.submittedOn)}. We will contact you
@@ -66,7 +68,9 @@ function AccountState({ view }: { view: AccountView | null }) {
         </p>
         <form method="post" action="/gg8/membership/withdraw">
           <p>
-            <button type="submit">Withdraw my application</button>
+            <button type="submit" className="gg8-btn gg8-btn--quiet">
+              Withdraw my application
+            </button>
           </p>
         </form>
       </section>
@@ -75,7 +79,10 @@ function AccountState({ view }: { view: AccountView | null }) {
 
   if (view.kind === "MEMBER") {
     return (
-      <section aria-labelledby="gg8-your-membership">
+      <section
+        className={`gg8-ticket ${view.state === "ACTIVE" ? "gg8-ticket--jade" : view.state === "LAPSED" ? "gg8-ticket--silver" : "gg8-ticket--gold"}`}
+        aria-labelledby="gg8-your-membership"
+      >
         <h2 id="gg8-your-membership">Your membership</h2>
         {view.state === "PENDING_PAYMENT" && (
           <p>Your application is accepted. We will contact you to arrange payment.</p>
@@ -91,9 +98,9 @@ function AccountState({ view }: { view: AccountView | null }) {
   }
 
   return (
-    <form method="post" action="/gg8/membership/applications">
+    <form method="post" action="/gg8/membership/applications" className="gg8-form">
       <p>
-        <label>
+        <label className="gg8-field">
           Position{" "}
           <select name="position" required defaultValue="">
             <option value="" disabled>
@@ -108,17 +115,17 @@ function AccountState({ view }: { view: AccountView | null }) {
         </label>
       </p>
       <p>
-        <label>
+        <label className="gg8-field">
           Company <input name="company" required maxLength={200} autoComplete="organization" />
         </label>
       </p>
       <p>
-        <label>
+        <label className="gg8-field">
           Phone <input name="phone" type="tel" required maxLength={40} autoComplete="tel" />
         </label>
       </p>
       <p>
-        <label>
+        <label className="gg8-field">
           Message (optional) <textarea name="message" maxLength={2000} rows={4} />
         </label>
       </p>
@@ -129,14 +136,16 @@ function AccountState({ view }: { view: AccountView | null }) {
         </label>
       </p>
       <p>
-        <label>
-          <input name="consent" type="checkbox" value="true" required /> I agree that {GG8_NAMES.short} may store
-          these details to review my application and contact me.
+        <label className="gg8-check">
+          <input name="consent" type="checkbox" value="true" required /> <span>I agree that {GG8_NAMES.short} may store
+          these details to review my application and contact me.</span>
         </label>
       </p>
-      <p>{GG8_MEMBERSHIP.payment}</p>
+      <p className="gg8-panel__meta">{GG8_MEMBERSHIP.payment}</p>
       <p>
-        <button type="submit">Send application</button>
+        <button type="submit" className="gg8-btn">
+          Send application
+        </button>
       </p>
     </form>
   );

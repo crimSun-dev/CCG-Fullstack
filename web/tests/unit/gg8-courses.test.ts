@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { ATLAS_COPY, COURSES, PUBLIC_COURSES, project } from "@/content/gg8-courses";
+import { GG8_NAMES } from "@/lib/gg8-brand";
+
+// The atlas is a guide to Jakarta golf, not a list of GG8 venues, and every fact is sourced.
+describe("GG8 course atlas", () => {
+  it("sources every course", () => {
+    for (const c of COURSES) expect(c.sources.length, c.slug).toBeGreaterThan(0);
+  });
+
+  it("credits every photograph with its licence and source", () => {
+    for (const c of COURSES.filter((x) => x.photo)) {
+      expect(c.photo!.credit, c.slug).toBeTruthy();
+      expect(c.photo!.license, c.slug).toMatch(/^CC BY/);
+      expect(c.photo!.sourceUrl, c.slug).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    }
+  });
+
+  it("claims no venue, partnership, price or club name in any course record", () => {
+    const names = Object.values(GG8_NAMES);
+    for (const c of COURSES) {
+      const { opened: _opened, sources: _sources, site: _site, photo, ...rest } = c;
+      const text = [JSON.stringify(rest), photo ? `${photo.alt} ${photo.credit}` : ""].join(" ");
+      expect(text, c.slug).not.toMatch(/partner|official venue|\bGG8\b|\bRp\b|IDR|price/i);
+      for (const n of names) expect(text, c.slug).not.toContain(n);
+      expect(c.shortlisted ?? false, c.slug).toBe(false);
+    }
+  });
+
+  it("hides courses still to be verified", () => {
+    expect(PUBLIC_COURSES.some((c) => c.verify)).toBe(false);
+    expect(PUBLIC_COURSES).toHaveLength(14);
+    expect(COURSES.find((c) => c.slug === "matoa")?.verify).toBe(true);
+  });
+
+  it("says it is not a venue list, using the registered short name", () => {
+    expect(ATLAS_COPY.disclaimer).toContain(GG8_NAMES.short);
+    expect(ATLAS_COPY.disclaimer).toMatch(/not a list of/);
+  });
+
+  it("projects every course inside the map frame", () => {
+    for (const c of COURSES) {
+      const { x, y } = project(c.lat, c.lon);
+      expect(x, c.slug).toBeGreaterThanOrEqual(0);
+      expect(x, c.slug).toBeLessThanOrEqual(1000);
+      expect(y, c.slug).toBeGreaterThanOrEqual(0);
+      expect(y, c.slug).toBeLessThanOrEqual(957);
+    }
+  });
+});

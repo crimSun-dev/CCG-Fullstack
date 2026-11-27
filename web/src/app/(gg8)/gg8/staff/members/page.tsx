@@ -35,10 +35,10 @@ export default async function Gg8MembersPage({ searchParams }: Props) {
   const db = gg8Db();
   if (gg8.status !== "OPEN" || !db) {
     return (
-      <>
+      <div className="gg8-operate gg8-staff">
         <h1>{GG8_NAMES.membership}: memberships</h1>
         <p role="status">{UNAVAILABLE[gg8.status === "OPEN" ? "NOT_CONFIGURED" : gg8.status]}</p>
-      </>
+      </div>
     );
   }
 
@@ -49,7 +49,7 @@ export default async function Gg8MembersPage({ searchParams }: Props) {
   });
 
   return (
-    <>
+    <div className="gg8-operate gg8-staff">
       <h1>{GG8_NAMES.membership}: memberships</h1>
       <p>
         Signed in as {user.name} ({user.role}). <Link href="/gg8/staff">Applications</Link>
@@ -87,7 +87,8 @@ export default async function Gg8MembersPage({ searchParams }: Props) {
                 </>
               )}
             </dl>
-            <table>
+            <div className="gg8-table">
+<table>
               <caption>Payments</caption>
               <thead>
                 <tr>
@@ -112,6 +113,7 @@ export default async function Gg8MembersPage({ searchParams }: Props) {
                 ))}
               </tbody>
             </table>
+</div>
             {decide && !m.cancelledAt && (
               <>
                 <form method="post" action={`/gg8/staff/memberships/${m.id}/payments`}>
@@ -150,6 +152,6 @@ export default async function Gg8MembersPage({ searchParams }: Props) {
           </section>
         );
       })}
-    </>
+    </div>
   );
 }

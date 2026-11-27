@@ -48,7 +48,9 @@ async function signIn(page: Page, email: string, from = `/gg8/sign-in?next=${APP
 async function hasNoCcgChrome(page: Page) {
   await expect(page.locator(".site-head")).toHaveCount(0);
   await expect(page.locator(".site-foot")).toHaveCount(0);
-  await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
+  // GG8 has its own stylesheet since the design pass; CCG's world must not leak in.
+  await expect(page.locator("body.gg8")).toHaveCount(1);
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).not.toMatch(/archivo/i);
   await expect(page).not.toHaveTitle(/CK Coaching Group/);
 }
 

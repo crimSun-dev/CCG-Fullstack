@@ -41,10 +41,10 @@ export default async function Gg8StaffPage({ searchParams }: Props) {
   const db = gg8Db();
   if (gg8.status !== "OPEN" || !db) {
     return (
-      <>
+      <div className="gg8-operate gg8-staff">
         <h1>{GG8_NAMES.membership}: applications</h1>
         <p role="status">{GG8_UNAVAILABLE[gg8.status === "OPEN" ? "NOT_CONFIGURED" : gg8.status]}</p>
-      </>
+      </div>
     );
   }
 
@@ -59,7 +59,7 @@ export default async function Gg8StaffPage({ searchParams }: Props) {
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <>
+    <div className="gg8-operate gg8-staff">
       <h1>{GG8_NAMES.membership}: applications</h1>
       <p>
         Signed in as {user.name} ({user.role}). <Link href="/gg8/staff/members">Memberships and payments</Link>
@@ -80,7 +80,8 @@ export default async function Gg8StaffPage({ searchParams }: Props) {
       <p>
         {total} application{total === 1 ? "" : "s"}. Page {page} of {lastPage}.
       </p>
-      <table>
+      <div className="gg8-table">
+<table>
         <thead>
           <tr>
             <th>Received</th>
@@ -138,9 +139,10 @@ export default async function Gg8StaffPage({ searchParams }: Props) {
           ))}
         </tbody>
       </table>
+</div>
       <p>
         {page > 1 && <Link href={hrefFor(page - 1)}>Newer</Link>} {page < lastPage && <Link href={hrefFor(page + 1)}>Older</Link>}
       </p>
-    </>
+    </div>
   );
 }
