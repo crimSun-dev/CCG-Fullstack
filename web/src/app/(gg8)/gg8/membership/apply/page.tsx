@@ -29,9 +29,6 @@ export default async function Gg8ApplyPage({ searchParams }: Props) {
 
   return (
     <>
-      <p>
-        <Link href="/gg8/membership">{GG8_NAMES.membership}</Link>
-      </p>
       <h1>Apply: {GG8_NAMES.membership}</h1>
       <p>
         <strong>{GG8_PLAN.priceLabel}</strong>

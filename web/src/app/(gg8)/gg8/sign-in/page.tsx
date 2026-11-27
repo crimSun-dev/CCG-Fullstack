@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentAdmin } from "@/lib/admin-auth";
+import { GG8_HOME_AFTER_SIGN_IN } from "@/lib/gg8-access";
+import { GG8_NAMES } from "@/lib/gg8-brand";
+import { RETURN_PAGES, safeNext } from "@/lib/return-to";
+
+export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
+
+type Props = { searchParams: Promise<{ next?: string; error?: string }> };
+
+// The GG8 section's sign-in page. GG8 has no accounts of its own: members sign in with their CCG
+// account, and the form posts to /gg8/session, which uses the CCG session service. Creating an
+// account, resetting a password and Google sign-in are CCG's own pages; each comes back to the
+// membership application afterwards.
+export default async function Gg8SignInPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const next = safeNext(params.next);
+  if (await currentAdmin()) redirect(next ?? GG8_HOME_AFTER_SIGN_IN);
+
+  // Where CCG's own pages return to: the requested page, else the application.
+  const back = next ?? RETURN_PAGES[0];
+
+  return (
+    <>
+      <h1>Sign in with your CCG account</h1>
+      <p>
+        {GG8_NAMES.full} uses your CCG account. There is no separate {GG8_NAMES.short} password: sign in with the
+        email and password of your CCG account, or create one.
+      </p>
+      {params.error === "signin" && <p role="alert">Email or password is incorrect.</p>}
+
+      <form method="post" action="/gg8/session">
+        {next && <input type="hidden" name="next" value={next} />}
+        <p>
+          <label>
+            Email <input name="email" type="email" required autoComplete="username" />
+          </label>
+        </p>
+        <p>
+          <label>
+            Password <input name="password" type="password" required autoComplete="current-password" />
+          </label>
+        </p>
+        <p>
+          <button type="submit">Sign in</button>
+        </p>
+      </form>
+
+      <section aria-labelledby="gg8-other-ways">
+        <h2 id="gg8-other-ways">Other ways in</h2>
+        <ul>
+          <li>
+            No CCG account yet? <Link href={`/register?next=${back}`}>Create a CCG account</Link>
+          </li>
+          <li>
+            <Link href={`/login/google?next=${back}`}>Continue with Google</Link> (uses a CCG account linked to Google)
+          </li>
+          <li>
+            <Link href="/forgot-password">Forgot your password?</Link>
+          </li>
+        </ul>
+      </section>
+
+      <p>
+        <Link href="/gg8/membership">Back to {GG8_NAMES.membership}</Link>
+      </p>
+    </>
+  );
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin-auth";
+import { GG8_SIGN_IN } from "@/lib/gg8-access";
 import { GG8_NAMES } from "@/lib/gg8-brand";
 import { gg8Db } from "@/lib/gg8-db";
 import { canReadLeads } from "@/lib/session-service";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Staff", robots: { index: false, foll
 // same CCG staff roles that read CCG enquiries (STAFF, EDITOR, ADMIN, OWNER) read these.
 export default async function Gg8StaffPage() {
   const user = await currentAdmin();
-  if (!user) redirect("/login");
+  if (!user) redirect(GG8_SIGN_IN);
   if (!canReadLeads(user.role)) redirect("/gg8");
 
   const db = gg8Db();

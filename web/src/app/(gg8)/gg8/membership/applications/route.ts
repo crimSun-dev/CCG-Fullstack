@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { gg8MemberFromRequest } from "@/lib/gg8-access";
+import { GG8_SIGN_IN, gg8MemberFromRequest } from "@/lib/gg8-access";
 import { isHtmlFormPost, isSameOrigin, seeOther } from "@/lib/http";
 import { APPLY_WINDOW_MS, type MembershipReceipt } from "@/lib/membership-service";
 import { membershipService } from "@/lib/services";
@@ -18,7 +18,9 @@ export async function POST(req: NextRequest) {
   const htmlForm = isHtmlFormPost(req);
   const account = await gg8MemberFromRequest(req);
   if (!account) {
-    return htmlForm ? seeOther(req, `/login?next=${APPLY_PAGE}`) : Response.json({ error: "Sign in required" }, { status: 401 });
+    return htmlForm
+      ? seeOther(req, `${GG8_SIGN_IN}?next=${APPLY_PAGE}`)
+      : Response.json({ error: "Sign in required" }, { status: 401 });
   }
 
   const input = htmlForm ? fromForm(await req.formData()) : await req.json().catch(() => null);

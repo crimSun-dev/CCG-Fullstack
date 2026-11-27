@@ -61,11 +61,11 @@ describe("POST /gg8/membership/applications", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it("sends a signed-out form post to sign in, returning to the apply page", async () => {
+  it("sends a signed-out form post to the GG8 sign-in page, returning to the apply page", async () => {
     current = null;
     const res = await formPost("position=CEO&consent=true");
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("http://localhost/login?next=/gg8/membership/apply");
+    expect(res.headers.get("location")).toBe("http://localhost/gg8/sign-in?next=/gg8/membership/apply");
     expect(submit).not.toHaveBeenCalled();
   });
 

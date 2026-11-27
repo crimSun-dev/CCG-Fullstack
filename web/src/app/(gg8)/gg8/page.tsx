@@ -1,132 +1,90 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  GG8_AGENDA,
-  GG8_DESCRIPTION,
-  GG8_GOLF,
-  GG8_INTRO,
-  GG8_PARTNERSHIP,
-  GG8_PILLARS,
-  GG8_TRAINING,
-  GG8_WHY,
-} from "@/content/gg8-copy";
+import { GG8_PLAN } from "@/content/gg8-membership-copy";
+import { GG8_CLOSING, GG8_CLUB, GG8_DESCRIPTION, GG8_HERO, GG8_VALUE } from "@/content/gg8-copy";
 import { GG8_NAMES } from "@/lib/gg8-brand";
 
-// The public overview. The root layout's default title is the site name, so none is set here.
+// Home. The root layout's default title is the site name, so none is set here.
 export const metadata: Metadata = { description: GG8_DESCRIPTION };
 
-export default function Gg8Page() {
+// Skeleton only: semantic HTML, no visuals. The design pass styles it later.
+export default function Gg8HomePage() {
   return (
     <>
-      <h1>{GG8_NAMES.full}</h1>
-      <p>
-        <Link href="/gg8/membership">{GG8_NAMES.short} Membership</Link>
-      </p>
-
-      <section aria-labelledby="gg8-intro">
-        <p>{GG8_INTRO.eyebrow}</p>
-        <h2 id="gg8-intro">{GG8_INTRO.title}</h2>
-        <p>{GG8_INTRO.line}</p>
-        <p>{GG8_INTRO.partners}</p>
-        <p>{GG8_INTRO.motto}</p>
+      <section aria-labelledby="gg8-hero">
+        <p>{GG8_HERO.eyebrow}</p>
+        <h1 id="gg8-hero">{GG8_NAMES.full}</h1>
+        <p>
+          <strong>{GG8_HERO.subtitle}</strong>: {GG8_HERO.line}
+        </p>
+        <p>{GG8_HERO.promise}</p>
+        <p>{GG8_HERO.motto}</p>
+        <p>By {GG8_HERO.presenter}</p>
+        <p>
+          <Link href="/gg8/membership">
+            {GG8_NAMES.membership}: {GG8_PLAN.priceLabel}
+          </Link>{" "}
+          · <Link href="/gg8/program">See the program</Link>
+        </p>
       </section>
 
-      <section aria-labelledby="gg8-pillars">
-        <h2 id="gg8-pillars">{GG8_PILLARS.heading}</h2>
-        <p>{GG8_PILLARS.lead}</p>
+      <section aria-labelledby="gg8-club">
+        <p>{GG8_CLUB.heading}</p>
+        <h2 id="gg8-club">{GG8_CLUB.title}</h2>
+        <p>{GG8_CLUB.lead}</p>
+        <p lang="id">{GG8_CLUB.leadId}</p>
+        <h3>{GG8_CLUB.newWay}</h3>
         <ol>
-          {GG8_PILLARS.items.map((p) => (
+          {GG8_CLUB.pillars.map((p) => (
             <li key={p.number}>
-              <h3>{p.title}</h3>
+              <h4>
+                {p.number} {p.title}
+              </h4>
               <p>{p.text}</p>
+              <p>{p.short}</p>
             </li>
           ))}
         </ol>
         <p>
-          {GG8_PILLARS.formatLabel}: {GG8_PILLARS.format.join(" • ")}
+          {GG8_CLUB.formatLabel}: {GG8_CLUB.format.join(" / ")}
         </p>
       </section>
 
-      <section aria-labelledby="gg8-why">
-        <h2 id="gg8-why">{GG8_WHY.heading}</h2>
-        <p>{GG8_WHY.lead}</p>
+      <section aria-labelledby="gg8-value">
+        <p>{GG8_VALUE.heading}</p>
+        <h2 id="gg8-value">{GG8_VALUE.title}</h2>
+        <p>{GG8_VALUE.lead}</p>
+        <p lang="id">{GG8_VALUE.leadId}</p>
         <ul>
-          {GG8_WHY.items.map((w) => (
-            <li key={w.title}>
-              <h3>{w.title}</h3>
-              <p>{w.text}</p>
+          {GG8_VALUE.items.map((v) => (
+            <li key={v.title}>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+              <p lang="id">{v.textId}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="gg8-agenda">
-        <h2 id="gg8-agenda">{GG8_AGENDA.heading}</h2>
-        <p>
-          <strong>{GG8_AGENDA.draft}</strong>
-        </p>
-        <ol>
-          {GG8_AGENDA.items.map((a) => (
-            <li key={a.time}>
-              <time>{a.time}</time> {a.item}
-            </li>
-          ))}
-        </ol>
+      <section aria-labelledby="gg8-closing">
+        <h2 id="gg8-closing">{GG8_CLOSING.title}</h2>
+        <p>{GG8_CLOSING.line}</p>
+        <p>{GG8_CLOSING.stages.join(" • ")}</p>
       </section>
 
-      <section aria-labelledby="gg8-training">
-        <h2 id="gg8-training">{GG8_TRAINING.heading}</h2>
-        <p>{GG8_TRAINING.lead}</p>
-        <ol>
-          {GG8_TRAINING.steps.map((s) => (
-            <li key={s.title}>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
-        <p>
-          {GG8_TRAINING.themesLabel}: {GG8_TRAINING.themes.join(" • ")}
-        </p>
-      </section>
-
-      <section aria-labelledby="gg8-golf">
-        <h2 id="gg8-golf">{GG8_GOLF.heading}</h2>
-        <p>{GG8_GOLF.lead}</p>
+      <nav aria-label="More about the club">
         <ul>
-          {GG8_GOLF.items.map((g) => (
-            <li key={g.title}>
-              <h3>{g.title}</h3>
-              <p>{g.text}</p>
-            </li>
-          ))}
+          <li>
+            <Link href="/gg8/program">The program: the day, the masterclass, the course and the guest experience</Link>
+          </li>
+          <li>
+            <Link href="/gg8/about">About the club: identity, names, delivery and outcomes</Link>
+          </li>
+          <li>
+            <Link href="/gg8/membership">Membership: {GG8_PLAN.priceLabel}</Link>
+          </li>
         </ul>
-        <p>
-          {GG8_GOLF.suggestedLabel}: {GG8_GOLF.suggested.join(" • ")}
-        </p>
-      </section>
-
-      <section aria-labelledby="gg8-partnership">
-        <h2 id="gg8-partnership">{GG8_PARTNERSHIP.heading}</h2>
-        <p>{GG8_PARTNERSHIP.lead}</p>
-        {GG8_PARTNERSHIP.roles.map((r) => (
-          <section key={r.partner} aria-label={r.partner}>
-            <h3>{r.partner}</h3>
-            <ul>
-              {r.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        <p>
-          {GG8_PARTNERSHIP.sharedLabel}: {GG8_PARTNERSHIP.shared.join(" • ")}
-        </p>
-      </section>
-
-      <p>
-        <Link href="/gg8/membership">{GG8_NAMES.short} Membership</Link>
-      </p>
+      </nav>
     </>
   );
 }

@@ -10,17 +10,28 @@ function strings(value: unknown): string[] {
 }
 const text = strings(copy).join("\n");
 
-describe("GG8 copy (from the programme deck only)", () => {
-  it("runs the agenda from 07:00 Registration to 17:30 Closing, labelled as a draft", () => {
-    const { items, draft } = copy.GG8_AGENDA;
-    expect(items[0]).toEqual({ time: "07:00", item: "Registration & Welcome Coffee" });
-    expect(items.at(-1)).toEqual({ time: "17:30", item: "Clubhouse Networking & Closing" });
+describe("GG8 copy (from the two programme decks only)", () => {
+  it("runs the agenda from 07:00 Registration to 17:30 Closing, labelled as a draft in both decks' words", () => {
+    const { items, draft, draftId } = copy.GG8_AGENDA;
+    expect(items).toHaveLength(8);
+    expect(items[0]).toEqual({ stop: "01", time: "07:00", item: "Registration & welcome coffee" });
+    expect(items.at(-1)).toEqual({ stop: "08", time: "17:30", item: "Clubhouse networking & closing" });
     expect(items.map((i) => i.time)).toEqual(["07:00", "08:00", "10:00", "10:30", "12:00", "13:00", "13:30", "17:30"]);
-    expect(draft).toMatch(/^Draft agenda/);
+    expect(draft).toMatch(/^Draft timing/);
+    expect(draftId).toMatch(/^Draft agenda/);
   });
 
-  it("has the three pillars", () => {
-    expect(copy.GG8_PILLARS.items.map((p) => p.title)).toEqual(["LEARN", "CONNECT", "PLAY"]);
+  it("has the three pillars, the four values, and the three masterclass steps", () => {
+    expect(copy.GG8_CLUB.pillars.map((p) => p.title)).toEqual(["Learn", "Connect", "Play"]);
+    expect(copy.GG8_VALUE.items).toHaveLength(4);
+    expect(copy.GG8_MASTERCLASS.steps.map((s) => s.title)).toEqual(["Frame", "Explore", "Apply"]);
+    expect(copy.GG8_EXPERIENCE.steps.map((s) => s.title)).toEqual(["Invite", "Arrive", "Learn", "Play", "Connect"]);
+    expect(copy.GG8_IDENTITY.colors.map((c) => c.name)).toEqual(["Gold", "White", "Green"]);
+  });
+
+  it("leaves the magazine marketing agent out entirely", () => {
+    expect(text).not.toMatch(/\bSWA\b/);
+    expect(text).not.toMatch(/magazine|editorial/i);
   });
 
   it("names no price or currency amount", () => {

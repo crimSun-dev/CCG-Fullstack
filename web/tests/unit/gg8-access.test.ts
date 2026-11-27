@@ -34,7 +34,7 @@ describe("canEnterGg8", () => {
 describe("requireGg8Member", () => {
   it("sends a signed-out visitor to sign in, carrying the page", async () => {
     await expect(requireGg8Member("/gg8/membership/apply")).rejects.toThrow("NEXT_REDIRECT");
-    expect(redirect).toHaveBeenCalledWith("/login?next=/gg8/membership/apply");
+    expect(redirect).toHaveBeenCalledWith("/gg8/sign-in?next=/gg8/membership/apply");
   });
 
   it("returns the account when signed in", async () => {

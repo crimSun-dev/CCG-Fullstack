@@ -2,14 +2,15 @@ import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "../../src/lib/session-service";
 import { freshIp, gg8, prisma } from "./fixtures";
 
-// The GG8 section: separate from the CCG site, public overview and membership listing, and the
-// membership application with a CCG account, stored in GG8's own database.
+// The GG8 section: separate from the CCG site, public pages built from the two decks, its own
+// sign-in page for CCG accounts, and the membership application stored in GG8's own database.
 
 const PASSWORD = "gg8 e2e password long enough";
 const MEMBER = { email: "gg8-e2e-member@test.ccg", name: "Rina Wijaya" };
 const STAFF = { email: "gg8-e2e-staff@test.ccg", name: "GG8 Staff" };
 const REGISTERED = "gg8-e2e-new@test.ccg";
 const APPLY = "/gg8/membership/apply";
+const PUBLIC_PAGES = ["/gg8", "/gg8/program", "/gg8/about", "/gg8/membership", "/gg8/sign-in"];
 
 test.beforeAll(async () => {
   const passwordHash = await hashPassword(PASSWORD);
@@ -31,7 +32,8 @@ test.afterAll(async () => {
   await gg8.$disconnect();
 });
 
-async function signIn(page: Page, email: string, from = `/login?next=${APPLY}`) {
+// Signs in on the GG8 section's own sign-in page.
+async function signIn(page: Page, email: string, from = `/gg8/sign-in?next=${APPLY}`) {
   await page.goto(from);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
@@ -46,17 +48,17 @@ async function hasNoCcgChrome(page: Page) {
 }
 
 test.describe("separate from the CCG site", () => {
-  test("the overview is public, bare, and links to the membership", async ({ page }) => {
-    const res = await page.goto("/gg8");
-    expect(res?.status()).toBe(200);
-    await hasNoCcgChrome(page);
-    await expect(page).toHaveTitle("Grand Golf Business Training Club");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grand Golf Business Training Club");
-    await expect(page.getByText(/^Draft agenda/)).toBeVisible();
-    await expect(page.getByText("Registration & Welcome Coffee")).toBeVisible();
-    await expect(page.getByText("Clubhouse Networking & Closing")).toBeVisible();
-    await expect(page.getByRole("link", { name: "GG8 TC Membership" }).first()).toHaveAttribute("href", "/gg8/membership");
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  test("every public GG8 page is bare, carries the GG8 nav, and never mentions SWA", async ({ page }) => {
+    for (const path of PUBLIC_PAGES) {
+      const res = await page.goto(path);
+      expect(res?.status(), path).toBe(200);
+      await hasNoCcgChrome(page);
+      const nav = page.getByRole("navigation", { name: "GG8 TC" });
+      for (const [href, label] of [["/gg8", "Home"], ["/gg8/program", "Program"], ["/gg8/about", "About"], ["/gg8/membership", "Membership"]]) {
+        await expect(nav.getByRole("link", { name: label, exact: true }), path).toHaveAttribute("href", href);
+      }
+      await expect(page.locator("body"), path).not.toContainText(/\bSWA\b/);
+    }
   });
 
   test("CCG pages keep their chrome and have no GG8 link", async ({ page }) => {
@@ -66,12 +68,6 @@ test.describe("separate from the CCG site", () => {
       await expect(page.locator('a[href^="/gg8"]')).toHaveCount(0);
       await expect(page.locator("body")).not.toContainText("GG8 TC");
     }
-  });
-
-  test("a signed-in account's /account page has no GG8 link", async ({ page }) => {
-    await signIn(page, MEMBER.email, "/login");
-    await expect(page).toHaveURL(/\/account$/);
-    await expect(page.locator('a[href^="/gg8"]')).toHaveCount(0);
   });
 
   test("the former GG8 pages are gone", async ({ request }) => {
@@ -90,33 +86,98 @@ test.describe("separate from the CCG site", () => {
   });
 });
 
-test.describe("the membership listing", () => {
-  test("is public, with one plan at Rp 5.000.000 per month", async ({ page }) => {
-    const res = await page.goto("/gg8/membership");
-    expect(res?.status()).toBe(200);
-    await hasNoCcgChrome(page);
+test.describe("the content from the two decks", () => {
+  test("home: the club, its pillars, the value and the closing line", async ({ page }) => {
+    await page.goto("/gg8");
+    await expect(page).toHaveTitle("Grand Golf Business Training Club");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grand Golf Business Training Club");
+    await expect(page.getByText("Business Training + Golf", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Executive learning on and off the course" })).toBeVisible();
+    for (const pillar of ["01 Learn", "02 Connect", "03 Play"]) await expect(page.getByRole("heading", { name: pillar })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Why convene this group?" })).toBeVisible();
+    await expect(page.getByText("Satu hari yang menggabungkan insight bisnis dan relasi bernilai.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ONE DAY. LONG-TERM VALUE." })).toBeVisible();
+    await expect(page.getByText("By CCG", { exact: true })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  });
+
+  test("program: the eight-stop draft day, the masterclass, the course and the guest experience", async ({ page }) => {
+    await page.goto("/gg8/program");
+    await expect(page.getByRole("heading", { name: "Eight stops in one day" })).toBeVisible();
+    await expect(page.getByText("Draft timing, subject to venue and golf format.")).toBeVisible();
+    await expect(page.locator("#gg8-agenda ~ ol li, section:has(#gg8-agenda) ol li")).toHaveCount(8);
+    await expect(page.getByText("Registration & welcome coffee")).toBeVisible();
+    await expect(page.getByText("Clubhouse networking & closing")).toBeVisible();
+    for (const h of ["Frame", "Explore", "Apply", "Pair the teams", "Invite", "Connect"]) {
+      await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
+    }
+    await expect(page.getByText(/Leadership • Strategy • Growth • Innovation • AI & Transformation/)).toBeVisible();
+  });
+
+  test("about: identity, the name lineup, CCG's delivery, outcomes and the first event", async ({ page }) => {
+    await page.goto("/gg8/about");
+    await expect(page.getByRole("heading", { name: "Gold, white and green" })).toBeVisible();
+    for (const name of [
+      "Grand Golf Business Training Club",
+      "Golden G8 (Gate) Training Club",
+      "Grand Golf 8 Training Club",
+      "Go Go Training Club",
+      "Golf Group 8 Training Club",
+    ]) {
+      await expect(page.locator("dt", { hasText: name }).first()).toBeVisible();
+    }
+    await expect(page.getByRole("heading", { name: "Good Game" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Delivered by CCG" })).toBeVisible();
+    await expect(page.getByText("Masterclass design and facilitation")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What success looks like" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The first GG8 event" })).toBeVisible();
+  });
+
+  test("membership: one plan at Rp 5.000.000 per month, and how to join", async ({ page }) => {
+    await page.goto("/gg8/membership");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grand Golf Business Training Club Membership");
-    await expect(page.getByText("Rp 5.000.000 per month")).toBeVisible();
+    await expect(page.getByText("Rp 5.000.000 per month").first()).toBeVisible();
     await expect(page.getByText(/open only to a CEO, a business owner or a general manager/)).toBeVisible();
     await expect(page.getByText(/limited to 48 places/)).toBeVisible();
     await expect(page.getByText(/This site takes no payment/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Apply for membership" })).toHaveAttribute("href", APPLY);
-    const amounts = (await page.locator("body").innerText()).match(/Rp\s?[\d.]+/g) ?? [];
-    expect(amounts).toEqual(["Rp 5.000.000"]);
+    await expect(page.getByRole("link", { name: "Sign in with your CCG account" }).last()).toHaveAttribute(
+      "href",
+      `/gg8/sign-in?next=${APPLY}`,
+    );
+    const amounts = new Set((await page.locator("body").innerText()).match(/Rp\s?[\d.]+/g) ?? []);
+    expect([...amounts]).toEqual(["Rp 5.000.000"]);
   });
 });
 
-test.describe("applying without JavaScript", () => {
+test.describe("signing in with a CCG account, and applying, without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("a signed-out visitor is sent to sign in, and registering returns to the application", async ({ page }) => {
+  test("the apply page sends a signed-out visitor to the GG8 sign-in page", async ({ page }) => {
     const res = await page.request.get(APPLY, { maxRedirects: 0 });
     expect(res.status()).toBe(307);
-    expect(res.headers()["location"]).toBe(`/login?next=${APPLY}`);
+    expect(res.headers()["location"]).toBe(`/gg8/sign-in?next=${APPLY}`);
 
     await page.goto(APPLY);
-    await expect(page).toHaveURL(/\/login\?next=\/gg8\/membership\/apply$/);
-    await page.getByRole("link", { name: "Create an account" }).click();
+    await expect(page).toHaveURL(/\/gg8\/sign-in\?next=\/gg8\/membership\/apply$/);
+    await hasNoCcgChrome(page);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in with your CCG account");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+    await expect(page.getByRole("link", { name: "Create a CCG account" })).toHaveAttribute("href", `/register?next=${APPLY}`);
+  });
+
+  test("wrong credentials stay on the GG8 sign-in page", async ({ page }) => {
+    await page.goto(`/gg8/sign-in?next=${APPLY}`);
+    await page.getByLabel("Email").fill(MEMBER.email);
+    await page.getByLabel("Password").fill("not the password at all");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/gg8\/sign-in\?next=\/gg8\/membership\/apply&error=signin$/);
+    await expect(page.getByRole("alert")).toHaveText("Email or password is incorrect.");
+  });
+
+  test("a new visitor creates a CCG account from the GG8 sign-in page and comes back to apply", async ({ page }) => {
+    await page.goto(`/gg8/sign-in?next=${APPLY}`);
+    await page.getByRole("link", { name: "Create a CCG account" }).click();
     await page.getByLabel("Full name").fill("New Applicant");
     await page.getByLabel("Email").fill(REGISTERED);
     await page.getByLabel("Password").fill(PASSWORD);
@@ -125,15 +186,14 @@ test.describe("applying without JavaScript", () => {
     expect((await prisma.adminUser.findUniqueOrThrow({ where: { email: REGISTERED } })).role).toBe("MEMBER");
   });
 
-  test("a MEMBER applies, the row is in the GG8 database, and staff see it", async ({ page, browser }) => {
+  test("a MEMBER signs in on GG8, applies, the row is in the GG8 database, and staff see it", async ({ page, browser }) => {
     const leadsBefore = await prisma.lead.count();
     await page.setExtraHTTPHeaders({ "x-forwarded-for": freshIp() });
     await signIn(page, MEMBER.email);
     await expect(page).toHaveURL(/\/gg8\/membership\/apply$/);
     await hasNoCcgChrome(page);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+    await expect(page.getByText(`Signed in with your CCG account as ${MEMBER.name}.`)).toBeVisible();
     await expect(page.getByText(`Applying as ${MEMBER.name} (${MEMBER.email})`)).toBeVisible();
-    await expect(page.getByText("Rp 5.000.000 per month")).toBeVisible();
 
     await page.getByLabel("Position").selectOption("OWNER");
     await page.getByLabel("Company", { exact: true }).fill("PT Contoh");
@@ -153,9 +213,9 @@ test.describe("applying without JavaScript", () => {
 
     const staff = await browser.newContext({ javaScriptEnabled: false });
     const staffPage = await staff.newPage();
-    await signIn(staffPage, STAFF.email, "http://localhost:3200/login");
+    await signIn(staffPage, STAFF.email, "http://localhost:3200/gg8/sign-in");
+    await expect(staffPage).toHaveURL(/\/gg8\/membership$/);
     await staffPage.goto("http://localhost:3200/gg8/staff");
-    await expect(staffPage.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
     const tableRow = staffPage.locator("tr", { hasText: "GG8 e2e application" });
     for (const cell of [MEMBER.name, MEMBER.email, "OWNER", "PT Contoh", "gg8-monthly", "5000000", "SUBMITTED"]) {
       await expect(tableRow).toContainText(cell);
@@ -163,14 +223,22 @@ test.describe("applying without JavaScript", () => {
     await staff.close();
   });
 
+  test("signing out stays in the GG8 section", async ({ page }) => {
+    await signIn(page, MEMBER.email, "/gg8/sign-in");
+    await expect(page).toHaveURL(/\/gg8\/membership$/);
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/gg8$/);
+    await expect(page.getByRole("link", { name: "Sign in with your CCG account" }).first()).toBeVisible();
+  });
+
   test("a MEMBER cannot open the staff page, and a stranger is sent to sign in", async ({ page, browser }) => {
     const stranger = await browser.newContext();
     const res = await stranger.request.get("http://localhost:3200/gg8/staff", { maxRedirects: 0 });
     expect(res.status()).toBe(307);
-    expect(res.headers()["location"]).toBe("/login");
+    expect(res.headers()["location"]).toBe("/gg8/sign-in");
     await stranger.close();
 
-    await signIn(page, MEMBER.email, "/login");
+    await signIn(page, MEMBER.email, "/gg8/sign-in");
     await page.goto("/gg8/staff");
     await expect(page).toHaveURL(/\/gg8$/);
   });

@@ -5,16 +5,10 @@ import { describe, expect, it } from "vitest";
 import { GG8_NAMES } from "@/lib/gg8-brand";
 
 const SRC = fileURLToPath(new URL("../../src", import.meta.url));
-const REGISTRY = join("lib", "gg8-brand.ts");
+const REGISTRY = "lib/gg8-brand.ts";
 
-// Names the club no longer uses. They must not come back, not even in the registry.
-const RETIRED = [
-  "GG8 Training Club",
-  "Go Go Training Club",
-  "Golf Group 8 Training Club",
-  "Golf 8 (Business) Training Club",
-  "Golden G8 Gate",
-];
+// Spellings that are not in the proposal deck's lineup. They must not come back.
+const RETIRED = ["Golden G8 Gate", "Golf 8 (Business) Training Club"];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -30,19 +24,23 @@ const files = sourceFiles(SRC).map((file) => ({
 }));
 
 describe("GG8_NAMES", () => {
-  it("holds each name for its one job", () => {
+  it("holds the proposal deck's name lineup", () => {
     expect(GG8_NAMES).toEqual({
-      short: "GG8 TC",
       full: "Grand Golf Business Training Club",
+      short: "GG8 TC",
+      shortForm: "GG8 Training Club",
       membership: "Grand Golf Business Training Club Membership",
+      gate: "Golden G8 (Gate) Training Club",
+      formalAlt: "Grand Golf 8 Training Club",
+      energetic: "Go Go Training Club",
+      peerGroup: "Golf Group 8 Training Club",
     });
   });
 
   it("is the only file under src/ that spells a name out", () => {
     const offenders: string[] = [];
     for (const { rel, text } of files) {
-      if (rel === REGISTRY.split(sep).join("/")) continue;
-      // "full" is a prefix of "membership", so checking both catches either spelling.
+      if (rel === REGISTRY) continue;
       for (const name of Object.values(GG8_NAMES)) {
         if (text.includes(name)) offenders.push(`${rel}: "${name}"`);
       }
@@ -50,8 +48,12 @@ describe("GG8_NAMES", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("uses none of the retired names anywhere under src/", () => {
+  it("uses no retired spelling anywhere under src/", () => {
     const offenders = files.flatMap(({ rel, text }) => RETIRED.filter((n) => text.includes(n)).map((n) => `${rel}: "${n}"`));
     expect(offenders).toEqual([]);
+  });
+
+  it("never mentions SWA under src/", () => {
+    expect(files.filter(({ text }) => /\bSWA\b/.test(text)).map(({ rel }) => rel)).toEqual([]);
   });
 });

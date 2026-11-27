@@ -4,17 +4,22 @@ import { adminFromRequest, currentAdmin } from "./admin-auth";
 import type { ReturnPage } from "./return-to";
 import type { AdminUser } from "./session-service";
 
+// The GG8 section's own sign-in page. It signs in a CCG account: GG8 has no accounts of its own.
+export const GG8_SIGN_IN = "/gg8/sign-in";
+// Where a GG8 sign-in lands when no return page was asked for.
+export const GG8_HOME_AFTER_SIGN_IN = "/gg8/membership";
+
 // The one rule for who may apply for the GG8 membership. Today: any signed-in CCG account,
-// whatever its role (GG8 has no accounts of its own). The GG8 overview and listing are public.
+// whatever its role. The GG8 overview, program, about and membership pages are public.
 export function canEnterGg8(user: AdminUser | null): user is AdminUser {
   return user !== null;
 }
 
-// For server components: the apply page. Sign-in returns to `path`. Next answers a redirect()
-// from a page with 307, the same as /account and /admin.
+// For server components: the apply page. A signed-out visitor goes to the GG8 sign-in page and
+// comes back to `path`. Next answers a redirect() from a page with 307.
 export async function requireGg8Member(path: ReturnPage): Promise<AdminUser> {
   const user = await currentAdmin();
-  if (!canEnterGg8(user)) redirect(`/login?next=${path}`);
+  if (!canEnterGg8(user)) redirect(`${GG8_SIGN_IN}?next=${path}`);
   return user;
 }
 
