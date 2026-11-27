@@ -3,7 +3,8 @@ import { GG8_NAMES } from "./gg8-brand";
 
 export type MailResult = { status: "SENT" } | { status: "FAILED"; reason: string };
 
-// CCG is the public /contact form; GG8 is the members-only /gg8/contact form.
+// CCG is the public /contact form. GG8 marks enquiries from the old CCG-hosted GG8 form, kept
+// readable; new GG8 enquiries are never created (the GG8 section has its own database).
 export type LeadChannel = "CCG" | "GG8";
 
 export type LeadNotice = {
@@ -15,6 +16,18 @@ export type LeadNotice = {
   channel: LeadChannel;
 };
 
+// A GG8 membership application, for the staff inbox. Stored in the GG8 section's own database.
+export type MembershipNotice = {
+  id: string;
+  name: string;
+  email: string;
+  position: string;
+  company: string;
+  phone: string;
+  message: string | null;
+  priceLabel: string;
+};
+
 export type CodePurpose = "PASSWORD_RESET" | "EMAIL_CHANGE";
 
 // `origin` is the canonical public site (siteOrigin()), never the bind address.
@@ -23,6 +36,7 @@ export type EmailChangedMessage = { to: string; name: string; newEmail: string; 
 
 export interface Mailer {
   sendLeadNotice(lead: LeadNotice): Promise<MailResult>;
+  sendMembershipNotice(application: MembershipNotice): Promise<MailResult>;
   sendCode(message: CodeMessage): Promise<MailResult>;
   sendEmailChanged(message: EmailChangedMessage): Promise<MailResult>;
 }
@@ -51,17 +65,38 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-// The staff inbox sorts on the subject, so a GG8 notice names the club in its formal form.
+// The staff inbox sorts on the subject.
 export function leadSubject(lead: Pick<LeadNotice, "channel" | "interest">): string {
   return lead.channel === "GG8"
-    ? `GG8 enquiry (${GG8_NAMES.formal}): ${lead.interest}`
+    ? `GG8 enquiry (${GG8_NAMES.full}): ${lead.interest}`
     : `Website enquiry: ${lead.interest}`;
+}
+
+export function membershipSubject(a: Pick<MembershipNotice, "position" | "company">): string {
+  return `${GG8_NAMES.membership}: ${a.position}, ${a.company}`;
+}
+
+export function membershipText(a: MembershipNotice): string {
+  return [
+    `New ${GG8_NAMES.membership} application (${a.priceLabel})`,
+    ``,
+    `Name: ${a.name}`,
+    `Email: ${a.email}`,
+    `Position: ${a.position}`,
+    `Company: ${a.company}`,
+    `Phone: ${a.phone}`,
+    ``,
+    a.message ?? "(no message)",
+    ``,
+    `Application id: ${a.id}`,
+    `Payment is arranged by hand; the site took none.`,
+  ].join("\n");
 }
 
 export function noticeText(lead: LeadNotice): string {
   return [
     lead.channel === "GG8"
-      ? `New ${GG8_NAMES.formal} enquiry from a signed-in CCG account (channel GG8)`
+      ? `New ${GG8_NAMES.full} enquiry from a signed-in CCG account (channel GG8)`
       : `New enquiry from the CK Coaching Group website`,
     ``,
     `Name: ${lead.name}`,
@@ -173,6 +208,18 @@ export function createResendMailer(opts: { apiKey: string; from: string; to: str
         .then(({ error }): MailResult => (error ? { status: "FAILED", reason: error.message } : { status: "SENT" }));
       return withTimeout(send);
     },
+    sendMembershipNotice(application) {
+      const send = resend.emails
+        .send({
+          from: opts.from,
+          to: opts.to,
+          replyTo: application.email,
+          subject: membershipSubject(application),
+          text: membershipText(application),
+        })
+        .then(({ error }): MailResult => (error ? { status: "FAILED", reason: error.message } : { status: "SENT" }));
+      return withTimeout(send);
+    },
     sendCode(message) {
       return sendRendered(message.to, renderCode(message));
     },
@@ -187,6 +234,10 @@ export function createLogMailer(to: string): Mailer {
   return {
     async sendLeadNotice(lead) {
       console.info(`[mailer:dev] lead notice to ${to}\n${noticeText(lead)}`);
+      return { status: "SENT" };
+    },
+    async sendMembershipNotice(application) {
+      console.info(`[mailer:dev] membership notice to ${to}\n${membershipText(application)}`);
       return { status: "SENT" };
     },
     async sendCode(message) {

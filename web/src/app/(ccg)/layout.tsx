@@ -38,8 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div hidden dangerouslySetInnerHTML={{ __html: CONTRACT }} />
         <Ambient />
         <div className="sc-grain" aria-hidden="true" />
-        {/* The static GitHub Pages build has no GG8 pages, so it gets no link to them. */}
-        <SiteNav gg8={process.env.GITHUB_PAGES !== "1"} />
+        <SiteNav />
         <main>{children}</main>
         <footer className="site-foot">
           <div className="ccg-wrap">

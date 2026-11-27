@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashIp, judgeGg8Input, judgeLeadInput } from "@/lib/lead-service";
+import { hashIp, judgeLeadInput } from "@/lib/lead-service";
 
 const valid = { name: "Budi", email: "budi@example.com", interest: "group-coaching", consent: true };
 
@@ -44,48 +44,11 @@ describe("judgeLeadInput", () => {
   });
 });
 
-describe("judgeGg8Input", () => {
-  const gg8 = { interest: "gg8-event", consent: true, message: "Two seats, please." };
-
-  it("accepts each GG8 interest with consent", () => {
+describe("judgeLeadInput and the old GG8 interests", () => {
+  it("keeps GG8 interests off the public CCG form", () => {
     for (const interest of ["gg8-event", "gg8-partnership", "gg8-general"]) {
-      expect(judgeGg8Input({ ...gg8, interest })).toMatchObject({ kind: "ok", lead: { interest } });
+      expect(judgeLeadInput({ ...valid, interest })).toEqual({ kind: "invalid" });
     }
-  });
-
-  it("treats a filled honeypot as a bot before checking anything else", () => {
-    expect(judgeGg8Input({ companyWebsite: "http://spam.example" })).toEqual({ kind: "honeypot" });
-    expect(judgeGg8Input({ ...gg8, companyWebsite: "x" })).toEqual({ kind: "honeypot" });
-  });
-
-  it("requires consent === true", () => {
-    expect(judgeGg8Input({ ...gg8, consent: undefined })).toEqual({ kind: "no_consent" });
-    expect(judgeGg8Input({ ...gg8, consent: "true" })).toEqual({ kind: "no_consent" });
-  });
-
-  it("rejects every interest outside the GG8 list", () => {
-    for (const interest of ["general", "group-coaching", "leadership-advisory", "gg8", "GG8-event", ""]) {
-      expect(judgeGg8Input({ ...gg8, interest })).toEqual({ kind: "invalid" });
-    }
-    expect(judgeGg8Input({ consent: true })).toEqual({ kind: "invalid" });
-  });
-
-  it("ignores a submitted name and email: identity comes from the account", () => {
-    const verdict = judgeGg8Input({ ...gg8, name: "Someone Else", email: "else@example.com" });
-    expect(verdict.kind).toBe("ok");
-    if (verdict.kind !== "ok") return;
-    expect(verdict.lead).not.toHaveProperty("name");
-    expect(verdict.lead).not.toHaveProperty("email");
-  });
-
-  it("keeps the CCG field limits", () => {
-    expect(judgeGg8Input({ ...gg8, phone: "1".repeat(41) })).toEqual({ kind: "invalid" });
-    expect(judgeGg8Input({ ...gg8, organization: "o".repeat(201) })).toEqual({ kind: "invalid" });
-    expect(judgeGg8Input({ ...gg8, message: "m".repeat(2001) })).toEqual({ kind: "invalid" });
-  });
-
-  it("is not the public verdict: GG8 interests stay off the CCG form", () => {
-    expect(judgeLeadInput({ ...valid, interest: "gg8-event" })).toEqual({ kind: "invalid" });
   });
 });
 

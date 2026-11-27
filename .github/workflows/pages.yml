@@ -41,7 +41,7 @@ jobs:
         working-directory: web
         run: |
           find src/app -name route.ts -delete
-          rm -rf src/app/account src/app/admin src/app/login src/app/api src/app/gg8 tests
+          rm -rf "src/app/(ccg)/account" "src/app/(ccg)/admin" src/app/login src/app/api "src/app/(gg8)" tests
 
       - name: Point public files at the project site
         working-directory: web
@@ -53,8 +53,8 @@ jobs:
               Path("src/styles/site.css"),
               Path("src/components/LogoMark.tsx"),
               Path("src/components/home/ScrollStage.tsx"),
-              Path("src/app/layout.tsx"),
-              Path("src/app/coach/page.tsx"),
+              Path("src/app/(ccg)/layout.tsx"),
+              Path("src/app/(ccg)/coach/page.tsx"),
           ]
           prefix = "/CCG-Fullstack"
           swaps = [
@@ -74,7 +74,8 @@ jobs:
 
       - name: Generate Prisma client
         working-directory: web
-        run: pnpm exec prisma generate
+        # Both clients: src/lib/gg8-db.ts stays in the build even though the GG8 pages are pruned.
+        run: pnpm exec prisma generate && pnpm exec prisma generate --config prisma.gg8.config.ts
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 

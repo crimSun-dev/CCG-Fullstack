@@ -1,9 +1,10 @@
 import { homeForRole } from "./session-service";
 
-// The only pages sign-in may return to. A value is honoured when it is exactly one of these
-// strings: no prefix match, no query, no fragment, no decoding, no normalization. That leaves an
-// open redirect nothing to parse (`//evil`, `/\evil`, `/gg8/../admin` and `%2Fgg8` all fail).
-export const RETURN_PAGES = ["/gg8", "/gg8/contact"] as const;
+// The only pages sign-in may return to: the GG8 membership application, the one GG8 page that
+// needs a CCG account. A value is honoured when it is exactly one of these strings: no prefix
+// match, no query, no fragment, no decoding, no normalization. That leaves an open redirect
+// nothing to parse (`//evil`, `/\evil`, `/gg8/../admin` and `%2Fgg8` all fail).
+export const RETURN_PAGES = ["/gg8/membership/apply"] as const;
 
 export type ReturnPage = (typeof RETURN_PAGES)[number];
 

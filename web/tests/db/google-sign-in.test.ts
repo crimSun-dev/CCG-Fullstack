@@ -125,12 +125,12 @@ describe("Google sign-in returns to an allowed GG8 page", () => {
 
   const signedIn = (res: Response) => res.headers.getSetCookie().some((c) => c.startsWith(`${SESSION_COOKIE}=`) && !c.includes("Max-Age=0"));
 
-  it("stores next=/gg8 in the cookie and lands on /gg8", async () => {
-    const { value, state, nonce } = await start("?next=/gg8");
-    expect(value).toBe(`${state}.${nonce}./gg8`);
+  it("stores next=/gg8/membership/apply in the cookie and lands on /gg8/membership/apply", async () => {
+    const { value, state, nonce } = await start("?next=/gg8/membership/apply");
+    expect(value).toBe(`${state}.${nonce}./gg8/membership/apply`);
     const res = await callback(value, state, nonce);
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/gg8`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/gg8/membership/apply`);
     expect(signedIn(res)).toBe(true);
   });
 
@@ -140,8 +140,14 @@ describe("Google sign-in returns to an allowed GG8 page", () => {
   });
 
   it("re-validates the cookie: a tampered next=/admin lands on the role home", async () => {
-    const { state, nonce } = await start("?next=/gg8");
+    const { state, nonce } = await start("?next=/gg8/membership/apply");
     const res = await callback(`${state}.${nonce}./admin`, state, nonce);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/account`);
+  });
+
+  it("sends a cookie that still carries the former /gg8 return page to the role home", async () => {
+    const { state, nonce } = await start();
+    const res = await callback(`${state}.${nonce}./gg8`, state, nonce);
     expect(res.headers.get("location")).toBe(`${ORIGIN}/account`);
   });
 
@@ -154,7 +160,7 @@ describe("Google sign-in returns to an allowed GG8 page", () => {
   });
 
   it("keeps the return page on the failure screen", async () => {
-    const { value, state } = await start("?next=/gg8/contact");
+    const { value, state } = await start("?next=/gg8/membership/apply");
     // Wrong state: the CSRF check fails before Google is asked.
     const res = await googleCallback(
       new NextRequest(`${ORIGIN}/login/google/callback?code=auth-code&state=not-${state}`, {
@@ -162,6 +168,6 @@ describe("Google sign-in returns to an allowed GG8 page", () => {
       }),
     );
     expect(res.status).toBe(401);
-    expect(await res.text()).toContain('<input type="hidden" name="next" value="/gg8/contact">');
+    expect(await res.text()).toContain('<input type="hidden" name="next" value="/gg8/membership/apply">');
   });
 });

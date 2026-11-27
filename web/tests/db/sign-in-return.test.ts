@@ -45,19 +45,30 @@ beforeEach(async () => {
 });
 
 describe("password sign-in with a return page", () => {
-  it("lands on /gg8 when next=/gg8", async () => {
-    const res = await loginPost(form("/login", { email: MEMBER, password: PASSWORD, next: "/gg8" }));
+  it("lands on /gg8/membership/apply when next=/gg8/membership/apply", async () => {
+    const res = await loginPost(form("/login", { email: MEMBER, password: PASSWORD, next: "/gg8/membership/apply" }));
     expect(res.status).toBe(303);
-    expect(location(res)).toBe(`${ORIGIN}/gg8`);
+    expect(location(res)).toBe(`${ORIGIN}/gg8/membership/apply`);
     expect(sessionToken(res)).toBeTruthy();
   });
 
-  it("lands a staff account on /gg8/contact too", async () => {
-    const res = await loginPost(form("/login", { email: STAFF, password: PASSWORD, next: "/gg8/contact" }));
-    expect(location(res)).toBe(`${ORIGIN}/gg8/contact`);
+  it("lands a staff account there too", async () => {
+    const res = await loginPost(form("/login", { email: STAFF, password: PASSWORD, next: "/gg8/membership/apply" }));
+    expect(location(res)).toBe(`${ORIGIN}/gg8/membership/apply`);
   });
 
-  it.each(["//evil.example", "https://evil.example/gg8", "/\\evil.example", "/gg8/../admin", "/admin", ""])(
+  it.each([
+    // The former GG8 return pages, public now.
+    "/gg8",
+    "/gg8/contact",
+    "//evil.example",
+    "https://evil.example/gg8/membership/apply",
+    "/\\evil.example",
+    "/gg8/../admin",
+    "/gg8/membership/apply?x=1",
+    "/admin",
+    "",
+  ])(
     "ignores next=%j and lands on the role home",
     async (next) => {
       const member = await loginPost(form("/login", { email: MEMBER, password: PASSWORD, next }));
@@ -67,15 +78,15 @@ describe("password sign-in with a return page", () => {
     },
   );
 
-  it("keeps the return page through a failed attempt, so the retry still returns to /gg8", async () => {
-    const failed = await loginPost(form("/login", { email: MEMBER, password: "wrong password!!", next: "/gg8" }));
+  it("keeps the return page through a failed attempt, so the retry still returns to the application", async () => {
+    const failed = await loginPost(form("/login", { email: MEMBER, password: "wrong password!!", next: "/gg8/membership/apply" }));
     expect(failed.status).toBe(401);
     const html = await failed.text();
-    expect(html).toContain('<input type="hidden" name="next" value="/gg8">');
-    expect(html).toContain('href="/register?next=/gg8"');
+    expect(html).toContain('<input type="hidden" name="next" value="/gg8/membership/apply">');
+    expect(html).toContain('href="/register?next=/gg8/membership/apply"');
 
-    const retry = await loginPost(form("/login", { email: MEMBER, password: PASSWORD, next: "/gg8" }));
-    expect(location(retry)).toBe(`${ORIGIN}/gg8`);
+    const retry = await loginPost(form("/login", { email: MEMBER, password: PASSWORD, next: "/gg8/membership/apply" }));
+    expect(location(retry)).toBe(`${ORIGIN}/gg8/membership/apply`);
   });
 
   it("drops a disallowed next from the failure page", async () => {
@@ -87,13 +98,15 @@ describe("password sign-in with a return page", () => {
 });
 
 describe("GET /login with a return page", () => {
-  it("renders the hidden field, the gate line, and a register link that carries the page", async () => {
-    const res = await loginGet(get("/login?next=/gg8"));
+  it("renders the hidden field and a register link that carries the page, with no GG8 wording", async () => {
+    const res = await loginGet(get("/login?next=/gg8/membership/apply"));
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('<input type="hidden" name="next" value="/gg8">');
-    expect(html).toContain('href="/register?next=/gg8"');
-    expect(html).toContain('class="auth-gate"');
+    expect(html).toContain('<input type="hidden" name="next" value="/gg8/membership/apply">');
+    expect(html).toContain('href="/register?next=/gg8/membership/apply"');
+    for (const word of ["GG8", "Grand Golf", "auth-gate"]) expect(html).not.toContain(word);
+    const register = await (await registerGet(get("/register?next=/gg8/membership/apply"))).text();
+    for (const word of ["GG8", "Grand Golf", "auth-gate"]) expect(register).not.toContain(word);
   });
 
   it("renders no hidden field for a disallowed next", async () => {
@@ -102,31 +115,31 @@ describe("GET /login with a return page", () => {
     expect(html).toContain('href="/register"');
   });
 
-  it("sends an already signed-in account straight to /gg8", async () => {
+  it("sends an already signed-in account straight to /gg8/membership/apply", async () => {
     const token = sessionToken(await loginPost(form("/login", { email: MEMBER, password: PASSWORD })));
-    const res = await loginGet(get("/login?next=/gg8", { cookie: `${SESSION_COOKIE}=${token}` }));
+    const res = await loginGet(get("/login?next=/gg8/membership/apply", { cookie: `${SESSION_COOKIE}=${token}` }));
     expect(res.status).toBe(303);
-    expect(location(res)).toBe(`${ORIGIN}/gg8`);
+    expect(location(res)).toBe(`${ORIGIN}/gg8/membership/apply`);
   });
 });
 
 describe("registration with a return page", () => {
-  it("creates a MEMBER, signs it in, and lands on /gg8/contact", async () => {
+  it("creates a MEMBER, signs it in, and lands on /gg8/membership/apply", async () => {
     const res = await registerPost(
-      form("/register", { email: "new-gg8@test.ccg", password: PASSWORD, name: "New Member", next: "/gg8/contact" }),
+      form("/register", { email: "new-gg8@test.ccg", password: PASSWORD, name: "New Member", next: "/gg8/membership/apply" }),
     );
     expect(res.status).toBe(303);
-    expect(location(res)).toBe(`${ORIGIN}/gg8/contact`);
+    expect(location(res)).toBe(`${ORIGIN}/gg8/membership/apply`);
     expect(sessionToken(res)).toBeTruthy();
     expect((await prisma.adminUser.findUniqueOrThrow({ where: { email: "new-gg8@test.ccg" } })).role).toBe("MEMBER");
   });
 
   it("keeps the return page through an error re-render", async () => {
-    const res = await registerPost(form("/register", { email: MEMBER, password: PASSWORD, name: "Dup", next: "/gg8" }));
+    const res = await registerPost(form("/register", { email: MEMBER, password: PASSWORD, name: "Dup", next: "/gg8/membership/apply" }));
     expect(res.status).toBe(409);
     const html = await res.text();
-    expect(html).toContain('<input type="hidden" name="next" value="/gg8">');
-    expect(html).toContain('Already registered? <a href="/login?next=/gg8">Sign in</a>');
+    expect(html).toContain('<input type="hidden" name="next" value="/gg8/membership/apply">');
+    expect(html).toContain('Already registered? <a href="/login?next=/gg8/membership/apply">Sign in</a>');
   });
 
   it("ignores a disallowed next", async () => {
@@ -137,9 +150,9 @@ describe("registration with a return page", () => {
   });
 
   it("GET carries the page into the form and the sign-in link", async () => {
-    const html = await (await registerGet(get("/register?next=/gg8/contact"))).text();
-    expect(html).toContain('<input type="hidden" name="next" value="/gg8/contact">');
-    expect(html).toContain('href="/login?next=/gg8/contact"');
+    const html = await (await registerGet(get("/register?next=/gg8/membership/apply"))).text();
+    expect(html).toContain('<input type="hidden" name="next" value="/gg8/membership/apply">');
+    expect(html).toContain('href="/login?next=/gg8/membership/apply"');
   });
 });
 
@@ -153,10 +166,10 @@ describe("redirects behind the Hostinger proxy", () => {
         "x-forwarded-proto": "https",
         "content-type": "application/x-www-form-urlencoded",
       },
-      body: new URLSearchParams({ email: MEMBER, password: PASSWORD, next: "/gg8" }).toString(),
+      body: new URLSearchParams({ email: MEMBER, password: PASSWORD, next: "/gg8/membership/apply" }).toString(),
     });
     const res = await loginPost(req);
-    expect(location(res)).toBe("https://ajarin.org/gg8");
+    expect(location(res)).toBe("https://ajarin.org/gg8/membership/apply");
     expect(location(res)).not.toContain("0.0.0.0");
   });
 });

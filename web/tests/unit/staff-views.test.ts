@@ -37,8 +37,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { default: AdminPage } = await import("@/app/admin/page");
-const { default: AccountPage } = await import("@/app/account/page");
+const { default: AdminPage } = await import("@/app/(ccg)/admin/page");
+const { default: AccountPage } = await import("@/app/(ccg)/account/page");
 const { LabButton } = await import("@/components/LabButton");
 const { POST: launch } = await import("@/app/lab/launch/route");
 
@@ -230,11 +230,14 @@ describe("enquiry channel (/admin)", () => {
   });
 });
 
-describe("GG8 entry point (/account)", () => {
-  it.each(["MEMBER", "STAFF"] as const)("a signed-in %s sees GG8 TC -> /gg8", async (role) => {
+describe("/account after the GG8 section moved out", () => {
+  it.each(["MEMBER", "STAFF"] as const)("a signed-in %s sees no link to /gg8", async (role) => {
     current = user(role);
     const tree = await AccountPage({ searchParams: Promise.resolve({}) });
-    const links = findAll(tree, (el) => (el.props as { href?: unknown }).href === "/gg8");
-    expect(links.map(text)).toEqual(["GG8 TC"]);
+    const hrefs = findAll(tree, (el) => typeof (el.props as { href?: unknown }).href === "string").map(
+      (el) => (el.props as { href: string }).href,
+    );
+    expect(hrefs.some((h) => h.startsWith("/gg8"))).toBe(false);
+    expect(text(tree)).not.toContain("GG8");
   });
 });

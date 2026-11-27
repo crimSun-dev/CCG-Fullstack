@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leadSubject, noticeText, withTimeout, type MailResult } from "@/lib/mailer";
+import { leadSubject, membershipSubject, membershipText, noticeText, withTimeout, type MailResult } from "@/lib/mailer";
 
 describe("withTimeout", () => {
   it("returns FAILED when the provider never resolves, within the budget", async () => {
@@ -29,10 +29,34 @@ describe("lead notice", () => {
     );
   });
 
-  it("names the club formally on a GG8 notice", () => {
+  it("names the club on a notice for an old GG8 row", () => {
     expect(leadSubject({ channel: "GG8", interest: "gg8-event" })).toBe(
-      "GG8 enquiry (Golf Group 8 Training Club): gg8-event",
+      "GG8 enquiry (Grand Golf Business Training Club): gg8-event",
     );
     expect(noticeText({ ...lead, interest: "gg8-partnership", channel: "GG8" })).toContain("channel GG8");
+  });
+});
+
+describe("membership notice", () => {
+  const application = {
+    id: "a1",
+    name: "Rina Wijaya",
+    email: "rina@example.com",
+    position: "CEO",
+    company: "PT Contoh",
+    phone: "+62 812",
+    message: null,
+    priceLabel: "Rp 5.000.000 per month",
+  };
+
+  it("names the membership, the position and the company in the subject", () => {
+    expect(membershipSubject(application)).toBe("Grand Golf Business Training Club Membership: CEO, PT Contoh");
+  });
+
+  it("carries the applicant, the price, and that no payment was taken", () => {
+    const body = membershipText(application);
+    for (const part of ["Rina Wijaya", "rina@example.com", "PT Contoh", "+62 812", "Rp 5.000.000 per month", "took none"]) {
+      expect(body).toContain(part);
+    }
   });
 });

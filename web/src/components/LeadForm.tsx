@@ -12,24 +12,9 @@ const ERRORS: Record<string, string> = {
   RATE_LIMITED: "Too many attempts from this connection. Please try again in a few minutes.",
 };
 
-// Signed in, the name and email come from the account, so only the choices and lengths can be wrong.
-const SIGNED_IN_INVALID = "Please check your choice of interest and your message length.";
-
-// The signed-in sender on a members-only form. Shown as text; the server takes it from the session.
-export type LeadIdentity = { name: string; email: string };
-
 // A real <form method="post"> that works with JavaScript off. With JavaScript on, it posts JSON
 // and shows the receipt in place. It holds no content state and no token.
-// `action` defaults to the public endpoint. With `identity`, the name and email inputs are left out.
-export function LeadForm(props: {
-  interests: readonly Option[];
-  defaultInterest?: string;
-  initialStatus?: string;
-  action?: string;
-  identity?: LeadIdentity;
-}) {
-  const action = props.action ?? "/api/v1/leads";
-  const identity = props.identity;
+export function LeadForm(props: { interests: Option[]; defaultInterest?: string; initialStatus?: string }) {
   const [status, setStatus] = useState<string | undefined>(props.initialStatus);
   const [pending, setPending] = useState(false);
 
@@ -38,11 +23,12 @@ export function LeadForm(props: {
     const data = new FormData(event.currentTarget);
     setPending(true);
     try {
-      const res = await fetch(action, {
+      const res = await fetch("/api/v1/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          ...(identity ? {} : { name: data.get("name"), email: data.get("email") }),
+          name: data.get("name"),
+          email: data.get("email"),
           phone: data.get("phone") || undefined,
           organization: data.get("organization") || undefined,
           interest: data.get("interest"),
@@ -63,18 +49,10 @@ export function LeadForm(props: {
   if (status === "sent") return <p role="status" className="lead-receipt">{LEAD_RECEIPT}</p>;
 
   return (
-    <form className="lead-form" method="post" action={action} onSubmit={onSubmit}>
+    <form className="lead-form" method="post" action="/api/v1/leads" onSubmit={onSubmit}>
       {status && (
-        <p role="alert">
-          {(identity && status === "INVALID" ? SIGNED_IN_INVALID : ERRORS[status]) ??
-            "Something went wrong. Please try again or email us directly."}
-        </p>
+        <p role="alert">{ERRORS[status] ?? "Something went wrong. Please try again or email us directly."}</p>
       )}
-      {identity ? (
-        <p>
-          Sending as {identity.name} ({identity.email})
-        </p>
-      ) : (
       <div className="lead-form__row">
       <p>
         <label>
@@ -87,7 +65,6 @@ export function LeadForm(props: {
         </label>
       </p>
       </div>
-      )}
       <div className="lead-form__row">
       <p>
         <label>

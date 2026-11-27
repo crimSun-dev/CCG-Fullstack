@@ -15,7 +15,7 @@ vi.mock("@/lib/staff-roles", async () => {
 const removeFromLab = vi.fn(async (): Promise<"removed" | "skipped" | "failed"> => "removed");
 vi.mock("@/lib/lab-removal", () => ({ removeFromLab }));
 
-const { POST } = await import("@/app/admin/users/[id]/route");
+const { POST } = await import("@/app/(ccg)/admin/users/[id]/route");
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const post = (role = "STAFF", q?: string) =>

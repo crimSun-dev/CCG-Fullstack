@@ -33,20 +33,20 @@ describe("canEnterGg8", () => {
 
 describe("requireGg8Member", () => {
   it("sends a signed-out visitor to sign in, carrying the page", async () => {
-    await expect(requireGg8Member("/gg8/contact")).rejects.toThrow("NEXT_REDIRECT");
-    expect(redirect).toHaveBeenCalledWith("/login?next=/gg8/contact");
+    await expect(requireGg8Member("/gg8/membership/apply")).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/login?next=/gg8/membership/apply");
   });
 
   it("returns the account when signed in", async () => {
     current = user("MEMBER");
-    await expect(requireGg8Member("/gg8")).resolves.toEqual(current);
+    await expect(requireGg8Member("/gg8/membership/apply")).resolves.toEqual(current);
     expect(redirect).not.toHaveBeenCalled();
   });
 });
 
 describe("gg8MemberFromRequest", () => {
   it("is null for a signed-out request and the account otherwise", async () => {
-    const req = new NextRequest("http://localhost/gg8/enquiries", { method: "POST" });
+    const req = new NextRequest("http://localhost/gg8/membership/applications", { method: "POST" });
     expect(await gg8MemberFromRequest(req)).toBeNull();
     current = user("STAFF");
     expect(await gg8MemberFromRequest(req)).toEqual(current);

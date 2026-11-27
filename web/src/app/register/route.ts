@@ -1,13 +1,13 @@
 import type { NextRequest } from "next/server";
 import { adminFromRequest, sessionCookie } from "@/lib/admin-auth";
 import { isSameOrigin, seeOther } from "@/lib/http";
-import { authPage, escapeHtml, gg8Gate, nextField, submitButton } from "@/lib/login-page";
+import { authPage, escapeHtml, nextField, submitButton } from "@/lib/login-page";
 import { landingFor, nextQuery, safeNext, type ReturnPage } from "@/lib/return-to";
 import { sessionService } from "@/lib/services";
 import { PASSWORD_MIN } from "@/lib/session-service";
 
 // Public sign-up. Every new account is MEMBER; STAFF comes from an ADMIN at /admin/users.
-// An allowed GG8 `next` (src/lib/return-to.ts) is carried through every re-render and wins the landing.
+// An allowed `next` (src/lib/return-to.ts) is carried through every re-render and wins the landing.
 
 function registerPage(
   status: number,
@@ -18,7 +18,7 @@ function registerPage(
     title: "Create an account",
     heading: "Create an account",
     error: opts.error,
-    body: `${gg8Gate(next)}<form method="post" action="/register">
+    body: `<form method="post" action="/register">
 ${nextField(next)}<p><label>Full name <input name="name" required maxlength="120" autocomplete="name" value="${escapeHtml(opts.name ?? "")}"></label></p>
 <p><label>Email <input name="email" type="email" required autocomplete="email" value="${escapeHtml(opts.email ?? "")}"></label></p>
 <p><label>Password <input name="password" type="password" required minlength="${PASSWORD_MIN}" autocomplete="new-password"><span class="auth-hint">At least ${PASSWORD_MIN} characters.</span></label></p>

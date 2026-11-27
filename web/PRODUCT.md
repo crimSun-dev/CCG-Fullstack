@@ -16,7 +16,7 @@ web
 - **Admin:** ADMIN, granted or cleared only by OWNER at `/admin/users`. Includes staff access. Can grant or clear STAFF for members, but cannot change other admins or the owner.
 - **Owner:** OWNER, the mailbox `draven.chen1st@gmail.com`. Lands on `/admin`, edits content, manages STAFF and ADMIN, and cannot be changed from the accounts page.
 - **Staff editor:** EDITOR, granted only by `pnpm admin:create`. Lands on `/admin`, reads leads, edits program summaries and people, and opens CK Virtual Lab.
-- **GG8 member:** any signed-in CCG account, whatever its role (MEMBER, STAFF, EDITOR, ADMIN, OWNER). There is no separate GG8 membership, invite or approval. A GG8 member reads `/gg8` and sends enquiries from `/gg8/contact`.
+- **GG8 visitor and applicant:** anyone may read the Grand Golf Business Training Club pages (`/gg8`, `/gg8/membership`). Applying for the membership needs a CCG account, whatever its role; the GG8 section has no accounts of its own.
 
 ## Product Purpose
 
@@ -34,28 +34,29 @@ The public site for CK Coaching Group (CCG), a CEO coaching practice founded by 
 
 ## Capabilities and Constraints
 
-- Next.js 16.4, React 19, Prisma 7.10 pinned, Postgres. One app, one database.
+- Next.js 16.4, React 19, Prisma 7.10 pinned, Postgres. One app. Two root layouts: `src/app/(ccg)` for the CCG site and `src/app/(gg8)` for the GG8 section. The CCG site has one database (`DATABASE_URL`); the GG8 section has its own (`GG8_DATABASE_URL`).
 - Exactly three public programs: Leadership Advisory, Group Coaching, Premium Coaching. Every other program path is a 404 (`/programs/internship` included).
-- `/contact`, `/gg8/contact` and `/login` are real `<form>` posts that work with JavaScript off.
-- No prices, checkout, internship, camp, university, or bank details anywhere.
+- `/contact`, `/login` and the GG8 membership application are real `<form>` posts that work with JavaScript off.
+- No prices, checkout, internship, camp, university, or bank details anywhere on the CCG site. The only price in the app is the GG8 membership's (below), and no page takes payment.
 - Public registration (email, password, full name; always MEMBER). Every signed-in account changes its full name, password, and email at `/account`.
 - A forgotten password is reset at `/forgot-password` with a 6-digit emailed code; an email change is confirmed with a code sent to the new address, and the old address is told. Codes are single use, expire in 15 minutes, and die after 5 wrong tries. A reset request never says whether an email has an account.
 - Account email carries the CCG mark and blues (#030507, #1088f8, #3e9ff8, #70b8f8) and links to `PUBLIC_SITE_URL`, never the bind address.
 - CK Virtual Lab (`../lab`) is served by this site at `/lab` with its own database (`LAB_DATABASE_URL`); the build copies it into the standalone output and migrates its database. The lab button posts to `/lab/launch`, which hands the lab a 60-second HMAC-signed assertion (account id, email, full name, role; no password) in the URL fragment. The lab admits only OWNER, STAFF, EDITOR and ADMIN who arrive that way. Google sign-in only when a client is configured.
-- GG8 Training Club (see below) is a members-only section of this same app, not a program. The three-program line above is unchanged.
+- The GG8 section (see below) is separate from the CCG site and is not a program. The three-program line above is unchanged.
 - `G:` is exFAT; build and run on the NTFS copy `C:\Users\Draven Chen\src\ccg-public-web`.
 
-## GG8 Training Club
+## Grand Golf Business Training Club (GG8 TC)
 
-The members' room for the CCG × SWA "Business Training + Golf" one-day executive programme (`CCG_SWA_Business_Training_Golf_Event.pptx`).
+The CCG × SWA "Business Training + Golf" programme as its own section (`CCG_SWA_Business_Training_Golf_Event.pptx`, and the 27 Nov 2026 planning call for the membership). It is served by this app but shares nothing visible with the CCG site.
 
-- **Pages:** `/gg8` (overview) and `/gg8/contact` (enquiry). Unstyled semantic HTML until the design pass. Never indexed (`noindex, nofollow`), and the GitHub Pages static copy leaves out both pages and the nav link.
-- **Gate:** every GG8 page checks the session itself (`src/lib/gg8-access.ts`, one rule: any signed-in account). A signed-out visitor is redirected (307) to `/login?next=<that page>`, sees the "Golden G8 Gate" line, and can sign in, register or use Google. The redirect carries no GG8 title or text.
-- **Return-to allowlist:** sign-in, registration and Google sign-in honour `next` only when it is exactly `/gg8` or `/gg8/contact` (`src/lib/return-to.ts`). Any other value lands on the role home as before.
-- **Enquiries:** a GG8 enquiry is a lead with channel GG8, linked to the sending account, with the account's own name and email. Interests: attend the event, partnership / sponsorship, general. Same consent, spam trap, per-IP rate limit (shared with `/contact`) and staff notice email; the subject names Golf Group 8 Training Club. The public `/contact` and `/api/v1/leads` are unchanged and refuse GG8 interests.
-- **Staff view:** `/admin` shows each enquiry's channel (CCG or GG8) and filters with `?channel=CCG|GG8`. A MEMBER still reads no enquiries.
-- **Names:** `src/lib/gg8-brand.ts` is the only place they are spelled: "GG8 TC" for nav and links, "GG8 Training Club" as the heading, "Go Go Training Club" as secondary text only, "Golf Group 8 Training Club" for formal text, "Golden G8 Gate" on the sign-in gate.
-- **Copy:** `src/content/gg8-copy.ts`, verbatim from deck slides 2 to 9, English/Bahasa Indonesia as the deck has it. The agenda is labelled a draft. **Absent and not to be invented:** event date, venue or course, prices, faculty, sponsors, testimonials.
+- **Separate from CCG:** `src/app/(gg8)` has its own root layout: no CCG navigation, footer, logo, fonts, stylesheet or motion, and titles end with "Grand Golf Business Training Club". Plain semantic HTML until the design pass. The CCG site has no link to it (nav, `/account`, sign-in pages). An unknown `/gg8/...` address gets the GG8 bare 404; any other unknown address gets CCG's 404.
+- **Pages:** `/gg8` (overview, public), `/gg8/membership` (listing, public), `/gg8/membership/apply` (needs a CCG account; `noindex`), `/gg8/staff` (staff roles; `noindex`). The GitHub Pages static copy leaves out the whole section.
+- **Membership:** one plan, "Grand Golf Business Training Club Membership", **Rp 5.000.000 per month**, for a CEO, business owner or GM, 48 places per session. The site takes no payment: staff review each application and arrange payment by hand. No yearly plan or per-event price until the owner confirms one.
+- **Applications:** stored only in the GG8 database (`prisma-gg8/`), with the account's id, name and email, position, company, phone, optional message, plan and price. Consent, a spam trap, 5 attempts per account per 10 minutes, one open application per account, and a staff notice email. Without `GG8_DATABASE_URL` the pages still render and applying says applications are not open yet.
+- **Return page:** sign-in, registration and Google sign-in honour `next` only when it is exactly `/gg8/membership/apply` (`src/lib/return-to.ts`). Any other value lands on the role home.
+- **Old GG8 enquiries:** GG8 enquiries sent from the earlier CCG-hosted form stay in CCG's lead table, readable on `/admin?channel=GG8`. Nothing creates new ones.
+- **Names:** `src/lib/gg8-brand.ts` is the only place they are spelled: "Grand Golf Business Training Club" (site name and headings), "GG8 TC" (links and labels), "Grand Golf Business Training Club Membership" (the plan). Retired: "GG8 Training Club", "Go Go Training Club", "Golf Group 8 Training Club", "Golf 8 (Business) Training Club", "Golden G8 Gate".
+- **Copy:** `src/content/gg8-copy.ts`, verbatim from deck slides 2 to 9, English/Bahasa Indonesia as the deck has it, agenda labelled a draft. `src/content/gg8-membership-copy.ts` holds the plan and the listing lines marked "owner to confirm". **Absent and not to be invented:** event date, venue or course, faculty, guests, sponsors, testimonials, any other price.
 
 ## Brand Commitments
 

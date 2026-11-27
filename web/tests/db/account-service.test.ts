@@ -15,6 +15,9 @@ function capturingMailer() {
     async sendLeadNotice(): Promise<MailResult> {
       return { status: "SENT" };
     },
+    async sendMembershipNotice(): Promise<MailResult> {
+      return { status: "SENT" };
+    },
     async sendCode(m) {
       codes.push(m);
       return { status: "SENT" };

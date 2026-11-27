@@ -2,8 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { LeadChannel, Mailer } from "./mailer";
-import { isGg8Interest, isPublicPath, type Gg8Interest, type ProgramCode } from "./publish-gate";
-import type { AdminUser } from "./session-service";
+import { isPublicPath, type ProgramCode } from "./publish-gate";
 
 export type LeadInterest = ProgramCode | "general";
 
@@ -18,16 +17,6 @@ export type LeadInput = {
   companyWebsite?: string;
 };
 
-// A GG8 enquiry carries no name or email: both come from the signed-in account.
-export type Gg8LeadInput = {
-  phone?: string;
-  organization?: string;
-  interest: Gg8Interest;
-  message?: string;
-  consent: true;
-  companyWebsite?: string;
-};
-
 export type RequestMeta = { ip: string; userAgent: string | null };
 
 export type LeadReceipt =
@@ -35,10 +24,9 @@ export type LeadReceipt =
   | { ok: false; error: "RATE_LIMITED" | "INVALID" | "NO_CONSENT" };
 
 export interface LeadService {
-  // The public CCG form (/contact, /api/v1/leads).
+  // The public CCG form (/contact, /api/v1/leads). Every lead it stores is channel CCG; GG8 rows
+  // from before the GG8 section moved to its own database stay readable but are never created here.
   submit(input: unknown, meta: RequestMeta): Promise<LeadReceipt>;
-  // The members-only GG8 form (/gg8/contact). `account` is the signed-in sender.
-  submitGg8(input: unknown, meta: RequestMeta, account: AdminUser): Promise<LeadReceipt>;
 }
 
 export const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -71,16 +59,7 @@ const leadSchema = z.object({
   message: optionalText(2000),
 });
 
-// Same field limits, no name or email (unknown keys, including a submitted name/email, are dropped).
-const gg8Schema = z.object({
-  phone: optionalText(40),
-  organization: optionalText(200),
-  interest: z.string().refine((v): v is Gg8Interest => isGg8Interest(v)),
-  message: optionalText(2000),
-});
-
 type ParsedLead = z.infer<typeof leadSchema>;
-type ParsedGg8Lead = z.infer<typeof gg8Schema>;
 
 type Verdict<T> =
   | { kind: "honeypot" }
@@ -102,10 +81,6 @@ export function judgeLeadInput(input: unknown): Verdict<ParsedLead> {
   return judge(input, leadSchema);
 }
 
-export function judgeGg8Input(input: unknown): Verdict<ParsedGg8Lead> {
-  return judge(input, gg8Schema);
-}
-
 export function hashIp(ip: string, salt: string): string {
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
 }
@@ -125,8 +100,6 @@ type LeadRow = {
 export function createLeadService(deps: { prisma: PrismaClient; mailer: Mailer; ipSalt: string }): LeadService {
   const { prisma, mailer, ipSalt } = deps;
 
-  // One pipeline for both channels: the same per-IP window (CCG and GG8 posts count together),
-  // the same transaction, the same notice email.
   async function record<T>(verdict: Verdict<T>, meta: RequestMeta, toRow: (lead: T) => LeadRow): Promise<LeadReceipt> {
     const ipHash = hashIp(meta.ip, ipSalt);
 
@@ -187,18 +160,5 @@ export function createLeadService(deps: { prisma: PrismaClient; mailer: Mailer; 
       }));
     },
 
-    submitGg8(input, meta, account) {
-      return record(judgeGg8Input(input), meta, (lead) => ({
-        // The account's current name and email, never what the form sent.
-        name: account.name,
-        email: account.email,
-        phone: lead.phone ?? null,
-        organization: lead.organization ?? null,
-        interest: lead.interest,
-        message: lead.message ?? null,
-        channel: "GG8",
-        accountId: account.id,
-      }));
-    },
   };
 }

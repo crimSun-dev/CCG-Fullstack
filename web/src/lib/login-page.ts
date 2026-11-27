@@ -2,7 +2,6 @@
 // render the same screen. Kept out of route.ts, which may export only HTTP handlers.
 // This screen is for a general visitor. Admin is a role assigned from the staff command, not a label here.
 
-import { GG8_NAMES } from "./gg8-brand";
 import { nextQuery, type ReturnPage } from "./return-to";
 
 export const LOGIN_FAILED = "Email or password is incorrect.";
@@ -61,13 +60,6 @@ export function nextField(next: ReturnPage | null): string {
   return next ? `<input type="hidden" name="next" value="${escapeHtml(next)}">\n` : "";
 }
 
-// Shown on the sign-in and sign-up screens when a GG8 page sent the visitor there.
-export function gg8Gate(next: ReturnPage | null): string {
-  return next
-    ? `<p class="auth-gate">${GG8_NAMES.motif}: ${GG8_NAMES.short} is open to every CCG account. Sign in, or create an account, to continue.</p>\n`
-    : "";
-}
-
 export function loginPage(
   status: number,
   opts: { googleAvailable: boolean; error?: string; notice?: string; next?: ReturnPage | null },
@@ -84,7 +76,7 @@ export function loginPage(
     heading: "Sign in",
     error: opts.error,
     notice: opts.notice,
-    body: `${gg8Gate(next)}<form method="post" action="/login">
+    body: `<form method="post" action="/login">
 ${nextField(next)}<p><label>Email <input name="email" type="email" required autocomplete="username"></label></p>
 <p><label>Password <input name="password" type="password" required autocomplete="current-password"></label></p>
 ${submitButton("Sign in")}

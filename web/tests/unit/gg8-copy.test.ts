@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import * as copy from "@/content/gg8-copy";
-import { GG8_INTEREST_CODES } from "@/lib/publish-gate";
 
 // Every string the GG8 pages can show from the copy module.
 function strings(value: unknown): string[] {
@@ -22,10 +21,6 @@ describe("GG8 copy (from the programme deck only)", () => {
 
   it("has the three pillars", () => {
     expect(copy.GG8_PILLARS.items.map((p) => p.title)).toEqual(["LEARN", "CONNECT", "PLAY"]);
-  });
-
-  it("offers exactly the GG8 interest codes", () => {
-    expect(copy.GG8_INTERESTS.map((i) => i.value)).toEqual([...GG8_INTEREST_CODES]);
   });
 
   it("names no price or currency amount", () => {

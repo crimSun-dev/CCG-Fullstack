@@ -1,0 +1,46 @@
+// The GG8 section's own database (GG8_DATABASE_URL), separate from the CCG site's. Nothing here
+// references a CCG table: account_id is a CCG admin_user id kept as a plain value, with a name and
+// email snapshot. CHECK constraints and the partial unique index live in the migration SQL;
+// Prisma's schema language cannot express them. Config: prisma.gg8.config.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/gg8-prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model MembershipApplication {
+  id           String   @id @default(uuid()) @db.Uuid
+  accountId    String   @map("account_id") @db.Uuid
+  accountName  String   @map("account_name")
+  accountEmail String   @map("account_email")
+  // CEO, OWNER or GM (CHECK membership_application_position).
+  position     String
+  company      String
+  phone        String
+  message      String?
+  // Pinned together by CHECK membership_plan_price: gg8-monthly at IDR 5,000,000.
+  planCode     String   @map("plan_code")
+  priceIdr     Int      @map("price_idr")
+  consentAt    DateTime @map("consent_at")
+  // SUBMITTED only, for now. One SUBMITTED row per account (membership_application_one_open).
+  status       String   @default("SUBMITTED")
+  emailStatus  String   @default("PENDING") @map("email_status")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("membership_application")
+}
+
+// Every application post by an account, valid or not, for the per-account rate limit.
+model MembershipAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([accountId, createdAt])
+  @@map("membership_attempt")
+}

@@ -1,4 +1,4 @@
-// Fixed copy for the members-only GG8 pages, transcribed verbatim from
+// Fixed copy for the public GG8 overview (/gg8), transcribed verbatim from
 // CCG_SWA_Business_Training_Golf_Event.pptx (slides 2–9). Line breaks inside a deck text box are
 // joined with a space; the deck's own capitals, punctuation and English/Bahasa Indonesia mix are kept
 // until the owner decides otherwise. Nothing here is invented: the deck has no date, venue, price,
@@ -8,7 +8,7 @@
 import { GG8_NAMES } from "@/lib/gg8-brand";
 
 // Formal text for page metadata. The second sentence is the deck's own footer.
-export const GG8_DESCRIPTION = `${GG8_NAMES.formal}. CCG × SWA | BUSINESS TRAINING & GOLF`;
+export const GG8_DESCRIPTION = `${GG8_NAMES.full}. CCG × SWA | BUSINESS TRAINING & GOLF`;
 
 // Slide 2.
 export const GG8_INTRO = {
@@ -97,11 +97,3 @@ export const GG8_PARTNERSHIP = {
   sharedLabel: "Shared",
   shared: ["event positioning", "sponsorship", "venue", "participant journey", "post-event follow-up"],
 } as const;
-
-// The GG8 contact form's interests (src/lib/publish-gate.ts GG8_INTEREST_CODES), labelled in the
-// deck's words: attend the event, partnership/sponsorship, anything else.
-export const GG8_INTERESTS = [
-  { value: "gg8-event", label: "Attend the event" },
-  { value: "gg8-partnership", label: "Partnership / sponsorship" },
-  { value: "gg8-general", label: "General enquiry" },
-] as const;

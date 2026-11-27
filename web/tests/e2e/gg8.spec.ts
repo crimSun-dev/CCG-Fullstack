@@ -1,173 +1,177 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hashPassword, OWNER_EMAIL } from "../../src/lib/session-service";
-import { EDITOR, freshIp, prisma } from "./fixtures";
+import { hashPassword } from "../../src/lib/session-service";
+import { freshIp, gg8, prisma } from "./fixtures";
 
-// GG8 Training Club: the members-only section, its sign-in gate, and its enquiry form.
+// The GG8 section: separate from the CCG site, public overview and membership listing, and the
+// membership application with a CCG account, stored in GG8's own database.
 
 const PASSWORD = "gg8 e2e password long enough";
-const ACCOUNTS = {
-  MEMBER: { email: "gg8-e2e-member@test.ccg", name: "Rina Wijaya" },
-  STAFF: { email: "gg8-e2e-staff@test.ccg", name: "GG8 Staff" },
-  ADMIN: { email: "gg8-e2e-admin@test.ccg", name: "GG8 Admin" },
-  OWNER: { email: OWNER_EMAIL, name: "Owner" },
-} as const;
+const MEMBER = { email: "gg8-e2e-member@test.ccg", name: "Rina Wijaya" };
+const STAFF = { email: "gg8-e2e-staff@test.ccg", name: "GG8 Staff" };
 const REGISTERED = "gg8-e2e-new@test.ccg";
+const APPLY = "/gg8/membership/apply";
 
 test.beforeAll(async () => {
   const passwordHash = await hashPassword(PASSWORD);
-  for (const [role, a] of Object.entries(ACCOUNTS)) {
+  for (const [role, a] of [["MEMBER", MEMBER], ["STAFF", STAFF]] as const) {
     await prisma.adminUser.upsert({
       where: { email: a.email },
       create: { email: a.email, name: a.name, role, passwordHash },
       update: { name: a.name, role, passwordHash },
     });
   }
-  // The account a previous run registered, with its sessions and enquiries' links.
   await prisma.adminSession.deleteMany({ where: { user: { email: REGISTERED } } });
   await prisma.adminUser.deleteMany({ where: { email: REGISTERED } });
+  await gg8.membershipAttempt.deleteMany();
+  await gg8.membershipApplication.deleteMany();
 });
 
 test.afterAll(async () => {
   await prisma.$disconnect();
+  await gg8.$disconnect();
 });
 
-async function signIn(page: Page, email: string, password = PASSWORD, from = "/login?next=/gg8") {
+async function signIn(page: Page, email: string, from = `/login?next=${APPLY}`) {
   await page.goto(from);
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-test.describe("the gate", () => {
-  for (const path of ["/gg8", "/gg8/contact"]) {
-    test(`a signed-out request to ${path} redirects to sign in with no GG8 content`, async ({ request }) => {
-      const res = await request.get(path, { maxRedirects: 0 });
-      expect(res.status()).toBe(307);
-      expect(res.headers()["location"]).toBe(`/login?next=${path}`);
-      const body = await res.text();
-      for (const text of ["GG8 Training Club", "Golf Group 8", "Go Go Training Club", "ONE-DAY", "Registration & Welcome"]) {
-        expect(body).not.toContain(text);
-      }
-    });
-  }
+async function hasNoCcgChrome(page: Page) {
+  await expect(page.locator(".site-head")).toHaveCount(0);
+  await expect(page.locator(".site-foot")).toHaveCount(0);
+  await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
+  await expect(page).not.toHaveTitle(/CK Coaching Group/);
+}
 
-  test("the sign-in page from the gate offers registration, carrying the return page", async ({ page }) => {
-    await page.goto("/gg8/contact");
-    await expect(page).toHaveURL(/\/login\?next=\/gg8\/contact$/);
-    await expect(page.getByText("Golden G8 Gate")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/register?next=/gg8/contact");
-  });
-
-  test("a revoked session is treated as signed out", async ({ page, context, browser }) => {
-    await signIn(page, ACCOUNTS.MEMBER.email);
-    await expect(page).toHaveURL(/\/gg8$/);
-    const cookie = (await context.cookies()).find((c) => c.name === "ccg_session")!;
-    await prisma.adminSession.updateMany({ where: { revokedAt: null, user: { email: ACCOUNTS.MEMBER.email } }, data: { revokedAt: new Date() } });
-
-    const replay = await browser.newContext();
-    await replay.addCookies([cookie]);
-    const res = await replay.request.get("http://localhost:3200/gg8", { maxRedirects: 0 });
-    expect(res.status()).toBe(307);
-    expect(res.headers()["location"]).toBe("/login?next=/gg8");
-    await replay.close();
-  });
-});
-
-test.describe("the overview", () => {
-  test("a MEMBER signs in from the gate and lands on /gg8", async ({ page }) => {
-    await signIn(page, ACCOUNTS.MEMBER.email);
-    await expect(page).toHaveURL(/\/gg8$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("GG8 Training Club");
-    await expect(page.locator("p", { hasText: /^Go Go Training Club$/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Go Go Training Club" })).toHaveCount(0);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+test.describe("separate from the CCG site", () => {
+  test("the overview is public, bare, and links to the membership", async ({ page }) => {
+    const res = await page.goto("/gg8");
+    expect(res?.status()).toBe(200);
+    await hasNoCcgChrome(page);
+    await expect(page).toHaveTitle("Grand Golf Business Training Club");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grand Golf Business Training Club");
     await expect(page.getByText(/^Draft agenda/)).toBeVisible();
     await expect(page.getByText("Registration & Welcome Coffee")).toBeVisible();
     await expect(page.getByText("Clubhouse Networking & Closing")).toBeVisible();
-    await expect(page).toHaveTitle("GG8 Training Club | CK Coaching Group");
-    await expect(page.getByRole("link", { name: "Contact GG8 TC" })).toHaveAttribute("href", "/gg8/contact");
+    await expect(page.getByRole("link", { name: "GG8 TC Membership" }).first()).toHaveAttribute("href", "/gg8/membership");
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   });
 
-  for (const role of ["STAFF", "ADMIN", "OWNER"] as const) {
-    test(`a signed-in ${role} may enter`, async ({ page }) => {
-      await signIn(page, ACCOUNTS[role].email);
-      await expect(page).toHaveURL(/\/gg8$/);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("GG8 Training Club");
-    });
-  }
-
-  test("a signed-in EDITOR may enter", async ({ page }) => {
-    await signIn(page, EDITOR.email, EDITOR.password);
-    await expect(page).toHaveURL(/\/gg8$/);
-    const res = await page.request.get("/gg8", { maxRedirects: 0 });
-    expect(res.status()).toBe(200);
+  test("CCG pages keep their chrome and have no GG8 link", async ({ page }) => {
+    for (const path of ["/", "/contact", "/privacy"]) {
+      await page.goto(path);
+      await expect(page.locator(".site-head")).toHaveCount(1);
+      await expect(page.locator('a[href^="/gg8"]')).toHaveCount(0);
+      await expect(page.locator("body")).not.toContainText("GG8 TC");
+    }
   });
 
-  test("an already signed-in account opening /login?next=/gg8 goes straight there", async ({ page }) => {
-    await signIn(page, ACCOUNTS.MEMBER.email, PASSWORD, "/login");
+  test("a signed-in account's /account page has no GG8 link", async ({ page }) => {
+    await signIn(page, MEMBER.email, "/login");
     await expect(page).toHaveURL(/\/account$/);
-    await page.goto("/login?next=/gg8");
-    await expect(page).toHaveURL(/\/gg8$/);
+    await expect(page.locator('a[href^="/gg8"]')).toHaveCount(0);
+  });
+
+  test("the former GG8 pages are gone", async ({ request }) => {
+    expect((await request.get("/gg8/contact")).status()).toBe(404);
+    expect((await request.post("/gg8/enquiries", { data: {} })).status()).toBe(404);
+  });
+
+  test("an unknown address gets CCG's 404, and an unknown /gg8 address gets GG8's", async ({ page }) => {
+    for (const path of ["/no-such-page", "/programs/internship"]) {
+      expect((await page.goto(path))?.status(), path).toBe(404);
+      await expect(page.locator(".site-head")).toHaveCount(1);
+    }
+    expect((await page.goto("/gg8/no-such-page"))?.status()).toBe(404);
+    await hasNoCcgChrome(page);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   });
 });
 
-test.describe("entry points", () => {
-  test("the server app's nav links GG8 TC to /gg8", async ({ page }) => {
-    await page.goto("/privacy");
-    await expect(page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "GG8 TC" })).toHaveAttribute(
-      "href",
-      "/gg8",
-    );
+test.describe("the membership listing", () => {
+  test("is public, with one plan at Rp 5.000.000 per month", async ({ page }) => {
+    const res = await page.goto("/gg8/membership");
+    expect(res?.status()).toBe(200);
+    await hasNoCcgChrome(page);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grand Golf Business Training Club Membership");
+    await expect(page.getByText("Rp 5.000.000 per month")).toBeVisible();
+    await expect(page.getByText(/open only to a CEO, a business owner or a general manager/)).toBeVisible();
+    await expect(page.getByText(/limited to 48 places/)).toBeVisible();
+    await expect(page.getByText(/This site takes no payment/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Apply for membership" })).toHaveAttribute("href", APPLY);
+    const amounts = (await page.locator("body").innerText()).match(/Rp\s?[\d.]+/g) ?? [];
+    expect(amounts).toEqual(["Rp 5.000.000"]);
   });
+});
 
-  test("a signed-in MEMBER sees GG8 TC on /account", async ({ page }) => {
-    await signIn(page, ACCOUNTS.MEMBER.email, PASSWORD, "/login");
-    await expect(page).toHaveURL(/\/account$/);
-    await expect(page.locator("main").getByRole("link", { name: "GG8 TC" })).toHaveAttribute("href", "/gg8");
-  });
+test.describe("applying without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
 
-  test("registering from the gate creates a MEMBER and lands on /gg8/contact", async ({ page }) => {
-    await page.goto("/register?next=/gg8/contact");
-    await page.getByLabel("Full name").fill("New GG8 Member");
+  test("a signed-out visitor is sent to sign in, and registering returns to the application", async ({ page }) => {
+    const res = await page.request.get(APPLY, { maxRedirects: 0 });
+    expect(res.status()).toBe(307);
+    expect(res.headers()["location"]).toBe(`/login?next=${APPLY}`);
+
+    await page.goto(APPLY);
+    await expect(page).toHaveURL(/\/login\?next=\/gg8\/membership\/apply$/);
+    await page.getByRole("link", { name: "Create an account" }).click();
+    await page.getByLabel("Full name").fill("New Applicant");
     await page.getByLabel("Email").fill(REGISTERED);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page).toHaveURL(/\/gg8\/contact$/);
+    await expect(page).toHaveURL(/\/gg8\/membership\/apply$/);
     expect((await prisma.adminUser.findUniqueOrThrow({ where: { email: REGISTERED } })).role).toBe("MEMBER");
   });
-});
 
-test.describe("the enquiry form without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
-  test("a MEMBER's post lands on /gg8/contact?lead=sent, and staff see it under GG8", async ({ page, browser }) => {
-    const message = `GG8 e2e enquiry ${Date.now()}`;
+  test("a MEMBER applies, the row is in the GG8 database, and staff see it", async ({ page, browser }) => {
+    const leadsBefore = await prisma.lead.count();
     await page.setExtraHTTPHeaders({ "x-forwarded-for": freshIp() });
-    await signIn(page, ACCOUNTS.MEMBER.email, PASSWORD, "/login?next=/gg8/contact");
-    await expect(page).toHaveURL(/\/gg8\/contact$/);
-    await expect(page.getByText(`Sending as ${ACCOUNTS.MEMBER.name} (${ACCOUNTS.MEMBER.email})`)).toBeVisible();
-    await expect(page.getByLabel("Name")).toHaveCount(0);
-    await expect(page.getByRole("option")).toHaveText(["Attend the event", "Partnership / sponsorship", "General enquiry"]);
+    await signIn(page, MEMBER.email);
+    await expect(page).toHaveURL(/\/gg8\/membership\/apply$/);
+    await hasNoCcgChrome(page);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+    await expect(page.getByText(`Applying as ${MEMBER.name} (${MEMBER.email})`)).toBeVisible();
+    await expect(page.getByText("Rp 5.000.000 per month")).toBeVisible();
 
-    await page.getByLabel("Interested in").selectOption("gg8-partnership");
-    await page.getByLabel("Message (optional)").fill(message);
+    await page.getByLabel("Position").selectOption("OWNER");
+    await page.getByLabel("Company", { exact: true }).fill("PT Contoh");
+    await page.getByLabel("Phone").fill("+62 812 0000 0000");
+    await page.getByLabel("Message (optional)").fill("GG8 e2e application");
     await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await page.getByRole("button", { name: "Send application" }).click();
 
-    await expect(page).toHaveURL(/\/gg8\/contact\?lead=sent$/);
-    await expect(page.getByRole("status")).toHaveText("Thank you. We will reply within one business day.");
+    await expect(page).toHaveURL(/\/gg8\/membership\/apply\?application=sent$/);
+    await expect(page.getByText("Thank you. Your application is in.")).toBeVisible();
+    await expect(page.getByText(/Your application is already with GG8 TC/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send application" })).toHaveCount(0);
 
-    const row = await prisma.lead.findFirstOrThrow({ where: { message }, include: { account: true } });
-    expect(row).toMatchObject({ channel: "GG8", interest: "gg8-partnership", name: ACCOUNTS.MEMBER.name, email: ACCOUNTS.MEMBER.email });
-    expect(row.account?.email).toBe(ACCOUNTS.MEMBER.email);
+    const row = await gg8.membershipApplication.findFirstOrThrow({ where: { accountEmail: MEMBER.email } });
+    expect(row).toMatchObject({ position: "OWNER", company: "PT Contoh", planCode: "gg8-monthly", priceIdr: 5_000_000, status: "SUBMITTED" });
+    expect(await prisma.lead.count()).toBe(leadsBefore);
 
     const staff = await browser.newContext({ javaScriptEnabled: false });
     const staffPage = await staff.newPage();
-    await signIn(staffPage, ACCOUNTS.STAFF.email, PASSWORD, "http://localhost:3200/login");
-    await staffPage.goto("http://localhost:3200/admin?channel=GG8");
-    const tableRow = staffPage.locator("tr", { hasText: message });
-    await expect(tableRow).toContainText("GG8");
-    await expect(staffPage.locator("tbody td:nth-child(2)").filter({ hasNotText: "GG8" })).toHaveCount(0);
+    await signIn(staffPage, STAFF.email, "http://localhost:3200/login");
+    await staffPage.goto("http://localhost:3200/gg8/staff");
+    await expect(staffPage.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+    const tableRow = staffPage.locator("tr", { hasText: "GG8 e2e application" });
+    for (const cell of [MEMBER.name, MEMBER.email, "OWNER", "PT Contoh", "gg8-monthly", "5000000", "SUBMITTED"]) {
+      await expect(tableRow).toContainText(cell);
+    }
     await staff.close();
+  });
+
+  test("a MEMBER cannot open the staff page, and a stranger is sent to sign in", async ({ page, browser }) => {
+    const stranger = await browser.newContext();
+    const res = await stranger.request.get("http://localhost:3200/gg8/staff", { maxRedirects: 0 });
+    expect(res.status()).toBe(307);
+    expect(res.headers()["location"]).toBe("/login");
+    await stranger.close();
+
+    await signIn(page, MEMBER.email, "/login");
+    await page.goto("/gg8/staff");
+    await expect(page).toHaveURL(/\/gg8$/);
   });
 });

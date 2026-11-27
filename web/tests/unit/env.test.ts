@@ -30,6 +30,14 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...base, PUBLIC_SITE_URL: "ajarin.org" })).toThrow(/PUBLIC_SITE_URL/);
   });
 
+  it("reads a blank GG8 database as unset, and keeps it apart from this site's and the lab's", () => {
+    expect(parseEnv({ ...base, GG8_DATABASE_URL: " " }).GG8_DATABASE_URL).toBeUndefined();
+    const gg8 = "postgresql://u:p@ep-gg8.neon.tech/gg8";
+    expect(parseEnv({ ...base, GG8_DATABASE_URL: gg8 }).GG8_DATABASE_URL).toBe(gg8);
+    expect(() => parseEnv({ ...base, GG8_DATABASE_URL: base.DATABASE_URL })).toThrow(/this site's database/);
+    expect(() => parseEnv({ ...base, GG8_DATABASE_URL: gg8, LAB_DATABASE_URL: gg8 })).toThrow(/the lab's database/);
+  });
+
   it("requires a Resend key on the production deployment only", () => {
     expect(() => parseEnv({ ...base, NODE_ENV: "production", VERCEL_ENV: "production" })).toThrow(/RESEND_API_KEY/);
     expect(parseEnv({ ...base, NODE_ENV: "production", VERCEL_ENV: "preview" }).RESEND_API_KEY).toBeUndefined();
