@@ -16,14 +16,15 @@ export function Gg8NavLinks() {
   const path = usePathname();
   return (
     <ul>
-      {GG8_NAV.map(([href, label]) => {
+      {GG8_NAV.map(([href, label], i) => {
         const current = href.includes("#")
           ? false
           : href === "/gg8"
             ? path === "/gg8"
             : path === href || path.startsWith(`${href}/`);
         return (
-          <li key={href}>
+          // --i staggers the phone menu's entrance; the desktop lintel ignores it.
+          <li key={href} style={{ ["--i" as string]: i }}>
             <Link href={href} aria-current={current ? "page" : undefined}>
               {label}
             </Link>

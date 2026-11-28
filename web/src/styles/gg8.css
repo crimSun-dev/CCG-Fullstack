@@ -169,7 +169,8 @@ body.gg8 {
   color: var(--gg8-ivory);
 }
 
-.gg8-nav a[aria-current="page"]::after {
+/* a gold-leaf rule that grows from the centre under the hovered link and rests under the current one */
+.gg8-nav a::after {
   content: "";
   position: absolute;
   left: 0;
@@ -177,6 +178,18 @@ body.gg8 {
   bottom: -2px;
   height: 2px;
   background: var(--gg8-gold);
+  transform: scaleX(0);
+  opacity: 0.7;
+  transition: transform 320ms var(--gg8-ease), opacity 320ms var(--gg8-ease);
+}
+
+.gg8-nav a:hover::after {
+  transform: scaleX(1);
+}
+
+.gg8-nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 .gg8-who {
@@ -198,12 +211,12 @@ body.gg8 {
   gap: 8px;
   border: 1px solid var(--gg8-gold);
   color: var(--gg8-gold);
-  background: none;
+  background: linear-gradient(var(--gg8-gold), var(--gg8-gold)) no-repeat left / 0% 100%;
   padding: 9px 15px;
   font: 600 14px/1 var(--gg8-text);
   text-decoration: none;
   cursor: pointer;
-  transition: background 160ms var(--gg8-ease), color 160ms var(--gg8-ease);
+  transition: background-size 360ms var(--gg8-ease), color 220ms var(--gg8-ease);
 }
 
 .gg8-btn-line__ccg {
@@ -212,15 +225,21 @@ body.gg8 {
   flex: none;
 }
 
+/* the gold fills in from the left, like leaf laid on a carving */
 .gg8-btn-line:hover {
-  background: var(--gg8-gold);
+  background-size: 100% 100%;
   color: var(--gg8-forest);
+}
+
+.gg8-btn-line:active {
+  transform: translateY(1px);
 }
 
 .gg8-menu {
   display: none;
 }
 
+/* the phone menu: a carved panel that drops from the lintel like a curtain; links settle in turn */
 @media (max-width: 960px) {
   .gg8-lintel {
     gap: 12px;
@@ -232,37 +251,113 @@ body.gg8 {
   .gg8-menu {
     display: block;
     margin-left: auto;
-    position: relative;
   }
   .gg8-menu > summary {
     list-style: none;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
     border: 1px solid var(--gg8-gold);
     color: var(--gg8-gold);
-    padding: 9px 14px;
+    padding: 0 14px;
     font-weight: 600;
     font-size: 14px;
+    letter-spacing: 0.04em;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background 220ms var(--gg8-ease), color 220ms var(--gg8-ease);
   }
   .gg8-menu > summary::-webkit-details-marker {
     display: none;
   }
-  .gg8-menu[open] > summary {
+  .gg8-menu > summary:active {
+    transform: translateY(1px);
+  }
+  .gg8-menu[open]:not([data-closing]) > summary {
     background: var(--gg8-gold);
     color: var(--gg8-forest);
+  }
+  .gg8-menu__word--close,
+  .gg8-menu[open]:not([data-closing]) .gg8-menu__word--open {
+    display: none;
+  }
+  .gg8-menu[open]:not([data-closing]) .gg8-menu__word--close {
+    display: inline;
+  }
+  /* two gold strokes that cross into a close mark */
+  .gg8-menu__glyph {
+    position: relative;
+    width: 16px;
+    height: 10px;
+  }
+  .gg8-menu__glyph::before,
+  .gg8-menu__glyph::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 320ms var(--gg8-ease), top 320ms var(--gg8-ease);
+  }
+  .gg8-menu__glyph::before {
+    top: 0;
+  }
+  .gg8-menu__glyph::after {
+    top: calc(100% - 1.5px);
+  }
+  .gg8-menu[open]:not([data-closing]) .gg8-menu__glyph::before {
+    top: calc(50% - 0.75px);
+    transform: rotate(45deg);
+  }
+  .gg8-menu[open]:not([data-closing]) .gg8-menu__glyph::after {
+    top: calc(50% - 0.75px);
+    transform: rotate(-45deg);
   }
   .gg8-menu:not([open]) .gg8-menu__panel {
     display: none;
   }
+  /* fixed, but the lintel's backdrop blur makes the lintel its box: so a height, not bottom: 0 */
   .gg8-menu__panel {
     position: fixed;
+    top: var(--gg8-header);
     left: 0;
     right: 0;
-    top: var(--gg8-header);
-    background: var(--gg8-forest-3);
-    border-bottom: 1px solid var(--gg8-line);
-    padding: 20px var(--gg8-gutter) 28px;
-    display: grid;
-    gap: 18px;
+    height: calc(100dvh - var(--gg8-header));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgb(226 168 67 / 0.08), transparent 60%),
+      linear-gradient(180deg, var(--gg8-forest-3), var(--gg8-deep));
+    border-top: 1px solid var(--gg8-line);
+    padding: 28px var(--gg8-gutter) calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    animation: gg8-curtain-down 520ms var(--gg8-ease) both;
+  }
+  .gg8-menu[data-closing] .gg8-menu__panel {
+    animation: gg8-curtain-up 240ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+  .gg8-menu__carving {
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+    pointer-events: none;
+    opacity: 0.38;
+    -webkit-mask-image: linear-gradient(0deg, #000 10%, transparent);
+    mask-image: linear-gradient(0deg, #000 10%, transparent);
+  }
+  .gg8-menu__carving svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .gg8-menu__panel > nav,
+  .gg8-menu__panel > .gg8-who {
+    position: relative;
   }
   .gg8-menu__panel ul {
     list-style: none;
@@ -270,18 +365,109 @@ body.gg8 {
     padding: 0;
     display: grid;
   }
+  .gg8-menu__panel li {
+    animation: gg8-settle 620ms var(--gg8-ease) both;
+    animation-delay: calc(110ms + var(--i, 0) * 55ms);
+  }
   .gg8-menu__panel li a {
-    display: block;
-    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
     font-family: var(--gg8-display);
-    font-size: 26px;
+    font-size: 30px;
+    line-height: 1.1;
     text-decoration: none;
-    border-bottom: 1px solid var(--gg8-line-faint);
+    color: var(--gg8-ivory);
+    -webkit-tap-highlight-color: transparent;
+    /* the rule under each room draws itself after the word arrives */
+    background: linear-gradient(var(--gg8-line-faint), var(--gg8-line-faint)) no-repeat left bottom / 100% 1px;
+    animation: gg8-rule-draw 760ms var(--gg8-ease) both;
+    animation-delay: calc(200ms + var(--i, 0) * 55ms);
+    transition: color 200ms var(--gg8-ease);
+  }
+  .gg8-menu__panel li a::after {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border: 1px solid var(--gg8-line);
+    transform: rotate(45deg);
+    transition: background 200ms var(--gg8-ease), border-color 200ms var(--gg8-ease);
+  }
+  .gg8-menu__panel li a:active,
+  .gg8-menu__panel li a[aria-current="page"] {
+    color: var(--gg8-gold-soft);
+  }
+  .gg8-menu__panel li a:active::after,
+  .gg8-menu__panel li a[aria-current="page"]::after {
+    background: var(--gg8-gold);
+    border-color: var(--gg8-gold);
   }
   .gg8-menu__panel .gg8-who {
     display: flex;
     flex-wrap: wrap;
     white-space: normal;
+    margin-top: auto;
+    animation: gg8-settle 620ms var(--gg8-ease) 420ms both;
+  }
+  .gg8-menu__panel .gg8-btn-line {
+    min-height: 48px;
+    padding: 0 18px;
+  }
+  html.gg8-menu-open {
+    overflow: hidden;
+  }
+}
+
+/* reduced motion: the menu fades in and out; nothing drops or slides */
+@media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+  .gg8-menu__panel {
+    animation: gg8-gate-dim 160ms linear both;
+  }
+  .gg8-menu__panel li,
+  .gg8-menu__panel li a,
+  .gg8-menu__panel .gg8-who {
+    animation: none;
+  }
+  .gg8-menu__glyph::before,
+  .gg8-menu__glyph::after {
+    transition: none;
+  }
+}
+
+@keyframes gg8-curtain-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes gg8-curtain-up {
+  from {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.6;
+  }
+}
+
+@keyframes gg8-settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes gg8-rule-draw {
+  from {
+    background-size: 0% 1px;
   }
 }
 
@@ -314,6 +500,7 @@ body.gg8 {
 }
 
 .gg8-plaque {
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   gap: 2px;
@@ -322,12 +509,30 @@ body.gg8 {
   padding: 13px 22px 12px;
   text-decoration: none;
   clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
-  transition: transform 160ms var(--gg8-ease), background 160ms var(--gg8-ease);
+  transition: transform 140ms var(--gg8-ease), background 220ms var(--gg8-ease);
+}
+
+/* light runs across the gold leaf on hover; the plaque itself stays put under the pointer */
+.gg8-plaque::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 250 232 / 0.55) 48%, rgb(255 250 232 / 0.15) 56%, transparent 70%);
+  transform: translateX(-110%);
 }
 
 .gg8-plaque:hover {
   background: var(--gg8-gold-soft);
-  transform: translateY(-2px);
+}
+
+.gg8-plaque:hover::after {
+  transform: translateX(110%);
+  transition: transform 900ms var(--gg8-ease);
+}
+
+.gg8-plaque:active {
+  transform: translateY(1px);
 }
 
 .gg8-plaque small {
@@ -353,13 +558,16 @@ body.gg8 {
 .gg8-textlink {
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px solid var(--gg8-gold);
   padding-bottom: 3px;
-  transition: color 160ms var(--gg8-ease);
+  background:
+    linear-gradient(var(--gg8-gold-soft), var(--gg8-gold-soft)) no-repeat left bottom / 0% 2px,
+    linear-gradient(var(--gg8-gold), var(--gg8-gold)) no-repeat left bottom / 100% 1px;
+  transition: color 200ms var(--gg8-ease), background-size 420ms var(--gg8-ease);
 }
 
 .gg8-textlink:hover {
   color: var(--gg8-gold-soft);
+  background-size: 100% 2px, 100% 1px;
 }
 
 .gg8-id {
@@ -1651,18 +1859,22 @@ body.gg8 {
   gap: 20px;
   padding: 18px 4px;
   text-decoration: none;
-  transition: color 160ms var(--gg8-ease), padding 200ms var(--gg8-ease);
+  transition: color 200ms var(--gg8-ease);
 }
 
 .gg8-close nav a:hover {
   color: var(--gg8-gold-soft);
-  padding-left: 12px;
 }
 
 .gg8-close nav a svg {
   flex: none;
   width: 18px;
   color: var(--gg8-gold);
+  transition: transform 320ms var(--gg8-ease);
+}
+
+.gg8-close nav a:hover svg {
+  transform: translateX(6px);
 }
 
 /* ---------------------------------------------------------------- footer */
@@ -2096,6 +2308,12 @@ html:not(.gg8-live) .gg8-pin {
   height: 6px;
   transform: rotate(45deg);
   border: 1px solid var(--gg8-gold);
+  transition: transform 420ms var(--gg8-ease), background 200ms var(--gg8-ease);
+}
+
+.gg8-index a:hover::before {
+  transform: rotate(225deg);
+  background: var(--gg8-gold);
 }
 
 .gg8-sec {
@@ -2166,6 +2384,10 @@ html:not(.gg8-live) .gg8-pin {
 
 /* the agenda as a route: stops on one gold line, times in tabular columns */
 .gg8-route {
+  --stop-w: 56px;
+  --route-gap: 20px;
+  --mark-x: calc(var(--stop-w) + var(--route-gap) + 24px);
+  --stop-h: 64px; /* one stop's row, for the scroll-traced route */
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2175,7 +2397,7 @@ html:not(.gg8-live) .gg8-pin {
 .gg8-route::before {
   content: "";
   position: absolute;
-  left: 79px;
+  left: calc(var(--mark-x) - 0.5px);
   top: 22px;
   bottom: 22px;
   width: 1px;
@@ -2185,9 +2407,9 @@ html:not(.gg8-live) .gg8-pin {
 .gg8-route li {
   position: relative;
   display: grid;
-  grid-template-columns: 56px 48px minmax(0, 1fr);
+  grid-template-columns: var(--stop-w) 48px minmax(0, 1fr);
   align-items: center;
-  gap: 0 20px;
+  gap: 0 var(--route-gap);
   padding: 14px 0;
   border-bottom: 1px solid var(--gg8-line-faint);
 }
@@ -2241,7 +2463,7 @@ html:not(.gg8-live) .gg8-pin {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
-  border-top: 1px solid var(--gg8-line);
+  background: linear-gradient(var(--gg8-line), var(--gg8-line)) no-repeat left top / 100% 1px;
 }
 
 .gg8-steps li {
@@ -2439,7 +2661,7 @@ html:not(.gg8-live) .gg8-pin {
   counter-reset: step;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--gg8-line);
+  background: linear-gradient(var(--gg8-line), var(--gg8-line)) no-repeat left top / 100% 1px;
 }
 
 .gg8-howto li {
@@ -2944,12 +3166,10 @@ html:not(.gg8-live) .gg8-pin {
     border-left: 0;
     border-top: 1px solid var(--gg8-line-faint);
   }
-  .gg8-route::before {
-    left: 63px;
-  }
-  .gg8-route li {
-    grid-template-columns: 40px 48px minmax(0, 1fr);
-    gap: 0 12px;
+  .gg8-route {
+    --stop-w: 40px;
+    --route-gap: 12px;
+    --stop-h: 83px;
   }
   .gg8-route__what {
     flex-direction: column;
@@ -3026,4 +3246,562 @@ html:not(.gg8-live) .gg8-pin {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+
+/* ================================================================ browser surfaces */
+
+html {
+  scrollbar-color: rgb(226 168 67 / 0.5) var(--gg8-deep);
+}
+
+.gg8 input,
+.gg8 textarea {
+  caret-color: var(--gg8-gold);
+}
+
+.gg8-operate input,
+.gg8-operate textarea {
+  caret-color: #1f7a54;
+}
+
+.gg8 :is(a, button, summary) {
+  -webkit-tap-highlight-color: rgb(226 168 67 / 0.18);
+}
+
+/* ================================================================ the gate (components/gg8/Gg8Gate.tsx)
+   Two carved leaves below the lintel. html[data-gate] is idle, closing, shut or opening. */
+
+/* above the lintel's layer so the leaves close over an open phone menu; it starts below the lintel,
+   so the lintel itself is never covered */
+.gg8-gate {
+  position: fixed;
+  inset: var(--gg8-header) 0 0;
+  z-index: 55;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+  perspective: 2200px;
+  perspective-origin: 50% 40%;
+}
+
+html:is([data-gate="closing"], [data-gate="shut"], [data-gate="opening"]) .gg8-gate {
+  visibility: visible;
+}
+
+html:is([data-gate="closing"], [data-gate="shut"]) .gg8-gate {
+  pointer-events: auto;
+  cursor: progress;
+}
+
+/* the dim of the hall behind the doors, lifting as they part */
+.gg8-gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(80% 70% at 50% 45%, rgb(2 29 22 / 0.4), rgb(2 29 22 / 0.88));
+  opacity: 0;
+}
+
+.gg8-gate__leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 1;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background:
+    radial-gradient(90% 60% at 50% 38%, rgb(226 168 67 / 0.07), transparent 70%),
+    linear-gradient(180deg, var(--gg8-forest-2), var(--gg8-forest) 65%, var(--gg8-deep));
+}
+
+/* two stepped gilt frames, like the ceiling's tumpang sari */
+.gg8-gate__leaf::before,
+.gg8-gate__leaf::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.gg8-gate__leaf::before {
+  inset: 18px;
+  border: 1px solid var(--gg8-line);
+}
+
+.gg8-gate__leaf::after {
+  inset: 30px;
+  border: 1px solid var(--gg8-line-faint);
+}
+
+.gg8-gate__leaf svg {
+  position: absolute;
+  inset: 42px;
+  width: calc(100% - 84px);
+  height: calc(100% - 84px);
+  opacity: 0.75;
+}
+
+/* the meeting stiles: a fine gilt edge on each leaf, and a darker reveal between */
+.gg8-gate__leaf--l {
+  left: 0;
+  transform-origin: 0 50%;
+  box-shadow: inset -1px 0 0 var(--gg8-gold), inset -4px 0 0 var(--gg8-deep), inset -5px 0 0 var(--gg8-line);
+}
+
+.gg8-gate__leaf--r {
+  right: 0;
+  transform-origin: 100% 50%;
+  box-shadow: inset 1px 0 0 var(--gg8-gold), inset 4px 0 0 var(--gg8-deep), inset 5px 0 0 var(--gg8-line);
+}
+
+/* light from the next room, flaring through the gap as the doors part */
+.gg8-gate__light {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 160px;
+  margin-left: -80px;
+  z-index: 0;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(240 205 132 / 0.5) 45%, rgb(255 246 220 / 0.7) 50%, rgb(240 205 132 / 0.5) 55%, transparent);
+}
+
+/* the crest, set across the seam while the doors are shut */
+.gg8-gate__crest {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 2;
+  width: clamp(96px, 11vw, 150px);
+  height: auto;
+  translate: -50% -50%;
+  opacity: 0;
+  filter: drop-shadow(0 6px 24px rgb(226 168 67 / 0.28));
+}
+
+html[data-gate="closing"] .gg8-gate::before {
+  animation: gg8-gate-dim 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html[data-gate="closing"] .gg8-gate__leaf--l {
+  animation: gg8-leaf-l-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html[data-gate="closing"] .gg8-gate__leaf--r {
+  animation: gg8-leaf-r-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html[data-gate="closing"] .gg8-gate__crest {
+  animation: gg8-crest-seat 220ms var(--gg8-ease) 240ms both;
+}
+
+html[data-gate="shut"] .gg8-gate::before,
+html[data-gate="shut"] .gg8-gate__crest {
+  opacity: 1;
+}
+
+html[data-gate="opening"] .gg8-gate::before {
+  animation: gg8-gate-dim 360ms var(--gg8-ease) 120ms reverse both;
+}
+
+html[data-gate="opening"] .gg8-gate__leaf--l {
+  animation: gg8-leaf-l-open 640ms cubic-bezier(0.55, 0, 0.1, 1) both;
+}
+
+html[data-gate="opening"] .gg8-gate__leaf--r {
+  animation: gg8-leaf-r-open 640ms cubic-bezier(0.55, 0, 0.1, 1) both;
+}
+
+html[data-gate="opening"] .gg8-gate__light {
+  animation: gg8-gate-flare 600ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+html[data-gate="opening"] .gg8-gate__crest {
+  animation: gg8-crest-lift 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes gg8-gate-dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gg8-leaf-l-shut {
+  from {
+    transform: rotateY(82deg);
+    filter: brightness(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+}
+
+@keyframes gg8-leaf-r-shut {
+  from {
+    transform: rotateY(-82deg);
+    filter: brightness(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+}
+
+@keyframes gg8-leaf-l-open {
+  from {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(86deg);
+    filter: brightness(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes gg8-leaf-r-open {
+  from {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(-86deg);
+    filter: brightness(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes gg8-gate-flare {
+  from {
+    opacity: 0.95;
+    transform: scaleX(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(7);
+  }
+}
+
+@keyframes gg8-crest-seat {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes gg8-crest-lift {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+
+/* reduced motion: no swing, the passage is a short dim and lift */
+@media (prefers-reduced-motion: reduce) {
+  .gg8-gate__leaf,
+  .gg8-gate__light {
+    display: none;
+  }
+  html[data-gate="closing"] .gg8-gate::before {
+    animation: gg8-gate-dim 160ms linear both;
+  }
+  html[data-gate="opening"] .gg8-gate::before {
+    animation: gg8-gate-dim 220ms linear reverse both;
+  }
+  .gg8-gate__crest {
+    display: none;
+  }
+}
+
+/* ================================================================ arrival: inner pages
+   Played once when a page arrives (or loads). Held while the gate is shut, so the room settles
+   as the doors part rather than behind them. Already visible without motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .gg8-pagehead h1 {
+    animation: gg8-arrive-title 1000ms var(--gg8-ease) both;
+  }
+  .gg8-pagehead__lead {
+    animation: gg8-settle 900ms var(--gg8-ease) 180ms both;
+  }
+  .gg8-pagehead__art,
+  .gg8-pagehead .gg8-emblem-figure {
+    animation: gg8-frame-in 700ms var(--gg8-ease) 80ms both;
+  }
+  /* the picture opens from its centre, like the doors that brought you here */
+  .gg8-pagehead__art img,
+  .gg8-member .gg8-listing__photo img {
+    animation: gg8-part 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;
+  }
+  .gg8-pagehead .gg8-emblem-figure img {
+    animation: gg8-settle 1100ms var(--gg8-ease) 260ms both;
+  }
+  .gg8-index {
+    animation: gg8-draw-x 760ms var(--gg8-ease) 240ms both;
+  }
+  .gg8-index li {
+    animation: gg8-settle 700ms var(--gg8-ease) both;
+    animation-delay: calc(300ms + var(--k, 0) * 60ms);
+  }
+  .gg8-index li:nth-child(2) {
+    --k: 1;
+  }
+  .gg8-index li:nth-child(3) {
+    --k: 2;
+  }
+  .gg8-index li:nth-child(4) {
+    --k: 3;
+  }
+  .gg8-index li:nth-child(5) {
+    --k: 4;
+  }
+  .gg8-member .gg8-listing {
+    animation: gg8-settle 900ms var(--gg8-ease) both;
+  }
+  .gg8-member .gg8-listing__body > * {
+    animation: gg8-settle 800ms var(--gg8-ease) 260ms both;
+  }
+  .gg8-signin__photo {
+    animation: gg8-light-in 1200ms var(--gg8-ease) both;
+  }
+  .gg8-signin .gg8-panel {
+    animation: gg8-settle 520ms var(--gg8-ease) 120ms both;
+  }
+
+  html:is([data-gate="closing"], [data-gate="shut"], [data-gate="opening"]:not([data-gate-clear])) :is(
+      .gg8-pagehead h1,
+      .gg8-pagehead__lead,
+      .gg8-pagehead__art,
+      .gg8-pagehead__art img,
+      .gg8-pagehead .gg8-emblem-figure,
+      .gg8-pagehead .gg8-emblem-figure img,
+      .gg8-index,
+      .gg8-index li,
+      .gg8-member .gg8-listing,
+      .gg8-member .gg8-listing__body > *,
+      .gg8-member .gg8-listing__photo img,
+      .gg8-signin__photo,
+      .gg8-signin .gg8-panel
+    ) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes gg8-arrive-title {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes gg8-frame-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gg8-part {
+  from {
+    clip-path: inset(0 50% 0 50%);
+    filter: brightness(0.55);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes gg8-light-in {
+  from {
+    filter: brightness(0.45) saturate(0.8);
+  }
+}
+
+@keyframes gg8-draw-x {
+  from {
+    clip-path: inset(-12px 100% -12px 0);
+  }
+  to {
+    clip-path: inset(-12px 0 -12px 0);
+  }
+}
+
+/* ================================================================ walking the rooms: scroll-traced
+   Each reveal is tied to the reader's own scroll (CSS scroll timelines). Browsers without them,
+   and reduced motion, show every element in place from the start. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gg8-sec .gg8-threshold {
+      view-timeline: --gg8-threshold block;
+    }
+    /* the rule runs out from the nameplate */
+    .gg8-sec .gg8-threshold::after {
+      transform-origin: left center;
+      animation: gg8-scale-x linear both;
+      animation-timeline: --gg8-threshold;
+      animation-range: entry 20% cover 40%;
+    }
+    .gg8-sec .gg8-plate {
+      animation: gg8-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .gg8-sec :is(h2, .gg8-lead, .gg8-note, .gg8-tags, .gg8-id, .gg8-defs > div, .gg8-list li),
+    .gg8-join > * {
+      animation: gg8-settle cubic-bezier(0.2, 0.6, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .gg8-figure img {
+      animation: gg8-part cubic-bezier(0.45, 0, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+    .gg8-swatches i {
+      animation: gg8-fill-up cubic-bezier(0.45, 0, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+    .gg8-steps,
+    .gg8-howto {
+      animation: gg8-rule-x linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+    .gg8-steps li,
+    .gg8-howto li {
+      animation: gg8-settle cubic-bezier(0.2, 0.6, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+    .gg8-steps li:nth-child(2),
+    .gg8-howto li:nth-child(2) {
+      animation-range: entry 25% cover 34%;
+    }
+    .gg8-steps li:nth-child(n + 3),
+    .gg8-howto li:nth-child(n + 3) {
+      animation-range: entry 40% cover 38%;
+    }
+
+    /* the agenda: the gold route is walked stop by stop as the reader passes 60% down the screen */
+    .gg8-route {
+      --line-at: 40vh;
+    }
+    .gg8-route::before {
+      background: var(--gg8-line-faint);
+    }
+    .gg8-route li {
+      view-timeline: --gg8-stop block;
+    }
+    .gg8-route li:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--mark-x) - 0.5px);
+      top: 50%;
+      height: 100%;
+      width: 1px;
+      background: var(--gg8-gold);
+      transform-origin: top center;
+      animation: gg8-scale-y linear both;
+      animation-timeline: --gg8-stop;
+      animation-range: cover calc(var(--line-at) + var(--stop-h) * 0.5) cover calc(var(--line-at) + var(--stop-h) * 1.5);
+    }
+    .gg8-route__mark,
+    .gg8-route li:first-child .gg8-route__mark,
+    .gg8-route li:last-child .gg8-route__mark {
+      animation: gg8-stop-lit linear both;
+      animation-timeline: --gg8-stop;
+      animation-range: cover calc(var(--line-at) + var(--stop-h) * 0.35) cover calc(var(--line-at) + var(--stop-h) * 0.55);
+    }
+    .gg8-route time {
+      animation: gg8-time-lit linear both;
+      animation-timeline: --gg8-stop;
+      animation-range: cover calc(var(--line-at) + var(--stop-h) * 0.15) cover calc(var(--line-at) + var(--stop-h) * 0.6);
+    }
+  }
+}
+
+@keyframes gg8-scale-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes gg8-scale-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes gg8-rule-x {
+  from {
+    background-size: 0% 1px;
+  }
+}
+
+@keyframes gg8-fill-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes gg8-stop-lit {
+  from {
+    background: var(--gg8-forest);
+    box-shadow: 0 0 0 0 rgb(226 168 67 / 0);
+  }
+  to {
+    background: var(--gg8-gold);
+    box-shadow: 0 0 0 5px rgb(226 168 67 / 0.16);
+  }
+}
+
+@keyframes gg8-time-lit {
+  from {
+    color: var(--gg8-silver);
+  }
+  to {
+    color: var(--gg8-gold);
+  }
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { Gg8Gate } from "@/components/gg8/Gg8Gate";
+import { Gg8Menu } from "@/components/gg8/Gg8Menu";
 import { Gg8NavLinks } from "@/components/gg8/Gg8Nav";
 import { currentAdmin } from "@/lib/admin-auth";
 import { GG8_NAMES } from "@/lib/gg8-brand";
@@ -95,16 +97,14 @@ export default async function Gg8RootLayout({ children }: { children: React.Reac
             <Gg8NavLinks />
           </nav>
           {who}
-          <details className="gg8-menu">
-            <summary>Menu</summary>
-            <div className="gg8-menu__panel">
-              <nav aria-label={`${GG8_NAMES.short} menu`}>
-                <Gg8NavLinks />
-              </nav>
-              {whoMenu}
-            </div>
-          </details>
+          <Gg8Menu>
+            <nav aria-label={`${GG8_NAMES.short} menu`}>
+              <Gg8NavLinks />
+            </nav>
+            {whoMenu}
+          </Gg8Menu>
         </header>
+        <Gg8Gate />
         <main className="gg8-main">{children}</main>
         <footer className="gg8-foot">
           <p>

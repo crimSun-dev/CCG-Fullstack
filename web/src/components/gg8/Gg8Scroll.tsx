@@ -9,6 +9,23 @@ import { useEffect } from "react";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
+// While the gate (Gg8Gate) is closing, shut, or only just parting, entrances wait, so they play in
+// the widening gap between the doors.
+function whenGateOpen(run: () => void) {
+  const root = document.documentElement;
+  const shut = () =>
+    root.dataset.gate === "closing" ||
+    root.dataset.gate === "shut" ||
+    (root.dataset.gate === "opening" && root.dataset.gateClear === undefined);
+  if (!shut()) return run();
+  const watch = new MutationObserver(() => {
+    if (shut()) return;
+    watch.disconnect();
+    run();
+  });
+  watch.observe(root, { attributes: true, attributeFilter: ["data-gate", "data-gate-clear"] });
+}
+
 export function Gg8Scroll() {
   useEffect(() => {
     const acts = Array.from(document.querySelectorAll<HTMLElement>("[data-act]"));
@@ -61,7 +78,9 @@ export function Gg8Scroll() {
             seen.unobserve(el);
             // A wipe waits for its pictures, so it never reveals an empty frame.
             const imgs = el.hasAttribute("data-wipe") ? Array.from(el.querySelectorAll("img")) : [];
-            Promise.all(imgs.map((img) => img.decode().catch(() => undefined))).then(() => el.classList.add("is-in"));
+            Promise.all(imgs.map((img) => img.decode().catch(() => undefined))).then(() =>
+              whenGateOpen(() => el.classList.add("is-in")),
+            );
           }
         }
       },

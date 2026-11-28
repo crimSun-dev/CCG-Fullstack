@@ -1,0 +1,121 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { startTransition, useCallback, useEffect, useRef } from "react";
+import { Lattice } from "./Lattice";
+
+// The passage between GG8 pages: two carved leaves swing shut over the old room while the next
+// page loads behind them, then swing open onto it. The lintel stays above them throughout.
+//
+// It takes over a click only on a link to another GG8 page (never staff pages, new tabs, modified
+// clicks, downloads or same-page anchors). The page is fetched while the doors close and is shown
+// only once they are shut, so the old room never vanishes behind open doors. html[data-gate] carries the
+// phase for the CSS (styles/gg8.css, "the gate"); arrival entrances are held while it is shut.
+// Back and forward, and every visit without JavaScript, are plain navigations.
+
+type Phase = "idle" | "closing" | "shut" | "opening";
+type Job = { path: string; closed: boolean; arrived: boolean; giveUp: number };
+
+const CLOSE_MS = 320;
+const CLOSE_MS_REDUCED = 160;
+const OPEN_MS = 640;
+// The new room's arrival waits this long into the opening, so it plays in the widening gap.
+const CLEAR_MS = 180;
+const OPEN_MS_REDUCED = 220;
+const GIVE_UP_MS = 6000;
+
+const setPhase = (phase: Phase) => {
+  const root = document.documentElement;
+  root.dataset.gate = phase;
+  if (phase !== "opening") delete root.dataset.gateClear;
+};
+
+export function Gg8Gate() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const job = useRef<Job | null>(null);
+
+  const open = useCallback(() => {
+    const current = job.current;
+    if (!current) return;
+    window.clearTimeout(current.giveUp);
+    job.current = null;
+    setPhase("opening");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(() => {
+      if (document.documentElement.dataset.gate === "opening") document.documentElement.dataset.gateClear = "";
+    }, reduced ? 0 : CLEAR_MS);
+    window.setTimeout(() => {
+      if (!job.current) setPhase("idle");
+    }, reduced ? OPEN_MS_REDUCED : OPEN_MS);
+  }, []);
+
+  const openWhenReady = useCallback(() => {
+    const current = job.current;
+    // Two frames after arrival, so the new room has painted before the doors part.
+    if (current?.closed && current.arrived) requestAnimationFrame(() => requestAnimationFrame(open));
+  }, [open]);
+
+  useEffect(() => {
+    const current = job.current;
+    if (current && pathname === current.path) {
+      current.arrived = true;
+      openWhenReady();
+    }
+  }, [pathname, openWhenReady]);
+
+  useEffect(() => {
+    setPhase("idle");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(a instanceof HTMLAnchorElement)) return;
+      if ((a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (!/^\/gg8(\/|$)/.test(url.pathname) || url.pathname.startsWith("/gg8/staff")) return;
+      if (url.pathname === window.location.pathname) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (job.current) window.clearTimeout(job.current.giveUp);
+      const next: Job = { path: url.pathname, closed: false, arrived: false, giveUp: 0 };
+      job.current = next;
+      next.giveUp = window.setTimeout(() => {
+        if (job.current === next) open();
+      }, GIVE_UP_MS);
+
+      const href = url.pathname + url.search + url.hash;
+      router.prefetch(href);
+      setPhase("closing");
+      window.setTimeout(() => {
+        if (job.current !== next) return;
+        next.closed = true;
+        setPhase("shut");
+        // The phone menu, closed over by the doors, is put away behind them.
+        window.dispatchEvent(new Event("gg8:shut"));
+        startTransition(() => router.push(href));
+      }, reduce.matches ? CLOSE_MS_REDUCED : CLOSE_MS);
+    };
+
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, [router, open]);
+
+  return (
+    <div className="gg8-gate" aria-hidden="true">
+      <div className="gg8-gate__leaf gg8-gate__leaf--l">
+        <Lattice id="gate-l" />
+      </div>
+      <div className="gg8-gate__leaf gg8-gate__leaf--r">
+        <Lattice id="gate-r" />
+      </div>
+      <i className="gg8-gate__light" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="gg8-gate__crest" src="/gg8/emblem.webp" alt="" width={98} height={66} />
+    </div>
+  );
+}
