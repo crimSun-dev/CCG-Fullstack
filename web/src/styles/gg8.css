@@ -235,6 +235,46 @@ body.gg8 {
   transform: translateY(1px);
 }
 
+/* The lintel is one row. Signed in, the sentence names the account, so its length is the name's: it
+   takes the room the row has left and wraps only when it must, never pushing the row off screen. */
+@media (min-width: 961px) {
+  .gg8-lintel > .gg8-who > span {
+    min-width: 14ch;
+    white-space: normal;
+    line-height: 1.35;
+  }
+}
+
+/* Narrow desktops: signed out the row needs ~1035px at full size, so it is set tighter here.
+   tests/e2e/gg8-layout.spec.ts checks the page never scrolls sideways. */
+@media (min-width: 961px) and (max-width: 1360px) {
+  .gg8-lintel {
+    gap: 20px;
+  }
+  .gg8-brand {
+    gap: 10px;
+  }
+  .gg8-brand__emblem {
+    height: 54px;
+  }
+  .gg8-brand__word {
+    height: 44px;
+  }
+  .gg8-nav ul {
+    gap: 20px;
+  }
+  .gg8-lintel > .gg8-who {
+    gap: 10px;
+  }
+}
+
+/* signed in on the narrowest desktops: the emblem alone (the link keeps the club's full name) */
+@media (min-width: 961px) and (max-width: 1100px) {
+  .gg8-lintel:has(> form.gg8-who) .gg8-brand__word {
+    display: none;
+  }
+}
+
 .gg8-menu {
   display: none;
 }
@@ -922,8 +962,11 @@ body.gg8 {
   background: var(--gg8-line-faint);
 }
 
+/* min-height: 0 holds the track to what the stage has left; without it the intro's height set the
+   track's and the stage clipped the foot of every card. The pictures (1fr) take the shortfall. */
 .gg8-track {
   flex: 1;
+  min-height: 0;
   display: flex;
   gap: 28px;
   padding: 36px var(--gg8-gutter) 56px;
@@ -1040,6 +1083,60 @@ body.gg8 {
   left: 0;
   right: 0;
   bottom: 0;
+}
+
+/* Short wide screens (landscape tablets, small laptops). Both heights depend on the intro: about
+   510px tall at 1440+ wide, it needs ~820px of screen at full size. Longer intro copy moves them;
+   tests/e2e/gg8-layout.spec.ts sweeps the heights and fails if a card or the intro is clipped. */
+
+/* compact: the pan still pins, set tighter */
+@media (min-width: 961px) and (max-height: 860px) {
+  .gg8-club__head {
+    padding-top: 16px;
+    margin-bottom: 20px;
+  }
+  .gg8-track {
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+  .gg8-track__intro {
+    gap: 10px;
+  }
+  .gg8-track__intro h2 {
+    font-size: clamp(28px, min(3.6vw, 6svh), 56px);
+  }
+  .gg8-track__intro .gg8-lead {
+    font-size: 17px;
+  }
+  .gg8-track__intro h3 {
+    margin-top: 4px;
+  }
+  .gg8-pillar__body {
+    padding: 18px 22px 22px;
+  }
+  .gg8-pillar h3 {
+    font-size: 28px;
+  }
+}
+
+/* too short to pin (the compact intro needs ~580px): the plain document, as with reduced motion */
+@media (min-width: 961px) and (max-height: 620px) {
+  .gg8-club {
+    height: auto;
+  }
+  .gg8-club .gg8-stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+  .gg8-track {
+    flex-wrap: wrap;
+    width: auto;
+    transform: none;
+  }
+  .gg8-pillar__img {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 /* ---------------------------------------------------------------- act 3: the city (peak) */
@@ -2099,12 +2196,13 @@ body.gg8 {
   .gg8-listing {
     grid-template-columns: 1fr;
   }
+  /* the poster whole: the box takes the picture's own shape (public/gg8/poster-*.webp, 1070 × 1470),
+     so cover crops nothing; capped so a portrait tablet does not stand it a metre tall */
   .gg8-listing__photo {
     min-height: 0;
-    aspect-ratio: 4 / 3;
-  }
-  .gg8-listing__photo img {
-    object-position: 50% 30%;
+    aspect-ratio: 1070 / 1470;
+    width: min(100%, 440px);
+    justify-self: center;
   }
   .gg8-listing__body {
     padding: 28px 22px 30px;

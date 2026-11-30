@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "../../src/lib/session-service";
 import { freshIp, gg8, prisma } from "./fixtures";
+import { lintelOverflow } from "./gg8-lintel";
 
 // The GG8 section: separate from the CCG site, public pages built from the two decks, its own
 // sign-in page for CCG accounts, and the membership application stored in GG8's own database.
@@ -200,6 +201,12 @@ test.describe("signing in with a CCG account, and applying, without JavaScript",
     await expect(page).toHaveURL(/\/gg8\/membership\/apply$/);
     await hasNoCcgChrome(page);
     await expect(page.getByText(`Signed in with your CCG account as ${MEMBER.name}.`)).toBeVisible();
+    // the signed-in lintel is the widest; it must still fit the narrowest desktops
+    for (const width of [961, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      expect(await lintelOverflow(page), `${width} wide`).toBeLessThanOrEqual(0);
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
     await expect(page.getByText(`Applying as ${MEMBER.name} (${MEMBER.email})`)).toBeVisible();
 
     await page.getByLabel("Position").selectOption("OWNER");
