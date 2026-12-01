@@ -57,6 +57,9 @@ The first push carries those three. The lockfile is re-resolved from the committ
 - *Alternative: `minimumReleaseAgeExclude` for the two packages.* It would let everything ship at once, but it turns off the supply-chain guard for a dependency published hours earlier. Rejected by the owner.
 - *Alternative: hold the whole change until mysql2 is 24 hours old.* That delays the `next` fixes, the only ones that matter at runtime, for no gain.
 
+### 5. Advisories published mid-change go in the same override block (added 1 Dec 2026)
+After the mysql2 push, GitHub listed two new `mysql2` advisories, fixed in 3.26.0, and a Critical `cross-spawn` advisory, fixed in 7.1.0 (`cross-spawn` comes through `prisma` > `@prisma/dev` > `foreground-child`). Both packages are reached only by the Prisma CLI, so they share Decision 2's mechanism, which the Non-Goals allow. The `mysql2` selector moves to `<3.26.0`. The `cross-spawn` selector is bounded below (`>=7.0.0 <7.1.0`), so it cannot pull a future 6.x consumer across a major version. Both targets are over 24 hours old.
+
 ## Risks / Trade-offs
 
 - **[Risk]** The Prisma CLI misbehaves with a newer `effect` or `mysql2` than it was built against. → **Mitigation:** both moves stay within their major (effect 3.20 → 3.22, mysql2 3.24 → 3.25). `prisma generate` for both schemas (task 2.3) exercises the config loader, which is where `effect` runs. `mysql2` is never loaded for Postgres. Rollback is deleting one override line.
