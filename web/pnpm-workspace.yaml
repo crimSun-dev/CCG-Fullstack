@@ -12,6 +12,8 @@ allowBuilds:
 # Each selector rewrites only the vulnerable range, so it matches nothing once Prisma ships
 # the fix itself; delete the line then.
 overrides:
+  # GHSA-f763-mv98-7rv9 (SQL injection under NO_BACKSLASH_ESCAPES), via prisma
+  "mysql2@<3.25.0": "3.25.0"
   # GHSA-7589-6fvf-x4pw (ReDoS in Schema.TemplateLiteral), via @prisma/config
   "effect@<3.22.1": "3.22.1"
   # CVE-2026-110306, -110180, -110095, -110725, via @prisma/dev > @prisma/streams-local > ajv
