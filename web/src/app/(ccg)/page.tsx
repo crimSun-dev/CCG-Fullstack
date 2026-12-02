@@ -4,6 +4,11 @@ import { ScrollStage } from "@/components/home/ScrollStage";
 import { ConstructionField } from "@/components/ConstructionField";
 import { Arrow } from "@/components/Arrow";
 import { PartnerRows } from "@/components/PartnerTiles";
+import { FrameRun } from "@/components/FrameRun";
+import { Photo } from "@/components/Photo";
+import { framesFor, photoById } from "@/content/photos";
+import { teamMediaFor } from "@/content/team-media";
+import { listApproved } from "@/content/testimonials";
 import { PressureOrbit } from "@/components/scenes/PressureOrbit";
 import { StatFigures } from "@/components/scenes/StatFigures";
 import { Testimonials } from "@/components/scenes/Testimonials";
@@ -26,6 +31,12 @@ export default async function HomePage() {
     content.listPublicStats(),
   ]);
   const founder = people.find((p) => p.isFounder);
+  // The photo ledger's frames for Home (src/content/photos.ts).
+  const welcomeFrame = framesFor("/", "welcome")[0];
+  const closeFrame = framesFor("/", "close")[0];
+  const rowFrame = (code: string) => framesFor("/", `programs:${code}`)[0];
+  const approved = listApproved();
+  const roomLead = framesFor("/", "testimonials:lead")[0];
 
   return (
     <ScrollStage>
@@ -38,13 +49,19 @@ export default async function HomePage() {
             <p className="vision__line" data-sc-cue="0.08 1.6 0.12 0.01" data-sc-kinetic="lines">
               {PHILOSOPHY.vision}
             </p>
+            <FrameRun run="home-vision" ground="paper" className="vision__run" />
           </div>
         </section>
 
         {founder && (
           <section className="welcome">
             <div className="ccg-wrap welcome__grid" data-sc-in data-sc-stagger="70">
-              <h2>{WELCOME.heading}</h2>
+              <div className="welcome__head">
+                <h2>{WELCOME.heading}</h2>
+                {welcomeFrame && (
+                  <Photo photo={welcomeFrame} sizes="(min-width: 64rem) 26rem, 80vw" className="frame frame--paper frame--panel welcome__frame" />
+                )}
+              </div>
               <div className="welcome__body">
                 <p className="welcome__bio">{founder.bio}</p>
                 <p className="welcome__sign">
@@ -73,6 +90,10 @@ export default async function HomePage() {
             <StatFigures stats={stats} animate />
           </div>
           <PressureOrbit pressures={pressures} centerLabel="CEO" />
+        </div>
+        {/* The rooms from behind, quiet under the orbit, before the answer. */}
+        <div className="ccg-wrap why-home__run">
+          <FrameRun run="home-why" />
         </div>
         <div className="ccg-wrap why-home__answer">
           <p className="why-home__ask">{WHY.whoHelps}</p>
@@ -103,9 +124,12 @@ export default async function HomePage() {
                     </p>
                   )}
                 </div>
+                {rowFrame(p.code) && (
+                  <Photo photo={rowFrame(p.code)} sizes="(min-width: 54rem) 11rem, 46vw" className="frame frame--inset program-rows__frame" />
+                )}
               </li>
             ))}
-            <PartnerRows />
+            <PartnerRows withFrames />
           </ul>
         </div>
       </section>
@@ -124,6 +148,9 @@ export default async function HomePage() {
             ))}
           </ol>
         </div>
+        <div className="ccg-wrap benefits-home__run">
+          <FrameRun run="home-benefits" />
+        </div>
         <div className="values-band">
           <div className="values-band__track" aria-hidden="true">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -134,8 +161,18 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Approved testimonials only; renders nothing while none is approved. */}
-      <Testimonials />
+      {/* Approved testimonials only. Until one is approved, the same five frames stand here on their
+          own: no heading and no quoted words (owner's decision, 2 Dec 2026). */}
+      {approved.length > 0 ? (
+        <Testimonials entries={approved} />
+      ) : (
+        <div className="home-room">
+          <div className="ccg-wrap">
+            {roomLead && <Photo photo={roomLead} sizes="(min-width: 75rem) 72rem, 100vw" className="frame frame--dark home-room__lead" />}
+            <FrameRun run="home-room" className="home-room__run" />
+          </div>
+        </div>
+      )}
 
       <section className="team-home">
         <div className="ccg-wrap">
@@ -149,6 +186,13 @@ export default async function HomePage() {
           <ul className="team-home__list" data-sc-in data-sc-stagger="60">
             {people.map((p) => (
               <li key={p.id} className={p.isFounder ? "is-founder" : undefined}>
+                {teamMediaFor(p.name) && (
+                  <Photo
+                    photo={photoById(teamMediaFor(p.name)!.photo)}
+                    sizes="(min-width: 64rem) 12rem, 40vw"
+                    className="frame frame--inset frame--panel team-home__portrait"
+                  />
+                )}
                 <span className="team-home__name">{p.name}</span>
                 {p.role && <span className="team-home__role">{p.role}</span>}
               </li>
@@ -157,7 +201,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="close">
+      <section className={closeFrame ? "close frame-scrim" : "close"}>
+        {closeFrame && <Photo photo={closeFrame} sizes="100vw" className="frame frame--dark close__frame" />}
+        {closeFrame && <span className="frame-scrim__veil" aria-hidden="true" />}
         <ConstructionField className="close__field" />
         <div className="ccg-wrap close__grid">
           <p className="close__action">

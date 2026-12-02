@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { assetUrl } from "@/lib/asset-url";
-import { measuresOf, photoPath, publishedWidths, type Photo as PhotoEntry } from "@/content/photos";
+import { photoPath, publishedWidths, type Photo as PhotoEntry } from "@/content/photos";
+import { framingVars } from "@/lib/framing";
 
 type Props = {
   photo: PhotoEntry;
@@ -13,18 +14,6 @@ type Props = {
   className?: string;
   style?: CSSProperties;
 };
-
-/** Fade length and darkening for the framing recipe, from the measured edge and highlight light. */
-export function framingVars(photo: PhotoEntry): Record<string, string> {
-  const m = measuresOf(photo);
-  const edge = m?.edgeLuma ?? 0.2;
-  const peak = m?.p95Luma ?? 0.6;
-  // Dark-edged frames fade over 14% of their size; bright-edged ones up to 30%.
-  const feather = 14 + Math.round(Math.min(1, edge / 0.5) * 16);
-  // A bright frame is brought down so its edge settles into the ground; never below 0.62.
-  const dim = Math.max(0.62, 1 - Math.max(0, edge - 0.12) * 0.55 - Math.max(0, peak - 0.8) * 0.4);
-  return { "--feather": `${feather}%`, "--dim": dim.toFixed(3) };
-}
 
 /**
  * One published photograph as a plain <img>: pre-built WebP widths in srcset, the intrinsic size

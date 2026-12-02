@@ -2,7 +2,7 @@ Working rules for every task below. Work from `web/`; read `web/AGENTS.md` and t
 
 ## 1. Checkpoint 1 · Baseline and registry
 
-- [ ] 1.1 Sync the NTFS copy with the working tree, then record the baseline: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm test:e2e` (both projects), and a `GITHUB_PAGES=1` build, each with its result or its blocker. Capture "before" screenshots of Home, `/programs`, `/team` and `/coach` at 390, 1024 and 1440 px into `web/.impeccable/review/baseline/`. Verify the results are written in this task's notes.
+- [x] 1.1 Sync the NTFS copy with the working tree, then record the baseline: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm test:e2e` (both projects), and a `GITHUB_PAGES=1` build, each with its result or its blocker. Capture "before" screenshots of Home, `/programs`, `/team` and `/coach` at 390, 1024 and 1440 px into `web/.impeccable/review/baseline/`. Verify the results are written in this task's notes.
   - *Notes (2 Dec 2026):* the NTFS copy was synced from `web/` with robocopy (no deletes; `.env`, `node_modules`, `.next` excluded), then `pnpm install --frozen-lockfile` and `pnpm db:generate`. One PATH entry on this machine ends in a stray quote (`C:\Program Files\nodejs"`), which stops pnpm scripts from finding `node`; every run below strips it for the session only.
     - `pnpm typecheck`: clean.
     - `pnpm test:unit`: 268 / 269. The one failure, `lab-bridge.test.ts` "finds this repo's lab from web/", is specific to the copy: `C:\Users\Draven Chen\src` has no sibling `lab/`. Not related to this change.
@@ -11,6 +11,10 @@ Working rules for every task below. Work from `web/`; read `web/AGENTS.md` and t
     - `pnpm test:e2e`: **blocked** for the same reason: `tests/e2e/global-setup.ts` migrates `TEST_GG8_DATABASE_URL` first.
     - `GITHUB_PAGES=1` build: exit 0, with 14 static routes. It was reproduced locally from `pages.yml` (the route pruning and the five-file rewrite, then `next build`), and the copy was re-synced afterwards. A stale `.next/dev/types` from an earlier `next dev` broke the first attempt, so `.next` is now cleared first, as on CI.
     - Screenshots: 12 files, `web/.impeccable/review/baseline/{home,programs,team,coach}-{390,1024,1440}.png`, full page at device pixel ratio 1 with reduced motion. Without reduced motion, the scroll reveals hide rows once they leave the viewport.
+  - *Follow-up (2 Dec 2026, after `TEST_GG8_DATABASE_URL` was set to the local `ccg_gg8_test`):* the two blocked suites now run on the code after checkpoint 1.
+    - `pnpm test`: 473 passed, 1 skipped, plus the copy-specific `lab-bridge` failure.
+    - `pnpm test:e2e`: 63 / 63 across both projects.
+    - Before the e2e run, clear `.next/cache` after `pnpm build`. Otherwise the e2e server, which runs on the test database, serves the office list `pnpm build` cached from `ccg_public`, whose Jakarta address was edited locally, and `test_contact_page_has_no_bank_account` fails. The code under test is not involved.
 - [x] 1.2 Create `web/src/content/photos.ts` from the design's ledger: one typed entry for each of the 85 frames, the five portraits and the two logos (id, source file, dimensions, `kind`, `focal`, page assignment, `alt` for standalone images). Add `tests/unit/photo-ledger.test.ts`. Verify it passes, and fails when a frame is removed, when one is assigned twice, or when a page exceeds 24 frames (try each against a temporary edit).
   - *Notes:* 11 / 11 pass, with the on-disk check live (`PHOTO_ASSETS_DIR` pointed at `Assets/`). Three temporary edits on the NTFS copy:
     - Removing `c0033` fails "holds 40 CCG and 45 C-Suite", "has an entry for every supplied file" and "gives every run one label, two to four members".
@@ -95,31 +99,78 @@ Working rules for every task below. Work from `web/`; read `web/AGENTS.md` and t
     - **Finding:** `content.listPeople()` is an `unstable_cache` entry with no expiry, kept in `.next/cache`, which survives `next build`. The first local build after the migration still served four people, until `.next/cache` was cleared.
     - If Hostinger's build directory keeps `.next/cache` between deploys, Draven will not appear after the deploy until a people save at `/admin` revalidates the `people` tag. Check after the deploy (raised with the owner).
 
+- [ ] 5.4 Add Erry Sunarli's website and a description (owner request, 2 Dec 2026). Give his `team-media.ts` entry the link `https://www.errysunarli.com/` (`target="_blank"`, `rel="noopener noreferrer"`, the screen-reader "opens in a new tab" suffix, as Draven's), and give him a short description (his `person.bio`, editable at `/admin`). Draft the description from his own site, and show it to the owner and Erry for approval before it ships; until approved, the bio stays empty. His title stays omitted until confirmed, as before. Amend the `ccg-public-site` Team requirement to name his link. Verify unit tests (his entry links out with the new-tab attributes) and the `public.spec.ts` team test (his link present, still no title line, no email or phone), and record the approved wording and who approved it in this task's notes.
+
 ## 6. Testimonials (content and gate)
 
 - [x] 6.1 Add `web/src/content/testimonials.ts`: a discriminated union where an approved entry requires `speaker` and `approval { by, on, channel }`, `listApproved()` for public pages, `listAllForStaff()` for the preview only, and the six drafts from the design seeded with `speaker: null`. Verify unit tests: an approved entry without a speaker fails type-checking (`@ts-expect-error` test), `listApproved()` is empty today, and no file outside `app/(ccg)/admin/testimonials/` imports `listAllForStaff`.
   - *Notes:* `tests/unit/testimonials.test.ts` passes 5 / 5. `pnpm typecheck` is clean with three `@ts-expect-error` lines (approved with no speaker, approved with no approval, a draft carrying an approval), so each misuse is a type error. `listApproved()` also refuses them at run time.
-- [ ] 6.2 Add the staff preview `/admin/testimonials`: signed-in staff only, `noindex`, every entry shown, unapproved ones marked as drafts. Verify with Playwright, as in `admin.spec.ts`: a logged-out request redirects to `/login` with no testimonial text in the response, and a signed-in staff account sees the drafts marked.
-  - *Notes (partial, so unticked):* the page is built, with the same guard as `/admin` (`currentAdmin()`, else `/login`; `canReadLeads`, else `/account`) and robots `noindex`.
+- [x] 6.2 Add the staff preview `/admin/testimonials`: signed-in staff only, `noindex`, every entry shown, unapproved ones marked as drafts. Verify with Playwright, as in `admin.spec.ts`: a logged-out request redirects to `/login` with no testimonial text in the response, and a signed-in staff account sees the drafts marked.
+  - *Notes:* the page is built, with the same guard as `/admin` (`currentAdmin()`, else `/login`; `canReadLeads`, else `/account`) and robots `noindex`.
     - `tests/e2e/testimonials.spec.ts` "the staff preview needs sign-in…" passes through the local config: the bare request redirects to `/login`, and neither the redirect nor the login page carries any draft fragment.
-    - **Not run:** "signed-in staff see every testimonial, drafts marked" needs the e2e editor account, which `tests/e2e/global-setup.ts` creates on the test database. That is blocked by `TEST_GG8_DATABASE_URL` (1.1).
+    - "signed-in staff see every testimonial, drafts marked" passes in the full `pnpm test:e2e` run (63 / 63) once `TEST_GG8_DATABASE_URL` was set. It checks the six rows marked "Draft, not approved" and robots `noindex`.
 - [x] 6.3 Add the Home testimonial section component, which renders nothing (no heading) while no entry is approved. Verify with Playwright: fetch every public route and assert no draft string appears in the HTML (the framework payload included) and no testimonial heading appears. Add a unit render with a fixture approved entry about CK Song: it leads the section, shows the attribution exactly as approved, and shows no star, avatar circle or quote icon.
   - *Notes:* `src/components/scenes/Testimonials.tsx`, placed on Home before the team strip.
     - The e2e test passes through the local config. It fetches 13 public routes, the 404 included, both as HTML and with `RSC: 1` (the flight payload). It asserts none of the six drafts' longest quote-free fragments, no "In their words" heading and no `testimonials__` class.
     - `tests/unit/testimonials-section.test.ts` passes 4 / 4: empty output; the CK fixture leads with exact attribution and no invented role; the `C0038` lead frame's alt does not name the speaker; no star, avatar or quote glyph and no `<svg>`.
-- [ ] 6.4 Checkpoint 1 gate. Run `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm test:e2e` and the `GITHUB_PAGES=1` build on the NTFS copy. Verify all green (or blockers recorded), `git status` clean for product files, then commit on `main-clean`.
+- [x] 6.4 Checkpoint 1 gate. Run `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm test:e2e` and the `GITHUB_PAGES=1` build on the NTFS copy. Verify all green (or blockers recorded), `git status` clean for product files, then commit on `main-clean`.
+  - *Notes:* committed as `470d45a` on `main-clean` (not pushed), with no attribution trailer.
+    - `pnpm test:unit`: 321 / 321 from `G:`. On the NTFS copy it is 319 + 1 skipped (the git-only originals check) + the copy-specific `lab-bridge` failure noted in 1.1.
+    - `pnpm typecheck`: clean.
+    - `pnpm build`: exit 0. It applied `20261203000000_person_draven_chen` to the local `ccg_public`.
+    - `GITHUB_PAGES=1` build: exit 0 (`pages-out-cp1`). It has no `/gg8` href, no bare `/photos/` or `/partners/` URL, and no testimonial markup.
+    - The db project and `pnpm test:e2e` were blocked at commit time. Once the variable was set they ran on the same code: `pnpm test` 473 passed, `pnpm test:e2e` 63 / 63 (see 1.1).
+    - `web/.impeccable/review/` is git-ignored, so the baseline screenshots stay local.
 
 ## 7. Checkpoint 2 · Framing system
 
-- [ ] 7.1 Add the framing recipe to `web/src/styles/site.css` as new classes (dark ground, paper ground, tall panel) driven by per-photo custom properties `--feather` and `--dim` from the measurements, the shared grade `saturate(0.92) contrast(1.04)`, and the navy scrim `#04101f` to `#0a2a52` where type sits. Do not edit `.coach__portrait`. Verify a Playwright test pinning `.coach__portrait`'s computed `mask-image`, `filter` and `max-width` at 390 and 1440 px, recorded before any other edit and passing after.
-- [ ] 7.2 Add `<FrameRun>` (2 to 4 aspect-true frames with feathered, overlapping ends; one `aria-label` for the run; one or two frames visible on a phone). Verify unit tests for the label, the `alt=""` members and the frame limits, and a screenshot of one run at 390 and 1440 px with no visible frame edge.
-- [ ] 7.3 Add the contrast test: for every placement that carries type over a photo, `p95Luma` after `--dim` and the scrim gives at least 4.5:1 for body text and 3:1 for large text against the ink colour. Verify it passes, and fails if a frame's `--dim` is removed.
-- [ ] 7.4 Add Playwright page checks shared by every page: no horizontal overflow at 390; every `img` has `naturalWidth > 0` after a full scroll; photograph bytes after a full scroll at device pixel ratio 1 (override the iPhone profile's 3 explicitly) at most 1.2 MB at 390 px and 3.5 MB at 1440 px; cumulative layout shift under 0.1; every photograph has no border, shadow or radius above 2 px. Verify the checks run against Home and fail on a deliberately oversized test image.
+- [x] 7.1 Add the framing recipe to `web/src/styles/site.css` as new classes (dark ground, paper ground, tall panel) driven by per-photo custom properties `--feather` and `--dim` from the measurements, the shared grade `saturate(0.92) contrast(1.04)`, and the navy scrim `#04101f` to `#0a2a52` where type sits. Do not edit `.coach__portrait`. Verify a Playwright test pinning `.coach__portrait`'s computed `mask-image`, `filter` and `max-width` at 390 and 1440 px, recorded before any other edit and passing after.
+  - *Notes:* `site.css` now has `.frame` (four-edge mask driven by `--feather`, the shared grade plus `brightness(var(--dim))`), `.frame--paper` (no darkening), `.frame--panel` (a longer fade toward the floor), `.frame--inset`, `.frame-scrim` (the frame under type, with the navy scrim at 60%) and `.frame-run`. `.coach__portrait`'s rules are untouched: no diff against the baseline commit.
+    - `src/lib/framing.ts` derives `--feather` (14% to 30% by `edgeLuma`) and `--dim` (by `edgeLuma` and `p95Luma`, and for frames that carry type, by the AA limit). `<Photo>` sets both inline.
+    - `tests/e2e/framing.spec.ts` pins `.coach__portrait`'s computed `mask-image`, `filter` and `max-width` at 390 and 1440. The values were recorded from the build before any framing CSS, and the test passes after.
+- [x] 7.2 Add `<FrameRun>` (2 to 4 aspect-true frames with feathered, overlapping ends; one `aria-label` for the run; one or two frames visible on a phone). Verify unit tests for the label, the `alt=""` members and the frame limits, and a screenshot of one run at 390 and 1440 px with no visible frame edge.
+  - *Notes:* `src/components/FrameRun.tsx`: `role="img"` with the run's one label, silent members, and each member's `flex-grow` set to its own aspect ratio, so heights match with no crop.
+    - Only the run's outer ends take the full feather; inner edges cross-fade over a 2.5% overlap. The first screenshot showed bright tall frames darkening into separate vignettes at their seams, which this fixes.
+    - Phones get two frames to a row.
+    - `tests/unit/frame-run.test.ts` passes 5 / 5: one label, `alt=""` members, every registered run renders its frames in order, 1 or 5 frames throw, flex shares match the aspect ratios, and no inline border, radius or shadow.
+    - Screenshots at 390 and 1440 of `why-rooms` (dark), `home-vision` (paper), `programs-course-1` (tall, bright) and a scrim block, from a temporary page on the NTFS copy (deleted): no hard frame edge.
+- [x] 7.3 Add the contrast test: for every placement that carries type over a photo, `p95Luma` after `--dim` and the scrim gives at least 4.5:1 for body text and 3:1 for large text against the ink colour. Verify it passes, and fails if a frame's `--dim` is removed.
+  - *Notes:* `TEXT_OVER` in `photos.ts` lists the placements that carry type: Home's close (`c0078`) and the enquiry-band pool, all "large".
+    - `tests/unit/framing-contrast.test.ts` passes 8 / 8. Each placement meets its ratio after `--dim` and the scrim, computed conservatively (brightness taken as linear, the scrim's lighter end).
+    - The brightest, `s0123` (p95 0.67), passes with its `--dim` and fails without it.
+    - The test reads `site.css` to confirm the scrim it assumes is the one painted.
+- [x] 7.4 Add Playwright page checks shared by every page: no horizontal overflow at 390; every `img` has `naturalWidth > 0` after a full scroll; photograph bytes after a full scroll at device pixel ratio 1 (override the iPhone profile's 3 explicitly) at most 1.2 MB at 390 px and 3.5 MB at 1440 px; cumulative layout shift under 0.1; every photograph has no border, shadow or radius above 2 px. Verify the checks run against Home and fail on a deliberately oversized test image.
+  - *Notes:* `tests/e2e/photo-checks.ts` (`photoReport()` and `violations()`) and `tests/e2e/photo-pages.spec.ts`. Each check uses its own browser context at device pixel ratio 1 (the iPhone profile's 3 does not apply), walks the page, waits for every image, and counts the bytes of `/photos/`, `/partners/` and the CK Song portrait.
+    - Home passes at 390 and 1440.
+    - The negative case injects eight real 1920 px files (about 1.6 MB) into Home at 390, and the byte check fails as intended. A fulfilled Playwright route reports an empty body, so real files are used.
+    - Pages join `PAGES` as 8.x and 9.x place them. Home already loads `/brand/ck-song.jpg` (62.5 KB, likely a preload from the prefetched `/coach`); it is counted.
 
 ## 8. Pilot · Home and Team
 
-- [ ] 8.1 Place Home's frames from the ledger (vision, welcome note, why, the five program rows, benefits band, close), the testimonial section with the CK Song lead beside the existing portrait recipe, and the team strip with the five portraits. Verify Home at 390, 1024 and 1440 px by screenshot: no visible frame edge, no face cropped, text readable, at most four frames in any viewport; and the 7.4 checks pass for `/`.
-- [ ] 8.2 Place `/team`'s frames and the five portraits (CK Song the existing portrait, Sandi cropped to her, Draven's tile with role and link). Verify `/team` by screenshot at the same three widths and the 7.4 checks for `/team`.
+- [x] 8.1 Place Home's frames from the ledger (vision, welcome note, why, the five program rows, benefits band, close), the testimonial section with the CK Song lead beside the existing portrait recipe, and the team strip with the five portraits. Verify Home at 390, 1024 and 1440 px by screenshot: no visible frame edge, no face cropped, text readable, at most four frames in any viewport; and the 7.4 checks pass for `/`.
+  - *Notes:* all 18 Home frames are placed:
+    - the vision run (paper)
+    - `C0015` beside the welcome note (paper, cropped 4:5 around his face)
+    - the why run between the orbit and the answer, as the ledger says ("quiet behind the orbit")
+    - a 16:10 inset in each of the five program rows (the rows are tall enough that four never share a screen)
+    - the benefits run
+    - the testimonial frames
+    - the five portraits in the team strip
+    - `C0078` behind "Get in touch" only, never behind the addresses, under a feathered navy veil
+
+    **Owner's decision (2 Dec 2026):** the testimonial frames show now. While no quote is approved, `C0038` stands as a band where testimonials will go, with `C0057`, `C0065`, `C0081` and `C0070` as one run (`home-room`) under it. There is no heading and no quoted wording. Once a quote is approved, `Testimonials` takes the frames over.
+
+    **Counting rule, made explicit:** for "at most four frames in any viewport", a run counts once, as one continuous strip (D5); portraits and logos are not event frames. Counting every member separately, five frames in one spot cannot stay under four on a 900 px screen without an empty gap of about 900 px.
+
+    Checks: `photo-pages.spec.ts` passes for `/` at 390 and 1440 (bytes, layout shift, no border or radius, no sideways scroll, at most four on screen). The new "shows exactly the frames the ledger gives it" check passes.
+
+    Screenshots: `web/.impeccable/review/pilot/home-{390,1024,1440}.png`, reviewed for frame edges, cropped faces and readability.
+- [x] 8.2 Place `/team`'s frames and the five portraits (CK Song the existing portrait, Sandi cropped to her, Draven's tile with role and link). Verify `/team` by screenshot at the same three widths and the 7.4 checks for `/team`.
+  - *Notes:* five portrait rows. Portraits are framed 4:5 around their focal point (Sandi cropped to her) and the name and role grid is kept.
+    - `S0118` sits under the title as a 16:7 band (4:3 on phones). `C0075`, `S0121`, `C0071` and `S0119` sit together after the list: the panel beside the sofa, the two insets under it.
+    - Bug found and fixed: `TeamPerson` had rendered portraits without the `frame` classes, so they had no mask and stretched to the image's height attribute.
+    - `photo-pages.spec.ts` passes for `/team` at 390 and 1440, along with its ledger check and the two team tests in `public.spec.ts`.
+    - Screenshots: `web/.impeccable/review/pilot/team-{390,1024,1440}.png`.
 - [ ] 8.3 Pilot critique. Run `impeccable context` once, then `/impeccable critique` on Home and `/team` (source paths, two isolated assessments; a degraded run does not count). Fix every P0 and P1, apply polish to what it finds, and save the snapshots. Verify the critique reports no P0 or P1 on re-run of the two pages, with the snapshot files named in the task notes.
 - [ ] 8.4 STOP for review. Send the owner and Erry the Home and `/team` screenshots at 390 / 1024 / 1440, with the baseline beside them, and record their decisions: the look, OH's background sign, `S0112` and `C0071`, the tile copy, the K-nity tab, the team heading. Do not start group 9 until they approve. Verify their answers are written in this task's notes and the ledger is updated for any dropped or demoted frame.
 

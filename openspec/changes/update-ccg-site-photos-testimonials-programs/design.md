@@ -110,7 +110,7 @@ Legend: `C0033` is `CCG/IMG-20261202-WA0033.jpg`; `S0139` is `C-Suite/IMG-202612
 | **Home: why** | `C0051`, `C0053` | Rooms from behind, quiet behind the orbit. |
 | **Home: programs** (one per row) | Advisory `C0007`; Group `C0002`; Premium `C0021`; C-Suite `S0139`; K-nity `S0161` | A face for each row, small, right column. |
 | **Home: benefits and values band** | `C0045`, `C0048` | Slides on stage. |
-| **Home: testimonials** | lead `C0038`; rows `C0057`, `C0065`, `C0081`, `C0070` | CK Song frame beside the lead quote. |
+| **Home: testimonials** | lead `C0038`; rows `C0057`, `C0065`, `C0081`, `C0070` (one run, `home-room`) | CK Song frame beside the lead quote. Owner, 2 Dec 2026: shown now. Until a quote is approved, `C0038` stands as a band with the run under it, with no heading and no words. |
 | **Home: team strip** | five portraits | CK Song, Erry, Sandi, OH, Draven. |
 | **Home: close** | `C0078` | The night group. |
 | `/why` | `C0040`, `C0042`, `C0058`, `C0059*`, `C0054*` | Two insets from the 1280 px duplicates. |

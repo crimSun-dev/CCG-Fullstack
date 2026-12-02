@@ -4,7 +4,7 @@
 // event frames (40 CCG, 45 C-Suite) appears exactly once; tests/unit/photo-ledger.test.ts checks it.
 // Derivatives are built by hand with scripts/build-photos.py, never in `pnpm build`.
 
-import MEASURES_JSON from "./photo-measures.json";
+import MEASURES_JSON from "./photo-measures.json" with { type: "json" };
 
 export type PhotoKind = "band" | "run" | "panel" | "inset" | "portrait" | "logo";
 
@@ -76,6 +76,7 @@ export type Photo = EventFrame | PortraitPhoto | LogoPhoto;
 export const RUNS: Record<string, { label: string }> = {
   "home-vision": { label: "The Power Talk 2.0 participants gathered for a group photograph beneath the event banner" },
   "home-why": { label: "A full seminar room seen from the back, rows of leaders facing the speaker and the screen" },
+  "home-room": { label: "Leaders in the room: a speaker beneath a full screen, dinners in private rooms, and a group in a bright restaurant" },
   "home-benefits": { label: "A speaker presenting to the room in front of slides on integrity, generosity and smart cash flow" },
   "why-rooms": { label: "Coaching sessions from the back of the room: rows of participants facing the speaker and the screen" },
   "philosophy-values": { label: "A long dinner at a Korean restaurant, guests seated along both sides of the table" },
@@ -117,10 +118,10 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "run", page: "/", section: "benefits", run: "home-benefits" },
   { id: "c0048", set: "ccg", source: ccg("0048"), width: W.w, height: W.h, focal: f(0.65, 0.5, 0.18, 0.4), kind: "run", page: "/", section: "benefits", run: "home-benefits" },
   { id: "c0038", set: "ccg", source: ccg("0038"), width: W.w, height: W.h, focal: f(0.6, 0.35, 0.3, 0.45), kind: "panel", page: "/", section: "testimonials:lead", alt: "A speaker with a microphone presenting in front of a slide titled “Miracle of $1”" },
-  { id: "c0057", set: "ccg", source: ccg("0057"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.4, 0.4), kind: "inset", page: "/", section: "testimonials:rows", alt: "A full room listening to a speaker beneath a screen that reads “Crazy Korean Song”" },
-  { id: "c0065", set: "ccg", source: ccg("0065"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.75, 0.35), kind: "inset", page: "/", section: "testimonials:rows", alt: "A small group around a long dinner table in a red-walled private dining room" },
-  { id: "c0081", set: "ccg", source: ccg("0081"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.8, 0.3), kind: "inset", page: "/", section: "testimonials:rows", alt: "Guests at a long table in a wood-panelled private dining room, smiling at the camera" },
-  { id: "c0070", set: "ccg", source: ccg("0070"), width: W.w, height: W.h, focal: f(0.02, 0.3, 0.9, 0.25), kind: "inset", page: "/", section: "testimonials:rows", alt: "A large group standing together in a bright restaurant with floor-to-ceiling windows" },
+  { id: "c0057", set: "ccg", source: ccg("0057"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.4, 0.4), kind: "run", page: "/", section: "testimonials:rows", run: "home-room" },
+  { id: "c0065", set: "ccg", source: ccg("0065"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.75, 0.35), kind: "run", page: "/", section: "testimonials:rows", run: "home-room" },
+  { id: "c0081", set: "ccg", source: ccg("0081"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.8, 0.3), kind: "run", page: "/", section: "testimonials:rows", run: "home-room" },
+  { id: "c0070", set: "ccg", source: ccg("0070"), width: W.w, height: W.h, focal: f(0.02, 0.3, 0.9, 0.25), kind: "run", page: "/", section: "testimonials:rows", run: "home-room" },
   { id: "c0078", set: "ccg", source: ccg("0078"), width: W.w, height: W.h, focal: f(0.05, 0.25, 0.9, 0.2), kind: "band", page: "/", section: "close", alt: "A group gathered on a city street at night, several giving a thumbs up" },
 
   // /why
@@ -232,6 +233,20 @@ export const LOGOS: readonly LogoPhoto[] = [
 ];
 
 export const PHOTOS: readonly Photo[] = [...EVENT_FRAMES, ...PORTRAITS, ...LOGOS];
+
+/**
+ * Placements that carry type over the photograph, and the type's size class (WCAG "large" is 24px,
+ * or 18.66px bold). lib/framing.ts darkens these frames enough for AA under the navy scrim, and
+ * tests/unit/framing-contrast.test.ts checks every one.
+ */
+export const TEXT_OVER: Readonly<Record<string, "body" | "large">> = {
+  // Home's close: "Get in touch" over the night group.
+  c0078: "large",
+  // The enquiry band that closes every inner page: "Get in touch" over the clubhouse frame.
+  s0123: "large",
+  s0134: "large",
+  s0137: "large",
+};
 
 /** The most frames any one page may show, the enquiry band's frame included. */
 export const PAGE_FRAME_CAP = 24;

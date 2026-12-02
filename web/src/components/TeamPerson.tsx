@@ -20,7 +20,7 @@ export function TeamPerson({ person, showPhoto = false, sizes = "(min-width: 48r
   const photo = showPhoto && media ? photoById(media.photo) : null;
   return (
     <li className={photo ? "team__person team__person--photo" : "team__person"} data-person={person.name}>
-      {photo && <Photo photo={photo} sizes={sizes} className="team__portrait" />}
+      {photo && <Photo photo={photo} sizes={sizes} className="frame frame--dark frame--inset frame--panel team__portrait" />}
       <div className="team__text">
         <h2>{person.name}</h2>
         {person.role && <p>{person.role}</p>}

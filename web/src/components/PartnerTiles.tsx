@@ -1,6 +1,6 @@
 import { Photo } from "@/components/Photo";
 import { NEW_TAB_NOTE, partnerTiles, type PartnerTile } from "@/content/partner-programs";
-import { photoById } from "@/content/photos";
+import { framesFor, photoById } from "@/content/photos";
 
 const LOGO_SIZES = "(min-width: 48rem) 22rem, 70vw";
 
@@ -21,18 +21,22 @@ function Mark({ tile }: { tile: PartnerTile }) {
   );
 }
 
-/** Home: two more rows after the catalog rows in the same ruled list. */
-export function PartnerRows() {
+/** Home: two more rows after the catalog rows in the same ruled list, each with its ledger frame. */
+export function PartnerRows({ withFrames = false }: { withFrames?: boolean }) {
   return (
     <>
-      {partnerTiles().map((tile) => (
-        <li key={tile.id} className="program-rows__partner" data-partner={tile.id}>
-          <Mark tile={tile} />
-          <div className="program-rows__meta">
-            <p>{tile.line}</p>
-          </div>
-        </li>
-      ))}
+      {partnerTiles().map((tile) => {
+        const frame = withFrames ? framesFor("/", `programs:${tile.id}`)[0] : undefined;
+        return (
+          <li key={tile.id} className="program-rows__partner" data-partner={tile.id}>
+            <Mark tile={tile} />
+            <div className="program-rows__meta">
+              <p>{tile.line}</p>
+            </div>
+            {frame && <Photo photo={frame} sizes="(min-width: 54rem) 11rem, 46vw" className="frame frame--inset program-rows__frame" />}
+          </li>
+        );
+      })}
     </>
   );
 }
