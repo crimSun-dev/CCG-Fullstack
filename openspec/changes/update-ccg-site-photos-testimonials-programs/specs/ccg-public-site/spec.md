@@ -118,11 +118,12 @@ Whole photographs (event frames placed by the ledger) SHALL have no more than tw
 - **THEN** there are at most two, each driven by scroll position, and none runs while its photograph is off screen
 
 ### Requirement: Living photograph fields
-Home's vision and "The job of a CEO" sections, the opening of every inner page that has photographs, and every section of `/philosophy` and `/why` SHALL carry a living field: close-ups of people cut from published event frames, at the site's soft-edged shape, set around the section's words and never over them. With motion allowed, the close-ups SHALL rise gently into place one after another and then drift slowly, with slight depth as the page scrolls; they SHALL NOT tumble, bounce or collide. A close-up cut from a wide frame MAY swell into that whole photograph behind its section, under a veil that keeps the words readable, when the visitor points at it or taps it, and in turn while nobody does, one at a time and only in the section across the middle of the screen; it SHALL then return to its place. Every page with a living field SHALL offer a control that pauses every field on the page. A close-up SHALL NOT repeat within a page. With reduced motion or without JavaScript, the close-ups SHALL stand still in their places with no control shown.
+Home's vision and "The job of a CEO" sections, the opening of every inner page that has photographs, and every section of `/philosophy` and `/why` SHALL carry a living field: close-ups of people cut from published event frames, at the site's soft-edged shape, set around the section's words and never over them. With motion allowed, the close-ups SHALL rise gently into place one after another and then drift slowly, with slight depth as the page scrolls; they SHALL NOT tumble, bounce or collide. A close-up cut from a wide frame MAY swell into that whole photograph behind its section, under a veil that keeps the words readable, when the visitor points at it or taps it, and in turn while nobody does, one at a time and only in the section across the middle of the screen; while it is the backdrop the other close-ups in its section SHALL fade out of the way, and they SHALL return with it when it goes back to its place. Every page with a living field SHALL offer a control that pauses every field on the page. A close-up SHALL NOT repeat within a page. With reduced motion or without JavaScript, the close-ups SHALL stand still in their places with no control shown.
 
 #### Scenario: A photograph takes the section
 - **WHEN** a visitor points at a close-up that can open
-- **THEN** its whole photograph fills the section behind the words, and moving away returns it to its place
+- **THEN** its whole photograph fills the section behind the words and the other close-ups fade away
+- **AND** moving away returns it to its place, and the others come back
 
 #### Scenario: Pause
 - **WHEN** a visitor activates "Pause photos"

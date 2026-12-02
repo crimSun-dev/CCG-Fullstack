@@ -62,6 +62,8 @@ for (const [path, sel] of FIELDS) {
     await expect(layer).toHaveCount(1);
     await expect(stage).toHaveClass(/is-taken/);
     await page.waitForTimeout(1100);
+    const others = () => stage.locator(".living__item").evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity)));
+    expect(Math.max(...(await others())), "the other photographs step out of the way").toBeLessThan(0.05);
     const cover = await layer.evaluate((e) => {
       const i = e.querySelector("img")!.getBoundingClientRect(), s = e.parentElement!.getBoundingClientRect();
       return i.left <= s.left && i.right >= s.right && i.top <= s.top && i.bottom >= s.bottom;
@@ -70,6 +72,8 @@ for (const [path, sel] of FIELDS) {
     await page.mouse.move(720, 20);
     await expect(stage).not.toHaveClass(/is-taken/);
     await expect(layer).toHaveCount(0);
+    await page.waitForTimeout(700);
+    expect(Math.min(...(await others())), "and come back").toBeGreaterThan(0.95);
   });
 }
 

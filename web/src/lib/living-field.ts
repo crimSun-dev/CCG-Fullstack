@@ -1,6 +1,6 @@
 // The life of a living photo field, kept formal: each photograph rises gently into its place, then
 // drifts very slowly, with a little depth as the page scrolls. One may swell into the photograph
-// behind its section and settle back. No dependency. Nothing runs while the field is off screen, the
+// behind its section and settle back; while it is there, the others step out of its way. No dependency. Nothing runs while the field is off screen, the
 // tab is hidden, or the visitor has paused it.
 
 export type Backdrop = { focus: string; src: string; srcset: string; id: string };
@@ -24,7 +24,7 @@ type Body = {
 const HOVER_INTENT = 200; // ms the pointer rests on a photo before it swells
 const FIRST_TURN = 3.6; // s after arriving before a photo takes the section by itself
 const HOLD = 5; // s it stays
-const REST = 3.4; // s between turns
+const REST = 2.6; // s the photographs are all back between one turn and the next
 const ARRIVE = 1.2; // s each photo takes to rise into place
 const STAGGER = 0.14; // s between one arrival and the next
 const SWELL = 1100; // ms to grow into the backdrop
@@ -106,9 +106,9 @@ export function createField(root: HTMLElement) {
     const b = box.getBoundingClientRect();
     const x = (e as MouseEvent).clientX - b.left;
     const y = (e as MouseEvent).clientY - b.top;
-    const hit = bodies.find((p) => p !== taken && hits(p, x, y));
+    if (taken) return release();
+    const hit = bodies.find((p) => hits(p, x, y));
     if (hit?.el.dataset.backdrop) void take(hit, true);
-    else if (taken) release();
   });
 
   // Scrolling, and a device that cannot keep up: both quieten the field.
@@ -205,9 +205,9 @@ export function createField(root: HTMLElement) {
       const ty = still ? (1 - e) * 26 : Math.cos(clock * 0.27 + p.seed * 1.7) * 6 + progress * PARALLAX * p.depth + (1 - e) * 26;
       p.ox += (tx - p.ox) * k;
       p.oy = a < 1 ? ty : p.oy + (ty - p.oy) * k;
-      const want = (p === over && !taken ? 1.035 : taken ? 0.95 : 1) * (0.94 + 0.06 * e);
+      const want = (p === over && !taken ? 1.035 : taken ? 0.96 : 1) * (0.94 + 0.06 * e);
       p.size = a < 1 ? want : p.size + (want - p.size) * k;
-      const alpha = p === taken ? 0 : (taken ? 0.85 : 1) * e;
+      const alpha = taken ? 0 : e;
       p.alpha = a < 1 ? alpha : p.alpha + (alpha - p.alpha) * kAlpha;
     }
   }
@@ -236,7 +236,7 @@ export function createField(root: HTMLElement) {
   function direct(now: number) {
     let hit: Body | null = null;
     if (pointing) {
-      if (taken && byHand && hits(taken, px, py, 1.15)) hit = taken;
+      if (taken) hit = byHand && hits(taken, px, py, 1.15) ? taken : null;
       else hit = bodies.find((p) => clock > p.born + ARRIVE * 0.6 && hits(p, px, py, 0.92)) ?? null;
     }
     if (hit !== over) {
