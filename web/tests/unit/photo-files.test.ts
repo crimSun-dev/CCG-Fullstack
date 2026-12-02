@@ -31,7 +31,7 @@ describe("published photo set", () => {
     const supplied = new Set(
       [
         ...EVENT_FRAMES.map((p) => p.source),
-        ...PORTRAITS.filter((p) => !p.publishedPath).map((p) => p.source),
+        ...PORTRAITS.filter((p) => !p.source.startsWith("/brand/")).map((p) => p.source),
         ...Object.keys(NOT_PUBLISHED),
         ...LOGOS.map((l) => l.source),
       ].map((s) => basename(s).toLowerCase()),

@@ -35,7 +35,7 @@ describe("seed", () => {
     const people = await repo.listPeople();
     expect(people.map((p) => p.name)).toEqual(["CK Song", "Erry Sunarli", "Sandi Benedicta", "JS OH", "Draven Chen"]);
     expect(people.find((p) => p.name === "Draven Chen")?.role).toBe(
-      "Lead / Senior Developer · Software & Technology Engineer · Web Full Stack Engineer",
+      "Lead Developer",
     );
   });
 

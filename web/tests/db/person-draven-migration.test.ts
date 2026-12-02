@@ -8,6 +8,12 @@ const SQL = readFileSync(
   "utf8",
 );
 
+const TITLE_SQL = readFileSync(
+  fileURLToPath(new URL("../../prisma/migrations/20261203010000_person_draven_title/migration.sql", import.meta.url)),
+  "utf8",
+);
+const role = async () => (await prisma.person.findFirstOrThrow({ where: { name: "Draven Chen" } })).role;
+
 describe("migration 20261203000000_person_draven_chen", () => {
   it("runs on a PostgreSQL with gen_random_uuid() built in (13 or later)", async () => {
     const [{ v }] = await prisma.$queryRawUnsafe<{ v: string }[]>("SELECT current_setting('server_version_num') AS v");
@@ -36,5 +42,20 @@ describe("migration 20261203000000_person_draven_chen", () => {
       role: "Lead / Senior Developer · Software & Technology Engineer · Web Full Stack Engineer",
     });
     expect(await prisma.person.count()).toBe(5);
+  });
+});
+
+describe("migration 20261203010000_person_draven_title", () => {
+  it("gives him one title, changes nothing on a rerun, and never overwrites an edited role", async () => {
+    await prisma.person.deleteMany({ where: { name: "Draven Chen" } });
+    await prisma.$executeRawUnsafe(SQL);
+    await prisma.$executeRawUnsafe(TITLE_SQL);
+    await prisma.$executeRawUnsafe(TITLE_SQL);
+    expect(await role()).toBe("Lead Developer");
+
+    await prisma.person.updateMany({ where: { name: "Draven Chen" }, data: { role: "Edited at /admin" } });
+    await prisma.$executeRawUnsafe(TITLE_SQL);
+    expect(await role()).toBe("Edited at /admin");
+    await prisma.person.updateMany({ where: { name: "Draven Chen" }, data: { role: "Lead Developer" } });
   });
 });

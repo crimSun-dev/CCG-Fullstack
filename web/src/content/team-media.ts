@@ -6,14 +6,14 @@
 export type TeamMedia = {
   /** Registry id in content/photos.ts (portrait, focal region and alt live there). */
   photo: string;
-  link?: { href: string; label: string; external: true };
+  link?: { href: string; label: string; external: boolean };
 };
 
 export const TEAM_MEDIA: Readonly<Record<string, TeamMedia>> = {
-  // The existing /coach portrait, /brand/ck-song.jpg, served through assetUrl() by <Photo>.
-  "CK Song": { photo: "p-ck-song" },
+  // Cropped from the existing /coach portrait.
+  "CK Song": { photo: "p-ck-song", link: { href: "/coach", label: "About CK Song", external: false } },
   "Erry Sunarli": { photo: "p-erry" },
-  // SANDI.jpg as supplied, cropped to her by focal; marked replaceable in the registry.
+  // SANDI.jpg as supplied, cropped to her; marked replaceable in the registry.
   "Sandi Benedicta": { photo: "p-sandi" },
   "JS OH": { photo: "p-oh" },
   "Draven Chen": {

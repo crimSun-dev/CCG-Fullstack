@@ -52,8 +52,9 @@ export function framing(photo: Photo): { feather: number; dim: number } {
   const peak = m?.p95Luma ?? 0.6;
   // Dark-edged frames fade over 14% of their size; bright-edged ones up to 30%.
   const feather = 14 + Math.round(Math.min(1, edge / 0.5) * 16);
-  // A bright frame is brought down so its edge settles into the dark ground.
-  let dim = 1 - Math.max(0, edge - 0.12) * 0.55 - Math.max(0, peak - 0.8) * 0.4;
+  // A bright frame is brought down so its edge settles into the dark ground, and so a lit screen or a
+  // sky inside it does not glow as a rectangle.
+  let dim = 1 - Math.max(0, edge - 0.12) * 0.55 - Math.max(0, peak - 0.45) * 0.35;
   const text = TEXT_OVER[photo.id];
   // 2% under the exact limit, so rounding never lands on the wrong side of AA.
   if (text) dim = Math.min(dim, dimForType(peak, TARGET[text]) * 0.98);

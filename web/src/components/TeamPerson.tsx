@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Arrow } from "@/components/Arrow";
 import { Photo } from "@/components/Photo";
 import { NEW_TAB_NOTE } from "@/content/partner-programs";
 import { photoById } from "@/content/photos";
@@ -20,17 +22,25 @@ export function TeamPerson({ person, showPhoto = false, sizes = "(min-width: 48r
   const photo = showPhoto && media ? photoById(media.photo) : null;
   return (
     <li className={photo ? "team__person team__person--photo" : "team__person"} data-person={person.name}>
-      {photo && <Photo photo={photo} sizes={sizes} className="frame frame--dark frame--inset frame--panel team__portrait" />}
+      {photo && <Photo photo={photo} sizes={sizes} className="frame frame--dark frame--inset team__portrait" />}
       <div className="team__text">
         <h2>{person.name}</h2>
         {person.role && <p>{person.role}</p>}
         {person.bio && <p>{person.bio}</p>}
         {media?.link && (
           <p className="team__link">
-            <a href={media.link.href} target="_blank" rel="noopener noreferrer" className="text-link">
-              <span>{media.link.label}</span>
-              <span className="ccg-visually-hidden"> ({NEW_TAB_NOTE})</span>
-            </a>
+            {media.link.external ? (
+              <a href={media.link.href} target="_blank" rel="noopener noreferrer" className="text-link">
+                <span>{media.link.label}</span>
+                <Arrow out />
+                <span className="ccg-visually-hidden"> ({NEW_TAB_NOTE})</span>
+              </a>
+            ) : (
+              <Link href={media.link.href} className="text-link">
+                <span>{media.link.label}</span>
+                <Arrow />
+              </Link>
+            )}
           </p>
         )}
       </div>

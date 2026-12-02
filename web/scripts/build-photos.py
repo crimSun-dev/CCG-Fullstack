@@ -10,8 +10,9 @@ Reads the supplied folders under ../Assets (CCG/, C-Suite/, PEOPLE/ inside their
 plus the two logo PNGs) and writes:
 
 - public/photos/<id>-<width>.webp: WebP at quality 74, no EXIF, never wider than the source.
-  Wide frames (ratio >= 1.3) at 640 / 1280 / 1920; tall frames and portraits at 480 / 960. A
-  source narrower than the top width is published at its own width instead.
+  Wide frames (ratio >= 1.3) at 640 / 1280 / 1920; tall frames at 480 / 960; portraits cropped
+  (portrait-crops.json) and published at the crop's own size. Files in photos-held-back.json are
+  skipped. A source narrower than the top width is published at its own width instead.
 - public/photos/<id>-<width>.webp.json: provenance (origin file, consent, created date, source
   size) and the frame's measured edgeLuma and p95Luma.
 - public/partners/<id>-<width>.webp (+ .json): the two partner logos, re-matted and trimmed.
@@ -48,10 +49,15 @@ TALL_WIDTHS = (480, 960)
 LOGO_WIDTHS = (320, 640)
 CONSENT = "owner-confirmed 2026-12-02"
 SUPPLIED_ON = "2026-12-02"
+# Files the owner supplied after the first set, whose consent was confirmed on 2 December.
+LATER = {"PEOPLE/OH3.jpeg": "2026-12-03"}
+# A portrait whose file is not named after its person.
+PORTRAIT_IDS = {"OH3.jpeg": "p-oh"}
 EDGE = 0.06  # each edge strip is 6% of the frame
 
-# PEOPLE files that are deliberately not published (see NOT_PUBLISHED in photos.ts).
-SKIP_PEOPLE = {"CK SONG.jpeg"}
+# Shared with src/content/photos.ts: supplied files not published (with reasons), and portrait crops.
+HELD_BACK = json.loads((WEB / "src" / "content" / "photos-held-back.json").read_text(encoding="utf-8"))
+CROPS = json.loads((WEB / "src" / "content" / "portrait-crops.json").read_text(encoding="utf-8"))
 
 LOGOS = {
     "l-c-suite": "C-Suite Coaching & Golf.png",
@@ -77,11 +83,13 @@ def sources() -> list[tuple[str, str, Path]]:
             match = re.search(r"WA(\d{4})", file.name)
             if not match:
                 sys.exit(f"Unexpected file name {file}")
-            out.append((f"{prefix}{match.group(1)}", f"{folder}/{file.name}", file))
+            if f"{folder}/{file.name}" not in HELD_BACK:
+                out.append((f"{prefix}{match.group(1)}", f"{folder}/{file.name}", file))
     for file in sorted(find_folder("PEOPLE").iterdir()):
-        if file.name in SKIP_PEOPLE or file.suffix.lower() not in (".jpg", ".jpeg"):
+        if f"PEOPLE/{file.name}" in HELD_BACK or file.suffix.lower() not in (".jpg", ".jpeg"):
             continue
-        out.append((f"p-{file.stem.lower()}", f"PEOPLE/{file.name}", file))
+        out.append((PORTRAIT_IDS.get(file.name, f"p-{file.stem.lower()}"), f"PEOPLE/{file.name}", file))
+    out.append(("p-ck-song", "/brand/ck-song.jpg", WEB / "public" / "brand" / "ck-song.jpg"))
     return out
 
 
@@ -99,7 +107,7 @@ def open_srgb(file: Path) -> Image.Image:
     return clean
 
 
-def created_at(file: Path) -> str:
+def created_at(file: Path, supplied: str) -> str:
     """The original's capture date when the camera recorded one, else the day it was supplied."""
     try:
         exif = Image.open(file).getexif()
@@ -109,11 +117,13 @@ def created_at(file: Path) -> str:
             return day.replace(":", "-")
     except Exception:
         pass
-    return SUPPLIED_ON
+    return supplied
 
 
 def widths_for(width: int, height: int, portrait: bool) -> list[int]:
-    standard = TALL_WIDTHS if portrait or width / height < WIDE_RATIO else WIDE_WIDTHS
+    if portrait:  # a crop is already small; publish it at its own size
+        return [width]
+    standard = TALL_WIDTHS if width / height < WIDE_RATIO else WIDE_WIDTHS
     fits = [w for w in standard if w <= width]
     return fits if len(fits) == len(standard) else fits + [width]
 
@@ -147,13 +157,23 @@ def write_json(path: Path, data: dict) -> None:
 
 def build_photos(measures: dict) -> None:
     PHOTOS_OUT.mkdir(parents=True, exist_ok=True)
+    # This folder holds nothing but this script's output: start clean so a held-back photo disappears.
+    for stale in [*PHOTOS_OUT.glob("*.webp"), *PHOTOS_OUT.glob("*.webp.json")]:
+        stale.unlink()
+    for key in [k for k in measures if not k.startswith("l-")]:
+        del measures[key]
     for pid, ledger_source, file in sources():
         im = open_srgb(file)
-        m = measure(im)
+        original = im.size
         portrait = pid.startswith("p-")
+        if portrait:
+            c = CROPS[pid]
+            im = im.crop((c["x"], c["y"], c["x"] + c["w"], c["y"] + c["h"]))
+        m = measure(im)
         widths = widths_for(im.width, im.height, portrait)
         measures[pid] = {**m, "source": {"width": im.width, "height": im.height}, "widths": widths}
-        created = created_at(file)
+        created = created_at(file, LATER.get(ledger_source, SUPPLIED_ON))
+        consent = f"owner-supplied {LATER[ledger_source]}" if ledger_source in LATER else CONSENT
         for w in widths:
             h = round(im.height * w / im.width)
             out = PHOTOS_OUT / f"{pid}-{w}.webp"
@@ -162,9 +182,9 @@ def build_photos(measures: dict) -> None:
                 Path(f"{out}.json"),
                 {
                     "origin": f"Owner-supplied photograph Assets/{ledger_source}, downscaled to {w}w WebP for the CCG public site.",
-                    "consent": CONSENT,
+                    "consent": consent,
                     "createdAt": created,
-                    "source": {"file": ledger_source, "width": im.width, "height": im.height},
+                    "source": {"file": ledger_source, "width": original[0], "height": original[1]},
                     "width": w,
                     "height": h,
                     "edgeLuma": m["edgeLuma"],

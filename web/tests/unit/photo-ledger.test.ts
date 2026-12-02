@@ -10,6 +10,7 @@ import {
   PHOTOS,
   PORTRAITS,
   RUNS,
+  framesShown,
   publishedWidths,
   runMembers,
   type EventFrame,
@@ -55,14 +56,28 @@ function frameCountByPage(frames: readonly EventFrame[]): Map<string, number> {
 }
 
 describe("photo ledger", () => {
-  it("holds 40 CCG and 45 C-Suite frames", () => {
-    expect(EVENT_FRAMES.filter((p) => p.set === "ccg")).toHaveLength(40);
-    expect(EVENT_FRAMES.filter((p) => p.set === "csuite")).toHaveLength(45);
+  const held = Object.keys(NOT_PUBLISHED);
+
+  it("accounts for all 40 CCG and 45 C-Suite frames: placed, or held back with a reason", () => {
+    expect(EVENT_FRAMES.filter((p) => p.set === "ccg").length + held.filter((f) => f.startsWith("CCG/")).length).toBe(40);
+    expect(EVENT_FRAMES.filter((p) => p.set === "csuite").length + held.filter((f) => f.startsWith("C-Suite/")).length).toBe(45);
+    for (const [file, reason] of Object.entries(NOT_PUBLISHED)) expect(reason.trim(), file).not.toBe("");
   });
 
-  it.skipIf(suppliedFiles("CCG").length === 0)("has an entry for every supplied file, and none that is not supplied", () => {
+  it("never both places a frame and holds it back", () => {
+    expect(EVENT_FRAMES.map((p) => p.source).filter((s) => held.includes(s))).toEqual([]);
+  });
+
+  it("gives Home's testimonial slot one photograph until a testimonial is approved, then five", () => {
+    const now = framesShown("/", false).map((p) => p.id);
+    const later = framesShown("/", true).map((p) => p.id);
+    expect(now.filter((id) => !later.includes(id))).toEqual(["c0027"]);
+    expect(later.filter((id) => !now.includes(id))).toEqual(["c0038", "c0057", "c0065", "c0081", "c0070"]);
+  });
+
+  it.skipIf(suppliedFiles("CCG").length === 0)("accounts for every supplied file, and none that is not supplied", () => {
     const supplied = [...suppliedFiles("CCG"), ...suppliedFiles("C-Suite")];
-    const placed = EVENT_FRAMES.map((p) => p.source).sort();
+    const placed = [...EVENT_FRAMES.map((p) => p.source), ...held.filter((f) => !f.startsWith("PEOPLE/"))].sort();
     expect(placed).toEqual(supplied.sort());
 
     const people = suppliedFiles("PEOPLE");
@@ -121,8 +136,11 @@ describe("photo ledger", () => {
     }
   });
 
-  it("publishes Sandi's 468 px portrait at 468, never enlarged", () => {
-    expect(publishedWidths(PORTRAITS.find((p) => p.person === "Sandi Benedicta")!)).toEqual([468]);
+  it("crops every portrait 4:5 and publishes it at the crop's own size, never enlarged", () => {
+    for (const p of PORTRAITS) {
+      expect(p.crop.w / p.crop.h, p.id).toBeCloseTo(0.8, 2);
+      expect(publishedWidths(p), p.id).toEqual([p.crop.w]);
+    }
   });
 
   it("holds the five team portraits in order and the two partner logos", () => {

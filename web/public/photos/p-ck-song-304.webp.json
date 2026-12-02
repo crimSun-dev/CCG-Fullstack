@@ -1,0 +1,14 @@
+{
+  "origin": "Owner-supplied photograph Assets//brand/ck-song.jpg, downscaled to 304w WebP for the CCG public site.",
+  "consent": "owner-confirmed 2026-12-02",
+  "createdAt": "2026-12-02",
+  "source": {
+    "file": "/brand/ck-song.jpg",
+    "width": 604,
+    "height": 688
+  },
+  "width": 304,
+  "height": 380,
+  "edgeLuma": 0.0283,
+  "p95Luma": 0.4916
+}

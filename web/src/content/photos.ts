@@ -1,10 +1,13 @@
 // The photo registry: every published photograph, where it goes, and how it is described.
 // It is the code form of the photo ledger in
 // openspec/changes/update-ccg-site-photos-testimonials-programs/design.md. Each of the 85 supplied
-// event frames (40 CCG, 45 C-Suite) appears exactly once; tests/unit/photo-ledger.test.ts checks it.
+// event frames (40 CCG, 45 C-Suite) is either placed exactly once or held back in
+// photos-held-back.json with its reason; tests/unit/photo-ledger.test.ts checks it.
 // Derivatives are built by hand with scripts/build-photos.py, never in `pnpm build`.
 
 import MEASURES_JSON from "./photo-measures.json" with { type: "json" };
+import HELD_BACK from "./photos-held-back.json" with { type: "json" };
+import CROPS from "./portrait-crops.json" with { type: "json" };
 
 export type PhotoKind = "band" | "run" | "panel" | "inset" | "portrait" | "logo";
 
@@ -38,7 +41,13 @@ type Base = {
   focal: Focal;
 };
 
-export type RunFrame = Base & {
+/**
+ * Home's testimonial slot: some frames wait for an approved testimonial, and one stands there until
+ * then (owner, 3 Dec 2026). Frames without this are always shown.
+ */
+type Conditional = { shown?: "with-testimonials" | "until-testimonials" };
+
+export type RunFrame = Base & Conditional & {
   set: EventSet;
   kind: "run";
   page: PhotoPage;
@@ -47,7 +56,7 @@ export type RunFrame = Base & {
   run: string;
 };
 
-export type StandaloneFrame = Base & {
+export type StandaloneFrame = Base & Conditional & {
   set: EventSet;
   kind: "band" | "panel" | "inset";
   page: PhotoPage;
@@ -64,8 +73,8 @@ export type PortraitPhoto = Base & {
   alt: string;
   /** Set when the file is a stand-in the owner means to replace. */
   replaceable?: true;
-  /** Already published outside the pipeline (CK Song's portrait); used as is, at this one width. */
-  publishedPath?: string;
+  /** The head-and-shoulders crop published, in source pixels; width and height above are the crop's. */
+  crop: { x: number; y: number; w: number; h: number };
 };
 
 export type LogoPhoto = Base & { kind: "logo"; alt: string };
@@ -74,10 +83,8 @@ export type Photo = EventFrame | PortraitPhoto | LogoPhoto;
 
 /** One label per run: what a screen reader hears for the whole strip. */
 export const RUNS: Record<string, { label: string }> = {
-  "home-vision": { label: "The Power Talk 2.0 participants gathered for a group photograph beneath the event banner" },
-  "home-why": { label: "A full seminar room seen from the back, rows of leaders facing the speaker and the screen" },
+  "team-gathering": { label: "The team and guests: around a dinner table, at a celebration in traditional Korean dress, and together on a sofa" },
   "home-room": { label: "Leaders in the room: a speaker beneath a full screen, dinners in private rooms, and a group in a bright restaurant" },
-  "home-benefits": { label: "A speaker presenting to the room in front of slides on integrity, generosity and smart cash flow" },
   "why-rooms": { label: "Coaching sessions from the back of the room: rows of participants facing the speaker and the screen" },
   "philosophy-values": { label: "A long dinner at a Korean restaurant, guests seated along both sides of the table" },
   "programs-course-1": { label: "On the course: golfers on an early fairway, an open sky, and the group gathered by the country club sign" },
@@ -105,43 +112,37 @@ function f(x: number, y: number, w: number, h: number): Focal {
 
 export const EVENT_FRAMES: readonly EventFrame[] = [
   // Home
-  { id: "c0033", set: "ccg", source: ccg("0033"), width: W.w, height: W.h, focal: f(0.02, 0.28, 0.95, 0.45), kind: "run", page: "/", section: "vision", run: "home-vision" },
-  { id: "c0035", set: "ccg", source: ccg("0035"), width: W.w, height: W.h, focal: f(0.02, 0.28, 0.95, 0.45), kind: "run", page: "/", section: "vision", run: "home-vision" },
-  { id: "c0015", set: "ccg", source: ccg("0015"), width: T.w, height: T.h, focal: f(0.35, 0.18, 0.5, 0.4), kind: "panel", page: "/", section: "welcome", alt: "CK Song seated in a lounge chair, mid-conversation, gesturing with one hand" },
-  { id: "c0051", set: "ccg", source: ccg("0051"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.4, 0.4), kind: "run", page: "/", section: "why", run: "home-why" },
-  { id: "c0053", set: "ccg", source: ccg("0053"), width: W.w, height: W.h, focal: f(0.35, 0.3, 0.35, 0.4), kind: "run", page: "/", section: "why", run: "home-why" },
+  { id: "c0033", set: "ccg", source: ccg("0033"), width: W.w, height: W.h, focal: f(0.02, 0.28, 0.95, 0.45), kind: "band", page: "/", section: "benefits", alt: "The Power Talk 2.0 participants gathered for a group photograph beneath the event banner" },
+  { id: "c0051", set: "ccg", source: ccg("0051"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.4, 0.4), kind: "band", page: "/", section: "why", alt: "A full seminar room seen from the back, rows of leaders facing the speaker and the screen" },
+  { id: "c0053", set: "ccg", source: ccg("0053"), width: W.w, height: W.h, focal: f(0.35, 0.3, 0.35, 0.4), kind: "inset", page: "/why", section: "insets", alt: "A large seminar room from the back, every seat facing the presentation screen" },
   { id: "c0007", set: "ccg", source: ccg("0007"), width: W.w, height: W.h, focal: f(0.05, 0.3, 0.75, 0.35), kind: "inset", page: "/", section: "programs:leadership-advisory", alt: "A small working session around a long wooden table, notes and phones out" },
   { id: "c0002", set: "ccg", source: ccg("0002"), width: W.w, height: W.h, focal: f(0.05, 0.3, 0.9, 0.45), kind: "inset", page: "/", section: "programs:group-coaching", alt: "A large group gathered behind a banner reading “CCG & GT: Growing Together with CK Song”" },
   { id: "c0021", set: "ccg", source: ccg("0021"), width: W.w, height: W.h, focal: f(0, 0.2, 1, 0.45), kind: "inset", page: "/", section: "programs:premium-coaching", alt: "Participants at a Power Talk 2.0 session, seated along a table with laptops and coffee" },
   { id: "s0139", set: "csuite", source: cs("0139"), width: W.w, height: W.h, focal: f(0.2, 0.45, 0.6, 0.2), kind: "inset", page: "/", section: "programs:c-suite", alt: "A line of golfers posing together on a fairway, wooded hills behind" },
-  { id: "s0161", set: "csuite", source: cs("0161"), width: T.w, height: T.h, focal: f(0, 0.1, 1, 0.6), kind: "inset", page: "/", section: "programs:k-nity", alt: "A broad, tree-lined avenue in Seoul under a clear sky" },
-  { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "run", page: "/", section: "benefits", run: "home-benefits" },
-  { id: "c0048", set: "ccg", source: ccg("0048"), width: W.w, height: W.h, focal: f(0.65, 0.5, 0.18, 0.4), kind: "run", page: "/", section: "benefits", run: "home-benefits" },
-  { id: "c0038", set: "ccg", source: ccg("0038"), width: W.w, height: W.h, focal: f(0.6, 0.35, 0.3, 0.45), kind: "panel", page: "/", section: "testimonials:lead", alt: "A speaker with a microphone presenting in front of a slide titled “Miracle of $1”" },
-  { id: "c0057", set: "ccg", source: ccg("0057"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.4, 0.4), kind: "run", page: "/", section: "testimonials:rows", run: "home-room" },
-  { id: "c0065", set: "ccg", source: ccg("0065"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.75, 0.35), kind: "run", page: "/", section: "testimonials:rows", run: "home-room" },
-  { id: "c0081", set: "ccg", source: ccg("0081"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.8, 0.3), kind: "run", page: "/", section: "testimonials:rows", run: "home-room" },
-  { id: "c0070", set: "ccg", source: ccg("0070"), width: W.w, height: W.h, focal: f(0.02, 0.3, 0.9, 0.25), kind: "run", page: "/", section: "testimonials:rows", run: "home-room" },
+  { id: "s0161", set: "csuite", source: cs("0161"), width: T.w, height: T.h, focal: f(0, 0.1, 1, 0.6), kind: "inset", page: "/", section: "programs:k-nity", alt: "Office towers above a line of trees in Seoul, under a clear sky" },
+  { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "inset", page: "/philosophy", section: "values-slide", alt: "A speaker presenting beside a slide that lists integrity, generosity, competence and fresh ideas" },
+  { id: "c0038", set: "ccg", source: ccg("0038"), width: W.w, height: W.h, focal: f(0.6, 0.35, 0.3, 0.45), kind: "panel", page: "/", section: "testimonials:lead", shown: "with-testimonials", alt: "A speaker with a microphone presenting in front of a slide titled “Miracle of $1”" },
+  { id: "c0057", set: "ccg", source: ccg("0057"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.4, 0.4), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
+  { id: "c0065", set: "ccg", source: ccg("0065"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.75, 0.35), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
+  { id: "c0081", set: "ccg", source: ccg("0081"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.8, 0.3), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
+  { id: "c0070", set: "ccg", source: ccg("0070"), width: W.w, height: W.h, focal: f(0.02, 0.3, 0.9, 0.25), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
   { id: "c0078", set: "ccg", source: ccg("0078"), width: W.w, height: W.h, focal: f(0.05, 0.25, 0.9, 0.2), kind: "band", page: "/", section: "close", alt: "A group gathered on a city street at night, several giving a thumbs up" },
 
   // /why
   { id: "c0040", set: "ccg", source: ccg("0040"), width: W.w, height: W.h, focal: f(0.25, 0.4, 0.5, 0.35), kind: "run", page: "/why", section: "rooms", run: "why-rooms" },
   { id: "c0042", set: "ccg", source: ccg("0042"), width: W.w, height: W.h, focal: f(0.3, 0.4, 0.5, 0.35), kind: "run", page: "/why", section: "rooms", run: "why-rooms" },
   { id: "c0058", set: "ccg", source: ccg("0058"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.45, 0.4), kind: "run", page: "/why", section: "rooms", run: "why-rooms" },
-  { id: "c0059", set: "ccg", source: ccg("0059"), width: 1280, height: 597, focal: f(0.3, 0.3, 0.45, 0.4), kind: "inset", page: "/why", section: "insets", alt: "Participants at desks facing a screen that reads “Power Talk 2.0 Leadership Building”" },
-  { id: "c0054", set: "ccg", source: ccg("0054"), width: 1280, height: 597, focal: f(0.35, 0.3, 0.35, 0.4), kind: "inset", page: "/why", section: "insets", alt: "A large seminar room from the back, every seat facing the presentation screen" },
 
   // /philosophy
   { id: "c0010", set: "ccg", source: ccg("0010"), width: W.w, height: W.h, focal: f(0.15, 0.25, 0.75, 0.35), kind: "band", page: "/philosophy", section: "vision", alt: "A team standing together, arms folded, in front of a wall bearing a large letter G" },
   { id: "c0018", set: "ccg", source: ccg("0018"), width: W.w, height: W.h, focal: f(0.3, 0.25, 0.6, 0.45), kind: "band", page: "/philosophy", section: "mission", alt: "A group posing together behind a long table in a wood-panelled room" },
   { id: "c0023", set: "ccg", source: ccg("0023"), width: T.w, height: T.h, focal: f(0.05, 0.42, 0.9, 0.2), kind: "run", page: "/philosophy", section: "values", run: "philosophy-values" },
-  { id: "c0029", set: "ccg", source: ccg("0029"), width: T.w, height: T.h, focal: f(0.05, 0.42, 0.9, 0.2), kind: "run", page: "/philosophy", section: "values", run: "philosophy-values" },
   { id: "c0031", set: "ccg", source: ccg("0031"), width: T.w, height: T.h, focal: f(0.05, 0.38, 0.9, 0.2), kind: "run", page: "/philosophy", section: "values", run: "philosophy-values" },
   { id: "c0063", set: "ccg", source: ccg("0063"), width: T.w, height: T.h, focal: f(0, 0.35, 1, 0.15), kind: "panel", page: "/philosophy", section: "purpose", alt: "A dinner party around a white table in a red room under a chandelier" },
 
   // /coach (the existing portrait is untouched; these three join it)
   { id: "c0004", set: "ccg", source: ccg("0004"), width: T.w, height: T.h, focal: f(0.45, 0.33, 0.35, 0.2), kind: "panel", page: "/coach", section: "frames", alt: "A speaker standing at the head of a long table during a working session, laptops and coffee in front of the group" },
-  { id: "c0027", set: "ccg", source: ccg("0027"), width: W.w, height: W.h, focal: f(0.25, 0.2, 0.55, 0.35), kind: "band", page: "/coach", section: "frames", alt: "A small team working through laptops at a conference table" },
+  { id: "c0027", set: "ccg", source: ccg("0027"), width: W.w, height: W.h, focal: f(0.25, 0.2, 0.55, 0.35), kind: "band", page: "/", section: "room", shown: "until-testimonials", alt: "A small team working through laptops at a conference table" },
   { id: "c0061", set: "ccg", source: ccg("0061"), width: T.w, height: T.h, focal: f(0.3, 0.4, 0.35, 0.2), kind: "panel", page: "/coach", section: "frames", alt: "Two presenters at the front of a seminar room beneath a screen reading “Power Talk 2.0 Leadership Building”" },
 
   // /programs
@@ -179,12 +180,11 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "s0176", set: "csuite", source: cs("0176"), width: W.w, height: W.h, focal: f(0.1, 0.2, 0.8, 0.3), kind: "band", page: "/programs/premium-coaching", section: "frames", alt: "A working session around a table, a laptop open and notes spread out" },
 
   // /team
-  { id: "c0075", set: "ccg", source: ccg("0075"), width: 3000, height: 4000, focal: f(0.15, 0.47, 0.7, 0.22), kind: "panel", page: "/team", section: "frames", alt: "A team posing together around a round dining table in a pale, decorated room" },
-  // A ceremony in traditional dress, off-theme: an inset until the owner decides (open question 5).
-  { id: "c0071", set: "ccg", source: ccg("0071"), width: 1600, height: 1248, focal: f(0.05, 0.15, 0.9, 0.3), kind: "inset", page: "/team", section: "frames", alt: "Guests in traditional Korean dress standing together at a celebration" },
-  { id: "s0118", set: "csuite", source: cs("0118"), width: 4160, height: 3120, focal: f(0, 0.12, 1, 0.4), kind: "band", page: "/team", section: "frames", alt: "A long banquet table, guests applauding a speaker" },
-  { id: "s0119", set: "csuite", source: cs("0119"), width: 1040, height: 780, focal: f(0, 0.12, 1, 0.4), kind: "inset", page: "/team", section: "frames", alt: "Guests along a banquet table, applauding" },
-  { id: "s0121", set: "csuite", source: cs("0121"), width: 4032, height: 3024, focal: f(0.2, 0.25, 0.65, 0.2), kind: "band", page: "/team", section: "frames", alt: "Three guests seated together on a leather sofa, laughing" },
+  { id: "c0075", set: "ccg", source: ccg("0075"), width: 3000, height: 4000, focal: f(0.15, 0.47, 0.7, 0.22), kind: "run", page: "/team", section: "gathering", run: "team-gathering" },
+  // The ceremony (c0071) stays until the owner decides (open question 5).
+  { id: "c0071", set: "ccg", source: ccg("0071"), width: 1600, height: 1248, focal: f(0.05, 0.15, 0.9, 0.3), kind: "run", page: "/team", section: "gathering", run: "team-gathering" },
+  { id: "s0121", set: "csuite", source: cs("0121"), width: 4032, height: 3024, focal: f(0.2, 0.25, 0.65, 0.2), kind: "run", page: "/team", section: "gathering", run: "team-gathering" },
+  { id: "s0118", set: "csuite", source: cs("0118"), width: 4160, height: 3120, focal: f(0, 0.24, 1, 0.44), kind: "band", page: "/team", section: "frames", alt: "A long banquet table, guests applauding a speaker" },
 
   // /locations (Seoul side; no Jakarta photograph was supplied)
   { id: "s0101", set: "csuite", source: cs("0101"), width: 1078, height: 1532, focal: f(0.2, 0.55, 0.55, 0.15), kind: "run", page: "/locations", section: "seoul", run: "locations-plaza" },
@@ -212,20 +212,25 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "s0137", set: "csuite", source: cs("0137"), width: W.w, height: W.h, focal: f(0, 0.2, 1, 0.6), kind: "band", page: "enquire-band", section: "pool", alt: "Golfers talking over lunch at a long clubhouse table" },
 ];
 
+// Cropped so the five read as one team: heads at about the same size, eyes near the same line. The
+// boxes live in portrait-crops.json, which scripts/build-photos.py reads too.
+function portrait(id: keyof typeof CROPS, person: string, source: string, alt: string, replaceable?: true): PortraitPhoto {
+  const crop = CROPS[id];
+  return { id, kind: "portrait", person, source, crop, width: crop.w, height: crop.h, focal: f(0.15, 0.1, 0.7, 0.5), alt, ...(replaceable ? { replaceable } : {}) };
+}
+
 export const PORTRAITS: readonly PortraitPhoto[] = [
-  // The existing /coach portrait. The newly supplied PEOPLE/CK SONG.jpeg was reviewed and rejected.
-  { id: "p-ck-song", kind: "portrait", person: "CK Song", source: "/brand/ck-song.jpg", publishedPath: "/brand/ck-song.jpg", width: 604, height: 688, focal: f(0.3, 0.12, 0.35, 0.3), alt: "CK Song speaking on stage, microphone in hand" },
-  { id: "p-erry", kind: "portrait", person: "Erry Sunarli", source: "PEOPLE/ERRY.jpg", width: 746, height: 1600, focal: f(0.3, 0.33, 0.45, 0.18), alt: "Erry Sunarli seated in a leather chair beside a window at night" },
-  // Used as supplied, a second person at its left edge; cropped to Sandi by focal. To be replaced.
-  { id: "p-sandi", kind: "portrait", person: "Sandi Benedicta", source: "PEOPLE/SANDI.jpg", width: 468, height: 936, focal: f(0.35, 0.03, 0.45, 0.2), alt: "Sandi Benedicta smiling, in a black jacket", replaceable: true },
-  { id: "p-oh", kind: "portrait", person: "JS OH", source: "PEOPLE/OH.jpg", width: 960, height: 1280, focal: f(0.3, 0.17, 0.35, 0.22), alt: "JS OH in a navy overcoat and scarf" },
-  { id: "p-draven", kind: "portrait", person: "Draven Chen", source: "PEOPLE/Draven.jpg", width: 1200, height: 1600, focal: f(0.4, 0.17, 0.25, 0.15), alt: "Draven Chen standing on a city plaza beneath glass towers" },
+  // Cropped from the existing /coach portrait, whose own file and rendering are untouched.
+  portrait("p-ck-song", "CK Song", "/brand/ck-song.jpg", "CK Song speaking on stage, microphone in hand"),
+  portrait("p-erry", "Erry Sunarli", "PEOPLE/ERRY.jpg", "Erry Sunarli seated in a leather chair at night"),
+  // The supplied photo has a second person at its left edge, outside this crop. To be replaced.
+  portrait("p-sandi", "Sandi Benedicta", "PEOPLE/SANDI.jpg", "Sandi Benedicta smiling, in a black jacket", true),
+  portrait("p-oh", "JS OH", "PEOPLE/OH3.jpeg", "JS OH in a navy jacket and dark-framed glasses"),
+  portrait("p-draven", "Draven Chen", "PEOPLE/Draven.jpg", "Draven Chen in sunglasses and a quilted jacket"),
 ];
 
 /** Supplied files that are deliberately not published, with the reason. */
-export const NOT_PUBLISHED: Readonly<Record<string, string>> = {
-  "PEOPLE/CK SONG.jpeg": "Rejected by the owner on 2 Dec 2026: a bright wall and cluttered foreground that do not fall into the black ground; /brand/ck-song.jpg is used instead.",
-};
+export const NOT_PUBLISHED: Readonly<Record<string, string>> = HELD_BACK;
 
 export const LOGOS: readonly LogoPhoto[] = [
   { id: "l-c-suite", kind: "logo", source: "C-Suite Coaching & Golf.png", width: 1491, height: 383, focal: f(0, 0, 1, 1), alt: "C-Suite Business Coaching & Golf" },
@@ -260,9 +265,9 @@ const TALL_WIDTHS = [480, 960] as const;
  * than the largest standard width, the source width itself becomes the top width.
  */
 export function publishedWidths(photo: Photo): number[] {
-  if (photo.kind === "portrait" && photo.publishedPath) return [photo.width];
+  if (photo.kind === "portrait") return [photo.width];
   if (photo.kind === "logo") return [Math.min(320, photo.width), Math.min(640, photo.width)].filter((w, i, a) => a.indexOf(w) === i);
-  const standard: readonly number[] = photo.kind !== "portrait" && photo.width / photo.height >= WIDE_RATIO ? WIDE_WIDTHS : TALL_WIDTHS;
+  const standard: readonly number[] = photo.width / photo.height >= WIDE_RATIO ? WIDE_WIDTHS : TALL_WIDTHS;
   const fits = standard.filter((w) => w <= photo.width);
   return fits.length === standard.length ? [...fits] : [...fits, photo.width];
 }
@@ -272,7 +277,6 @@ export function publishedWidths(photo: Photo): number[] {
  * Pages copy gets its base path.
  */
 export function photoPath(photo: Photo, width: number): string {
-  if (photo.kind === "portrait" && photo.publishedPath) return photo.publishedPath;
   return `/${photo.kind === "logo" ? "partners" : "photos"}/${photo.id}-${width}.webp`;
 }
 
@@ -287,7 +291,7 @@ export type Measures = {
 type MeasuresFile = Record<string, Partial<Measures> & { source: { width: number; height: number }; widths: number[] }>;
 const MEASURED = MEASURES_JSON as MeasuresFile;
 
-/** The pipeline's measurements for a photo; null for files it does not build (CK Song's portrait). */
+/** The pipeline's measurements for a photo; null for logos. */
 export function measuresOf(photo: Photo): Measures | null {
   const m = MEASURED[photo.id];
   if (!m || m.edgeLuma === undefined || m.p95Luma === undefined || !m.edges) return null;
@@ -309,6 +313,12 @@ export function photoById(id: string): Photo {
 /** Event frames the ledger gives a page, optionally one section of it, in ledger order. */
 export function framesFor(page: PhotoPage, section?: string): EventFrame[] {
   return EVENT_FRAMES.filter((p) => p.page === page && (section === undefined || p.section === section));
+}
+
+/** The event frames a visitor sees on a page, given whether any testimonial is approved. */
+export function framesShown(page: PhotoPage, hasTestimonials: boolean): EventFrame[] {
+  const hidden = hasTestimonials ? "until-testimonials" : "with-testimonials";
+  return framesFor(page).filter((p) => p.shown !== hidden);
 }
 
 /** Members of one run, in order. */

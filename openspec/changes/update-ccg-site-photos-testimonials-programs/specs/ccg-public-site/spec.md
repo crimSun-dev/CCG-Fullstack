@@ -5,15 +5,15 @@ Defines the public CK Coaching Group site's human layer: the real event photogra
 ## ADDED Requirements
 
 ### Requirement: Every public marketing page shows framed photography
-The Home page (every section), `/why`, `/philosophy`, `/coach`, `/programs` and its three program detail pages, `/team`, `/locations` and `/contact`, plus the shared enquiry band that closes every inner page, SHALL show the people photographs the site's photo ledger assigns to them. The ledger SHALL assign each of the 85 supplied event frames (40 CCG, 45 C-Suite) to exactly one place on the site, and no page SHALL show more than 24 event frames. The five team portraits MAY appear on both Home and `/team`. The Home hero emblem film, `/privacy`, `/login`, `/register`, `/account`, `/admin` pages and the 404 page SHALL show no event photograph. A photograph SHALL NOT sit behind a form field.
+The Home page (its dark sections; the white vision and welcome sections stay type only), `/why`, `/philosophy`, `/coach`, `/programs` and its three program detail pages, `/team`, `/locations` and `/contact`, plus the shared enquiry band that closes every inner page, SHALL show the people photographs the site's photo ledger assigns to them. The ledger SHALL account for each of the 85 supplied event frames (40 CCG, 45 C-Suite): either assigned to exactly one place on the site, or held back with a recorded reason, such as being a near-duplicate of a placed frame. No page SHALL show more than 24 event frames. Near-duplicates of one moment SHALL NOT be shown side by side. Frames assigned to the testimonial section SHALL appear only with an approved testimonial; until then one coaching photograph SHALL stand in that place. The five team portraits MAY appear on both Home and `/team`. The Home hero emblem film, `/privacy`, `/login`, `/register`, `/account`, `/admin` pages and the 404 page SHALL show no event photograph. A photograph SHALL NOT sit behind a form field.
 
 #### Scenario: A marketing page shows its assigned frames
 - **WHEN** a visitor opens any page named above
-- **THEN** every frame the ledger assigns to that page is present, and no frame the ledger assigns elsewhere is present
+- **THEN** every frame the ledger currently shows on that page is present, and no other event frame is
 
 #### Scenario: The ledger covers every supplied frame once
 - **WHEN** the ledger is checked against the supplied photo set
-- **THEN** every one of the 85 event frames is assigned, none is assigned twice, and no page is assigned more than 24
+- **THEN** every one of the 85 event frames is either assigned or held back with a reason, none is assigned twice or both, and no page is assigned more than 24
 
 #### Scenario: Quiet pages stay plain
 - **WHEN** a visitor opens `/privacy`, `/login`, `/register`, the 404 page, or a signed-in account opens `/account` or `/admin`
@@ -88,7 +88,7 @@ Each standalone or informative photograph SHALL have non-empty alternative text 
 - **THEN** its contrast ratio against the photograph beneath it is at least 4.5:1, or 3:1 for large text
 
 ### Requirement: Published photo files carry no personal data and no originals
-Every published photograph SHALL be a downscaled derivative with no EXIF or location data. Each SHALL have a provenance record naming its origin file, recording that consent was confirmed by the owner on 2 December 2026, and giving its creation date. The original source images SHALL NOT be committed to the repository. The published photograph set SHALL total no more than 25 MB.
+Every published photograph SHALL be a downscaled derivative with no EXIF or location data. Each SHALL have a provenance record naming its origin file, recording the owner's consent (confirmed on 2 December 2026, or the date the owner supplied a later photo), and giving its creation date. The original source images SHALL NOT be committed to the repository. The published photograph set SHALL total no more than 25 MB.
 
 #### Scenario: No metadata
 - **WHEN** any published photo file is inspected
@@ -123,6 +123,7 @@ Testimonial wording SHALL appear on a public page only when an approval record e
 #### Scenario: Nothing approved
 - **WHEN** a visitor opens Home and no testimonial has an approval record
 - **THEN** the page has no testimonial heading and none of the drafted testimonial wording
+- **AND** one coaching photograph stands where the section will be
 
 #### Scenario: Unapproved text never leaves the server
 - **WHEN** any public route is fetched while a testimonial has no approval record
@@ -165,7 +166,7 @@ The Programs section on `/` and the `/programs` page SHALL list the three catalo
 - **THEN** it contains no price, calendar date, venue or the word "camp", and does not use the name "GG8 TC"
 
 ### Requirement: The Team section shows five people with photographs
-The `/team` page and the Home team strip SHALL show five people in this order, each with a photograph: CK Song, Erry Sunarli, Sandi Benedicta, JS OH, Draven Chen. CK Song's photograph SHALL be the existing portrait. Draven Chen's entry SHALL show the role "Lead / Senior Developer · Software & Technology Engineer · Web Full Stack Engineer" and a link to `https://crimsun-dev.github.io/portfolio/` that opens in a new tab without exposing the opener. Erry Sunarli's title SHALL remain omitted until confirmed. No email address or phone number SHALL appear in the team section. Draven Chen's record SHALL reach an already-populated database exactly once through the migration, and running it again SHALL change nothing.
+The `/team` page and the Home team strip SHALL show five people in this order, each with a photograph: CK Song, Erry Sunarli, Sandi Benedicta, JS OH, Draven Chen. The five portraits SHALL be cropped to matching head sizes and drawn at one size. CK Song's photograph SHALL be cropped from the existing portrait. The section SHALL be headed "The CCG team". Draven Chen's entry SHALL show the role "Lead Developer" and a link to `https://crimsun-dev.github.io/portfolio/` that opens in a new tab without exposing the opener. Erry Sunarli's title SHALL remain omitted until confirmed. No email address or phone number SHALL appear in the team section. Draven Chen's record SHALL reach an already-populated database exactly once through the migration, and running it again SHALL change nothing.
 
 #### Scenario: Five people in order
 - **WHEN** a visitor opens `/team`

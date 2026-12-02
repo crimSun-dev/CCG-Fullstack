@@ -101,6 +101,14 @@ Checkpoint 4 is the Impeccable pass, run on the NTFS copy (the app cannot boot o
 3. **"No photographs" (`CLARIFY-002`) and "nothing keeps spinning" vs photography in every section.** Winner: the owner's supplied photographs; the rule is amended (D11) and motion is bounded (D9).
 
 ### Photo ledger
+
+**Amended 3 Dec 2026 after the pilot critique (owner's decisions 8 to 11 in proposal.md).** `web/src/content/photos.ts` and `photos-held-back.json` are now the source of truth; where the table below differs, they win:
+- Held back: `C0015`, `C0029`, `C0035`, `C0048`, `C0054`, `C0059`, `S0119`.
+- Home: why band `C0051`; benefits band `C0033`; testimonial place `C0027` until a quote is approved, then `C0038` and the `home-room` run. The vision and welcome sections have none.
+- Moved: `C0053` to `/why`, `C0045` to `/philosophy`. `/team`: people first, then the run `C0075`, `C0071`, `S0121` and the band `S0118`.
+- D4's paper-ground variant is removed. D8: portraits are cropped (`portrait-crops.json`), CK Song's from `/brand/ck-song.jpg`, and a second migration (`20261203010000_person_draven_title`) sets Draven's title.
+- `<Photo>` passes the source limit as `--src-max`; layout classes tighten it with `--cap`. An inline `max-width` had silently defeated every class cap.
+
 Legend: `C0033` is `CCG/IMG-20261202-WA0033.jpg`; `S0139` is `C-Suite/IMG-20261202-WA0139.jpg`. `*` marks sources under 1600 px wide: inset only, never full-bleed. Roles: **band** wide, **run** 2 to 4 overlapping frames, **panel** tall frame beside copy, **inset** small. Placement within a page is the design pass's call; the frame-to-page allocation is the contract (checked by script on 2 Dec 2026: all 40 CCG and 45 C-Suite frames present on disk, each placed once, none twice). Themes decide the pages: stage and teaching with Why, Philosophy, Coach; groups with Programs and Home; dinners with Philosophy, Team, Contact; golf with the C-Suite program; Seoul with Locations.
 
 | Page / section | Frames | Notes |

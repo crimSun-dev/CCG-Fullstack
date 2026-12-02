@@ -1,0 +1,14 @@
+{
+  "origin": "Owner-supplied photograph Assets/PEOPLE/Draven.jpg, downscaled to 280w WebP for the CCG public site.",
+  "consent": "owner-confirmed 2026-12-02",
+  "createdAt": "2026-12-02",
+  "source": {
+    "file": "PEOPLE/Draven.jpg",
+    "width": 1200,
+    "height": 1600
+  },
+  "width": 280,
+  "height": 350,
+  "edgeLuma": 0.2493,
+  "p95Luma": 0.5998
+}

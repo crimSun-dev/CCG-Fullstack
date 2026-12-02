@@ -60,7 +60,7 @@ test("team page lists the five people in order, with Draven's portfolio in a new
   const team = page.locator("ul.team");
   await expect(team.locator("> li h2")).toHaveText(["CK Song", "Erry Sunarli", "Sandi Benedicta", "JS OH", "Draven Chen"]);
   const draven = team.locator('li[data-person="Draven Chen"]');
-  await expect(draven).toContainText("Lead / Senior Developer · Software & Technology Engineer · Web Full Stack Engineer");
+  await expect(draven).toContainText("Lead Developer");
   const link = draven.locator('a[href="https://crimsun-dev.github.io/portfolio/"]');
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
@@ -84,3 +84,41 @@ for (const path of ["/", "/contact"]) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test("Home's cited figures stand at their real value wherever the reader stops", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  const figures = page.locator(".figure__num");
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 300) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(30);
+    expect(await figures.allInnerTexts(), `at ${y}px`).toEqual(["63", "30"]);
+  }
+});
+
+for (const width of [700, 768, 1024, 1161, 1280, 1366, 1440]) {
+  test(`no CEO-pressure label is cut off on Home at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const out = await page.locator(".why-home .orbit__label").evaluateAll((els) =>
+      els.filter((e) => { const r = e.getBoundingClientRect(); return r.left < 4 || r.right > document.documentElement.clientWidth - 4; }).map((e) => e.textContent));
+    expect(out).toEqual([]);
+    const hits = await page.evaluate(() => {
+      const labels = [...document.querySelectorAll(".why-home .orbit__label")].map((e) => e.getBoundingClientRect());
+      const figures = [...document.querySelectorAll(".why-home .figure")].map((e) => e.getBoundingClientRect());
+      return labels.filter((l) => figures.some((f) => l.left < f.right && l.right > f.left && l.top < f.bottom && l.bottom > f.top)).length;
+    });
+    expect(hits, "labels over the figures").toBe(0);
+  });
+}
+
+test("the whole program row opens its program", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const photo = page.locator(".program-rows > li").nth(1).locator("img[data-photo]");
+  await photo.scrollIntoViewIfNeeded();
+  const box = (await photo.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/programs\/group-coaching$/);
+});

@@ -524,6 +524,9 @@ a.partner-tile__mark:focus-visible { outline: 2px solid var(--ccg-pale); outline
    <Photo> sets --feather (fade length) and --dim (brightness) from that photo's measured light, so a
    bright clubhouse frame fades longer and sits darker than a frame that was already dark.
    .coach__portrait keeps its own rules above and is not part of this. */
+/* A photo is never drawn wider than its largest file (--src-max, set by <Photo>); a layout class
+   tightens it further with --cap. */
+.photo { max-width: min(100%, var(--src-max, 100%), var(--cap, 100%)); }
 .frame {
   --_f: var(--feather, 18%);
   display: block; width: 100%; height: auto;
@@ -539,8 +542,8 @@ a.partner-tile__mark:focus-visible { outline: 2px solid var(--ccg-pale); outline
   filter: saturate(0.92) contrast(1.04) brightness(var(--dim, 1));
 }
 /* .frame--dark is the default above; the class only names the ground at the call site. */
-/* Paper ground (Home's vision and welcome): the field is light, so the frame is not darkened. */
-.frame.frame--paper { filter: saturate(0.92) contrast(1.04); }
+/* No paper variant: on the white field a soft edge turns to grey fog, so photographs stay on the
+   dark sections (owner, 3 Dec 2026). */
 /* Tall panel beside copy: it settles longest toward the floor, as the coach portrait does. */
 .frame.frame--panel {
   -webkit-mask-image:
@@ -571,13 +574,13 @@ a.partner-tile__mark:focus-visible { outline: 2px solid var(--ccg-pale); outline
 .frame-run > .frame:first-child { --_l: var(--_f); }
 .frame-run > .frame:last-child { --_r: var(--_f); }
 .frame-run > .frame + .frame { margin-left: -2.5%; }
-/* A phone shows two frames to a row; the second row tucks under the first's faded floor. */
+/* A phone shows two frames to a row, with clear ground between rows: overlapped rows read as a collage. */
 @media (max-width: 640px) {
-  .frame-run { flex-wrap: wrap; }
-  .frame-run > .frame { flex-basis: 42%; }
+  .frame-run { flex-wrap: wrap; row-gap: 1.5rem; }
+  .frame-run > .frame { flex: 0 0 calc(var(--pair) * 1.025); }
+  .frame-run > .frame:last-child:nth-child(odd) { flex-basis: 100%; --_r: var(--_f); }
   .frame-run > .frame:nth-child(odd) { margin-left: 0; --_l: var(--_f); }
   .frame-run > .frame:nth-child(even) { --_r: var(--_f); }
-  .frame-run > .frame:nth-child(n + 3) { margin-top: -6%; }
 }
 
 /* Where type sits on a photograph: the frame fills the block behind it, under the navy scrim
@@ -587,7 +590,6 @@ a.partner-tile__mark:focus-visible { outline: 2px solid var(--ccg-pale); outline
 .frame-scrim > .frame {
   position: absolute; inset: 0; z-index: -2;
   width: 100%; height: 100%; object-fit: cover;
-  /* Its inline max-width still holds: a frame is never drawn wider than its largest file. */
 }
 /* An element, not a pseudo-element: sections such as .close already use both of theirs. */
 .frame-scrim__veil {
@@ -1239,68 +1241,86 @@ html:not([data-motion="on"]) .hero__stage::before { display: none; }
 .nav-signin.nav-signin[data-pending] { opacity: 0; pointer-events: none; }
 
 /* ---- Home: the photographic layer (photo ledger, design.md) --------------------------------- */
-/* Vision: the Power Talk group under the line, on the paper field. */
-.vision__run { margin-top: clamp(2.5rem, 6vh, 4rem); }
-/* Welcome: CK Song beside the heading, falling into the paper. */
-.welcome__head { display: grid; gap: var(--sc-6); align-content: start; }
-.welcome__frame { max-width: 19rem; aspect-ratio: 4 / 5; object-fit: cover; }
-/* Why: the rooms from behind, after the answer. */
+/* One photograph per moment: a single wide band in the why, benefits and testimonial slots. */
+.home-band { margin-inline: auto; aspect-ratio: 2.4; object-fit: cover; }
 .why-home__run { position: relative; margin-top: clamp(2.5rem, 6vh, 4rem); }
-/* Programs: a face for each row, small, in a third column. */
-.program-rows li:has(.program-rows__frame) { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(0, 2.2fr); }
+.why-home__links { display: grid; justify-items: start; gap: var(--sc-3); }
+/* Below this the orbit's labels run into the figures and off the edge, so it goes under them. */
+@media (max-width: 1160px) { .why-home__grid { grid-template-columns: minmax(0, 1fr); } }
+/* The labels hang outside the drawing, so it leaves them room inside its own column. */
+@media (min-width: 641px) { .why-home .orbit { max-width: min(40rem, 100% - 15rem); } }
+@media (min-width: 1161px) { .why-home .orbit { max-width: min(40rem, 100% - 11rem); } }
+.benefits-home__run { margin-top: clamp(2.5rem, 6vh, 4rem); }
+.home-room { padding-block: clamp(3.5rem, 9vh, 6rem) clamp(1rem, 3vh, 2rem); }
+/* Programs: a face for each row in a third column. */
+.program-rows li:has(.program-rows__frame) { grid-template-columns: minmax(0, 5.5fr) minmax(0, 3.6fr) minmax(0, 2.9fr); }
 .program-rows__frame { justify-self: end; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-/* Taller rows keep at most four faces in any one viewport. */
+.program-rows__meta p { text-wrap: balance; }
+.program-rows__spec span { display: block; }
+/* The whole row is the link: its title's target covers the summary and the photograph. */
+.program-rows li { position: relative; }
+/* z-index: the photograph has a filter, so it would otherwise paint over the target. */
+.program-rows li a::after { content: ""; display: block; position: absolute; inset: 0; z-index: 1; width: auto; aspect-ratio: auto; border-radius: 0; background: none; opacity: 1; scale: none; }
+.program-rows li a { justify-content: flex-start; }
+.program-rows li a .arrow { flex: none; width: 1.5rem; height: 1rem; color: var(--ccg-blue); }
+/* The whole row is the link, so the whole row takes the focus ring. */
+.program-rows li a:focus-visible { outline: none; }
+.program-rows li:has(a:focus-visible) { outline: 2px solid var(--ccg-pale); outline-offset: -3px; }
+@media (max-width: 480px) { .program-rows li:not(.program-rows__partner) a .arrow { display: none; } }
+.program-list__partner .partner-tile__mark .arrow { margin-left: var(--sc-4); color: var(--ccg-blue); }
+.arrow--out { rotate: -45deg; }
 /* Each row is tall enough (about 28% of the screen) that no screen ever holds more than four. */
 .program-rows li:has(.program-rows__frame) { min-height: max(15.5rem, 28vh); }
 .programs-home { margin-top: clamp(2rem, 8vh, 5rem); }
-/* Benefits: the stage slides, before the values band. */
-.benefits-home__run { margin-top: clamp(2.5rem, 6vh, 4rem); }
-/* Team strip: a portrait above each name. */
-.team-home__portrait { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: var(--sc-3); }
-/* Close: the night group under "Get in touch", behind the navy scrim. */
-.close.frame-scrim > .close__frame { z-index: -3; right: auto; width: min(58%, 52rem); }
+/* The two partners stand apart from CCG's own three programs. */
+.program-rows li:not(.program-rows__partner) + .program-rows__partner { margin-top: clamp(3rem, 8vh, 5rem); border-top: 1px solid var(--sc-hairline); }
+.program-list section:not(.program-list__partner) + .program-list__partner { margin-top: clamp(3rem, 8vh, 5rem); border-top: 1px solid var(--sc-hairline); }
+/* Team strip: a portrait above each name, all five the same size. */
+@media (min-width: 1001px) and (max-width: 1320px) {
+  .team-home__list li { padding-right: var(--sc-3); }
+  .team-home__list li + li { padding-left: var(--sc-3); }
+  .team-home__name { font-size: 1.35rem; }
+  .team-home__list .team-home__portrait { --cap: 9rem; }
+}
+.team-home__portrait { --cap: 11.5rem; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: var(--sc-3); }
+/* Close: the night group behind "Get in touch" only, under the navy scrim, never behind the
+   addresses (body text). */
+.close.frame-scrim > .close__frame { z-index: -3; right: auto; width: min(50%, 46rem); }
 .close.frame-scrim > .frame-scrim__veil {
-  right: auto; width: min(58%, 52rem);
+  right: auto; width: min(50%, 46rem);
   /* Feathered like the frame beneath, so the veil leaves no seam where it ends. */
   -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent);
 }
-/* The photograph sits behind "Get in touch" only, never behind the addresses (body text). */
 @media (max-width: 860px) {
-  .program-rows li:has(.program-rows__frame) { grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr); }
+  .program-rows li:has(.program-rows__frame) { grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); align-content: center; }
   .program-rows li:has(.program-rows__frame) > .program-rows__meta { grid-column: 1; }
   .program-rows li:has(.program-rows__frame) > .program-rows__frame { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-  .close.frame-scrim > .close__frame, .close.frame-scrim > .frame-scrim__veil { width: 100%; bottom: auto; height: 46%; }
+  .home-band { aspect-ratio: 3 / 2; }
+  .program-rows__partner .partner-tile__mark { padding-block: 0 var(--sc-2); align-self: end; }
+  .program-rows__partner > .program-rows__meta { align-self: start; }
+  /* The group stands above the words, not under them. */
+  .close.frame-scrim { padding-top: 15.5rem; }
+  .close.frame-scrim > .close__frame, .close.frame-scrim > .frame-scrim__veil { width: 100%; bottom: auto; height: 17rem; }
 }
 @media (max-width: 640px) {
-  /* One column of names on a phone: the portraits stay small beside a long scroll. */
-  .team-home__portrait { max-width: 9.5rem; }
+  /* A phone lists the team compactly: a small portrait beside the name and role. */
+  .team-home__list li { grid-template-columns: 5.5rem minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: var(--sc-4); padding-block: var(--sc-4); }
+  .team-home__list li .team-home__portrait { grid-row: 1 / span 2; margin: 0; }
+  .team-home__list li .team-home__name { align-self: end; }
+  .team-home__list li .team-home__name:last-child { grid-row: 1 / span 2; align-self: center; }
 }
 
 /* ---- /team: the photographic layer ---------------------------------------------------------- */
-.team__band { margin-block: clamp(1.5rem, 4vh, 3rem) clamp(2rem, 5vh, 3.5rem); aspect-ratio: 16 / 7; object-fit: cover; }
-@media (max-width: 640px) { .team__band { aspect-ratio: 4 / 3; } }
-/* A row with a portrait: the portrait, then the row's own name | role grid. */
-.team li.team__person--photo { grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); align-items: center; }
-.team__person--photo .team__text {
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--sc-2) var(--sc-6); align-items: baseline;
-}
-.team__person--photo .team__text p + p, .team__person--photo .team__link { grid-column: 1 / -1; }
+/* A row with a portrait: the portrait, then name, role, bio and link in one column, so a person
+   whose title is not confirmed leaves no hole. */
+.team li.team__person--photo { grid-template-columns: 10rem minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.75rem); align-items: center; }
+.team li.team__person--photo:has(.team__text p + p:not(.team__link)) { align-items: start; }
+.team__person--photo .team__text { display: grid; gap: var(--sc-2); justify-items: start; }
+.team__person--photo .team__link { margin-top: var(--sc-2); }
 .team__portrait { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-.team__gathering {
-  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: center;
-  margin-top: clamp(3rem, 8vh, 5rem);
-}
-.team__gathering-panel { max-width: 26rem; justify-self: end; }
-.team__gathering-side { display: grid; gap: clamp(0.5rem, 2vw, 1.5rem); }
-.team__gathering-insets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.5rem, 2vw, 1.5rem); }
+.team__gathering { margin-top: clamp(3rem, 8vh, 5rem); }
+.team__band { margin-block: clamp(2rem, 5vh, 3.5rem) 0; aspect-ratio: 2.6; object-fit: cover; }
 @media (max-width: 860px) {
-  .team li.team__person--photo { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: var(--sc-4); }
-  .team__person--photo .team__text { grid-template-columns: minmax(0, 1fr); }
-  .team__gathering { grid-template-columns: minmax(0, 1fr); }
-  .team__gathering-panel { justify-self: center; max-width: 18rem; }
+  .team li.team__person--photo { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sc-4); }
+  .team__band { aspect-ratio: 3 / 2; }
 }
-
-/* Home: the testimonial frames on their own while no quote is approved. */
-.home-room { padding-block: clamp(3.5rem, 9vh, 6rem) clamp(1rem, 3vh, 2rem); }
-.home-room__lead { margin-inline: auto; }
-.home-room__run { margin-top: clamp(-3rem, -4vh, -1.5rem); }

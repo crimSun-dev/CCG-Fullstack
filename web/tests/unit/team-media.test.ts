@@ -25,9 +25,9 @@ describe("team media", () => {
     }
   });
 
-  it("reuses CK Song's existing portrait, and keeps Sandi's at its own width, marked replaceable", () => {
+  it("crops CK Song's portrait from the existing one, and marks Sandi's replaceable", () => {
     const ck = photoById(TEAM_MEDIA["CK Song"].photo);
-    expect(ck.kind === "portrait" && ck.publishedPath).toBe("/brand/ck-song.jpg");
+    expect(ck.kind === "portrait" && ck.source).toBe("/brand/ck-song.jpg");
     const sandi = photoById(TEAM_MEDIA["Sandi Benedicta"].photo);
     expect(sandi.kind === "portrait" && sandi.replaceable).toBe(true);
     expect(Math.max(...publishedWidths(sandi))).toBeLessThanOrEqual(sandi.width);
@@ -35,7 +35,7 @@ describe("team media", () => {
 
   it("links Draven's portfolio in a new tab, without the opener", () => {
     const html = renderToStaticMarkup(
-      createElement(TeamPerson, { person: { name: "Draven Chen", role: "Lead / Senior Developer", bio: "" } }),
+      createElement(TeamPerson, { person: { name: "Draven Chen", role: "Lead Developer", bio: "" } }),
     );
     expect(html).toContain('href="https://crimsun-dev.github.io/portfolio/"');
     expect(html).toContain('target="_blank"');
@@ -59,6 +59,12 @@ describe("team media", () => {
     );
     expect(html).toContain('data-photo="p-oh"');
     expect(html).not.toMatch(/mailto:|tel:/);
+  });
+
+  it("links CK Song's row to /coach in the same tab", () => {
+    const html = renderToStaticMarkup(createElement(TeamPerson, { person: { name: "CK Song", role: "CCG Founder", bio: "" } }));
+    expect(html).toContain('href="/coach"');
+    expect(html).not.toContain("target=");
   });
 
   it("omits a role that is not confirmed", () => {

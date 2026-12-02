@@ -8,12 +8,12 @@ const render = (props: Parameters<typeof FrameRun>[0]) => renderToStaticMarkup(c
 
 describe("<FrameRun>", () => {
   it("is one image to assistive technology, labelled once, with silent members", () => {
-    const html = render({ run: "home-why" });
+    const html = render({ run: "why-rooms" });
     expect(html.match(/aria-label="/g)).toHaveLength(1);
-    expect(html).toContain(`aria-label="${RUNS["home-why"].label}"`);
+    expect(html).toContain(`aria-label="${RUNS["why-rooms"].label}"`);
     expect(html).toContain('role="img"');
     const imgs = html.match(/<img [^>]*>/g) ?? [];
-    expect(imgs).toHaveLength(runMembers("home-why").length);
+    expect(imgs).toHaveLength(runMembers("why-rooms").length);
     for (const img of imgs) expect(img).toContain('alt=""');
   });
 
@@ -39,9 +39,7 @@ describe("<FrameRun>", () => {
     grows.forEach((g, i) => expect(g).toBeCloseTo(expected[i], 5));
   });
 
-  it("uses the paper variant when asked, and never a radius, border or shadow inline", () => {
-    const html = render({ run: "home-vision", ground: "paper" });
-    expect(html).toContain("frame--paper");
-    expect(html).not.toMatch(/border|radius|shadow/);
+  it("writes no radius, border or shadow inline", () => {
+    expect(render({ run: "team-gathering" })).not.toMatch(/border|radius|shadow/);
   });
 });

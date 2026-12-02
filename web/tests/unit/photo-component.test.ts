@@ -50,7 +50,7 @@ describe("<Photo>", () => {
   });
 
   it("is silent inside a run", () => {
-    const member = photoById("c0033");
+    const member = photoById("s0105");
     expect(member.kind).toBe("run");
     const html = renderToStaticMarkup(createElement(Photo, { photo: member, sizes: "33vw" }));
     expect(html).toContain('alt=""');
@@ -61,16 +61,19 @@ describe("<Photo>", () => {
     for (const photo of PHOTOS) {
       const top = Math.max(...publishedWidths(photo));
       const a = render(photo);
-      expect(a.style, photo.id).toContain(`max-width:min(100%, ${top}px)`);
+      // .photo in site.css turns this into max-width; an inline max-width would defeat every class cap.
+      expect(a.style, photo.id).toContain(`--src-max:${top}px`);
+      expect(a.style, photo.id).not.toContain("max-width");
+      expect(a.class, photo.id).toMatch(/^photo\b/);
       expect(Number(a.width), photo.id).toBe(top);
       expect(top, photo.id).toBeLessThanOrEqual(photo.width);
     }
   });
 
-  it("serves CK Song's existing portrait as is", () => {
+  it("serves a portrait at its crop's one size", () => {
     const a = render(photoById("p-ck-song"));
-    expect(a.src).toBe("/brand/ck-song.jpg");
-    expect(a.srcset).toBe("/brand/ck-song.jpg 604w");
+    expect(a.src).toBe("/photos/p-ck-song-304.webp");
+    expect(a.srcset).toBe("/photos/p-ck-song-304.webp 304w");
   });
 
   it("prefixes every URL on the Pages build", () => {

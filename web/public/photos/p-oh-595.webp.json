@@ -1,0 +1,14 @@
+{
+  "origin": "Owner-supplied photograph Assets/PEOPLE/OH3.jpeg, downscaled to 595w WebP for the CCG public site.",
+  "consent": "owner-supplied 2026-12-03",
+  "createdAt": "2026-12-03",
+  "source": {
+    "file": "PEOPLE/OH3.jpeg",
+    "width": 904,
+    "height": 1153
+  },
+  "width": 595,
+  "height": 744,
+  "edgeLuma": 0.2353,
+  "p95Luma": 0.6333
+}

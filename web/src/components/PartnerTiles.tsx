@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/Arrow";
 import { Photo } from "@/components/Photo";
 import { NEW_TAB_NOTE, partnerTiles, type PartnerTile } from "@/content/partner-programs";
 import { framesFor, photoById } from "@/content/photos";
@@ -16,6 +17,7 @@ function Mark({ tile }: { tile: PartnerTile }) {
       data-partner-link={tile.id}
     >
       {logo}
+      <Arrow out={tile.external} />
       {tile.external && <span className="ccg-visually-hidden"> ({NEW_TAB_NOTE})</span>}
     </a>
   );
@@ -33,7 +35,7 @@ export function PartnerRows({ withFrames = false }: { withFrames?: boolean }) {
             <div className="program-rows__meta">
               <p>{tile.line}</p>
             </div>
-            {frame && <Photo photo={frame} sizes="(min-width: 54rem) 11rem, 46vw" className="frame frame--inset program-rows__frame" />}
+            {frame && <Photo photo={frame} sizes="(min-width: 54rem) 18rem, 40vw" className="frame frame--inset program-rows__frame" />}
           </li>
         );
       })}

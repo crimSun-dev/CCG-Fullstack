@@ -46,6 +46,15 @@ Unchanged and asserted by tests: the three-program catalog (`local-build-proof`,
 6. Erry's quality bar governs: nothing may look "kampungan". The Impeccable critique, polish and animate passes are part of this change.
 7. The K-nity tile opens `https://k-nity.com` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), so visitors keep their place on the CCG site. The C-Suite tile is an internal link and opens in the same tab.
 
+### Changed after the pilot critique (3 Dec 2026)
+
+8. Decision 5 is narrowed: near-duplicate photographs are dropped. Seven supplied event frames are held back, each with its reason, in `web/src/content/photos-held-back.json`. Six are near-duplicates or smaller copies; the seventh, `WA0015`, is the twin of the portrait rejected in decision 3.
+9. Until a testimonial is approved, one calm coaching photograph (`WA0027`) stands in the testimonial place. This replaces the 2 Dec decision to show the five testimonial frames now.
+10. Photographs stay on the dark sections. Home's white vision and welcome sections are type only.
+11. Decision 4 is replaced: Draven Chen's title is "Lead Developer", and the heading is "The CCG team" (this answers open question 8).
+12. The event photographs with guests stay as they are, without captions: the site needs the human touch (this answers the review's question about telling team and guests apart, and keeps `C0071`).
+13. Draven's portrait keeps the sunglasses. JS OH's portrait is now `OH3.jpeg`, chosen from seven new photos (this answers open question 3).
+
 ## Assumption to confirm
 
 The hero emblem film is exempt from photography, and `/privacy`, sign-in, account, `/admin` and the 404 page carry none (Operate pages stay on the quiet off-white field; the legal page stays plain). Say so if any of these should carry photos.

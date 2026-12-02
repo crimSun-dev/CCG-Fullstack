@@ -25,7 +25,8 @@ describe("published photo files", () => {
       expect(existsSync(`${abs}.json`), rel).toBe(true);
       const s = sidecar(abs);
       expect(typeof s.origin === "string" && s.origin.length > 0, rel).toBe(true);
-      expect(s.consent, rel).toBe("owner-confirmed 2026-12-02");
+      // JS OH's portrait was supplied a day after the first set.
+      expect(s.consent, rel).toBe(rel.startsWith("photos/p-oh-") ? "owner-supplied 2026-12-03" : "owner-confirmed 2026-12-02");
       expect(String(s.createdAt), rel).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       const source = s.source as { file: string; width: number; height: number };
       expect(source.file.length, rel).toBeGreaterThan(0);
@@ -42,7 +43,7 @@ describe("published photo files", () => {
 
   it("has every width the registry publishes, and no stray file", () => {
     const expected = new Set(
-      PHOTOS.filter((p) => !(p.kind === "portrait" && p.publishedPath)).flatMap((p) =>
+      PHOTOS.flatMap((p) =>
         publishedWidths(p).map((w) => photoPath(p, w).slice(1)),
       ),
     );
@@ -53,7 +54,6 @@ describe("published photo files", () => {
 
   it("agrees with the pipeline on every source size and width", () => {
     for (const photo of PHOTOS) {
-      if (photo.kind === "portrait" && photo.publishedPath) continue;
       const built = builtOf(photo.id);
       expect(built, photo.id).not.toBeNull();
       expect(built!.source, photo.id).toEqual({ width: photo.width, height: photo.height });
@@ -63,7 +63,7 @@ describe("published photo files", () => {
 
   it("measures every event frame and portrait it builds, within 0 to 1", () => {
     for (const photo of PHOTOS) {
-      if (photo.kind === "logo" || (photo.kind === "portrait" && photo.publishedPath)) continue;
+      if (photo.kind === "logo") continue;
       const m = measuresOf(photo);
       expect(m, photo.id).not.toBeNull();
       for (const v of [m!.edgeLuma, m!.p95Luma, ...Object.values(m!.edges)]) {

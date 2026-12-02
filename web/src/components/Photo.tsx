@@ -30,7 +30,7 @@ export function Photo({ photo, sizes, eager = false, decorative = false, classNa
   return (
     // eslint-disable-next-line @next/next/no-img-element -- pre-built WebP; no optimizer on either host
     <img
-      className={className}
+      className={className ? `photo ${className}` : "photo"}
       src={assetUrl(photoPath(photo, fallback))}
       srcSet={widths.map((w) => `${assetUrl(photoPath(photo, w))} ${w}w`).join(", ")}
       sizes={sizes}
@@ -42,7 +42,8 @@ export function Photo({ photo, sizes, eager = false, decorative = false, classNa
       decoding="async"
       data-photo={photo.id}
       style={{
-        maxWidth: `min(100%, ${top}px)`,
+        // .photo turns these into max-width; a class tightens the size with --cap, never past the source.
+        "--src-max": `${top}px`,
         objectPosition: `${((f.x + f.w / 2) * 100).toFixed(1)}% ${((f.y + f.h / 2) * 100).toFixed(1)}%`,
         ...framingVars(photo),
         ...style,
