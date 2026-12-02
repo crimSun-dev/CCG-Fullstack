@@ -1445,7 +1445,7 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .vision.is-taken .living__pause { color: #fff; }
 
 /* Home, "The job of a CEO", and /why's forces: a row of people above the content and a row below. */
-.why-home__stage { --veil: linear-gradient(90deg, rgb(4 12 24 / 0.82), rgb(4 12 24 / 0.78) 42%, rgb(4 12 24 / 0.58)); --band: clamp(7rem, 15vh, 9rem); padding-block: var(--band); }
+.why-home__stage { --veil: linear-gradient(90deg, rgb(4 12 24 / 0.82), rgb(4 12 24 / 0.78) 42%, rgb(4 12 24 / 0.58)); --band: clamp(11rem, 25vh, 15rem); padding-block: var(--band); }
 .why-home { padding-top: 0; }
 .why-home__stage > .why-home__grid { z-index: 2; }
 .why-home__stage > .living__backdrop {
@@ -1459,13 +1459,13 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 /* A band of photographs: each as tall as fits in the band, centred in it. */
 .living--rows-always .living__item {
   left: calc(var(--rx) * 1%); top: calc(var(--band) / 2 + (100% - var(--band)) * var(--yy));
-  width: min(calc(var(--w) * 1%), calc(var(--band) * 0.82 * var(--ratio)));
+  width: min(calc(var(--w) * 1%), calc(var(--band) * 0.86 * var(--ratio)));
 }
 @media (max-width: 1199px) {
   .why__forces.why__forces { padding-block: var(--band); }
   .living--rows-narrow .living__item {
     left: calc(var(--rx) * 1%); top: calc(var(--band) / 2 + (100% - var(--band)) * var(--yy));
-    width: min(calc(var(--pw) * 1%), calc(var(--band) * 0.82 * var(--ratio)));
+    width: min(calc(var(--pw) * 1%), calc(var(--band) * 0.86 * var(--ratio)));
   }
 }
 
@@ -1505,7 +1505,7 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
   inset: 0 calc(50% - 50vw);
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent); mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
 }
-.why__forces { --veil: rgb(4 12 24 / 0.72); --band: clamp(6rem, 12vh, 7.5rem); padding-block: 3rem; margin-top: clamp(1rem, 4vh, 3rem); }
+.why__forces { --veil: rgb(4 12 24 / 0.72); --band: clamp(10rem, 22vh, 13rem); padding-block: 3rem; margin-top: clamp(1rem, 4vh, 3rem); }
 .why__forces > h2, .why__forces > .orbit { z-index: 2; }
 .why__forces > h2 { position: relative; }
 .is-taken .living-section__words :is(h2, p):not(.figure__value), .why__forces.is-taken > h2 { color: #fff; }
@@ -1540,7 +1540,7 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
   .vision[data-stage] { min-height: 62rem; --veil: rgb(4 16 31 / 0.64); }
   .vision .living__item { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pw) * 1%); }
   .why-home__stage { --veil: rgb(4 12 24 / 0.8); }
-  .living--rows-always .living__item { width: min(calc(var(--pw) * 1%), calc(var(--band) * 0.82 * var(--ratio))); }
+  .living--rows-always .living__item { width: min(calc(var(--pw) * 1%), calc(var(--band) * 0.86 * var(--ratio))); }
   .scatter:not(.contact__frames) { flex-wrap: wrap; }
   .scatter:not(.contact__frames) .scatter__item { flex: 0 0 88%; margin-top: 0; }
   .scatter:not(.contact__frames) .scatter__item:nth-child(even) { margin-left: auto; }

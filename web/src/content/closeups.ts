@@ -55,7 +55,7 @@ const BANDS: Spot["row"][] = [[12, 0], [37, 0], [63, 0], [88, 0], [10, 1], [32, 
 const rows = (label: string, ids: CloseupId[]): Field => ({
   label,
   rows: "always",
-  spots: ids.map((id, i) => ({ id, at: [BANDS[i]![0], BANDS[i]![1] * 100, 9], phone: [BANDS[i]![0], BANDS[i]![1] * 100, 22], row: BANDS[i] })),
+  spots: ids.map((id, i) => ({ id, at: [BANDS[i]![0], BANDS[i]![1] * 100, 17], phone: [BANDS[i]![0], BANDS[i]![1] * 100, 23], row: BANDS[i] })),
 });
 
 export const FIELDS = {
@@ -91,12 +91,12 @@ export const FIELDS = {
     label: "Leaders and coaches at CCG sessions and dinners",
     rows: "narrow",
     spots: [
-      { id: "s0176", at: [9, 27, 11], phone: [16, 0, 22], row: [16, 0] },
-      { id: "c0094b", at: [8, 51, 9], phone: [50, 0, 22], row: [50, 0] },
-      { id: "s0168", at: [10, 75, 11], phone: [84, 0, 22], row: [84, 0] },
-      { id: "c0045", at: [91, 29, 10], phone: [16, 100, 22], row: [16, 1] },
-      { id: "s0127", at: [92, 53, 11], phone: [44, 100, 22], row: [44, 1] },
-      { id: "c0086", at: [90, 76, 10], phone: [72, 100, 22], row: [72, 1] },
+      { id: "s0176", at: [9, 25, 15], phone: [16, 0, 22], row: [16, 0] },
+      { id: "c0094b", at: [9, 51, 13], phone: [50, 0, 22], row: [50, 0] },
+      { id: "s0168", at: [9, 77, 15], phone: [84, 0, 22], row: [84, 0] },
+      { id: "c0045", at: [91, 26, 13], phone: [16, 100, 22], row: [16, 1] },
+      { id: "s0127", at: [91, 52, 15], phone: [44, 100, 22], row: [44, 1] },
+      { id: "c0086", at: [91, 77, 13], phone: [72, 100, 22], row: [72, 1] },
     ],
   },
   "why-research": behind("Leaders at coaching sessions", "left", ["c0078", "c0018", "c0025", "c0065b", "s0115"]),
