@@ -87,7 +87,7 @@ export default async function HomePage() {
         </div>
         {/* The rooms from behind, quiet under the orbit, before the answer. */}
         <div className="ccg-wrap why-home__run">
-          <Photo photo={whyFrame} sizes="(min-width: 75rem) 72rem, 100vw" className="frame frame--dark home-band" />
+          <Photo photo={whyFrame} sizes="(min-width: 75rem) 72rem, 100vw" className="frame frame--dark home-band house-lights" />
         </div>
         <div className="ccg-wrap why-home__answer">
           <p className="why-home__ask">{WHY.whoHelps}</p>
@@ -133,7 +133,7 @@ export default async function HomePage() {
                 )}
               </li>
             ))}
-            <PartnerRows withFrames />
+            <PartnerRows />
           </ul>
         </div>
       </section>

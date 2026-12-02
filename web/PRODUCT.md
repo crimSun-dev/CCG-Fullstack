@@ -49,7 +49,7 @@ The public site for CK Coaching Group (CCG), a CEO coaching practice founded by 
 
 CCG's "Business Training + Golf" one-day executive program as its own section. Content comes from two decks: `GG8/GG8_Training_Club_Proposal.pptx` (the proposal; its wording leads) and `CCG_SWA_Business_Training_Golf_Event.pptx` (the first concept). The membership comes from the 27 Nov 2026 planning call. The magazine marketing agent named in those decks is left off the site entirely; it only handles promotion. The section is served by this app but shares nothing visible with the CCG site.
 
-- **Separate from CCG:** `src/app/(gg8)` has its own root layout: no CCG navigation, footer, logo, fonts, stylesheet or motion, and titles end with "Grand Golf Business Training Club". Plain semantic HTML until the design pass. The CCG site has no link to it (nav, `/account`, sign-in pages). An unknown `/gg8/...` address gets the GG8 bare 404; any other unknown address gets CCG's 404.
+- **Separate from CCG:** `src/app/(gg8)` has its own root layout: no CCG navigation, footer, logo, fonts, stylesheet or motion, and titles end with "Grand Golf Business Training Club". Plain semantic HTML until the design pass. The CCG site links to it once, from the "C-Suite Business Coaching & Golf" logo button after the programs on `/` and `/programs`; never from the nav, `/account` or the sign-in pages. An unknown `/gg8/...` address gets the GG8 bare 404; any other unknown address gets CCG's 404.
 - **Pages:** `/gg8` (home: the club, its three pillars, why convene, the closing line), `/gg8/program` (the eight-stop draft day, the masterclass, on the course, the guest experience), `/gg8/about` (the gold/white/green identity, the name lineup, delivery by CCG, outcomes, the first event), `/gg8/membership` (the plan) and `/gg8/sign-in`, all public. `/gg8/membership/apply` needs a CCG account; `/gg8/staff` (applications) and `/gg8/staff/members` (memberships and payments) need a staff role; all three, and `/gg8/sign-in`, are `noindex`. Every GG8 page has a bare GG8 nav (Home, Program, About, Membership) and shows who is signed in. The GitHub Pages static copy leaves out the whole section.
 - **Membership:** one plan, "Grand Golf Business Training Club Membership", **Rp 5.000.000 per month**, for a CEO, business owner or GM, 48 places per session. The site takes no payment: staff review each application and arrange payment by hand. No yearly plan or per-event price until the owner confirms one.
 - **Applications:** stored only in the GG8 database (`prisma-gg8/`), with the account's id, name and email, position, company, phone, optional message, and the plan and price shown. Consent, a spam trap, 5 submissions per account per 10 minutes (duplicates and invalid posts count), one open application per account, no applying while holding a membership that isn't cancelled, and a staff notice email. Reapplying is allowed after a decline or withdrawal. When the GG8 database is not configured, can't be reached, or isn't on this build's migrations, the GG8 pages still render, applying says "not open right now" (503 for endpoints), and the staff pages name the reason; CCG pages are never affected, and the build carries on with a warning.
@@ -96,7 +96,7 @@ One shared limiter (`src/lib/rate-limit.ts`, table `rate_limit_counter` in the C
 
 - Name: CK Coaching Group. Short name: CCG.
 - The mark is the assembled emblem on slide 2 of the logo deck: two blue C-strokes and a pale center disc, opening to the right, on black. Outer C `#1088f8`, center disc and wedge `#70b8f8`, inner C between the two.
-- The deck's "Letter G" is the pale disc, never a G glyph. No K monogram, no letter inside the rings, no second logo.
+- The deck's "Letter G" is the pale disc, never a G glyph. No K monogram, no letter inside the rings, no second CCG logo. The two partner wordmarks appear only on their own logo buttons.
 - Fixed copy lives in `src/content/deck-copy.ts`. Words, fields, and controls do not change for visual reasons.
 - Slides 3 and 4 of the logo deck are lorem ipsum and never appear.
 
@@ -105,7 +105,7 @@ One shared limiter (`src/lib/rate-limit.ts`, table `rate_limit_counter` in the C
 - Logo deck pictures in `output/logo-source/` (image2 assembled mark, image3 to image8 the assembly steps, image9 the people icon).
 - Meshy 3D emblem `Assets/Meshy_AI_CK_Logo_Emblem_1017052629_image-to-3d-texture_fbx/` with base color, metallic, roughness and normal maps. Shipped as `public/brand/ccg-emblem.glb`.
 - Two cited stats (PwC 2024, Stanford and Miles) and seven CEO pressures, from the coaching deck, in the database.
-- **Absent and not to be invented:** approved placement for the 45 coaching-deck photographs (`CLARIFY-002`), Erry Sunarli's title, prices, testimonials, client names.
+- **Absent and not to be invented:** approved placement for the 45 photographs inside the coaching deck (`CLARIFY-002`; the event photographs and portraits the owner supplied in December 2026 are a different set and are placed in `src/content/photos.ts`), Erry Sunarli's title, prices, client names, and any testimonial without a recorded approval (`src/content/testimonials.ts`).
 
 ## Product Principles
 

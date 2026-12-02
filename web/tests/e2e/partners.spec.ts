@@ -42,11 +42,13 @@ for (const { path, programs, entries } of PAGES) {
     await expect(link).toHaveAccessibleName(/K-nity.*opens in a new tab/);
   });
 
-  test(`${path} tile text has no price, date, venue or camp`, async ({ page }) => {
+  test(`${path} partners are logos only, with no descriptive text`, async ({ page }) => {
     await page.goto(path);
-    const text = (await page.locator("[data-partner]").allInnerTexts()).join(" ");
-    expect(text).not.toMatch(/\bcamp\b|country club|golf club|\b(19|20)\d{2}\b|(Rp|IDR|USD|\$)\s?\d/i);
-    expect(text).not.toContain("GG8 TC");
+    const tiles = page.locator("[data-partner]");
+    await expect(tiles).toHaveCount(2);
+    // Only the screen-reader note on K-nity's new tab.
+    expect((await tiles.allTextContents()).map((s) => s.trim())).toEqual(["", "(opens in a new tab)"]);
+    await expect(tiles.locator("img:not([data-photo^='l-'])")).toHaveCount(0);
   });
 }
 

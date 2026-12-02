@@ -1,7 +1,7 @@
 // The two partner tiles that follow the three catalog programs on / and /programs. They are links
 // out, not catalog offers: no detail page, price, date, venue or "camp" (PUBLIC_PROGRAM_CODES stays
-// three, and /programs/<anything else> stays 404). Each line is the owner's drafted copy, pending
-// confirmation (proposal, open question 4).
+// three, and /programs/<anything else> stays 404). Each is its logo and a link, with no descriptive
+// line: the partners' own sites do the talking (owner, 3 Dec 2026).
 
 import { GG8_HOME } from "@/lib/gg8-paths";
 
@@ -9,7 +9,6 @@ export type PartnerTile = {
   id: "c-suite" | "k-nity";
   /** The owner's wording. */
   label: string;
-  line: string;
   /** Registry id of the re-matted logo in public/partners/. */
   logo: "l-c-suite" | "l-k-nity";
   /** null on the static GitHub Pages copy, which may carry no link to the club section. */
@@ -27,7 +26,6 @@ export function partnerTiles(staticCopy: boolean = Boolean(process.env.NEXT_PUBL
     {
       id: "c-suite",
       label: "C-Suite Business Coaching & Golf",
-      line: "A one-day executive experience of business training and golf.",
       logo: "l-c-suite",
       href: staticCopy ? null : GG8_HOME,
       external: false,
@@ -35,7 +33,6 @@ export function partnerTiles(staticCopy: boolean = Boolean(process.env.NEXT_PUBL
     {
       id: "k-nity",
       label: "K-nity",
-      line: "An official route for Indonesian families to Hanlim Arts School in Seoul.",
       logo: "l-k-nity",
       href: "https://k-nity.com",
       external: true,

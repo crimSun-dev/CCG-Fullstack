@@ -106,6 +106,8 @@ Checkpoint 4 is the Impeccable pass, run on the NTFS copy (the app cannot boot o
 - Held back: `C0015`, `C0029`, `C0035`, `C0048`, `C0054`, `C0059`, `S0119`.
 - Home: why band `C0051`; benefits band `C0033`; testimonial place `C0027` until a quote is approved, then `C0038` and the `home-room` run. The vision and welcome sections have none.
 - Moved: `C0053` to `/why`, `C0045` to `/philosophy`. `/team`: people first, then the run `C0075`, `C0071`, `S0121` and the band `S0118`.
+- The partner tiles have no photographs (decision 14): `S0139` moves to `/programs`, `S0161` to `/locations`.
+- D9 as built: the photographs move by light only (`filter`), in two moments, `.house-lights` on Home and `.frame-run` wherever a run stands. They are gated by `prefers-reduced-motion` and `scripting` media queries rather than `html[data-motion]`, which only Home sets. `/programs`' course run will use the second, not a third.
 - D4's paper-ground variant is removed. D8: portraits are cropped (`portrait-crops.json`), CK Song's from `/brand/ck-song.jpg`, and a second migration (`20261203010000_person_draven_title`) sets Draven's title.
 - `<Photo>` passes the source limit as `--src-max`; layout classes tighten it with `--cap`. An inline `max-width` had silently defeated every class cap.
 

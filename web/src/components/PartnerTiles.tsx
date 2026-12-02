@@ -1,60 +1,60 @@
 import { Arrow } from "@/components/Arrow";
+import { LogoLight } from "@/components/LogoLight";
 import { Photo } from "@/components/Photo";
 import { NEW_TAB_NOTE, partnerTiles, type PartnerTile } from "@/content/partner-programs";
-import { framesFor, photoById } from "@/content/photos";
+import { photoById, photoPath, publishedWidths } from "@/content/photos";
+import { assetUrl } from "@/lib/asset-url";
 
 const LOGO_SIZES = "(min-width: 48rem) 22rem, 70vw";
 
-/** The partner's wordmark, linked when the tile has somewhere to go. Its alt is the program name. */
-function Mark({ tile }: { tile: PartnerTile }) {
-  const logo = <Photo photo={photoById(tile.logo)} sizes={LOGO_SIZES} className="partner-tile__logo" />;
-  if (!tile.href) return <span className="partner-tile__mark">{logo}</span>;
+/**
+ * A partner as a logo button: the wordmark and nothing else (owner, 3 Dec 2026: the partners' own
+ * sites do the talking). Its alt is the program name. The light that crosses it is masked by the
+ * logo itself, so it touches only the letters. On the static Pages copy C-Suite has nowhere to go and
+ * is a plain plate.
+ */
+function LogoButton({ tile }: { tile: PartnerTile }) {
+  const logo = photoById(tile.logo);
+  const mark = assetUrl(photoPath(logo, Math.max(...publishedWidths(logo))));
+  const face = (
+    <span className="logo-button__face">
+      <span className="logo-button__mark">
+        <Photo photo={logo} sizes={LOGO_SIZES} className="logo-button__logo" />
+        <LogoLight mark={mark} />
+      </span>
+      {tile.href && <Arrow out={tile.external} />}
+    </span>
+  );
+  if (!tile.href) return <span className="logo-button">{face}</span>;
   return (
     <a
-      className="partner-tile__mark"
+      className="logo-button"
       href={tile.href}
       {...(tile.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       data-partner-link={tile.id}
     >
-      {logo}
-      <Arrow out={tile.external} />
+      {face}
       {tile.external && <span className="ccg-visually-hidden"> ({NEW_TAB_NOTE})</span>}
     </a>
   );
 }
 
-/** Home: two more rows after the catalog rows in the same ruled list, each with its ledger frame. */
-export function PartnerRows({ withFrames = false }: { withFrames?: boolean }) {
-  return (
-    <>
-      {partnerTiles().map((tile) => {
-        const frame = withFrames ? framesFor("/", `programs:${tile.id}`)[0] : undefined;
-        return (
-          <li key={tile.id} className="program-rows__partner" data-partner={tile.id}>
-            <Mark tile={tile} />
-            <div className="program-rows__meta">
-              <p>{tile.line}</p>
-            </div>
-            {frame && <Photo photo={frame} sizes="(min-width: 54rem) 18rem, 40vw" className="frame frame--inset program-rows__frame" />}
-          </li>
-        );
-      })}
-    </>
-  );
+/** Home: the last two entries of the programs list, side by side under the three rows. */
+export function PartnerRows() {
+  return partnerTiles().map((tile) => (
+    <li key={tile.id} className="partner-entry" data-partner={tile.id}>
+      <LogoButton tile={tile} />
+    </li>
+  ));
 }
 
-/** /programs: two more sections after the catalog sections. */
+/** /programs: the same two buttons after the catalog sections. */
 export function PartnerSections() {
-  return (
-    <>
-      {partnerTiles().map((tile) => (
-        <section key={tile.id} className="program-list__partner" data-partner={tile.id}>
-          <h2>
-            <Mark tile={tile} />
-          </h2>
-          <p>{tile.line}</p>
-        </section>
-      ))}
-    </>
-  );
+  return partnerTiles().map((tile) => (
+    <section key={tile.id} className="partner-entry" data-partner={tile.id}>
+      <h2>
+        <LogoButton tile={tile} />
+      </h2>
+    </section>
+  ));
 }

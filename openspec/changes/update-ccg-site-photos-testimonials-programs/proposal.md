@@ -54,6 +54,7 @@ Unchanged and asserted by tests: the three-program catalog (`local-build-proof`,
 11. Decision 4 is replaced: Draven Chen's title is "Lead Developer", and the heading is "The CCG team" (this answers open question 8).
 12. The event photographs with guests stay as they are, without captions: the site needs the human touch (this answers the review's question about telling team and guests apart, and keeps `C0071`).
 13. Draven's portrait keeps the sunglasses. JS OH's portrait is now `OH3.jpeg`, chosen from seven new photos (this answers open question 3).
+14. The C-Suite and K-nity tiles carry no description and no photograph: each is its logo as an animated button, and the partners' own sites do the talking (this answers open question 4).
 
 ## Assumption to confirm
 

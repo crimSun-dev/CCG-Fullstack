@@ -46,12 +46,16 @@ describe("partner tiles", () => {
   });
 
   it("carry no price, calendar date, venue, camp, or club name", () => {
-    const text = partnerTiles(false).map((t) => `${t.label} ${t.line}`).join(" ");
+    const text = partnerTiles(false).map((t) => t.label).join(" ");
     expect(text).not.toMatch(/\bcamp\b/i);
     expect(text).not.toMatch(/(Rp|IDR|USD|KRW|\$|₩|€)\s?\d|\d[\d.,]*\s?(juta|million|rupiah|won)\b/i);
     expect(text).not.toMatch(/\b\d{1,2}\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)|\b(19|20)\d{2}\b|\d{1,2}\/\d{1,2}/i);
     expect(text).not.toMatch(/country club|golf club|golf & country|jababeka|rancamaya|resort/i);
     for (const name of Object.values(GG8_NAMES)) expect(text).not.toContain(name);
+  });
+
+  it("are a logo and a link, with no descriptive line", () => {
+    for (const tile of partnerTiles(false)) expect(Object.keys(tile).sort()).toEqual(["external", "href", "id", "label", "logo"]);
   });
 
   it("import the club path from one module only", () => {

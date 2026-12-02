@@ -23,7 +23,7 @@ The logo deck's emblem on black. Two blue C-strokes and a pale center, opening t
 | `--ccg-paper` | `#f1f3f5` | Operate field, and the vision/welcome scene on home |
 | `--ccg-paper-ink` / `--ccg-paper-soft` | `#080b10` / `#475263` | type on paper |
 
-No second hue. Errors use a muted red on the Operate field only.
+No second hue, except inside the two partner logo buttons and the photographs. Errors use a muted red on the Operate field only.
 
 ## Type
 
@@ -46,11 +46,11 @@ One family, **Archivo** (variable, self-hosted at `/fonts/archivo-var.woff2`). D
 - `public/brand/ccg-emblem.glb`: the Meshy emblem, split into `outer`, `inner`, `disc`, `wedge`; meshopt-compressed, with the base color, normal, and packed roughness/metallic maps (WebP). Materials are rebuilt at runtime in the brand blues; the base map only modulates them (plus or minus 18%). Metalness 0.08, roughness about 0.55.
 - `public/brand/ccg-people.png`: the deck's people icon, used once, after the Group line.
 
-No second logo in the footer, on buttons, or as a pattern.
+No second CCG logo in the footer, on buttons, or as a pattern. The two partners' wordmarks (C-Suite Business Coaching & Golf, K-nity) appear only on their own logo buttons, after the three programs.
 
 ## Scenes added 18 Oct (owner: more elements, less empty ground)
 
-- Home, after the welcome note: **Why a CEO needs a coach**. The seven forces from the deck sit in orbit around a pale "CEO" disc over a slowly turning construction drawing (`scenes/PressureOrbit.tsx`, a real `<ol>`), with the two cited figures counting up once and a fill bar under each (`scenes/StatFigures.tsx`). A pointer-follow light (scrollcraft `data-sc-spotlight`) sits on this scene and the programs.
+- Home, after the welcome note: **Why a CEO needs a coach**. The seven forces from the deck sit in orbit around a pale "CEO" disc over a slowly turning construction drawing (`scenes/PressureOrbit.tsx`, a real `<ol>`), with the two cited figures, always at their real value, and a fill bar under each (`scenes/StatFigures.tsx`). A pointer-follow light (scrollcraft `data-sc-spotlight`) sits on this scene and the programs.
 - Home, after the programs: the three **benefits** in hairline columns topped by the three blues, then the values line ("We lead with Respect and Integrity.") running as a slow blue band; then the **team strip**.
 - Every public inner page ends on the same **Get in touch** band with both offices (`scenes/EnquireBand.tsx`). `/locations` draws the route between the two offices (`scenes/OfficeRoute.tsx`, not a map). `/coach` lists the benefits. `/why` uses the orbit and the figures.
 - Entrances: inner page titles rise and the construction drawing traces itself on load; list rows, figures, benefits and team cells settle in as they scroll into view (CSS scroll-driven animation where supported). All of it stops under reduced motion.
@@ -69,7 +69,22 @@ All inside the mark's range (black, #0a5fbf, #1088f8, #3e9ff8, #70b8f8). Dark sc
 
 ## Motion
 
-- Home only. One authored moment: the assembly (`src/components/home/AssemblyHero.tsx`, `emblem-film.ts`) plays by itself in one viewport, about 26 seconds, once the hero is on screen, and rests on its last picture (the Group line and the people icon). It pauses off screen. A Pause / Play / Replay control sits bottom right. Captions use the same cue contract as the scrollcraft engine, driven by the clock.
-- After the lock the page is quiet: a kinetic vision line, a staggered welcome note, program bands wiped in. Nothing keeps spinning.
-- Hover transitions 160ms ease-out. `transform`, `opacity`, `clip-path` only.
+- Three authored moments on the site: the assembly and two photographic ones (below). The assembly (`src/components/home/AssemblyHero.tsx`, `emblem-film.ts`) plays by itself in one viewport, about 26 seconds, once the hero is on screen, and rests on its last picture (the Group line and the people icon). It pauses off screen. A Pause / Play / Replay control sits bottom right. Captions use the same cue contract as the scrollcraft engine, driven by the clock.
+- After the lock the page is quiet: a kinetic vision line, a staggered welcome note, program titles wiped in (the title only: a half-wiped summary or photograph reads as a fault).
+- **Photographs move by light, never by position.** The picture stays still and its lamps come up. Two such moments exist, both tied to the scroll and finished before the photograph is wholly on screen, so nobody stops on a half-lit frame:
+  1. *The room lights up* (`.house-lights`): Home's seminar room, before "Who does a CEO ask for help? A coach."
+  2. *Lamp by lamp* (`.frame-run`): a run of photographs lights from left to right.
+  A third needs one of these retired. No slideshow, parallax, zoom or loop. `tests/e2e/photo-motion.spec.ts` counts them.
+- **Logo buttons** (`PartnerTiles.tsx`): the same light, as a band at the emblem's 45 degrees, crosses the wordmark once, on the clock, when the whole button is first on screen, and again on hover or keyboard focus (800ms). Scroll only triggers it, so it never stops half-way. The logo is its mask, so only the letters catch it. The arrow steps along its own direction, and the face gives 1.5% when pressed. The link itself never moves under the pointer.
+- Hover transitions 160ms to 300ms ease-out on `transform`, `opacity`, `clip-path` and colour. The light uses `filter` and `background-position`.
+- Reduced motion or no JavaScript: every photograph is simply lit. A browser without scroll-driven animation also shows them lit. With reduced motion the light never crosses a logo, and the button still answers with its border; without JavaScript it answers hover and focus only.
 - `prefers-reduced-motion`, no JavaScript, or no WebGL: `html[data-motion]` is not `on`, and the hero renders as the still emblem, the wordmark, and the deck's sentences.
+
+## Photography (Dec 2026)
+
+- Real event photographs and five portraits, on the dark ground only. The white fields stay type.
+- A frame dissolves into the ground on all four sides (`.frame`): no box, border, shadow, radius, card, grid or carousel. Fade length and darkening come from the photo's measured light (`src/lib/framing.ts`), over one grade: `saturate(0.92) contrast(1.04)`.
+- One photograph per moment; near-duplicates are held back in `src/content/photos-held-back.json`. A run is two to four different frames in one strip, aspect-true.
+- Portraits are cropped 4:5 to matching heads with eyes near one line (`src/content/portrait-crops.json`). A new portrait follows the same crop, and a dark or plain background suits the ground best.
+- Type over a photograph sits on the navy scrim and meets WCAG AA.
+- `src/content/photos.ts` says where each photograph goes. Files are built by hand with `scripts/build-photos.py`.

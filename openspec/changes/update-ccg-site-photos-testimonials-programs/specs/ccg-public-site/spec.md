@@ -146,11 +146,16 @@ Testimonial wording SHALL appear on a public page only when an approval record e
 - **THEN** they are redirected to `/login` and no testimonial wording is returned
 
 ### Requirement: Programs lists two partner tiles after the three programs
-The Programs section on `/` and the `/programs` page SHALL list the three catalog programs in their existing order, followed by a "C-Suite Business Coaching & Golf" tile and a "K-nity" tile. Each tile SHALL show its logo with alternative text naming the program, and one short descriptive line. A tile SHALL have no detail page, price, date, venue or the word "camp". The C-Suite tile SHALL link to the GG8 TC home page in the same tab. The K-nity tile SHALL link to `https://k-nity.com` and open it in a new tab without exposing the opener. The tiles are partner links, not catalog offers: the public catalog SHALL still expose only `leadership-advisory`, `group-coaching` and `premium-coaching`.
+The Programs section on `/` and the `/programs` page SHALL list the three catalog programs in their existing order, followed by a "C-Suite Business Coaching & Golf" tile and a "K-nity" tile. Each tile SHALL be a logo button: its logo, with alternative text naming the program, and no descriptive text or photograph. A light SHALL cross the logo once when the button is first wholly on screen, and again on hover or keyboard focus; it SHALL NOT loop, and SHALL NOT play for a visitor who prefers reduced motion. A tile SHALL have no detail page, price, date, venue or the word "camp". The C-Suite tile SHALL link to the GG8 TC home page in the same tab. The K-nity tile SHALL link to `https://k-nity.com` and open it in a new tab without exposing the opener. The tiles are partner links, not catalog offers: the public catalog SHALL still expose only `leadership-advisory`, `group-coaching` and `premium-coaching`.
 
 #### Scenario: Five entries in order
 - **WHEN** a visitor opens `/` or `/programs`
 - **THEN** the Programs section lists the three catalog programs, then the C-Suite tile, then the K-nity tile
+
+#### Scenario: Logo buttons answer
+- **WHEN** a visitor points at a tile or focuses it with the keyboard
+- **THEN** a light crosses its logo and its border brightens
+- **AND** with reduced motion only the border changes
 
 #### Scenario: Tile links
 - **WHEN** a visitor follows the C-Suite tile on the live site
