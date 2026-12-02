@@ -39,7 +39,7 @@ const programs = [
   },
 ];
 
-const people = [
+export const people = [
   {
     name: "CK Song",
     role: "CCG Founder",
@@ -50,6 +50,14 @@ const people = [
   { name: "Erry Sunarli", role: null, bio: "", sortOrder: 1, isFounder: false },
   { name: "Sandi Benedicta", role: "Creation Director", bio: "", sortOrder: 2, isFounder: false },
   { name: "JS OH", role: "GM Korea", bio: "", sortOrder: 3, isFounder: false },
+  // Also added to populated databases by migration 20261203000000_person_draven_chen.
+  {
+    name: "Draven Chen",
+    role: "Lead / Senior Developer · Software & Technology Engineer · Web Full Stack Engineer",
+    bio: "",
+    sortOrder: 4,
+    isFounder: false,
+  },
 ];
 
 const offices = [

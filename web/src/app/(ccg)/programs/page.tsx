@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageFrame } from "@/components/ConstructionField";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
 import Link from "next/link";
+import { PartnerSections } from "@/components/PartnerTiles";
 import { content } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Programs" };
@@ -22,6 +23,7 @@ export default async function ProgramsPage() {
             <p>{p.summary}</p>
           </section>
         ))}
+        <PartnerSections />
       </div>
     </PageFrame>
     <EnquireBand />

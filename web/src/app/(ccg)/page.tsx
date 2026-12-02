@@ -3,8 +3,10 @@ import { AssemblyHero } from "@/components/home/AssemblyHero";
 import { ScrollStage } from "@/components/home/ScrollStage";
 import { ConstructionField } from "@/components/ConstructionField";
 import { Arrow } from "@/components/Arrow";
+import { PartnerRows } from "@/components/PartnerTiles";
 import { PressureOrbit } from "@/components/scenes/PressureOrbit";
 import { StatFigures } from "@/components/scenes/StatFigures";
+import { Testimonials } from "@/components/scenes/Testimonials";
 import { BENEFITS, BRAND, PHILOSOPHY, WELCOME, WHY } from "@/content/deck-copy";
 import { content } from "@/lib/content";
 
@@ -103,6 +105,7 @@ export default async function HomePage() {
                 </div>
               </li>
             ))}
+            <PartnerRows />
           </ul>
         </div>
       </section>
@@ -130,6 +133,9 @@ export default async function HomePage() {
           <p className="ccg-visually-hidden">{PHILOSOPHY.values}</p>
         </div>
       </section>
+
+      {/* Approved testimonials only; renders nothing while none is approved. */}
+      <Testimonials />
 
       <section className="team-home">
         <div className="ccg-wrap">

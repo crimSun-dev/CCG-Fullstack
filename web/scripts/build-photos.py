@@ -1,0 +1,296 @@
+"""Build the published photo set from the owner's supplied originals.
+
+Run by hand on the dev machine; never part of `pnpm build` (no image work on Hostinger):
+
+    python scripts/build-photos.py                 # photos and logos
+    python scripts/build-photos.py --only photos
+    python scripts/build-photos.py --only logos --composites <dir>
+
+Reads the supplied folders under ../Assets (CCG/, C-Suite/, PEOPLE/ inside their download folders,
+plus the two logo PNGs) and writes:
+
+- public/photos/<id>-<width>.webp: WebP at quality 74, no EXIF, never wider than the source.
+  Wide frames (ratio >= 1.3) at 640 / 1280 / 1920; tall frames and portraits at 480 / 960. A
+  source narrower than the top width is published at its own width instead.
+- public/photos/<id>-<width>.webp.json: provenance (origin file, consent, created date, source
+  size) and the frame's measured edgeLuma and p95Luma.
+- public/partners/<id>-<width>.webp (+ .json): the two partner logos, re-matted and trimmed.
+- src/content/photo-measures.json: the measurements by id, read by src/content/photos.ts.
+
+The widths rule must match publishedWidths() in src/content/photos.ts;
+tests/unit/photo-files.test.ts checks that every width the registry expects exists here.
+Originals stay in Assets/, which git ignores. Needs Pillow, numpy and scipy.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageCms, ImageOps
+from scipy import ndimage
+
+WEB = Path(__file__).resolve().parent.parent
+ASSETS = WEB.parent / "Assets"
+PHOTOS_OUT = WEB / "public" / "photos"
+PARTNERS_OUT = WEB / "public" / "partners"
+MEASURES = WEB / "src" / "content" / "photo-measures.json"
+
+QUALITY = 74
+WIDE_RATIO = 1.3
+WIDE_WIDTHS = (640, 1280, 1920)
+TALL_WIDTHS = (480, 960)
+LOGO_WIDTHS = (320, 640)
+CONSENT = "owner-confirmed 2026-12-02"
+SUPPLIED_ON = "2026-12-02"
+EDGE = 0.06  # each edge strip is 6% of the frame
+
+# PEOPLE files that are deliberately not published (see NOT_PUBLISHED in photos.ts).
+SKIP_PEOPLE = {"CK SONG.jpeg"}
+
+LOGOS = {
+    "l-c-suite": "C-Suite Coaching & Golf.png",
+    "l-k-nity": "Neon Gradient K-nity Logo.png",
+}
+
+SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
+
+
+def find_folder(name: str) -> Path:
+    for parent in sorted(ASSETS.iterdir()):
+        candidate = parent / name
+        if parent.is_dir() and candidate.is_dir():
+            return candidate
+    sys.exit(f"No {name}/ folder under {ASSETS}")
+
+
+def sources() -> list[tuple[str, str, Path]]:
+    """(id, ledger source path, file) for every supplied photo that is published."""
+    out = []
+    for folder, prefix in (("CCG", "c"), ("C-Suite", "s")):
+        for file in sorted(find_folder(folder).glob("*.jpg")):
+            match = re.search(r"WA(\d{4})", file.name)
+            if not match:
+                sys.exit(f"Unexpected file name {file}")
+            out.append((f"{prefix}{match.group(1)}", f"{folder}/{file.name}", file))
+    for file in sorted(find_folder("PEOPLE").iterdir()):
+        if file.name in SKIP_PEOPLE or file.suffix.lower() not in (".jpg", ".jpeg"):
+            continue
+        out.append((f"p-{file.stem.lower()}", f"PEOPLE/{file.name}", file))
+    return out
+
+
+def open_srgb(file: Path) -> Image.Image:
+    """Open, apply EXIF orientation, and convert to plain sRGB with no metadata attached."""
+    im = Image.open(file)
+    im = ImageOps.exif_transpose(im)
+    icc = im.info.get("icc_profile")
+    if icc:
+        im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), SRGB, outputMode="RGB")
+    else:
+        im = im.convert("RGB")
+    clean = Image.new("RGB", im.size)
+    clean.paste(im)
+    return clean
+
+
+def created_at(file: Path) -> str:
+    """The original's capture date when the camera recorded one, else the day it was supplied."""
+    try:
+        exif = Image.open(file).getexif()
+        stamp = exif.get_ifd(0x8769).get(36867) or exif.get(306)
+        if stamp:
+            day, _, _ = str(stamp).partition(" ")
+            return day.replace(":", "-")
+    except Exception:
+        pass
+    return SUPPLIED_ON
+
+
+def widths_for(width: int, height: int, portrait: bool) -> list[int]:
+    standard = TALL_WIDTHS if portrait or width / height < WIDE_RATIO else WIDE_WIDTHS
+    fits = [w for w in standard if w <= width]
+    return fits if len(fits) == len(standard) else fits + [width]
+
+
+def luminance(rgb: np.ndarray) -> np.ndarray:
+    """WCAG relative luminance, 0 to 1, per pixel."""
+    c = rgb.astype(np.float64) / 255.0
+    lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return lin[..., 0] * 0.2126 + lin[..., 1] * 0.7152 + lin[..., 2] * 0.0722
+
+
+def measure(im: Image.Image) -> dict:
+    small = im.copy()
+    small.thumbnail((512, 512), Image.Resampling.LANCZOS)
+    lum = luminance(np.asarray(small))
+    h, w = lum.shape
+    sy, sx = max(1, round(h * EDGE)), max(1, round(w * EDGE))
+    strips = {"top": lum[:sy, :], "right": lum[:, w - sx :], "bottom": lum[h - sy :, :], "left": lum[:, :sx]}
+    edges = {k: round(float(v.mean()), 4) for k, v in strips.items()}
+    ring = np.concatenate([v.ravel() for v in strips.values()])
+    return {
+        "edgeLuma": round(float(ring.mean()), 4),
+        "edges": edges,
+        "p95Luma": round(float(np.percentile(lum, 95)), 4),
+    }
+
+
+def write_json(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def build_photos(measures: dict) -> None:
+    PHOTOS_OUT.mkdir(parents=True, exist_ok=True)
+    for pid, ledger_source, file in sources():
+        im = open_srgb(file)
+        m = measure(im)
+        portrait = pid.startswith("p-")
+        widths = widths_for(im.width, im.height, portrait)
+        measures[pid] = {**m, "source": {"width": im.width, "height": im.height}, "widths": widths}
+        created = created_at(file)
+        for w in widths:
+            h = round(im.height * w / im.width)
+            out = PHOTOS_OUT / f"{pid}-{w}.webp"
+            im.resize((w, h), Image.Resampling.LANCZOS).save(out, "WEBP", quality=QUALITY, method=6)
+            write_json(
+                Path(f"{out}.json"),
+                {
+                    "origin": f"Owner-supplied photograph Assets/{ledger_source}, downscaled to {w}w WebP for the CCG public site.",
+                    "consent": CONSENT,
+                    "createdAt": created,
+                    "source": {"file": ledger_source, "width": im.width, "height": im.height},
+                    "width": w,
+                    "height": h,
+                    "edgeLuma": m["edgeLuma"],
+                    "p95Luma": m["p95Luma"],
+                },
+            )
+        print(f"{pid:8} {im.width}x{im.height} -> {widths} edge {m['edgeLuma']:.3f} p95 {m['p95Luma']:.3f}")
+
+
+def rematte(file: Path) -> Image.Image:
+    """Remove the speckled fringe: keep only the large solid shapes, make their cores opaque,
+    keep the original soft edge one ring deep, and trim to the mark with a small margin."""
+    im = Image.open(file).convert("RGBA")
+    arr = np.asarray(im).astype(np.int32)
+    rgb, alpha = arr[..., :3], arr[..., 3]
+
+    # The fringe on the C-Suite mark is pure yellow; the letters are gold. Drop the yellow outright.
+    yellow = (rgb[..., 0] > 230) & (rgb[..., 1] > 225) & (rgb[..., 2] < 60)
+    solid = (alpha >= 160) & ~yellow
+
+    labels, count = ndimage.label(solid, structure=np.ones((3, 3)))
+    sizes = ndimage.sum(solid, labels, range(1, count + 1))
+    min_area = solid.size * 0.0004  # about 630 px here; the smallest real glyph part is far larger
+    keep = np.isin(labels, [i + 1 for i, s in enumerate(sizes) if s >= min_area])
+    # Pinholes inside a glyph are filled; real counters (the holes in o, e, a, &) are far larger
+    # and stay open.
+    holes = ndimage.binary_fill_holes(keep) & ~keep
+    hole_labels, hole_count = ndimage.label(holes)
+    hole_sizes = ndimage.sum(holes, hole_labels, range(1, hole_count + 1))
+    pinholes = np.isin(hole_labels, [i + 1 for i, s in enumerate(hole_sizes) if s < min_area])
+    core = keep | pinholes
+
+    ring = ndimage.binary_dilation(core, structure=np.ones((3, 3)), iterations=2) & ~core & ~yellow
+    out_alpha = np.zeros_like(alpha)
+    out_alpha[core] = 255
+    out_alpha[ring] = alpha[ring]
+    out_alpha[ring & (alpha < 16)] = 0  # under 6% opacity: haze, not edge
+    # A ring pixel two steps out can sit apart from its glyph; anything not joined to a core goes.
+    vis_labels, _ = ndimage.label(out_alpha > 0, structure=np.ones((3, 3)))
+    joined = np.unique(vis_labels[core])
+    out_alpha[~np.isin(vis_labels, joined[joined > 0])] = 0
+
+    # Colour for newly opaque pixels comes from the nearest original glyph pixel, so no dark or
+    # yellow edge appears where alpha was raised.
+    source_ok = solid & core
+    _, (iy, ix) = ndimage.distance_transform_edt(~source_ok, return_indices=True)
+    out_rgb = rgb[iy, ix]
+    out_rgb[source_ok] = rgb[source_ok]
+
+    result = np.dstack([out_rgb, out_alpha]).astype(np.uint8)
+    mark = Image.fromarray(result)
+    box = mark.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+    mark = mark.crop(box)
+    px, py = round(mark.width * 0.02), round(mark.height * 0.02)  # 2% per side, well under the 4% cap
+    padded = Image.new("RGBA", (mark.width + 2 * px, mark.height + 2 * py), (0, 0, 0, 0))
+    padded.paste(mark, (px, py))
+    return padded
+
+
+def _padding(mark: Image.Image) -> dict:
+    """Transparent margin on each side, as a percentage of that dimension."""
+    left, top, right, bottom = mark.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+    return {
+        "left": round(100 * left / mark.width, 2),
+        "top": round(100 * top / mark.height, 2),
+        "right": round(100 * (mark.width - right) / mark.width, 2),
+        "bottom": round(100 * (mark.height - bottom) / mark.height, 2),
+    }
+
+
+def build_logos(measures: dict, composites: Path | None) -> None:
+    PARTNERS_OUT.mkdir(parents=True, exist_ok=True)
+    for lid, name in LOGOS.items():
+        mark = rematte(ASSETS / name)
+        widths = [w for w in LOGO_WIDTHS if w <= mark.width]
+        measures[lid] = {"source": {"width": mark.width, "height": mark.height}, "widths": widths}
+        for w in widths:
+            h = round(mark.height * w / mark.width)
+            out = PARTNERS_OUT / f"{lid}-{w}.webp"
+            mark.resize((w, h), Image.Resampling.LANCZOS).save(out, "WEBP", quality=90, alpha_quality=100, method=6)
+            write_json(
+                Path(f"{out}.json"),
+                {
+                    "origin": f"Owner-supplied partner logo Assets/{name}, re-matted (speckled fringe removed), trimmed, and resized to {w}w WebP.",
+                    "consent": CONSENT,
+                    "createdAt": SUPPLIED_ON,
+                    "source": {"file": name, "width": 2172, "height": 724},
+                    "width": w,
+                    "height": h,
+                },
+            )
+        if composites:
+            composites.mkdir(parents=True, exist_ok=True)
+            # The whole mark at 1x, plus its middle band at 4x, where the fringe was worst.
+            for ground_name, ground in (("dark", (3, 5, 7)), ("paper", (241, 243, 245))):
+                base = Image.new("RGB", mark.size, ground)
+                base.paste(mark, (0, 0), mark)
+                base.save(composites / f"{lid}-{ground_name}-1x.png")
+                band = base.crop((0, base.height * 3 // 10, base.width // 2, base.height * 6 // 10))
+                band.resize((band.width * 4, band.height * 4), Image.Resampling.NEAREST).save(
+                    composites / f"{lid}-{ground_name}-4x-band.png"
+                )
+            # No stray fleck may survive: every visible component must be a real glyph part.
+            visible = np.asarray(mark.getchannel("A")) > 8
+            vl, vc = ndimage.label(visible, structure=np.ones((3, 3)))
+            vs = ndimage.sum(visible, vl, range(1, vc + 1))
+            flecks = int(sum(1 for s in vs if s < visible.size * 0.0004))
+            pads = _padding(mark)
+            print(f"{lid:10} components {vc}, flecks {flecks}, padding % {pads}")
+        print(f"{lid:10} trimmed to {mark.width}x{mark.height} -> {widths}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", choices=["photos", "logos"])
+    parser.add_argument("--composites", type=Path, help="write 4x logo composites on both grounds here")
+    args = parser.parse_args()
+
+    measures = json.loads(MEASURES.read_text(encoding="utf-8")) if MEASURES.exists() else {}
+    if args.only in (None, "photos"):
+        build_photos(measures)
+    if args.only in (None, "logos"):
+        build_logos(measures, args.composites)
+    MEASURES.write_text(json.dumps(dict(sorted(measures.items())), indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {MEASURES.relative_to(WEB)}")
+
+
+if __name__ == "__main__":
+    main()

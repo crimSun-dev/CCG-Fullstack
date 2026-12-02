@@ -1,0 +1,14 @@
+{
+  "origin": "Owner-supplied photograph Assets/PEOPLE/ERRY.jpg, downscaled to 746w WebP for the CCG public site.",
+  "consent": "owner-confirmed 2026-12-02",
+  "createdAt": "2026-12-02",
+  "source": {
+    "file": "PEOPLE/ERRY.jpg",
+    "width": 746,
+    "height": 1600
+  },
+  "width": 746,
+  "height": 1600,
+  "edgeLuma": 0.0341,
+  "p95Luma": 0.1981
+}

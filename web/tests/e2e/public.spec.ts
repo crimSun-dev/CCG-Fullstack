@@ -55,6 +55,22 @@ test("team page omits the unconfirmed title and stores no card contact", async (
   expect(html).toContain("GM Korea");
 });
 
+test("team page lists the five people in order, with Draven's portfolio in a new tab", async ({ page }) => {
+  await page.goto("/team");
+  const team = page.locator("ul.team");
+  await expect(team.locator("> li h2")).toHaveText(["CK Song", "Erry Sunarli", "Sandi Benedicta", "JS OH", "Draven Chen"]);
+  const draven = team.locator('li[data-person="Draven Chen"]');
+  await expect(draven).toContainText("Lead / Senior Developer · Software & Technology Engineer · Web Full Stack Engineer");
+  const link = draven.locator('a[href="https://crimsun-dev.github.io/portfolio/"]');
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(link).toHaveAccessibleName(/opens in a new tab/);
+  // Erry's title is still not confirmed: no line under the name.
+  await expect(team.locator('li[data-person="Erry Sunarli"] p')).toHaveCount(0);
+  await expect(team.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
+  expect(await team.innerHTML()).not.toMatch(/mailto:|tel:|@[a-z0-9-]+\.[a-z]{2,}/i);
+});
+
 test("why page has the seven deck pressures and cited stats", async ({ page }) => {
   await page.goto("/why");
   await expect(page.locator("ol > li")).toHaveCount(7);

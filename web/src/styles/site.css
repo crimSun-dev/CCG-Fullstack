@@ -432,6 +432,18 @@ html:not([data-motion="on"]) .hero__line { grid-column: 1 / -1; }
 @media (hover: hover) and (pointer: fine) { .program-list h2 a:hover { color: var(--ccg-pale); } }
 .program-list p { color: var(--sc-ink-soft); font-size: var(--sc-t-base); max-width: 40ch; }
 
+/* Partner tiles: the two programs CCG fronts, after its own three. The wordmark is the title, so a
+   partner's colour stays inside its own row; the drafted line sits where a summary would. */
+.partner-tile__mark { display: inline-flex; align-items: center; text-decoration: none; }
+.program-rows .partner-tile__mark { padding-block: clamp(1.2rem, 3vh, 2rem); }
+.partner-tile__logo { display: block; width: auto; height: clamp(2.2rem, 1.3rem + 2.6vw, 3.6rem); }
+.program-list__partner .partner-tile__logo { height: clamp(2.2rem, 1.2rem + 2.8vw, 3.8rem); }
+@media (hover: hover) and (pointer: fine) {
+  a.partner-tile__mark .partner-tile__logo { transition: opacity var(--sc-d-fast) var(--sc-ease-out); }
+  a.partner-tile__mark:hover .partner-tile__logo { opacity: 0.82; }
+}
+a.partner-tile__mark:focus-visible { outline: 2px solid var(--ccg-pale); outline-offset: 6px; }
+
 /* Program detail: a spec sheet */
 .program__summary { margin-top: var(--sc-6); font-size: var(--sc-t-xl); font-family: var(--sc-font-display); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; max-width: 30ch; }
 .spec { margin-top: clamp(3rem, 8vh, 5rem); display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); border-top: 1px solid var(--sc-hairline); }
@@ -516,6 +528,9 @@ html:not([data-motion="on"]) .hero__line { grid-column: 1 / -1; }
 .team h2 { font-size: clamp(1.8rem, 1rem + 3vw, 3.6rem); letter-spacing: -0.035em; line-height: 1; }
 .team li p { color: var(--sc-ink-soft); }
 .team li p + p { grid-column: 1 / -1; color: var(--sc-ink); max-width: 46ch; }
+/* The text block joins the row's grid until a portrait gives the row its own layout. */
+.team__text { display: contents; }
+.team li .team__link { grid-column: 1 / -1; }
 
 /* Locations */
 .offices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sc-7); border-top: 1px solid var(--sc-hairline); padding-top: var(--sc-6); }
@@ -581,6 +596,12 @@ html:not([data-motion="on"]) .hero__line { grid-column: 1 / -1; }
 .operate h3 { font-size: var(--sc-t-lg); letter-spacing: -0.01em; }
 .operate__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sc-4); padding-bottom: var(--sc-5); border-bottom: 1px solid var(--sc-hairline); }
 .operate__who { color: var(--sc-ink-soft); font-size: var(--sc-t-sm); margin-top: var(--sc-2); }
+.testimonial-preview { list-style: none; padding: 0; margin: var(--sc-5) 0 0; }
+.testimonial-preview li { padding-block: var(--sc-5); border-bottom: 1px solid var(--sc-hairline); display: grid; gap: var(--sc-2); }
+.testimonial-preview blockquote { margin: 0; font-size: var(--sc-t-lg); max-width: 60ch; }
+.testimonial-preview__status { font-size: var(--sc-t-sm); font-weight: 600; }
+.testimonial-preview li[data-status="draft"] .testimonial-preview__status { color: #9a3412; }
+.testimonial-preview__by { color: var(--sc-ink-soft); font-size: var(--sc-t-sm); }
 .operate button, .operate .op-button {
   display: inline-flex; align-items: center; min-height: 2.6rem; padding: 0 1.1rem;
   font-weight: 560; font-size: var(--sc-t-sm); cursor: pointer;
@@ -843,7 +864,7 @@ html:not([data-motion="on"]) .hero__field { display: none; }
 /* ---- Team strip --------------------------------------------------------------- */
 .team-home { padding-block: clamp(4rem, 10vh, 6.5rem); }
 .team-home__head { display: flex; align-items: end; justify-content: space-between; gap: var(--sc-5); }
-.team-home__list { list-style: none; margin: var(--sc-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--sc-hairline); }
+.team-home__list { list-style: none; margin: var(--sc-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--sc-hairline); }
 .team-home__list li { display: grid; gap: var(--sc-2); align-content: start; padding: var(--sc-5) var(--sc-5) var(--sc-5) 0; border-bottom: 1px solid var(--sc-hairline); min-height: 9rem; position: relative; }
 .team-home__list li + li { padding-left: var(--sc-5); border-left: 1px solid var(--sc-hairline); }
 .team-home__name { font-family: var(--sc-font-display); font-weight: 760; font-size: var(--sc-t-xl); letter-spacing: -0.03em; line-height: 1; }

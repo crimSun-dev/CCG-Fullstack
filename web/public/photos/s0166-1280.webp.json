@@ -1,0 +1,14 @@
+{
+  "origin": "Owner-supplied photograph Assets/C-Suite/IMG-20261202-WA0166.jpg, downscaled to 1280w WebP for the CCG public site.",
+  "consent": "owner-confirmed 2026-12-02",
+  "createdAt": "2026-12-02",
+  "source": {
+    "file": "C-Suite/IMG-20261202-WA0166.jpg",
+    "width": 4000,
+    "height": 1868
+  },
+  "width": 1280,
+  "height": 598,
+  "edgeLuma": 0.2893,
+  "p95Luma": 0.7758
+}

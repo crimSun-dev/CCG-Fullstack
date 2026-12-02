@@ -1,0 +1,27 @@
+// Photos and links for the management team, keyed by the exact `person.name` in the database.
+// People stay editable at /admin; their pictures are code-reviewed assets, so they live here rather
+// than in a photo column. A name with no entry renders as a text-only row (TeamPerson), so a code
+// rollback that leaves a database row behind cannot break /team.
+
+export type TeamMedia = {
+  /** Registry id in content/photos.ts (portrait, focal region and alt live there). */
+  photo: string;
+  link?: { href: string; label: string; external: true };
+};
+
+export const TEAM_MEDIA: Readonly<Record<string, TeamMedia>> = {
+  // The existing /coach portrait, /brand/ck-song.jpg, served through assetUrl() by <Photo>.
+  "CK Song": { photo: "p-ck-song" },
+  "Erry Sunarli": { photo: "p-erry" },
+  // SANDI.jpg as supplied, cropped to her by focal; marked replaceable in the registry.
+  "Sandi Benedicta": { photo: "p-sandi" },
+  "JS OH": { photo: "p-oh" },
+  "Draven Chen": {
+    photo: "p-draven",
+    link: { href: "https://crimsun-dev.github.io/portfolio/", label: "Portfolio", external: true },
+  },
+};
+
+export function teamMediaFor(name: string): TeamMedia | null {
+  return Object.hasOwn(TEAM_MEDIA, name) ? TEAM_MEDIA[name] : null;
+}

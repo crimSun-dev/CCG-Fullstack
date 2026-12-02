@@ -69,11 +69,15 @@ test.describe("separate from the CCG site", () => {
     }
   });
 
+  // Amended by update-ccg-site-photos-testimonials-programs: the Programs tile on / is the one
+  // permitted CCG link to GG8 TC. Header and footer still carry none, and no page says "GG8 TC".
   test("CCG pages keep their chrome and have no GG8 link", async ({ page }) => {
-    for (const path of ["/", "/contact", "/privacy"]) {
+    for (const [path, links] of [["/", 1], ["/contact", 0], ["/privacy", 0]] as const) {
       await page.goto(path);
       await expect(page.locator(".site-head")).toHaveCount(1);
-      await expect(page.locator('a[href^="/gg8"]')).toHaveCount(0);
+      await expect(page.locator('a[href^="/gg8"]'), path).toHaveCount(links);
+      await expect(page.locator('.site-head a[href^="/gg8"], .site-foot a[href^="/gg8"]'), path).toHaveCount(0);
+      if (links) await expect(page.locator('.programs-home [data-partner="c-suite"] a[href="/gg8"]'), path).toHaveCount(1);
       await expect(page.locator("body")).not.toContainText("GG8 TC");
     }
   });
