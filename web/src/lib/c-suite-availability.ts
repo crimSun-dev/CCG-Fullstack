@@ -2,9 +2,9 @@ import { C_SUITE_EXPECTED_MIGRATION } from "@/generated/c-suite-schema-version";
 import { C_SUITE_NAMES } from "./c-suite-brand";
 import { cSuiteDb, type CSuitePrismaClient } from "./c-suite-db";
 
-// Whether the GG8 section may read or write its own database right now. Only OPEN lets the
+// Whether the C-Suite section may read or write its own database right now. Only OPEN lets the
 // membership and lifecycle services be built (src/lib/services.ts). Anything else shows as "not
-// open right now" on GG8 pages and 503 on GG8 endpoints, and never touches the CCG site: CCG code
+// open right now" on C-Suite pages and 503 on C-Suite endpoints, and never touches the CCG site: CCG code
 // does not import this module (tests/unit/c-suite-isolation.test.ts).
 export type CSuiteAvailability = "OPEN" | "NOT_CONFIGURED" | "UNREACHABLE" | "SCHEMA_BEHIND";
 
@@ -26,7 +26,7 @@ export async function checkCSuiteAvailability(
       WHERE "finished_at" IS NOT NULL AND "rolled_back_at" IS NULL
       ORDER BY "migration_name" DESC LIMIT 1`;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`GG8 check timed out after ${timeoutMs}ms`)), timeoutMs);
+      timer = setTimeout(() => reject(new Error(`C-Suite check timed out after ${timeoutMs}ms`)), timeoutMs);
     });
     const rows = await Promise.race([query, timeout]);
     const newest = rows[0]?.migration_name;
@@ -53,12 +53,12 @@ export async function cSuiteAvailability(now: number = Date.now()): Promise<CSui
   return value;
 }
 
-// Forget the cached answer: after a GG8 query fails on a connection error, and in tests.
+// Forget the cached answer: after a C-Suite query fails on a connection error, and in tests.
 export function resetCSuiteAvailability(): void {
   g.cSuiteAvailability = undefined;
 }
 
-// A GG8 query failed because the database went away after the check said OPEN. Handlers answer
+// A C-Suite query failed because the database went away after the check said OPEN. Handlers answer
 // 503 (not 500) and forget the cached OPEN, so the next request checks again.
 export function isCSuiteConnectionError(err: unknown): boolean {
   const code = (err as { code?: string })?.code;
@@ -72,7 +72,7 @@ export function isCSuiteConnectionError(err: unknown): boolean {
   );
 }
 
-// Why the GG8 database can't be used right now, as staff are told.
+// Why the C-Suite database can't be used right now, as staff are told.
 export const C_SUITE_UNAVAILABLE: Record<Exclude<CSuiteAvailability, "OPEN">, string> = {
   NOT_CONFIGURED: `The ${C_SUITE_NAMES.short} database is unavailable: it is not set up on this server.`,
   UNREACHABLE: `The ${C_SUITE_NAMES.short} database is unavailable: it can't be reached right now.`,

@@ -6,6 +6,7 @@ import { partnerTiles } from "@/content/partner-programs";
 import { LOGOS } from "@/content/photos";
 import { C_SUITE_HOME } from "@/lib/c-suite-paths";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
+import { FORMER } from "../former-names";
 import { PUBLIC_PROGRAM_CODES } from "@/lib/publish-gate";
 
 const SRC = fileURLToPath(new URL("../../src", import.meta.url));
@@ -45,13 +46,14 @@ describe("partner tiles", () => {
     }
   });
 
-  it("carry no price, calendar date, venue, camp, or club name", () => {
+  it("carry no price, calendar date, venue, camp, or former name, and the C-Suite tile names the section", () => {
     const text = partnerTiles(false).map((t) => t.label).join(" ");
     expect(text).not.toMatch(/\bcamp\b/i);
     expect(text).not.toMatch(/(Rp|IDR|USD|KRW|\$|₩|€)\s?\d|\d[\d.,]*\s?(juta|million|rupiah|won)\b/i);
     expect(text).not.toMatch(/\b\d{1,2}\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)|\b(19|20)\d{2}\b|\d{1,2}\/\d{1,2}/i);
     expect(text).not.toMatch(/country club|golf club|golf & country|jababeka|rancamaya|resort/i);
-    for (const name of Object.values(C_SUITE_NAMES)) expect(text).not.toContain(name);
+    expect(text).not.toMatch(FORMER.pattern);
+    expect(partnerTiles(false)[0]?.label).toBe(C_SUITE_NAMES.full);
   });
 
   it("are a logo and a link, with no descriptive line", () => {

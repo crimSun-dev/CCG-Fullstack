@@ -5,7 +5,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AdminUser } from "@/lib/session-service";
 
-// Walks every page.tsx and route.ts of the GG8 section, signed out and as a plain MEMBER. Every GG8
+// Walks every page.tsx and route.ts of the C-Suite section, signed out and as a plain MEMBER. Every C-Suite
 // file must be listed below, so none can ship without a decision about its gate, and removing a
 // gate call fails here.
 
@@ -28,7 +28,6 @@ const submit = vi.fn();
 const lifecycle = {
   decide: vi.fn(),
   withdraw: vi.fn(async () => ({ ok: false, error: "NOTHING_TO_WITHDRAW" })),
-  recordPayment: vi.fn(),
   cancel: vi.fn(),
   accountView: vi.fn(async () => ({ kind: "FORM", lastStatus: null })),
   redactExpired: vi.fn(async () => 0),
@@ -45,7 +44,7 @@ vi.mock("@/lib/env", async (importOriginal) => ({
 }));
 
 const APP = fileURLToPath(new URL("../../src/app", import.meta.url));
-const GG8 = join(APP, "(c-suite)", "c-suite");
+const SECTION = join(APP, "(c-suite)", "c-suite");
 const ID = "11111111-1111-4111-8111-111111111111";
 
 function files(dir: string, name: string): string[] {
@@ -62,11 +61,11 @@ const routeOf = (file: string) =>
     .filter((s) => !s.startsWith("("))
     .join("/")}`;
 
-const pages = files(GG8, "page.tsx");
-const handlers = files(GG8, "route.ts");
+const pages = files(SECTION, "page.tsx");
+const handlers = files(SECTION, "route.ts");
 
 type PageOutcome = "public" | "not-found" | `REDIRECT ${string}`;
-// Every GG8 page: what a signed-out visitor gets, and what a signed-in MEMBER gets.
+// Every C-Suite page: what a signed-out visitor gets, and what a signed-in MEMBER gets.
 const PAGES: Record<string, { anonymous: PageOutcome; member: PageOutcome }> = {
   "/c-suite": { anonymous: "public", member: "public" },
   "/c-suite/program": { anonymous: "public", member: "public" },
@@ -79,7 +78,7 @@ const PAGES: Record<string, { anonymous: PageOutcome; member: PageOutcome }> = {
   "/c-suite/staff/members": { anonymous: "REDIRECT /c-suite/sign-in", member: "REDIRECT /c-suite" },
 };
 
-// Every GG8 handler: the JSON answer to a signed-out POST and to a MEMBER's POST.
+// Every C-Suite handler: the JSON answer to a signed-out POST and to a MEMBER's POST.
 const HANDLERS: Record<string, { anonymous: number; member: number; body?: string; form?: boolean }> = {
   "/c-suite/membership/applications": { anonymous: 401, member: 202 },
   "/c-suite/membership/withdraw": { anonymous: 401, member: 409 },
@@ -87,7 +86,6 @@ const HANDLERS: Record<string, { anonymous: number; member: number; body?: strin
   "/c-suite/sign-out": { anonymous: 303, member: 303, form: true, body: "" },
   // Staff actions: a MEMBER is refused before anything else happens.
   "/c-suite/staff/applications/[id]/decision": { anonymous: 401, member: 403 },
-  "/c-suite/staff/memberships/[id]/payments": { anonymous: 401, member: 403 },
   "/c-suite/staff/memberships/[id]/cancel": { anonymous: 401, member: 403 },
 };
 
@@ -121,8 +119,8 @@ async function post(file: string, route: string) {
   return mod.POST!(req, { params: Promise.resolve({ id: ID }) });
 }
 
-describe("GG8 gate coverage", () => {
-  it("knows every GG8 page and handler", () => {
+describe("C-Suite gate coverage", () => {
+  it("knows every C-Suite page and handler", () => {
     expect(pages.map(routeOf).sort()).toEqual(Object.keys(PAGES).sort());
     expect(handlers.map(routeOf).sort()).toEqual(Object.keys(HANDLERS).sort());
   });
@@ -147,6 +145,6 @@ describe("GG8 gate coverage", () => {
   it.each(handlers.map((f) => [routeOf(f), f]))("handler %s, as a MEMBER", async (route, file) => {
     current = member;
     expect((await post(file, route)).status).toBe(HANDLERS[route]!.member);
-    for (const f of [lifecycle.decide, lifecycle.recordPayment, lifecycle.cancel]) expect(f).not.toHaveBeenCalled();
+    for (const f of [lifecycle.decide, lifecycle.cancel]) expect(f).not.toHaveBeenCalled();
   });
 });

@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { C_SUITE_PLAN, isPosition, POSITIONS, type Position } from "@/content/c-suite-membership-copy";
+import { isPosition, POSITIONS, type Position } from "@/content/c-suite-membership-copy";
 import type { CSuitePrismaClient } from "./c-suite-db";
 import type { Mailer } from "./mailer";
 import { RATE_LIMITS, type RateLimiter } from "./rate-limit";
 import type { AdminUser } from "./session-service";
 
-// GG8 membership applications. They live only in the GG8 section's own database; this module
-// never touches the CCG site's. The applicant is always the signed-in CCG account.
+// C-Suite membership applications. They live only in the section's own database; this module never
+// touches the CCG site's. The applicant is always the signed-in CCG account. No price is stored.
 
 export type MembershipReceipt =
   | { ok: true; id: string }
@@ -19,14 +19,9 @@ export interface MembershipService {
   openApplication(accountId: string): Promise<{ id: string; createdAt: Date } | null>;
 }
 
-// "Rp 5.000.000 per month" for a stored monthly price, the listing's own format.
-export function cSuitePriceLabel(priceIdr: number): string {
-  return `Rp ${priceIdr.toLocaleString("id-ID")} per month`;
-}
-
 // The application limit, from the shared limiter's table. The route uses the window for Retry-After.
-export const APPLY_WINDOW_MS = RATE_LIMITS["gg8.apply.account"].windowMs;
-export const APPLY_MAX_ATTEMPTS = RATE_LIMITS["gg8.apply.account"].max;
+export const APPLY_WINDOW_MS = RATE_LIMITS["c-suite.apply.account"].windowMs;
+export const APPLY_MAX_ATTEMPTS = RATE_LIMITS["c-suite.apply.account"].max;
 
 const text = (min: number, max: number) =>
   z
@@ -83,7 +78,7 @@ export function createMembershipService(deps: { prisma: CSuitePrismaClient; mail
       // Every post counts toward the account's limit (5 per 10 minutes) before anything else:
       // invalid, duplicate and spam-trap posts included. The count lives in the shared limiter, so
       // a rolled-back insert can't drop it; membership_attempt is no longer written.
-      const limit = await limiter.hit("gg8.apply.account", account.id);
+      const limit = await limiter.hit("c-suite.apply.account", account.id);
       if (!limit.allowed) return { ok: false, error: "RATE_LIMITED" };
       const verdict = judgeMembershipInput(input);
 
@@ -96,7 +91,7 @@ export function createMembershipService(deps: { prisma: CSuitePrismaClient; mail
       try {
         outcome = await prisma.$transaction(async (tx) => {
           if (verdict.kind !== "ok") return verdict;
-          // A member (pending payment, active or lapsed) doesn't apply again until cancelled.
+          // An active member does not apply again until the membership is cancelled.
           if (await tx.membership.findFirst({ where: { accountId: account.id, cancelledAt: null }, select: { id: true } })) {
             return { kind: "member" as const };
           }
@@ -111,8 +106,6 @@ export function createMembershipService(deps: { prisma: CSuitePrismaClient; mail
               company: application.company,
               phone: application.phone,
               message: application.message ?? null,
-              planCode: C_SUITE_PLAN.code,
-              priceIdr: C_SUITE_PLAN.priceIdr,
               consentAt: new Date(),
               status: "SUBMITTED",
               emailStatus: "PENDING",
@@ -157,7 +150,6 @@ export function createMembershipService(deps: { prisma: CSuitePrismaClient; mail
             company: row.company,
             phone: row.phone ?? "",
             message: row.message,
-            priceLabel: C_SUITE_PLAN.priceLabel,
           });
           if (mail.status === "FAILED") console.warn(`[membership] email failed for ${row.id}: ${mail.reason}`);
           await prisma.membershipApplication.update({ where: { id: row.id }, data: { emailStatus: mail.status } });

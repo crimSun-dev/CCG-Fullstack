@@ -12,7 +12,6 @@ export default async function setup() {
     stdio: "inherit",
     env: { ...process.env, C_SUITE_DATABASE_URL: cSuiteUrl, C_SUITE_DIRECT_URL: cSuiteUrl },
   });
-  await cSuite.membershipPayment.deleteMany();
   await cSuite.membership.deleteMany();
   await cSuite.membershipAttempt.deleteMany();
   await prisma.rateLimitCounter.deleteMany();

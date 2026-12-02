@@ -4,10 +4,10 @@ import type { CSuitePrismaClient } from "./c-suite-db";
 import type { Mailer } from "./mailer";
 import type { AdminUser } from "./session-service";
 
-// The GG8 membership lifecycle, after an application is submitted: staff decisions, applicant
-// withdrawal, memberships, hand-recorded payments, cancellation, retention erasure. Every change is
-// one GG8 transaction together with its audit event, guarded so that concurrent requests can't both
-// take effect. Membership state is derived from its dates (membershipState), never stored.
+// The C-Suite membership lifecycle, after an application is submitted: staff decisions, applicant
+// withdrawal, memberships, cancellation, retention erasure. Every change is one C-Suite transaction
+// together with its audit event, guarded so that concurrent requests can't both take effect. There
+// is no price and no payment: a membership is active from acceptance until it is cancelled.
 
 // ---------------------------------------------------------------------------------------------
 // Dates. Calendar dates are "YYYY-MM-DD" strings in Asia/Jakarta terms.
@@ -18,41 +18,13 @@ export function todayJakarta(now: Date = new Date()): string {
   return JAKARTA.format(now);
 }
 
-export function isCalendarDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const d = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+export type MembershipState = "ACTIVE" | "CANCELLED";
+
+// Active from acceptance until cancelled. No date, payment or price affects it.
+export function membershipState(m: { cancelledAt: Date | null }): MembershipState {
+  return m.cancelledAt ? "CANCELLED" : "ACTIVE";
 }
 
-// A month as one number (year × 12 + month index), so months add and compare simply.
-const monthKey = (ymd: string) => Number(ymd.slice(0, 4)) * 12 + (Number(ymd.slice(5, 7)) - 1);
-
-// The last day of the month `key`.
-export function endOfMonthKey(key: number): string {
-  const year = Math.floor(key / 12);
-  const month = key % 12;
-  const last = new Date(Date.UTC(year, month + 1, 0));
-  return last.toISOString().slice(0, 10);
-}
-
-// Paid through after paying `months` on `paidOn`. A first payment, or one after a lapse, covers the
-// month it was paid in onward; a payment while paid up extends from the current paid-through date.
-export function nextPaidThrough(paidThrough: string | null, paidOn: string, months: number): string {
-  const fromPaidOn = monthKey(paidOn) - 1;
-  const base = paidThrough ? Math.max(monthKey(paidThrough), fromPaidOn) : fromPaidOn;
-  return endOfMonthKey(base + months);
-}
-
-export type MembershipState = "PENDING_PAYMENT" | "ACTIVE" | "LAPSED" | "CANCELLED";
-
-export function membershipState(m: { paidThrough: string | null; cancelledAt: Date | null }, today: string): MembershipState {
-  if (m.cancelledAt) return "CANCELLED";
-  if (!m.paidThrough) return "PENDING_PAYMENT";
-  return m.paidThrough >= today ? "ACTIVE" : "LAPSED";
-}
-
-// Prisma returns a DATE column as UTC midnight.
-export const ymd = (d: Date | null): string | null => (d ? d.toISOString().slice(0, 10) : null);
 const dateOnly = (value: string) => new Date(`${value}T00:00:00.000Z`);
 
 // ---------------------------------------------------------------------------------------------
@@ -65,20 +37,16 @@ export type DecideResult =
   | { ok: true; status: "ACCEPTED" | "DECLINED"; membershipId: string | null }
   | { ok: false; error: "NOT_FOUND" | "ALREADY_DECIDED" | "ALREADY_MEMBER" | "INVALID" };
 export type WithdrawResult = { ok: true } | { ok: false; error: "NOTHING_TO_WITHDRAW" };
-export type PaymentResult =
-  | { ok: true; paidThrough: string; amountIdr: number }
-  | { ok: false; error: "NOT_FOUND" | "CANCELLED" | "INVALID" };
 export type CancelResult = { ok: true } | { ok: false; error: "NOT_FOUND" | "ALREADY_CANCELLED" | "INVALID" };
 
 export type AccountView =
   | { kind: "FORM"; lastStatus: "DECLINED" | "WITHDRAWN" | "CANCELLED" | null }
   | { kind: "SUBMITTED"; applicationId: string; submittedOn: string }
-  | { kind: "MEMBER"; state: Exclude<MembershipState, "CANCELLED">; paidThrough: string | null };
+  | { kind: "MEMBER"; acceptedOn: string };
 
 export interface MembershipLifecycle {
   decide(actor: Actor, applicationId: string, decision: Decision, note?: string): Promise<DecideResult>;
   withdraw(account: Pick<AdminUser, "id" | "name">): Promise<WithdrawResult>;
-  recordPayment(actor: Actor, membershipId: string, input: { months: number; paidOn: string; reference: string }): Promise<PaymentResult>;
   cancel(actor: Actor, membershipId: string, note?: string): Promise<CancelResult>;
   accountView(accountId: string): Promise<AccountView>;
   isActiveCSuiteMember(accountId: string): Promise<boolean>;
@@ -88,7 +56,6 @@ export interface MembershipLifecycle {
 }
 
 export const NOTE_MAX = 1000;
-export const REFERENCE_MAX = 120;
 export const RETENTION_MONTHS = 12;
 
 const cleanNote = (note: string | undefined) => {
@@ -109,10 +76,9 @@ class Rollback<T> extends Error {
 export function createMembershipLifecycle(deps: {
   prisma: CSuitePrismaClient;
   mailer: Mailer;
-  priceLabel: (priceIdr: number) => string;
   now?: () => Date;
 }): MembershipLifecycle {
-  const { prisma, mailer, priceLabel } = deps;
+  const { prisma, mailer } = deps;
   const now = deps.now ?? (() => new Date());
 
   async function liveMembership(accountId: string) {
@@ -127,7 +93,7 @@ export function createMembershipLifecycle(deps: {
       const status = decision === "ACCEPT" ? "ACCEPTED" : "DECLINED";
 
       let result: DecideResult;
-      let app: { accountEmail: string; accountName: string; planCode: string; priceIdr: number } | null = null;
+      let app: { accountEmail: string; accountName: string } | null = null;
       try {
         result = await prisma.$transaction(async (tx) => {
           // Guarded on SUBMITTED: of two concurrent decisions, the second updates no row.
@@ -156,8 +122,6 @@ export function createMembershipLifecycle(deps: {
                 accountName: row.accountName,
                 accountEmail: row.accountEmail,
                 applicationId: row.id,
-                planCode: row.planCode,
-                priceIdr: row.priceIdr,
                 acceptedAt: at,
               },
             });
@@ -184,14 +148,13 @@ export function createMembershipLifecycle(deps: {
       }
 
       // After commit: a failed email never undoes the decision.
-      const decided = app as { accountEmail: string; accountName: string; planCode: string; priceIdr: number } | null;
+      const decided = app as { accountEmail: string; accountName: string } | null;
       if (decided) {
         const mail = await mailer.sendMembershipDecision({
           to: decided.accountEmail,
           name: decided.accountName,
           decision: status,
           planName: C_SUITE_NAMES.membership,
-          priceLabel: priceLabel(decided.priceIdr),
         });
         if (mail.status === "FAILED") console.warn(`[membership] decision email failed for ${applicationId}: ${mail.reason}`);
         await prisma.membershipApplication.update({ where: { id: applicationId }, data: { decisionEmailStatus: mail.status } });
@@ -219,60 +182,6 @@ export function createMembershipLifecycle(deps: {
       });
     },
 
-    async recordPayment(actor, membershipId, input) {
-      const reference = input.reference.trim();
-      if (
-        !Number.isInteger(input.months) ||
-        input.months < 1 ||
-        input.months > 12 ||
-        !isCalendarDate(input.paidOn) ||
-        [...reference].length < 1 ||
-        [...reference].length > REFERENCE_MAX
-      ) {
-        return { ok: false, error: "INVALID" };
-      }
-      const at = now();
-      return prisma.$transaction(async (tx) => {
-        // Locks the membership row, so two payments recorded at once extend it in turn.
-        const rows = await tx.$queryRaw<{ paid_through: string | null; cancelled: boolean; price_idr: number }[]>`
-          SELECT "paid_through"::text AS "paid_through", ("cancelled_at" IS NOT NULL) AS "cancelled", "price_idr"
-          FROM "membership" WHERE "id" = CAST(${membershipId} AS uuid) FOR UPDATE`;
-        const m = rows[0];
-        if (!m) return { ok: false as const, error: "NOT_FOUND" as const };
-        if (m.cancelled) return { ok: false as const, error: "CANCELLED" as const };
-
-        const paidThrough = nextPaidThrough(m.paid_through, input.paidOn, input.months);
-        const unit = Number(m.price_idr);
-        const amountIdr = input.months * unit;
-        await tx.membership.update({ where: { id: membershipId }, data: { paidThrough: dateOnly(paidThrough) } });
-        await tx.membershipPayment.create({
-          data: {
-            membershipId,
-            months: input.months,
-            unitPriceIdr: unit,
-            amountIdr,
-            paidOn: dateOnly(input.paidOn),
-            reference,
-            recordedAt: at,
-            recordedByAccountId: actor.id,
-            recordedByName: actor.name,
-          },
-        });
-        await tx.auditEvent.create({
-          data: {
-            id: randomUUID(),
-            at,
-            actorAccountId: actor.id,
-            actorName: actor.name,
-            action: "PAYMENT",
-            membershipId,
-            detail: `${input.months} month(s), IDR ${amountIdr}, paid ${input.paidOn}, ref ${reference}; paid through ${paidThrough}`,
-          },
-        });
-        return { ok: true as const, paidThrough, amountIdr };
-      });
-    },
-
     async cancel(actor, membershipId, note) {
       const n = cleanNote(note);
       if (n !== null && [...n].length > NOTE_MAX) return { ok: false, error: "INVALID" };
@@ -295,10 +204,7 @@ export function createMembershipLifecycle(deps: {
 
     async accountView(accountId) {
       const membership = await liveMembership(accountId);
-      if (membership) {
-        const state = membershipState({ paidThrough: ymd(membership.paidThrough), cancelledAt: null }, todayJakarta(now()));
-        return { kind: "MEMBER", state: state as Exclude<MembershipState, "CANCELLED">, paidThrough: ymd(membership.paidThrough) };
-      }
+      if (membership) return { kind: "MEMBER", acceptedOn: todayJakarta(membership.acceptedAt) };
       const latest = await prisma.membershipApplication.findFirst({
         where: { accountId },
         orderBy: { createdAt: "desc" },
@@ -312,8 +218,7 @@ export function createMembershipLifecycle(deps: {
     },
 
     async isActiveCSuiteMember(accountId) {
-      const membership = await liveMembership(accountId);
-      return !!membership && membershipState({ paidThrough: ymd(membership.paidThrough), cancelledAt: null }, todayJakarta(now())) === "ACTIVE";
+      return !!(await liveMembership(accountId));
     },
 
     async redactExpired(limit = 100) {

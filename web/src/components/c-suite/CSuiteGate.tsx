@@ -4,10 +4,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useCallback, useEffect, useRef } from "react";
 import { Lattice } from "./Lattice";
 
-// The passage between GG8 pages: two carved leaves swing shut over the old room while the next
+// The passage between C-Suite pages: two carved leaves swing shut over the old room while the next
 // page loads behind them, then swing open onto it. The lintel stays above them throughout.
 //
-// It takes over a click only on a link to another GG8 page (never staff pages, new tabs, modified
+// It takes over a click only on a link to another C-Suite page (never staff pages, new tabs, modified
 // clicks, downloads or same-page anchors). The page is fetched while the doors close and is shown
 // only once they are shut, so the old room never vanishes behind open doors. html[data-gate] carries the
 // phase for the CSS (styles/c-suite.css, "the gate"); arrival entrances are held while it is shut.
@@ -114,8 +114,6 @@ export function CSuiteGate() {
         <Lattice id="gate-r" />
       </div>
       <i className="cs-gate__light" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="cs-gate__crest" src="/c-suite/emblem.webp" alt="" width={98} height={66} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { FORMER } from "../former-names";
 
 // If the gate ever touched the database, importing it would load this mock and throw.
 vi.mock("@/lib/db", () => {
@@ -32,13 +33,14 @@ describe("PublishGate", () => {
     expect(isPublicPath("internship")).toBe(false);
   });
 
-  it("lists exactly three GG8 interests, none of them a program", () => {
-    expect(C_SUITE_INTEREST_CODES).toEqual(["gg8-event", "gg8-partnership", "gg8-general"]);
+  it("lists exactly three C-Suite interests, none of them a program", () => {
+    expect(C_SUITE_INTEREST_CODES).toEqual(["c-suite-event", "c-suite-partnership", "c-suite-general"]);
     for (const code of C_SUITE_INTEREST_CODES) {
       expect(isCSuiteInterest(code)).toBe(true);
       expect(isPublicPath(code)).toBe(false);
     }
-    for (const other of ["general", "group-coaching", "gg8", "GG8-event", " gg8-event", ""]) {
+    // The former codes are refused too (the rename's migration converted every stored row).
+    for (const other of ["general", "group-coaching", "c-suite", "C-SUITE-event", " c-suite-event", ...FORMER.interests, ""]) {
       expect(isCSuiteInterest(other)).toBe(false);
     }
   });

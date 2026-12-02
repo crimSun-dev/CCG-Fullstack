@@ -101,7 +101,7 @@ describe("Google sign-in link order", () => {
   });
 });
 
-describe("Google sign-in returns to an allowed GG8 page", () => {
+describe("Google sign-in returns to an allowed C-Suite page", () => {
   const ORIGIN = "http://localhost:3200";
   const MEMBER_SUB = "google-sub-cs-member";
   const MEMBER_EMAIL = "cs-google@gmail.test";

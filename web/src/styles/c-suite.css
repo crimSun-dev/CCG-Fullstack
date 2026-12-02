@@ -1,4 +1,4 @@
-/* The GG8 world: the pendopo. Forest ground, gold-leaf line, ivory type, jade for focus.
+/* The C-Suite world: the pendopo. Forest ground, gold-leaf line, ivory type, jade for focus.
    Imported only by app/(c-suite)/layout.tsx. Scroll motion reads one value per act, --p (0..1),
    written by components/c-suite/CSuiteScroll.tsx. Without JavaScript or with reduced motion, every
    act renders in its resolved state as an ordinary document. */
@@ -115,30 +115,20 @@ body.c-suite {
   white-space: nowrap;
 }
 
-.cs-brand {
-  gap: 14px;
-}
-
-.cs-brand__emblem {
-  height: 66px;
-  width: auto;
-  filter: drop-shadow(0 2px 10px rgb(226 168 67 / 0.18));
-}
-
-.cs-brand__word {
-  height: 53px;
-  width: auto;
+/* the name as type, where the crest and wordmark were (design D8): two lines of the display face */
+.cs-brand__name {
+  display: block;
+  max-width: 11.5em;
+  font: 400 20px/1.04 var(--cs-display);
+  letter-spacing: 0.005em;
+  white-space: normal;
+  color: var(--cs-gold-soft);
+  text-shadow: 0 2px 10px rgb(226 168 67 / 0.18);
 }
 
 @media (max-width: 960px) {
-  .cs-brand {
-    gap: 10px;
-  }
-  .cs-brand__emblem {
-    height: 48px;
-  }
-  .cs-brand__word {
-    height: 38px;
+  .cs-brand__name {
+    font-size: 17px;
   }
 }
 
@@ -219,12 +209,6 @@ body.c-suite {
   transition: background-size 360ms var(--cs-ease), color 220ms var(--cs-ease);
 }
 
-.cs-btn-line__ccg {
-  height: 22px;
-  width: auto;
-  flex: none;
-}
-
 /* the gold fills in from the left, like leaf laid on a carving */
 .cs-btn-line:hover {
   background-size: 100% 100%;
@@ -251,14 +235,8 @@ body.c-suite {
   .cs-lintel {
     gap: 20px;
   }
-  .cs-brand {
-    gap: 10px;
-  }
-  .cs-brand__emblem {
-    height: 54px;
-  }
-  .cs-brand__word {
-    height: 44px;
+  .cs-brand__name {
+    font-size: 18px;
   }
   .cs-nav ul {
     gap: 20px;
@@ -268,10 +246,11 @@ body.c-suite {
   }
 }
 
-/* signed in on the narrowest desktops: the emblem alone (the link keeps the club's full name) */
+/* signed in on the narrowest desktops: the name, set smaller and narrower */
 @media (min-width: 961px) and (max-width: 1100px) {
-  .cs-lintel:has(> form.cs-who) .cs-brand__word {
-    display: none;
+  .cs-lintel:has(> form.cs-who) .cs-brand__name {
+    max-width: 8.5em;
+    font-size: 15px;
   }
 }
 
@@ -610,7 +589,8 @@ body.c-suite {
   background-size: 100% 2px, 100% 1px;
 }
 
-.cs-id {
+/* A secondary line under a lead (the approved deck's alternate wording). */
+.cs-aside {
   color: var(--cs-ivory-soft);
   font-style: italic;
 }
@@ -769,7 +749,7 @@ body.c-suite {
   transform: translateY(calc(var(--p) * -70svh));
 }
 
-/* the sign: carries the board's place and motion, so the crest can perch on its corner */
+/* the sign: carries the board's place and motion */
 .cs-hero__sign {
   position: absolute;
   z-index: 3;
@@ -778,16 +758,6 @@ body.c-suite {
   width: min(580px, calc(100vw - 380px));
   transform: translateY(calc(var(--p) * -70svh));
   opacity: calc(1 - var(--p) * var(--fade, 1.6));
-}
-
-.cs-hero__finial {
-  position: absolute;
-  z-index: 2;
-  top: 30px;
-  right: 26px;
-  width: 168px;
-  height: 168px;
-  pointer-events: none;
 }
 
 .cs-hero__board {
@@ -1841,10 +1811,8 @@ body.c-suite {
   max-width: 1440px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  grid-template-areas:
-    "crest words"
-    "crest nav";
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas: "words nav";
   gap: 40px 64px;
   align-items: end;
 }
@@ -1855,59 +1823,6 @@ body.c-suite {
 
 .cs-close nav {
   grid-area: nav;
-}
-
-/* the finial: no frame, just the crest catching the light on the sign's corner */
-.cs-crest.cs-crest--finial {
-  border: 0;
-  outline: 0;
-  aspect-ratio: auto;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at 50% 50%, rgb(226 168 67 / 0.22), transparent 66%);
-}
-
-.cs-crest.cs-crest--finial .cs-crest__still {
-  padding: 18%;
-}
-
-/* the 3D crest: the club's seal at the exit; the still emblem holds the place until it loads */
-.cs-crest {
-  grid-area: crest;
-  position: relative;
-  aspect-ratio: 1 / 1;
-  align-self: center;
-  border: 1px solid var(--cs-line-faint);
-  outline: 1px solid var(--cs-line-faint);
-  outline-offset: 10px;
-  background: radial-gradient(circle at 50% 48%, rgb(226 168 67 / 0.14), transparent 62%);
-}
-
-.cs-crest__still,
-.cs-crest__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.cs-crest__still {
-  object-fit: contain;
-  padding: 16%;
-  transition: opacity 600ms var(--cs-ease);
-}
-
-.cs-crest__canvas {
-  opacity: 0;
-  transition: opacity 800ms var(--cs-ease);
-}
-
-.cs-crest[data-live="true"] .cs-crest__canvas {
-  opacity: 1;
-}
-
-.cs-crest[data-live="true"] .cs-crest__still {
-  opacity: 0;
 }
 
 .cs-close h2 {
@@ -1988,11 +1903,6 @@ body.c-suite {
   color: var(--cs-silver);
 }
 
-.cs-foot img.cs-foot__ccg {
-  height: 48px;
-  width: auto;
-}
-
 /* ---------------------------------------------------------------- course plate (illustration) */
 
 .cs-plate-art text {
@@ -2042,12 +1952,6 @@ body.c-suite {
   }
   .cs-hero__board {
     padding: 30px 26px 26px;
-  }
-  .cs-hero__finial {
-    top: 14px;
-    right: 10px;
-    width: 116px;
-    height: 116px;
   }
   .cs-hero__board h1 {
     font-size: 34px;
@@ -2196,13 +2100,17 @@ body.c-suite {
   .cs-listing {
     grid-template-columns: 1fr;
   }
-  /* the poster whole: the box takes the picture's own shape (public/c-suite/poster-*.webp, 1070 × 1470),
-     so cover crops nothing; capped so a portrait tablet does not stand it a metre tall */
+  /* the photograph whole: the picture sets the box's shape, so nothing is cropped; capped so a
+     portrait tablet does not stand it a metre tall */
   .cs-listing__photo {
     min-height: 0;
-    aspect-ratio: 1070 / 1470;
     width: min(100%, 440px);
     justify-self: center;
+  }
+  .cs-listing__photo img {
+    position: static;
+    display: block;
+    height: auto;
   }
   .cs-listing__body {
     padding: 28px 22px 30px;
@@ -2215,7 +2123,7 @@ body.c-suite {
   }
 
   .cs-close {
-    grid-template-areas: "crest" "words" "nav";
+    grid-template-areas: "words" "nav";
     grid-template-columns: minmax(0, 1fr);
     padding: 96px var(--cs-gutter) 80px;
     gap: 40px;
@@ -2712,20 +2620,6 @@ html:not(.cs-live) .cs-pin {
   font-size: 15px;
 }
 
-.cs-emblem-figure {
-  margin: 0;
-  display: grid;
-  place-items: center;
-  padding: 40px;
-  border: 1px solid var(--cs-line-faint);
-  background: radial-gradient(circle at 40% 45%, rgb(226 168 67 / 0.12), transparent 60%);
-}
-
-.cs-emblem-figure img {
-  width: min(360px, 80%);
-  height: auto;
-}
-
 /* the join band at the foot of each inner page */
 .cs-join {
   max-width: 1440px;
@@ -2881,26 +2775,6 @@ html:not(.cs-live) .cs-pin {
   z-index: 1;
   border: 1px solid var(--cs-line);
   pointer-events: none;
-}
-
-.cs-signin__mark {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: 14px;
-  padding: 0 24px 24px;
-}
-
-.cs-signin__mark img {
-  width: 120px;
-  height: auto;
-}
-
-.cs-signin__mark p {
-  font-family: var(--cs-display);
-  font-size: 26px;
-  line-height: 1.15;
-  max-width: 18ch;
 }
 
 .cs-signin .cs-panel {
@@ -3225,12 +3099,6 @@ html:not(.cs-live) .cs-pin {
   padding: 40px var(--cs-gutter);
 }
 
-.cs-notfound img {
-  width: 140px;
-  height: auto;
-  opacity: 0.85;
-}
-
 .cs-notfound h1 {
   font-size: clamp(40px, 5vw, 72px);
 }
@@ -3305,15 +3173,6 @@ html:not(.cs-live) .cs-pin {
   }
   .cs-signin__gate::after {
     inset: 20px;
-  }
-  .cs-signin__mark {
-    padding: 0 12px 12px;
-  }
-  .cs-signin__mark img {
-    width: 84px;
-  }
-  .cs-signin__mark p {
-    font-size: 21px;
   }
   .cs-panel {
     padding: 40px var(--cs-gutter) 64px;
@@ -3466,19 +3325,6 @@ html:is([data-gate="closing"], [data-gate="shut"]) .cs-gate {
   background: linear-gradient(90deg, transparent, rgb(240 205 132 / 0.5) 45%, rgb(255 246 220 / 0.7) 50%, rgb(240 205 132 / 0.5) 55%, transparent);
 }
 
-/* the crest, set across the seam while the doors are shut */
-.cs-gate__crest {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  z-index: 2;
-  width: clamp(96px, 11vw, 150px);
-  height: auto;
-  translate: -50% -50%;
-  opacity: 0;
-  filter: drop-shadow(0 6px 24px rgb(226 168 67 / 0.28));
-}
-
 html[data-gate="closing"] .cs-gate::before {
   animation: cs-gate-dim 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
 }
@@ -3491,12 +3337,7 @@ html[data-gate="closing"] .cs-gate__leaf--r {
   animation: cs-leaf-r-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
 }
 
-html[data-gate="closing"] .cs-gate__crest {
-  animation: cs-crest-seat 220ms var(--cs-ease) 240ms both;
-}
-
-html[data-gate="shut"] .cs-gate::before,
-html[data-gate="shut"] .cs-gate__crest {
+html[data-gate="shut"] .cs-gate::before {
   opacity: 1;
 }
 
@@ -3514,10 +3355,6 @@ html[data-gate="opening"] .cs-gate__leaf--r {
 
 html[data-gate="opening"] .cs-gate__light {
   animation: cs-gate-flare 600ms cubic-bezier(0.3, 0, 0.2, 1) both;
-}
-
-html[data-gate="opening"] .cs-gate__crest {
-  animation: cs-crest-lift 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @keyframes cs-gate-dim {
@@ -3604,27 +3441,6 @@ html[data-gate="opening"] .cs-gate__crest {
   }
 }
 
-@keyframes cs-crest-seat {
-  from {
-    opacity: 0;
-    scale: 0.9;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
-
-@keyframes cs-crest-lift {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    scale: 1.06;
-  }
-}
-
 /* reduced motion: no swing, the passage is a short dim and lift */
 @media (prefers-reduced-motion: reduce) {
   .cs-gate__leaf,
@@ -3636,9 +3452,6 @@ html[data-gate="opening"] .cs-gate__crest {
   }
   html[data-gate="opening"] .cs-gate::before {
     animation: cs-gate-dim 220ms linear reverse both;
-  }
-  .cs-gate__crest {
-    display: none;
   }
 }
 
@@ -3653,17 +3466,13 @@ html[data-gate="opening"] .cs-gate__crest {
   .cs-pagehead__lead {
     animation: cs-settle 900ms var(--cs-ease) 180ms both;
   }
-  .cs-pagehead__art,
-  .cs-pagehead .cs-emblem-figure {
+  .cs-pagehead__art {
     animation: cs-frame-in 700ms var(--cs-ease) 80ms both;
   }
   /* the picture opens from its centre, like the doors that brought you here */
   .cs-pagehead__art img,
   .cs-member .cs-listing__photo img {
     animation: cs-part 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;
-  }
-  .cs-pagehead .cs-emblem-figure img {
-    animation: cs-settle 1100ms var(--cs-ease) 260ms both;
   }
   .cs-index {
     animation: cs-draw-x 760ms var(--cs-ease) 240ms both;
@@ -3702,8 +3511,6 @@ html[data-gate="opening"] .cs-gate__crest {
       .cs-pagehead__lead,
       .cs-pagehead__art,
       .cs-pagehead__art img,
-      .cs-pagehead .cs-emblem-figure,
-      .cs-pagehead .cs-emblem-figure img,
       .cs-index,
       .cs-index li,
       .cs-member .cs-listing,
@@ -3782,7 +3589,7 @@ html[data-gate="opening"] .cs-gate__crest {
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
-    .cs-sec :is(h2, .cs-lead, .cs-note, .cs-tags, .cs-id, .cs-defs > div, .cs-list li),
+    .cs-sec :is(h2, .cs-lead, .cs-note, .cs-tags, .cs-aside, .cs-defs > div, .cs-list li),
     .cs-join > * {
       animation: cs-settle cubic-bezier(0.2, 0.6, 0.3, 1) both;
       animation-timeline: view();

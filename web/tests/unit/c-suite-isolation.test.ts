@@ -3,9 +3,9 @@ import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// The CCG site must never depend on the GG8 database: no CCG page, route or CCG-only library may
-// import the GG8 database or its availability check. (services.ts is the shared composition root
-// and builds the GG8 services only when asked.)
+// The CCG site must never depend on the C-Suite database: no CCG page, route or CCG-only library may
+// import the C-Suite database or its availability check. (services.ts is the shared composition root
+// and builds the C-Suite services only when asked.)
 const SRC = fileURLToPath(new URL("../../src", import.meta.url));
 const C_SUITE_IMPORT = /from\s+["'](?:@\/lib\/|\.\.?\/(?:[\w-]+\/)*)(c-suite-db|c-suite-availability|c-suite-staff-action)["']/;
 
@@ -24,8 +24,8 @@ const isCcg = (path: string) => {
   return r.startsWith("app/") || r.startsWith("components/") || r.startsWith("content/deck");
 };
 
-describe("GG8 isolation", () => {
-  it("no CCG file imports the GG8 database or its availability check", () => {
+describe("C-Suite isolation", () => {
+  it("no CCG file imports the C-Suite database or its availability check", () => {
     const offenders = files(SRC)
       .filter(isCcg)
       .filter((f) => C_SUITE_IMPORT.test(readFileSync(f, "utf8")))

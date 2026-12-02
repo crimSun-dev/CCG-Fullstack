@@ -4,18 +4,18 @@ import { adminFromRequest, currentAdmin } from "./admin-auth";
 import type { ReturnPage } from "./return-to";
 import type { AdminUser } from "./session-service";
 
-// The GG8 section's own sign-in page. It signs in a CCG account: GG8 has no accounts of its own.
+// The C-Suite section's own sign-in page. It signs in a CCG account: C-Suite has no accounts of its own.
 export const C_SUITE_SIGN_IN = "/c-suite/sign-in";
-// Where a GG8 sign-in lands when no return page was asked for.
+// Where a C-Suite sign-in lands when no return page was asked for.
 export const C_SUITE_HOME_AFTER_SIGN_IN = "/c-suite/membership";
 
-// The one rule for who may apply for the GG8 membership. Today: any signed-in CCG account,
-// whatever its role. The GG8 overview, program, about and membership pages are public.
+// The one rule for who may apply for the C-Suite membership. Today: any signed-in CCG account,
+// whatever its role. The C-Suite overview, program, about and membership pages are public.
 export function canEnterCSuite(user: AdminUser | null): user is AdminUser {
   return user !== null;
 }
 
-// For server components: the apply page. A signed-out visitor goes to the GG8 sign-in page and
+// For server components: the apply page. A signed-out visitor goes to the C-Suite sign-in page and
 // comes back to `path`. Next answers a redirect() from a page with 307.
 export async function requireCSuiteMember(path: ReturnPage): Promise<AdminUser> {
   const user = await currentAdmin();

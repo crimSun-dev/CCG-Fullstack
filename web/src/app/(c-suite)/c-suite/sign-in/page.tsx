@@ -17,7 +17,7 @@ function waitFrom(raw: string | undefined): number {
   return Number.isInteger(n) && n >= 1 && n <= 60 ? n : 15;
 }
 
-// The GG8 section's sign-in page. GG8 has no accounts of its own: members sign in with their CCG
+// The C-Suite section's sign-in page. C-Suite has no accounts of its own: members sign in with their CCG
 // account, and the form posts to /c-suite/session, which uses the CCG session service. Creating an
 // account, resetting a password and Google sign-in are CCG's own pages; each comes back to the
 // membership application afterwards.
@@ -34,11 +34,6 @@ export default async function CSuiteSignInPage({ searchParams }: Props) {
       <div className="cs-signin__gate">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="cs-signin__photo" src="/c-suite/gate-1600.webp" alt="" />
-        <div className="cs-signin__mark">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/c-suite/emblem.webp" alt="" width={391} height={264} />
-          <p>{C_SUITE_NAMES.gate}</p>
-        </div>
       </div>
 
       <div className="cs-panel">

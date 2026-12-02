@@ -5,8 +5,8 @@ import { POST as signOut } from "@/app/(c-suite)/c-suite/sign-out/route";
 import { hashPassword, hashToken, SESSION_COOKIE } from "@/lib/session-service";
 import { prisma } from "./client";
 
-// The GG8 sign-in page's handler signs in a real CCG account (the CCG database) and keeps the
-// visitor inside the GG8 section, whatever happens.
+// The C-Suite sign-in page's handler signs in a real CCG account (the CCG database) and keeps the
+// visitor inside the C-Suite section, whatever happens.
 
 const ORIGIN = "http://localhost:3200";
 const EMAIL = "cs-signin@test.ccg";
@@ -32,7 +32,7 @@ beforeEach(async () => {
   await prisma.adminSession.deleteMany({ where: { user: { email: EMAIL } } });
   await prisma.adminUser.deleteMany({ where: { email: EMAIL } });
   await prisma.adminUser.create({
-    data: { email: EMAIL, name: "GG8 Sign-in", role: "MEMBER", passwordHash: await hashPassword(PASSWORD) },
+    data: { email: EMAIL, name: "C-Suite Sign-in", role: "MEMBER", passwordHash: await hashPassword(PASSWORD) },
   });
 });
 
@@ -50,14 +50,14 @@ describe("POST /c-suite/session (sign in with a CCG account)", () => {
   });
 
   it.each(["//evil.example", "/admin", "/account", "https://evil.example/c-suite/membership/apply"])(
-    "ignores next=%j and stays in the GG8 section",
+    "ignores next=%j and stays in the C-Suite section",
     async (next) => {
       const res = await post(signIn, "/c-suite/session", { email: EMAIL, password: PASSWORD, next });
       expect(res.headers.get("location")).toBe(`${ORIGIN}/c-suite/membership`);
     },
   );
 
-  it("goes back to the GG8 sign-in page on wrong credentials, keeping the return page", async () => {
+  it("goes back to the C-Suite sign-in page on wrong credentials, keeping the return page", async () => {
     const res = await post(signIn, "/c-suite/session", { email: EMAIL, password: "wrong password!!", next: "/c-suite/membership/apply" });
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe(`${ORIGIN}/c-suite/sign-in?next=/c-suite/membership/apply&error=signin`);
@@ -77,7 +77,7 @@ describe("POST /c-suite/session (sign in with a CCG account)", () => {
 });
 
 describe("POST /c-suite/sign-out", () => {
-  it("revokes the session and stays in the GG8 section", async () => {
+  it("revokes the session and stays in the C-Suite section", async () => {
     const signedIn = token(await post(signIn, "/c-suite/session", { email: EMAIL, password: PASSWORD }))!;
     const res = await post(signOut, "/c-suite/sign-out", {}, `${SESSION_COOKIE}=${signedIn}`);
     expect(res.status).toBe(303);

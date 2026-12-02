@@ -9,15 +9,12 @@ function strings(value: unknown): string[] {
 }
 const text = strings(copy).join("\n");
 
-describe("GG8 membership copy", () => {
-  it("has one plan at Rp 5.000.000 per month", () => {
-    expect(copy.C_SUITE_PLAN).toEqual({ code: "gg8-monthly", priceIdr: 5_000_000, priceLabel: "Rp 5.000.000 per month" });
-  });
-
-  it("names exactly one currency amount, the monthly price", () => {
+describe("C-Suite membership copy", () => {
+  it("has no price: no plan constant, no currency amount, no billing period", () => {
+    expect("C_SUITE_PLAN" in copy).toBe(false);
     const amounts = text.match(/\b(Rp|IDR|USD|US\$)\s?[\d.,]+|[\d.,]+\s?(juta|jt|ribu|rb)\b|\$\s?\d/gi) ?? [];
-    expect(amounts).toEqual(["Rp 5.000.000"]);
-    expect(text).not.toMatch(/\b(year|yearly|annual|tahun|per event|discount|diskon)\b/i);
+    expect(amounts).toEqual([]);
+    expect(text).not.toMatch(/\bRp\b|per month|price|payment|\b(year|yearly|annual|tahun|per event|discount|diskon)\b/i);
   });
 
   it("offers CEO, business owner and GM only", () => {
@@ -26,9 +23,10 @@ describe("GG8 membership copy", () => {
     expect(copy.isPosition("Manager")).toBe(false);
   });
 
-  it("states the seat limit and that the site takes no payment", () => {
+  it("states the seat limit, and that every sign-up is reviewed (design D7)", () => {
     expect(copy.C_SUITE_MEMBERSHIP.seats).toContain("48");
-    expect(copy.C_SUITE_MEMBERSHIP.payment).toMatch(/takes no payment/);
+    expect(copy.C_SUITE_MEMBERSHIP.applyLabel).toBe("Sign up");
+    expect(copy.C_SUITE_MEMBERSHIP.join).toBe("Sign up with your CCG account. We review every application and will be in touch.");
   });
 
   it("names no date, venue or person", () => {

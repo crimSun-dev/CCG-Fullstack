@@ -1,6 +1,6 @@
 import { homeForRole } from "./session-service";
 
-// The only pages sign-in may return to: the GG8 membership application, the one GG8 page that
+// The only pages sign-in may return to: the C-Suite membership application, the one C-Suite page that
 // needs a CCG account. A value is honoured when it is exactly one of these strings: no prefix
 // match, no query, no fragment, no decoding, no normalization. That leaves an open redirect
 // nothing to parse (`//evil`, `/\evil`, `/c-suite/../admin` and `%2Fc-suite` all fail).

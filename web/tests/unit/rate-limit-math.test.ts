@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { estimate, keyHash, RATE_LIMITS, retryAfterSeconds, waitMinutes, windowStart } from "@/lib/rate-limit";
 
@@ -46,9 +46,15 @@ describe("keys", () => {
 });
 
 describe("the bucket list", () => {
-  it("matches the migration's bucket CHECK exactly", () => {
-    const sql = readFileSync(new URL("../../prisma/migrations/20261128000000_rate_limit/migration.sql", import.meta.url), "utf8");
-    const check = sql.match(/CHECK \("bucket" IN \(([\s\S]*?)\)\);/)?.[1] ?? "";
+  it("matches the newest migration's bucket CHECK exactly", () => {
+    const dir = new URL("../../prisma/migrations/", import.meta.url);
+    const checks = readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name)
+      .sort()
+      .map((name) => readFileSync(new URL(`${name}/migration.sql`, dir), "utf8").match(/CHECK \("bucket" IN \(([\s\S]*?)\)\);/)?.[1])
+      .filter((c): c is string => Boolean(c));
+    const check = checks.at(-1) ?? "";
     const inSql = [...check.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
     expect(inSql).toEqual(Object.keys(RATE_LIMITS).sort());
   });

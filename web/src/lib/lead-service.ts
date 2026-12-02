@@ -25,8 +25,8 @@ export type LeadReceipt =
   | { ok: false; error: "RATE_LIMITED" | "INVALID" | "NO_CONSENT" };
 
 export interface LeadService {
-  // The public CCG form (/contact, /api/v1/leads). Every lead it stores is channel CCG; GG8 rows
-  // from before the GG8 section moved to its own database stay readable but are never created here.
+  // The public CCG form (/contact, /api/v1/leads). Every lead it stores is channel CCG; C-Suite
+  // rows from before the section moved to its own database stay readable but are never created here.
   submit(input: unknown, meta: RequestMeta): Promise<LeadReceipt>;
 }
 

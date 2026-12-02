@@ -48,7 +48,7 @@ describe("POST /c-suite/membership/applications", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it("answers 503 when the GG8 database is not set up", async () => {
+  it("answers 503 when the C-Suite database is not set up", async () => {
     open = false;
     const res = await json(valid);
     expect(res.status).toBe(503);
@@ -61,7 +61,7 @@ describe("POST /c-suite/membership/applications", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it("sends a signed-out form post to the GG8 sign-in page, returning to the apply page", async () => {
+  it("sends a signed-out form post to the C-Suite sign-in page, returning to the apply page", async () => {
     current = null;
     const res = await formPost("position=CEO&consent=true");
     expect(res.status).toBe(303);

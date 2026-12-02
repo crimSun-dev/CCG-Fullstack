@@ -62,11 +62,11 @@ export default async function CSuiteStaffPage({ searchParams }: Props) {
     <div className="cs-operate cs-staff">
       <h1>{C_SUITE_NAMES.membership}: applications</h1>
       <p>
-        Signed in as {user.name} ({user.role}). <Link href="/c-suite/staff/members">Memberships and payments</Link>
+        Signed in as {user.name} ({user.role}). <Link href="/c-suite/staff/members">Memberships</Link>
       </p>
       {params.done && DONE[params.done] && <p role="status">{DONE[params.done]}</p>}
       {params.error && <p role="alert">{ERRORS[params.error] ?? "Not saved."}</p>}
-      <p>PENDING and FAILED mean an email did not go out. Payment is arranged by hand.</p>
+      <p>PENDING and FAILED mean an email did not go out.</p>
 
       <nav aria-label="Filter by status">
         <ul>
@@ -91,8 +91,6 @@ export default async function CSuiteStaffPage({ searchParams }: Props) {
             <th>Company</th>
             <th>Phone</th>
             <th>Message</th>
-            <th>Plan</th>
-            <th>Price (IDR)</th>
             <th>Status</th>
             <th>Decided</th>
             <th>Decision note</th>
@@ -111,8 +109,6 @@ export default async function CSuiteStaffPage({ searchParams }: Props) {
               <td>{a.company}</td>
               <td>{a.redactedAt ? "(erased)" : a.phone}</td>
               <td>{a.redactedAt ? "(erased)" : a.message}</td>
-              <td>{a.planCode}</td>
-              <td>{a.priceIdr}</td>
               <td>{a.status}</td>
               <td>{a.decidedAt ? `${a.decidedByName ?? "the applicant"}, ${a.decidedAt.toISOString()}` : ""}</td>
               <td>{a.decisionNote}</td>

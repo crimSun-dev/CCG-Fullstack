@@ -1,4 +1,4 @@
-// The Jakarta course atlas: a guide to golf in and around Jakarta, NOT a list of GG8 venues
+// The Jakarta course atlas: a guide to golf in and around Jakarta, NOT a list of C-Suite venues
 // (owner decision, 28 Nov 2026). The decks name no venue, so nothing here says or implies that
 // the club plays, partners with or holds sessions at any course. Kept out of c-suite-copy.ts, whose
 // test bans venue names. Every fact traces to a URL in `sources`; where sources disagreed, the

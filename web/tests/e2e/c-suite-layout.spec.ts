@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { lintelOverflow } from "./c-suite-lintel";
 
-// Layout guards for two GG8 pages that once cut off their content (c-suite-site spec: "The membership
-// poster is shown whole on narrow screens", "The home club pillars are never clipped"). Needs no
+// Layout guards for two C-Suite pages that once cut off their content (c-suite-site spec: "A phone
+// shows the membership photograph whole", "The home club pillars are never clipped"). Needs no
 // database: /c-suite and /c-suite/membership render without one. Viewports are set per test, so the file
 // runs in the desktop project only.
 
@@ -26,7 +26,7 @@ async function poster(page: Page, path: string) {
   });
 }
 
-test.describe("the membership poster is shown whole on narrow screens", () => {
+test.describe("the membership photograph is shown whole on narrow screens", () => {
   for (const path of ["/c-suite/membership", "/c-suite"]) {
     test(`phone, ${path}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -45,7 +45,7 @@ test.describe("the membership poster is shown whole on narrow screens", () => {
   }
 });
 
-test("the GG8 header fits every desktop width, so no page scrolls sideways", async ({ page }) => {
+test("the C-Suite header fits every desktop width, so no page scrolls sideways", async ({ page }) => {
   await page.goto("/c-suite/program");
   for (const width of [961, 1024, 1100, 1280, 1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });

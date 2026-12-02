@@ -9,7 +9,7 @@ import { createGoogleOidc, googleConfig, type GoogleOidc } from "./google-oidc";
 import { createLeadService, type LeadService } from "./lead-service";
 import { createLogMailer, createResendMailer, type Mailer } from "./mailer";
 import { createMembershipLifecycle, type MembershipLifecycle } from "./membership-lifecycle";
-import { createMembershipService, cSuitePriceLabel, type MembershipService } from "./membership-service";
+import { createMembershipService, type MembershipService } from "./membership-service";
 import { createRateLimiter, type RateLimiter } from "./rate-limit";
 import { createSessionService, type SessionService } from "./session-service";
 
@@ -26,8 +26,8 @@ export function leadService(): LeadService {
   return createLeadService({ prisma: db(), mailer: mailer(), limiter: rateLimiter() });
 }
 
-// The GG8 section's services, built only when its database is OPEN (src/lib/c-suite-availability.ts):
-// configured, reachable and on this build's migrations. Otherwise `status` says why, and GG8 pages
+// The C-Suite section's services, built only when its database is OPEN (src/lib/c-suite-availability.ts):
+// configured, reachable and on this build's migrations. Otherwise `status` says why, and C-Suite pages
 // answer "not open right now" (503 for endpoints). CCG code never calls this.
 export type CSuiteServices =
   | { status: "OPEN"; membership: MembershipService; lifecycle: MembershipLifecycle }
@@ -40,7 +40,7 @@ export async function cSuiteServices(): Promise<CSuiteServices> {
   return {
     status,
     membership: createMembershipService({ prisma, mailer: mailer(), limiter: rateLimiter() }),
-    lifecycle: createMembershipLifecycle({ prisma, mailer: mailer(), priceLabel: cSuitePriceLabel }),
+    lifecycle: createMembershipLifecycle({ prisma, mailer: mailer() }),
   };
 }
 

@@ -8,10 +8,10 @@ import { currentAdmin } from "@/lib/admin-auth";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 import "@/styles/c-suite.css";
 
-// The GG8 section's own root layout, separate from the CCG site's (app/(ccg)/layout.tsx): no CCG
+// The C-Suite section's own root layout, separate from the CCG site's (app/(ccg)/layout.tsx): no CCG
 // navigation, footer, logo, fonts, stylesheet or motion. Its world is the pendopo (C_SUITE_DESIGN.md).
 // Moving between this and a CCG page is a full page load, as with any two root layouts.
-// It reads the session to show who is signed in, so every GG8 page renders on request.
+// It reads the session to show who is signed in, so every C-Suite page renders on request.
 // The GitHub Pages workflow deletes the (c-suite) group before the static export.
 
 const display = localFont({
@@ -34,6 +34,8 @@ const text = localFont({
 
 export const metadata: Metadata = {
   title: { default: C_SUITE_NAMES.full, template: `%s | ${C_SUITE_NAMES.full}` },
+  // No logo, so no tab icon (design D8). An empty one stops browsers asking for a missing /favicon.ico.
+  icons: { icon: "data:," },
 };
 
 // Marks the page live before first paint so the scroll acts take their pinned layout at once.
@@ -54,8 +56,6 @@ export default async function CSuiteRootLayout({ children }: { children: React.R
   ) : (
     <p className="cs-who">
       <Link className="cs-btn-line" href="/c-suite/sign-in">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="cs-btn-line__ccg" src="/c-suite/ccg-mark.webp" alt="" width={22} height={24} />
         Sign in with your CCG account
       </Link>
     </p>
@@ -73,8 +73,6 @@ export default async function CSuiteRootLayout({ children }: { children: React.R
   ) : (
     <p className="cs-who">
       <Link className="cs-btn-line" href="/c-suite/sign-in">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="cs-btn-line__ccg" src="/c-suite/ccg-mark.webp" alt="" width={22} height={24} />
         Sign in
       </Link>
     </p>
@@ -88,10 +86,7 @@ export default async function CSuiteRootLayout({ children }: { children: React.R
       <body className="c-suite">
         <header className="cs-lintel">
           <Link href="/c-suite" className="cs-brand" aria-label={`${C_SUITE_NAMES.full}, home`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="cs-brand__emblem" src="/c-suite/emblem.webp" alt="" width={98} height={66} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="cs-brand__word" src="/c-suite/wordmark.webp" alt={C_SUITE_NAMES.full} width={161} height={53} />
+            <span className="cs-brand__name">{C_SUITE_NAMES.full}</span>
           </Link>
           <nav className="cs-nav" aria-label={C_SUITE_NAMES.short}>
             <CSuiteNavLinks />
@@ -108,10 +103,8 @@ export default async function CSuiteRootLayout({ children }: { children: React.R
         <main className="cs-main">{children}</main>
         <footer className="cs-foot">
           <p>
-            {C_SUITE_NAMES.full} · Business Training + Golf · CCG
+            {C_SUITE_NAMES.full} · CCG
           </p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="cs-foot__ccg" src="/c-suite/ccg-logo.webp" alt="CK Coaching Group" width={361} height={150} />
         </footer>
       </body>
     </html>

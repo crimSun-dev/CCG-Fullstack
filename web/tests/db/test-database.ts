@@ -16,13 +16,13 @@ export function testDatabaseUrl(): string {
   return url;
 }
 
-// The GG8 section's test database. Tests delete membership rows, so it must be none of the real
+// The C-Suite section's test database. Tests delete membership rows, so it must be none of the real
 // databases and not the CCG test database either. setup-env.ts keeps the real C_SUITE_DATABASE_URL in
 // CCG_APP_C_SUITE_DATABASE_URL before pointing C_SUITE_DATABASE_URL at this one.
 export function testCSuiteDatabaseUrl(): string {
   const url = process.env.TEST_C_SUITE_DATABASE_URL;
   if (!url) {
-    throw new Error("TEST_C_SUITE_DATABASE_URL is not set. DB tests need a throwaway Postgres database for GG8 (see .env.example).");
+    throw new Error("TEST_C_SUITE_DATABASE_URL is not set. DB tests need a throwaway Postgres database for C-Suite (see .env.example).");
   }
   const others = {
     TEST_DATABASE_URL: process.env.TEST_DATABASE_URL,

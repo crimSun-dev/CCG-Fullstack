@@ -7,9 +7,9 @@ import { cSuiteServices } from "@/lib/services";
 
 const APPLY_PAGE = "/c-suite/membership/apply";
 
-// The GG8 membership application write. It checks the session itself and never trusts that the
-// apply page's gate ran. Order: same origin (403), session (401, or the GG8 sign-in page for a
-// form), the GG8 database OPEN (503), then the service. JSON callers get 202 | 400 | 401 | 403 |
+// The C-Suite membership application write. It checks the session itself and never trusts that the
+// apply page's gate ran. Order: same origin (403), session (401, or the C-Suite sign-in page for a
+// form), the C-Suite database OPEN (503), then the service. JSON callers get 202 | 400 | 401 | 403 |
 // 409 | 429 | 503. A browser posting the plain HTML form gets a 303 back to the apply page.
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return Response.json({ error: "Cross-origin request" }, { status: 403 });

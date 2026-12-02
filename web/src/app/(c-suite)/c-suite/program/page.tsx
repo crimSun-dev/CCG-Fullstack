@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Img, Tags } from "@/components/c-suite/media";
-import { C_SUITE_PLAN } from "@/content/c-suite-membership-copy";
 import { C_SUITE_AGENDA, C_SUITE_COURSE, C_SUITE_EXPERIENCE, C_SUITE_MASTERCLASS } from "@/content/c-suite-copy";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 
@@ -49,9 +48,6 @@ export default function CSuiteProgramPage() {
             <h2 id="cs-agenda">{C_SUITE_AGENDA.title}</h2>
             <div className="cs-note">
               <strong>{C_SUITE_AGENDA.draft}</strong>
-              <span className="cs-id" lang="id">
-                {C_SUITE_AGENDA.draftId}
-              </span>
             </div>
           </div>
           <ol className="cs-route">
@@ -77,7 +73,7 @@ export default function CSuiteProgramPage() {
           <div className="cs-sec__intro">
             <h2 id="cs-masterclass">{C_SUITE_MASTERCLASS.title}</h2>
             <p className="cs-lead">{C_SUITE_MASTERCLASS.lead}</p>
-            <p className="cs-id">{C_SUITE_MASTERCLASS.focus}</p>
+            <p className="cs-aside">{C_SUITE_MASTERCLASS.focus}</p>
             <Tags label={C_SUITE_MASTERCLASS.themesLabel} items={C_SUITE_MASTERCLASS.themes} />
           </div>
           <figure className="cs-figure">
@@ -160,7 +156,6 @@ export default function CSuiteProgramPage() {
       </section>
 
       <div className="cs-join">
-        <p>{C_SUITE_PLAN.priceLabel}</p>
         <Link className="cs-plaque" href="/c-suite/membership">
           <small>JOIN</small>
           <span>{C_SUITE_NAMES.membership}</span>

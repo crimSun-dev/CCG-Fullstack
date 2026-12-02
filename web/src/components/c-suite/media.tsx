@@ -1,4 +1,4 @@
-// Shared pieces for the GG8 pages: the responsive deck image, the tee and arrow marks, and a
+// Shared pieces for the C-Suite pages: the responsive deck image, the tee and arrow marks, and a
 // display line that keeps hyphenated words whole.
 
 export function Img({

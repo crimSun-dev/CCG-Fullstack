@@ -30,9 +30,9 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...base, PUBLIC_SITE_URL: "ajarin.org" })).toThrow(/PUBLIC_SITE_URL/);
   });
 
-  it("reads a blank GG8 database as unset, and keeps it apart from this site's and the lab's", () => {
+  it("reads a blank C-Suite database as unset, and keeps it apart from this site's and the lab's", () => {
     expect(parseEnv({ ...base, C_SUITE_DATABASE_URL: " " }).C_SUITE_DATABASE_URL).toBeUndefined();
-    const cSuite = "postgresql://u:p@ep-gg8.neon.tech/c-suite";
+    const cSuite = "postgresql://u:p@ep-c-suite.neon.tech/c-suite";
     expect(parseEnv({ ...base, C_SUITE_DATABASE_URL: cSuite }).C_SUITE_DATABASE_URL).toBe(cSuite);
     expect(() => parseEnv({ ...base, C_SUITE_DATABASE_URL: base.DATABASE_URL })).toThrow(/this site's database/);
     expect(() => parseEnv({ ...base, C_SUITE_DATABASE_URL: cSuite, LAB_DATABASE_URL: cSuite })).toThrow(/the lab's database/);

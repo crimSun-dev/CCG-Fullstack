@@ -9,7 +9,7 @@ import { googleOidc, rateLimiter } from "@/lib/services";
 
 // Starts the OpenID Connect round trip. `state` is the CSRF check on the callback, `nonce` ties
 // the ID token to this browser. Both ride back in a short-lived HttpOnly cookie, with the allowed
-// GG8 return page (or nothing) as a third part: `state.nonce.next`. state and nonce are base64url,
+// C-Suite return page (or nothing) as a third part: `state.nonce.next`. state and nonce are base64url,
 // so they never contain "."; the callback validates `next` again before using it.
 export async function GET(req: NextRequest) {
   const next = safeNext(req.nextUrl.searchParams.get("next"));

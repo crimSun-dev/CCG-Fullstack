@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { prisma } from "./client";
+import { FORMER } from "../former-names";
 
 describe("CHECK constraints", () => {
   it("test_migration_rejects_internship_insert", async () => {
@@ -24,25 +25,26 @@ describe("CHECK constraints", () => {
     }
   });
 
-  describe("lead.channel (GG8 Training Club)", () => {
+  describe("lead.channel (C-Suite)", () => {
     const lead = (channel: string, interest: string) =>
       prisma.lead.create({ data: { name: "n", email: "a@b", interest, channel, consentAt: new Date() } });
 
-    it("rejects a GG8 row with a CCG interest, and a CCG row with a GG8 interest", async () => {
-      await expect(lead("GG8", "general")).rejects.toThrow(/lead_channel_interest|check constraint/i);
-      await expect(lead("CCG", "gg8-event")).rejects.toThrow(/lead_channel_interest|check constraint/i);
+    it("rejects a C-Suite row with a CCG interest, and a CCG row with a C-Suite interest", async () => {
+      await expect(lead("C_SUITE", "general")).rejects.toThrow(/lead_channel_interest|check constraint/i);
+      await expect(lead("CCG", "c-suite-event")).rejects.toThrow(/lead_channel_interest|check constraint/i);
     });
 
-    it("rejects a channel outside CCG and GG8", async () => {
+    it("rejects a channel outside CCG and C_SUITE, and the former channel and interest values", async () => {
       await expect(lead("OTHER", "general")).rejects.toThrow(/lead_channel|check constraint/i);
+      await expect(lead(FORMER.channel, FORMER.interests[0])).rejects.toThrow(/lead_channel|lead_interest|check constraint/i);
     });
 
-    it("accepts a GG8 row with a GG8 interest, and defaults a row to CCG", async () => {
-      const cSuite = await lead("GG8", "gg8-partnership");
+    it("accepts a C-Suite row with a C-Suite interest, and defaults a row to CCG", async () => {
+      const cSuite = await lead("C_SUITE", "c-suite-partnership");
       const plain = await prisma.lead.create({
         data: { name: "n", email: "a@b", interest: "general", consentAt: new Date() },
       });
-      expect(cSuite.channel).toBe("GG8");
+      expect(cSuite.channel).toBe("C_SUITE");
       expect(plain.channel).toBe("CCG");
       await prisma.lead.deleteMany({ where: { id: { in: [cSuite.id, plain.id] } } });
     });
@@ -52,7 +54,7 @@ describe("CHECK constraints", () => {
         data: { email: "cs-delete@test.ccg", name: "Gone", passwordHash: "h", role: "MEMBER" },
       });
       const row = await prisma.lead.create({
-        data: { name: "Gone", email: user.email, interest: "gg8-event", channel: "GG8", accountId: user.id, consentAt: new Date() },
+        data: { name: "Gone", email: user.email, interest: "c-suite-event", channel: "C_SUITE", accountId: user.id, consentAt: new Date() },
       });
       await prisma.adminUser.delete({ where: { id: user.id } });
       expect((await prisma.lead.findUniqueOrThrow({ where: { id: row.id } })).accountId).toBeNull();

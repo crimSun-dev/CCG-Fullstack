@@ -8,9 +8,9 @@ import type { MembershipLifecycle } from "./membership-lifecycle";
 import type { AdminUser } from "./session-service";
 import { cSuiteServices } from "./services";
 
-// The checks every GG8 staff action runs itself, in order, never trusting the page that showed the
-// form: same origin (403), a session (401, or the GG8 sign-in page for a form), ADMIN or OWNER
-// (403), the GG8 database OPEN (503). Returns the actor and the lifecycle service, or the answer.
+// The checks every C-Suite staff action runs itself, in order, never trusting the page that showed the
+// form: same origin (403), a session (401, or the C-Suite sign-in page for a form), ADMIN or OWNER
+// (403), the C-Suite database OPEN (503). Returns the actor and the lifecycle service, or the answer.
 export async function cSuiteStaffAction(req: NextRequest): Promise<{ actor: AdminUser; lifecycle: MembershipLifecycle } | Response> {
   if (!isSameOrigin(req)) return Response.json({ error: "Cross-origin request" }, { status: 403 });
   const actor = await adminFromRequest(req);
@@ -23,7 +23,7 @@ export async function cSuiteStaffAction(req: NextRequest): Promise<{ actor: Admi
   return { actor, lifecycle: cSuite.lifecycle };
 }
 
-// Runs a GG8 action; a lost database connection answers 503 instead of a server error.
+// Runs a C-Suite action; a lost database connection answers 503 instead of a server error.
 export async function withCSuiteConnection(work: () => Promise<Response>): Promise<Response> {
   try {
     return await work();

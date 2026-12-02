@@ -22,13 +22,13 @@ export async function POST(req: NextRequest) {
   }
 
   // 5 withdrawals per account per 10 minutes.
-  const limit = await rateLimiter().hit("gg8.withdraw.account", account.id);
+  const limit = await rateLimiter().hit("c-suite.withdraw.account", account.id);
   if (!limit.allowed) {
     return htmlForm
       ? seeOther(req, `${APPLY_PAGE}?application=RATE_LIMITED`)
       : Response.json(
           { error: "RATE_LIMITED" },
-          { status: 429, headers: { "Retry-After": String(RATE_LIMITS["gg8.withdraw.account"].windowMs / 1000) } },
+          { status: 429, headers: { "Retry-After": String(RATE_LIMITS["c-suite.withdraw.account"].windowMs / 1000) } },
         );
   }
 

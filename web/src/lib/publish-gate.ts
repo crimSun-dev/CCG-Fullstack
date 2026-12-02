@@ -25,12 +25,12 @@ export function assertPublicCode(slug: string): ProgramCode {
   return slug;
 }
 
-// Interests of the GG8 enquiries stored before the GG8 section moved to its own database. Nothing
-// creates them any more; they stay so those rows remain valid and readable. GG8 is not a program:
-// these never appear in PUBLIC_PROGRAM_CODES or on the public /contact form. The lead table's
-// `lead_interest` and `lead_channel_interest` CHECKs list the same strings (migration
-// 20261127000000_gg8_channel); change both in one commit.
-export const C_SUITE_INTEREST_CODES = ["gg8-event", "gg8-partnership", "gg8-general"] as const;
+// Interests of the C-Suite enquiries stored before the section moved to its own database. Nothing
+// creates them any more; they stay so those rows remain valid and readable. C-Suite is not a
+// program: these never appear in PUBLIC_PROGRAM_CODES or on the public /contact form. The lead
+// table's `lead_interest` and `lead_channel_interest` CHECKs list the same strings (migration
+// 20261203030000_c_suite_channel); change both in one commit.
+export const C_SUITE_INTEREST_CODES = ["c-suite-event", "c-suite-partnership", "c-suite-general"] as const;
 
 export type CSuiteInterest = (typeof C_SUITE_INTEREST_CODES)[number];
 

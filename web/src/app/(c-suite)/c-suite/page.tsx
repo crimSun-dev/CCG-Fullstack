@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CourseAtlas } from "@/components/c-suite/CourseAtlas";
 import { CSuiteScroll } from "@/components/c-suite/CSuiteScroll";
-import { CrestStage } from "@/components/c-suite/CrestStage";
 import { Lattice } from "@/components/c-suite/Lattice";
 import { KeepWhole } from "@/components/c-suite/media";
-import { C_SUITE_MEMBERSHIP, C_SUITE_PLAN, POSITIONS, SEATS_PER_SESSION } from "@/content/c-suite-membership-copy";
+import { C_SUITE_MEMBERSHIP, POSITIONS, SEATS_PER_SESSION } from "@/content/c-suite-membership-copy";
 import { C_SUITE_CLOSING, C_SUITE_CLUB, C_SUITE_DESCRIPTION, C_SUITE_HERO, C_SUITE_VALUE } from "@/content/c-suite-copy";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 
@@ -63,9 +62,6 @@ function Arrow() {
 const FLIGHTS = SEATS_PER_SESSION / 4;
 
 export default function CSuiteHomePage() {
-  const [priceFigure, ...priceRest] = C_SUITE_PLAN.priceLabel.split(" per ");
-  const pricePer = priceRest.length ? `per ${priceRest.join(" per ")}` : "";
-
   return (
     <>
       <CSuiteScroll />
@@ -81,7 +77,7 @@ export default function CSuiteHomePage() {
           </div>
           <div className="cs-hero__opening">
             <div className="cs-hero__plate">
-              <Img src="/c-suite/gate" alt={`Carved teak doors standing open onto the fairway at dawn, ${C_SUITE_NAMES.gate}`} sizes="100vw" priority />
+              <Img src="/c-suite/gate" alt="Carved teak doors standing open onto the fairway at dawn" sizes="100vw" priority />
               <div className="cs-hero__beyond" aria-hidden="true">
                 <Img src="/c-suite/play" alt="" sizes="100vw" />
               </div>
@@ -102,23 +98,20 @@ export default function CSuiteHomePage() {
           <i className="cs-hero__cord" style={{ left: 340 }} aria-hidden="true" />
           <i className="cs-hero__cord" style={{ left: 840 }} aria-hidden="true" />
           <div className="cs-hero__sign">
-            <div className="cs-hero__finial">
-              <CrestStage alt="" mode="spin" className="cs-crest--finial" />
-            </div>
           <div className="cs-hero__board">
             <h1 id="cs-hero">{C_SUITE_NAMES.full}</h1>
             <p className="cs-hero__line">
-              <strong>{C_SUITE_HERO.subtitle}</strong>: {C_SUITE_HERO.line}
+              {C_SUITE_HERO.line}
             </p>
             <p className="cs-hero__promise">{C_SUITE_HERO.promise}</p>
             <div className="cs-hero__acts">
               <Link className="cs-plaque" href="/c-suite/membership">
                 <small aria-hidden="true">MEMBERSHIP</small>
                 <span aria-hidden="true">
-                  {priceFigure} <em>{pricePer}</em>
+                  {C_SUITE_MEMBERSHIP.applyLabel} <em>{C_SUITE_MEMBERSHIP.signUpWith}</em>
                 </span>
                 <span className="cs-sr">
-                  {C_SUITE_NAMES.membership}: {C_SUITE_PLAN.priceLabel}
+                  {C_SUITE_NAMES.membership}: {C_SUITE_MEMBERSHIP.applyLabel.toLowerCase()} {C_SUITE_MEMBERSHIP.signUpWith}
                 </span>
               </Link>
               <Link className="cs-textlink" href="/c-suite/program">
@@ -156,9 +149,6 @@ export default function CSuiteHomePage() {
             <div className="cs-track__intro">
               <h2 id="cs-club">{C_SUITE_CLUB.title}</h2>
               <p className="cs-lead">{C_SUITE_CLUB.lead}</p>
-              <p className="cs-id" lang="id">
-                {C_SUITE_CLUB.leadId}
-              </p>
               <h3>{C_SUITE_CLUB.newWay}</h3>
               <dl className="cs-format">
                 <dt>{C_SUITE_CLUB.formatLabel}</dt>
@@ -205,9 +195,6 @@ export default function CSuiteHomePage() {
         <div className="cs-value__head" data-in>
           <h2 id="cs-value">{C_SUITE_VALUE.title}</h2>
           <p className="cs-lead">{C_SUITE_VALUE.lead}</p>
-          <p className="cs-id" lang="id">
-            {C_SUITE_VALUE.leadId}
-          </p>
         </div>
         <figure className="cs-value__lead-photo" data-in>
           <Img src="/c-suite/arrive" alt="A clubhouse entrance with carved stone signage among tropical planting" sizes="(max-width: 960px) 92vw, 46vw" />
@@ -217,9 +204,6 @@ export default function CSuiteHomePage() {
             <li key={v.title} data-in>
               <h3>{v.title}</h3>
               <p>{v.text}</p>
-              <p className="cs-id" lang="id">
-                {v.textId}
-              </p>
             </li>
           ))}
         </ul>
@@ -240,13 +224,10 @@ export default function CSuiteHomePage() {
       <section className="cs-offer" data-sc-act="offer" data-wipe aria-labelledby="cs-offer">
         <article className="cs-listing">
           <div className="cs-listing__photo">
-            <Img src="/c-suite/poster" alt={`The event poster: a lake at sunset under the crest and the name ${C_SUITE_NAMES.full}`} sizes="(max-width: 960px) 96vw, 420px" priority />
+            <Img src="/c-suite/play" alt="Four golfers walking together down a fairway between bunkers" sizes="(max-width: 960px) 96vw, 420px" priority />
           </div>
           <div className="cs-listing__body">
             <h2 id="cs-offer">{C_SUITE_NAMES.membership}</h2>
-            <p className="cs-price" aria-label={C_SUITE_PLAN.priceLabel}>
-              <b aria-hidden="true">{priceFigure}</b> <span aria-hidden="true">{pricePer}</span>
-            </p>
             <dl className="cs-stats">
               <div>
                 <Tee />
@@ -280,9 +261,7 @@ export default function CSuiteHomePage() {
             <div className="cs-listing__acts">
               <Link className="cs-plaque" href="/c-suite/membership">
                 <small>{C_SUITE_MEMBERSHIP.applyLabel.toUpperCase()}</small>
-                <span>
-                  {priceFigure} <em>{pricePer}</em>
-                </span>
+                <span>{C_SUITE_MEMBERSHIP.signUpWith}</span>
               </Link>
               <Link className="cs-textlink" href="/c-suite/program">
                 See the program
@@ -295,7 +274,6 @@ export default function CSuiteHomePage() {
 
       {/* 6. close */}
       <section className="cs-close" data-sc-act="close" aria-labelledby="cs-closing">
-        <CrestStage alt={`The ${C_SUITE_NAMES.short} crest`} />
         <div className="cs-close__words" data-in>
           <h2 id="cs-closing">
             <KeepWhole text={C_SUITE_CLOSING.title} />
@@ -320,13 +298,13 @@ export default function CSuiteHomePage() {
             </li>
             <li>
               <Link href="/c-suite/about">
-                About the club: identity, names, delivery and outcomes
+                About the club: delivery, outcomes and the first event
                 <Arrow />
               </Link>
             </li>
             <li>
               <Link href="/c-suite/membership">
-                Membership: {C_SUITE_PLAN.priceLabel}
+                Membership: {C_SUITE_MEMBERSHIP.applyLabel.toLowerCase()} {C_SUITE_MEMBERSHIP.signUpWith}
                 <Arrow />
               </Link>
             </li>

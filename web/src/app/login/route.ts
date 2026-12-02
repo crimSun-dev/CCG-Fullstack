@@ -7,7 +7,7 @@ import { landingFor, safeNext } from "@/lib/return-to";
 import { googleOidc, sessionService } from "@/lib/services";
 
 // Visitor sign-in. A MEMBER lands on /account. STAFF, EDITOR and ADMIN land on /admin. A `next`
-// that is exactly an allowed GG8 page (src/lib/return-to.ts) wins over both; anything else is ignored.
+// that is exactly an allowed C-Suite page (src/lib/return-to.ts) wins over both; anything else is ignored.
 
 export async function GET(req: NextRequest) {
   const next = safeNext(req.nextUrl.searchParams.get("next"));

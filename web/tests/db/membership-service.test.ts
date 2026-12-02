@@ -34,7 +34,7 @@ beforeEach(async () => {
 });
 
 describe("MembershipService.submit", () => {
-  it("stores the application in the GG8 database only, with the account's identity and an APPLY audit event", async () => {
+  it("stores the application in the C-Suite database only, with the account's identity and an APPLY audit event", async () => {
     const ccgBefore = { leads: await prisma.lead.count() };
     const { mailer, notices } = stubMailer();
     const who = account();
@@ -49,12 +49,12 @@ describe("MembershipService.submit", () => {
       accountEmail: "rina@example.com",
       position: "CEO",
       company: "PT Contoh",
-      planCode: "gg8-monthly",
-      priceIdr: 5_000_000,
       status: "SUBMITTED",
       emailStatus: "SENT",
     });
-    expect(notices).toEqual([expect.objectContaining({ position: "CEO", company: "PT Contoh", priceLabel: "Rp 5.000.000 per month" })]);
+    expect(Object.keys(row)).not.toEqual(expect.arrayContaining(["priceIdr"]));
+    expect(notices).toEqual([expect.objectContaining({ position: "CEO", company: "PT Contoh" })]);
+    expect(notices[0]).not.toHaveProperty("priceLabel");
     expect(await cSuite.auditEvent.count({ where: { applicationId: row.id, action: "APPLY", actorAccountId: who.id } })).toBe(1);
     expect(await cSuite.membershipAttempt.count()).toBe(0);
     expect({ leads: await prisma.lead.count() }).toEqual(ccgBefore);
@@ -75,7 +75,7 @@ describe("MembershipService.submit", () => {
     const app = await cSuite.membershipApplication.findFirstOrThrow({ where: { accountId: who.id } });
     await cSuite.membershipApplication.update({ where: { id: app.id }, data: { status: "ACCEPTED", decidedAt: new Date() } });
     await cSuite.membership.create({
-      data: { accountId: who.id, accountName: who.name, accountEmail: who.email, applicationId: app.id, planCode: "gg8-monthly", priceIdr: 5_000_000, acceptedAt: new Date() },
+      data: { accountId: who.id, accountName: who.name, accountEmail: who.email, applicationId: app.id, acceptedAt: new Date() },
     });
     expect(await service().submit(valid, who)).toEqual({ ok: false, error: "ALREADY_MEMBER" });
   });

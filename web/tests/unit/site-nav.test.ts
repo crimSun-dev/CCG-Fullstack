@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { FORMER } from "../former-names";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("next/link", () => ({
@@ -11,11 +12,10 @@ vi.mock("next/link", () => ({
 const { SiteNav } = await import("@/components/SiteNav");
 
 describe("SiteNav", () => {
-  it("never links to the separate GG8 section", () => {
+  it("never links to the separate C-Suite section", () => {
     const html = renderToStaticMarkup(createElement(SiteNav));
     expect(html).not.toContain("/c-suite");
-    expect(html).not.toContain("GG8");
-    expect(html).not.toContain("Grand Golf");
+    expect(html).not.toMatch(FORMER.pattern);
     expect(html).toContain('href="/contact"');
   });
 });

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ATLAS_COPY, COURSES, PUBLIC_COURSES, project } from "@/content/c-suite-courses";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
+import { FORMER } from "../former-names";
 
-// The atlas is a guide to Jakarta golf, not a list of GG8 venues, and every fact is sourced.
-describe("GG8 course atlas", () => {
+// The atlas is a guide to Jakarta golf, not a list of C-Suite venues, and every fact is sourced.
+describe("C-Suite course atlas", () => {
   it("sources every course", () => {
     for (const c of COURSES) expect(c.sources.length, c.slug).toBeGreaterThan(0);
   });
@@ -21,7 +22,8 @@ describe("GG8 course atlas", () => {
     for (const c of COURSES) {
       const { opened: _opened, sources: _sources, site: _site, photo, ...rest } = c;
       const text = [JSON.stringify(rest), photo ? `${photo.alt} ${photo.credit}` : ""].join(" ");
-      expect(text, c.slug).not.toMatch(/partner|official venue|\bGG8\b|\bRp\b|IDR|price/i);
+      expect(text, c.slug).not.toMatch(/partner|official venue|\bRp\b|IDR|price/i);
+      expect(text, c.slug).not.toMatch(FORMER.pattern);
       for (const n of names) expect(text, c.slug).not.toContain(n);
       expect(c.shortlisted ?? false, c.slug).toBe(false);
     }

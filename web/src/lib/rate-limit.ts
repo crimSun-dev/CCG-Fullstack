@@ -21,8 +21,8 @@ export const RATE_LIMITS = {
   "email-change.account": { windowMs: 60 * MINUTE, max: 5 },
   "google.start.ip": { windowMs: 15 * MINUTE, max: 30 },
   "lead.ip": { windowMs: 10 * MINUTE, max: 5 },
-  "gg8.apply.account": { windowMs: 10 * MINUTE, max: 5 },
-  "gg8.withdraw.account": { windowMs: 10 * MINUTE, max: 5 },
+  "c-suite.apply.account": { windowMs: 10 * MINUTE, max: 5 },
+  "c-suite.withdraw.account": { windowMs: 10 * MINUTE, max: 5 },
 } as const satisfies Record<string, { windowMs: number; max: number }>;
 
 export type Bucket = keyof typeof RATE_LIMITS;

@@ -4,9 +4,9 @@ import { C_SUITE_NAMES } from "./c-suite-brand";
 
 export type MailResult = { status: "SENT" } | { status: "FAILED"; reason: string };
 
-// CCG is the public /contact form. GG8 marks enquiries from the old CCG-hosted GG8 form, kept
-// readable; new GG8 enquiries are never created (the GG8 section has its own database).
-export type LeadChannel = "CCG" | "GG8";
+// CCG is the public /contact form. C_SUITE marks enquiries from the section's retired CCG-hosted
+// form, kept readable; new ones are never created (the section has its own database).
+export type LeadChannel = "CCG" | "C_SUITE";
 
 export type LeadNotice = {
   id: string;
@@ -17,7 +17,7 @@ export type LeadNotice = {
   channel: LeadChannel;
 };
 
-// A GG8 membership application, for the staff inbox. Stored in the GG8 section's own database.
+// A C-Suite membership application, for the staff inbox. Stored in the section's own database.
 export type MembershipNotice = {
   id: string;
   name: string;
@@ -26,7 +26,6 @@ export type MembershipNotice = {
   company: string;
   phone: string;
   message: string | null;
-  priceLabel: string;
 };
 
 // The applicant's email after a staff decision (c-suite-membership).
@@ -35,7 +34,6 @@ export type MembershipDecisionMessage = {
   name: string;
   decision: "ACCEPTED" | "DECLINED";
   planName: string;
-  priceLabel: string;
 };
 
 export type CodePurpose = "PASSWORD_RESET" | "EMAIL_CHANGE";
@@ -78,8 +76,8 @@ function errorMessage(err: unknown): string {
 
 // The staff inbox sorts on the subject.
 export function leadSubject(lead: Pick<LeadNotice, "channel" | "interest">): string {
-  return lead.channel === "GG8"
-    ? `GG8 enquiry (${C_SUITE_NAMES.full}): ${lead.interest}`
+  return lead.channel === "C_SUITE"
+    ? `${C_SUITE_NAMES.short} enquiry (${C_SUITE_NAMES.full}): ${lead.interest}`
     : `Website enquiry: ${lead.interest}`;
 }
 
@@ -89,7 +87,7 @@ export function membershipSubject(a: Pick<MembershipNotice, "position" | "compan
 
 export function membershipText(a: MembershipNotice): string {
   return [
-    `New ${C_SUITE_NAMES.membership} application (${a.priceLabel})`,
+    `New ${C_SUITE_NAMES.membership} application`,
     ``,
     `Name: ${a.name}`,
     `Email: ${a.email}`,
@@ -100,20 +98,19 @@ export function membershipText(a: MembershipNotice): string {
     a.message ?? "(no message)",
     ``,
     `Application id: ${a.id}`,
-    `Payment is arranged by hand; the site took none.`,
   ].join("\n");
 }
 
 export function renderMembershipDecision(m: MembershipDecisionMessage): { subject: string; text: string } {
   const copy = m.decision === "ACCEPTED" ? C_SUITE_DECISION_MAIL.accepted : C_SUITE_DECISION_MAIL.declined;
-  const lines = m.decision === "ACCEPTED" ? C_SUITE_DECISION_MAIL.accepted.lines(m.name, m.priceLabel) : C_SUITE_DECISION_MAIL.declined.lines(m.name);
+  const lines = m.decision === "ACCEPTED" ? C_SUITE_DECISION_MAIL.accepted.lines(m.name) : C_SUITE_DECISION_MAIL.declined.lines(m.name);
   return { subject: copy.subject, text: [...lines, "", C_SUITE_NAMES.full].join("\n") };
 }
 
 export function noticeText(lead: LeadNotice): string {
   return [
-    lead.channel === "GG8"
-      ? `New ${C_SUITE_NAMES.full} enquiry from a signed-in CCG account (channel GG8)`
+    lead.channel === "C_SUITE"
+      ? `New ${C_SUITE_NAMES.full} enquiry from a signed-in CCG account (channel C-Suite)`
       : `New enquiry from the CK Coaching Group website`,
     ``,
     `Name: ${lead.name}`,

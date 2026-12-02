@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-// The GG8 scroll driver. One number per act: --p, 0 when the act's stage first pins and 1 when it
+// The C-Suite scroll driver. One number per act: --p, 0 when the act's stage first pins and 1 when it
 // releases. Everything that moves reads it in CSS (styles/c-suite.css), so this file never touches
 // layout or creates DOM. It also measures each horizontal track's travel and lifts [data-in]
 // elements once when they enter. With reduced motion the CSS pins every act at its resolved state.

@@ -3,6 +3,7 @@ import { isValidElement, type ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AdminUser } from "@/lib/session-service";
 import { verifyLabAssertion } from "@/lib/token-assertion";
+import { FORMER } from "../former-names";
 
 const SECRET = "s".repeat(40);
 let current: AdminUser | null = null;
@@ -189,23 +190,26 @@ describe("enquiry channel (/admin)", () => {
   });
   const open = (channel?: string) => AdminPage({ searchParams: Promise.resolve(channel === undefined ? {} : { channel }) });
 
-  it("STAFF filtering to GG8 queries and counts only GG8, and sees each row's channel", async () => {
+  it("STAFF filtering to C-Suite queries and counts only C-Suite, and sees each row's channel", async () => {
     current = user("STAFF");
-    findMany.mockResolvedValueOnce([lead("g1", "GG8", "gg8-event")]);
-    const tree = await open("GG8");
-    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { channel: "GG8" } }));
-    expect(count).toHaveBeenCalledWith({ where: { channel: "GG8" } });
+    findMany.mockResolvedValueOnce([lead("g1", "C_SUITE", "c-suite-event")]);
+    const tree = await open("C_SUITE");
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { channel: "C_SUITE" } }));
+    expect(count).toHaveBeenCalledWith({ where: { channel: "C_SUITE" } });
     const headers = findAll(tree, (el) => el.type === "th").map(text);
     expect(headers[1]).toBe("Channel");
     const cells = findAll(tree, (el) => el.type === "td").map(text);
-    expect(cells).toContain("GG8");
+    expect(cells).toContain("C-Suite");
+    const filters = findAll(tree, (el) => (el.props as { "aria-label"?: string })["aria-label"] === "Filter by channel").map(text);
+    expect(filters[0]).toContain("C-Suite");
   });
 
   it("filters to CCG the same way, and ignores any other value", async () => {
     current = user("STAFF");
     await open("CCG");
     expect(findMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: { channel: "CCG" } }));
-    for (const other of ["gg8", "OTHER", ""]) {
+    // The former channel value is not a filter any more: the migration converted those rows.
+    for (const other of [FORMER.channel, "c-suite", "OTHER", ""]) {
       await open(other);
       expect(findMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: undefined }));
       expect(count).toHaveBeenLastCalledWith({ where: undefined });
@@ -215,22 +219,22 @@ describe("enquiry channel (/admin)", () => {
   it("keeps the filter on the pager links", async () => {
     current = user("ADMIN");
     count.mockResolvedValueOnce(120);
-    const tree = await AdminPage({ searchParams: Promise.resolve({ channel: "GG8", page: "2" }) });
+    const tree = await AdminPage({ searchParams: Promise.resolve({ channel: "C_SUITE", page: "2" }) });
     const hrefs = findAll(tree, (el) => typeof (el.props as { href?: unknown }).href === "string").map(
       (el) => (el.props as { href: string }).href,
     );
-    expect(hrefs).toEqual(expect.arrayContaining(["/admin?channel=GG8&page=1", "/admin?channel=GG8&page=3"]));
+    expect(hrefs).toEqual(expect.arrayContaining(["/admin?channel=C_SUITE&page=1", "/admin?channel=C_SUITE&page=3"]));
   });
 
   it("a MEMBER is still redirected to /account, whatever the filter", async () => {
     current = user("MEMBER");
-    await expect(open("GG8")).rejects.toThrow("REDIRECT /account");
+    await expect(open("C_SUITE")).rejects.toThrow("REDIRECT /account");
     expect(findMany).not.toHaveBeenCalled();
     expect(count).not.toHaveBeenCalled();
   });
 });
 
-describe("/account after the GG8 section moved out", () => {
+describe("/account after the C-Suite section moved out", () => {
   it.each(["MEMBER", "STAFF"] as const)("a signed-in %s sees no link to /c-suite", async (role) => {
     current = user(role);
     const tree = await AccountPage({ searchParams: Promise.resolve({}) });
@@ -238,6 +242,6 @@ describe("/account after the GG8 section moved out", () => {
       (el) => (el.props as { href: string }).href,
     );
     expect(hrefs.some((h) => h.startsWith("/c-suite"))).toBe(false);
-    expect(text(tree)).not.toContain("GG8");
+    expect(text(tree)).not.toMatch(FORMER.pattern);
   });
 });

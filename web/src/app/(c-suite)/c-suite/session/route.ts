@@ -6,10 +6,10 @@ import { waitMinutes } from "@/lib/rate-limit";
 import { nextQuery, safeNext } from "@/lib/return-to";
 import { sessionService } from "@/lib/services";
 
-// The GG8 sign-in form's handler (/c-suite/sign-in). It signs in a CCG account with the CCG session
-// service and sets the same session cookie as /login: GG8 has no accounts or passwords of its own.
-// A failure goes back to the GG8 page, never to the CCG one. Success lands on the allowed return
-// page (src/lib/return-to.ts) or, without one, the GG8 membership listing.
+// The C-Suite sign-in form's handler (/c-suite/sign-in). It signs in a CCG account with the CCG session
+// service and sets the same session cookie as /login: C-Suite has no accounts or passwords of its own.
+// A failure goes back to the C-Suite page, never to the CCG one. Success lands on the allowed return
+// page (src/lib/return-to.ts) or, without one, the C-Suite membership listing.
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return Response.json({ error: "Cross-origin request" }, { status: 403 });
 
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   const next = safeNext(form.get("next"));
   const email = form.get("email");
   const password = form.get("password");
-  // Back to the GG8 sign-in page with a fixed error code; the page picks the message.
+  // Back to the C-Suite sign-in page with a fixed error code; the page picks the message.
   const failed = (error: string) => {
     const query = nextQuery(next);
     return seeOther(req, `/c-suite/sign-in${query ? `${query}&` : "?"}${error}`);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 import { leadSubject, membershipSubject, membershipText, noticeText, withTimeout, type MailResult } from "@/lib/mailer";
 
 describe("withTimeout", () => {
@@ -29,13 +30,14 @@ describe("lead notice", () => {
     );
   });
 
-  it("names the club on a notice for an old GG8 row", () => {
-    expect(leadSubject({ channel: "GG8", interest: "gg8-event" })).toBe(
-      "GG8 enquiry (Grand Golf Business Training Club): gg8-event",
-    );
-    expect(noticeText({ ...lead, interest: "gg8-partnership", channel: "GG8" })).toContain("channel GG8");
+  it("names the section on a notice for an earlier C-Suite enquiry", () => {
+    expect(leadSubject({ channel: "C_SUITE", interest: "c-suite-event" })).toMatch(/^C-Suite enquiry (.+): c-suite-event$/);
+    expect(noticeText({ ...lead, interest: "c-suite-partnership", channel: "C_SUITE" })).toContain("channel C-Suite");
   });
 });
+
+// No price, payment or bank detail in any email the section sends (c-suite-membership).
+const NO_MONEY = /\bRp\b|\bIDR\b|per month|\bprice|\bpayment|\bbank\b|account number|rekening|\btransfer|\bBCA\b|\bMandiri\b|\bBNI\b|\bBRI\b/i;
 
 describe("membership notice", () => {
   const application = {
@@ -46,57 +48,47 @@ describe("membership notice", () => {
     company: "PT Contoh",
     phone: "+62 812",
     message: null,
-    priceLabel: "Rp 5.000.000 per month",
   };
 
   it("names the membership, the position and the company in the subject", () => {
-    expect(membershipSubject(application)).toBe("Grand Golf Business Training Club Membership: CEO, PT Contoh");
+    expect(membershipSubject(application)).toBe(`${C_SUITE_NAMES.membership}: CEO, PT Contoh`);
   });
 
-  it("carries the applicant, the price, and that no payment was taken", () => {
+  it("carries the applicant, and no price or payment", () => {
     const body = membershipText(application);
-    for (const part of ["Rina Wijaya", "rina@example.com", "PT Contoh", "+62 812", "Rp 5.000.000 per month", "took none"]) {
-      expect(body).toContain(part);
-    }
+    expect(body.split("\n")[0]).toBe(`New ${C_SUITE_NAMES.membership} application`);
+    for (const part of ["Rina Wijaya", "rina@example.com", "PT Contoh", "+62 812"]) expect(body).toContain(part);
+    expect(body).not.toMatch(NO_MONEY);
   });
 });
 
 describe("membership decision email", () => {
-  it("accepts with the plan and its price, and says payment will be arranged", async () => {
+  it("accepts, naming the membership, and says C-Suite will be in touch", async () => {
     const { renderMembershipDecision } = await import("@/lib/mailer");
-    const mail = renderMembershipDecision({ to: "r@x.co", name: "Rina", decision: "ACCEPTED", planName: "p", priceLabel: "Rp 5.000.000 per month" });
-    expect(mail.subject).toBe("Grand Golf Business Training Club Membership: your application is accepted");
+    const mail = renderMembershipDecision({ to: "r@x.co", name: "Rina", decision: "ACCEPTED", planName: "p" });
+    expect(mail.subject).toBe(`${C_SUITE_NAMES.membership}: your application is accepted`);
     expect(mail.text).toContain("Hello Rina,");
-    expect(mail.text).toContain("Rp 5.000.000 per month");
-    expect(mail.text).toContain("We will contact you to arrange payment.");
+    expect(mail.text).toContain(`Your application for ${C_SUITE_NAMES.membership} is accepted.`);
+    expect(mail.text).toContain("We will be in touch with the next steps.");
   });
 
-  it("declines briefly and neutrally, with no price", async () => {
+  it("declines briefly and neutrally", async () => {
     const { renderMembershipDecision } = await import("@/lib/mailer");
-    const mail = renderMembershipDecision({ to: "r@x.co", name: "Rina", decision: "DECLINED", planName: "p", priceLabel: "Rp 5.000.000 per month" });
-    expect(mail.subject).toBe("Grand Golf Business Training Club Membership: your application");
-    expect(mail.text).not.toMatch(/Rp|IDR/);
+    const mail = renderMembershipDecision({ to: "r@x.co", name: "Rina", decision: "DECLINED", planName: "p" });
+    expect(mail.subject).toBe(`${C_SUITE_NAMES.membership}: your application`);
   });
 
-  it("names no other amount and no bank or payment details", async () => {
+  it("names no amount and no price, payment or bank detail", async () => {
     const { renderMembershipDecision } = await import("@/lib/mailer");
     for (const decision of ["ACCEPTED", "DECLINED"] as const) {
-      const { text } = renderMembershipDecision({ to: "r@x.co", name: "R", decision, planName: "p", priceLabel: "Rp 5.000.000 per month" });
-      const amounts = text.match(/Rp\s?[\d.,]+|IDR\s?[\d.,]+/g) ?? [];
-      expect(amounts.every((a) => a === "Rp 5.000.000")).toBe(true);
-      expect(text).not.toMatch(/bank|account number|rekening|transfer|BCA|Mandiri|BNI|BRI/i);
+      const { subject, text } = renderMembershipDecision({ to: "r@x.co", name: "R", decision, planName: "p" });
+      expect(`${subject}\n${text}`).not.toMatch(NO_MONEY);
     }
   });
 
   it("the log mailer sends it without a Resend key", async () => {
     const { createLogMailer } = await import("@/lib/mailer");
-    const result = await createLogMailer("staff@x.co").sendMembershipDecision({
-      to: "r@x.co",
-      name: "R",
-      decision: "ACCEPTED",
-      planName: "p",
-      priceLabel: "Rp 5.000.000 per month",
-    });
+    const result = await createLogMailer("staff@x.co").sendMembershipDecision({ to: "r@x.co", name: "R", decision: "ACCEPTED", planName: "p" });
     expect(result).toEqual({ status: "SENT" });
   });
 });

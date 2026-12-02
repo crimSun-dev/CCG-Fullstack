@@ -3,6 +3,7 @@ import { createLeadService, type RequestMeta } from "@/lib/lead-service";
 import type { Mailer, MailResult } from "@/lib/mailer";
 import { prisma } from "./client";
 import { testLimiter } from "./limiter";
+import { FORMER } from "../former-names";
 
 
 function stubMailer(result: MailResult | (() => Promise<MailResult>)): Mailer & { calls: number } {
@@ -138,10 +139,11 @@ describe("LeadService.submit", () => {
   });
 });
 
-describe("LeadService.submit after GG8 TC moved out", () => {
-  it("keeps the public submit() on channel CCG with no account, and closed to GG8 interests", async () => {
+describe("LeadService.submit after the C-Suite section moved out", () => {
+  it("keeps the public submit() on channel CCG with no account, and closed to C-Suite interests old and new", async () => {
     const service = createLeadService({ prisma, mailer: stubMailer({ status: "SENT" }), limiter: testLimiter });
-    expect(await service.submit({ ...valid, interest: "gg8-event" }, freshMeta())).toEqual({ ok: false, error: "INVALID" });
+    expect(await service.submit({ ...valid, interest: "c-suite-event" }, freshMeta())).toEqual({ ok: false, error: "INVALID" });
+    expect(await service.submit({ ...valid, interest: FORMER.interests[0] }, freshMeta())).toEqual({ ok: false, error: "INVALID" });
     expect(await prisma.lead.count()).toBe(0);
 
     expect((await service.submit({ ...valid, interest: "leadership-advisory" }, freshMeta())).ok).toBe(true);

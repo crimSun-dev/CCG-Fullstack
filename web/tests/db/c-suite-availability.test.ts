@@ -4,9 +4,9 @@ import { createCSuiteClient } from "@/lib/c-suite-db";
 import { C_SUITE_EXPECTED_MIGRATION } from "@/generated/c-suite-schema-version";
 import { cSuite } from "./c-suite-client";
 
-// Whether GG8 applications may open: configured, reachable, and on this build's migrations.
+// Whether C-Suite applications may open: configured, reachable, and on this build's migrations.
 describe("checkCSuiteAvailability", () => {
-  it("is NOT_CONFIGURED without a GG8 database", async () => {
+  it("is NOT_CONFIGURED without a C-Suite database", async () => {
     expect(await checkCSuiteAvailability(null)).toBe("NOT_CONFIGURED");
   });
 
@@ -20,7 +20,7 @@ describe("checkCSuiteAvailability", () => {
   });
 
   it("is OPEN on the migrated test database", async () => {
-    expect(C_SUITE_EXPECTED_MIGRATION).toBe("20261202000000_lifecycle");
+    expect(C_SUITE_EXPECTED_MIGRATION).toBe("20261203000000_no_price");
     expect(await checkCSuiteAvailability(cSuite)).toBe("OPEN");
   });
 });

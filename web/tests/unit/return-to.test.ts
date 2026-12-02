@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { landingFor, nextQuery, RETURN_PAGES, safeNext } from "@/lib/return-to";
+import { FORMER } from "../former-names";
 
 const APPLY = "/c-suite/membership/apply";
 
@@ -13,14 +14,17 @@ describe("safeNext (the sign-in return-page allowlist)", () => {
   });
 
   it.each([
-    // The former GG8 return pages are public now, so they are no longer return pages.
+    // The section's public pages, and every former return page, are not return pages.
     "/c-suite",
     "/c-suite/contact",
     "/c-suite/membership",
     "/c-suite/membership/apply?x=1",
     "/c-suite/membership/apply/",
     "/c-suite/membership/apply#form",
-    "/GG8/membership/apply",
+    FORMER.path,
+    `${FORMER.path}/contact`,
+    `${FORMER.path}/membership/apply`,
+    `${FORMER.path.toUpperCase()}/membership/apply`,
     "%2Fc-suite%2Fmembership%2Fapply",
     "/c-suite/membership/../../admin",
     " /c-suite/membership/apply",

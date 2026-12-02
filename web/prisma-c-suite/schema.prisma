@@ -1,4 +1,4 @@
-// The GG8 section's own database (C_SUITE_DATABASE_URL), separate from the CCG site's. Nothing here
+// The C-Suite section's own database (C_SUITE_DATABASE_URL), separate from the CCG site's. Nothing here
 // references a CCG table: account_id is a CCG admin_user id kept as a plain value, with a name and
 // email snapshot. CHECK constraints and the partial unique index live in the migration SQL;
 // Prisma's schema language cannot express them. Config: prisma.c-suite.config.ts.
@@ -12,20 +12,6 @@ datasource db {
   provider = "postgresql"
 }
 
-// Append-only (trigger membership_plan_append_only): a new price is a new plan.
-model MembershipPlan {
-  code         String                  @id
-  name         String
-  priceIdr     Int                     @map("price_idr")
-  currency     String                  @default("IDR") @db.Char(3)
-  createdAt    DateTime                @default(now()) @map("created_at")
-  applications MembershipApplication[]
-  memberships  Membership[]
-
-  @@unique([code, priceIdr])
-  @@map("membership_plan")
-}
-
 model MembershipApplication {
   id                  String          @id @default(uuid()) @db.Uuid
   accountId           String          @map("account_id") @db.Uuid
@@ -37,10 +23,6 @@ model MembershipApplication {
   // Null only once erased under the retention rule (CHECK membership_application_redacted).
   phone               String?
   message             String?
-  // The plan and its price as shown (foreign key membership_application_plan).
-  planCode            String          @map("plan_code")
-  priceIdr            Int             @map("price_idr")
-  plan                MembershipPlan  @relation(fields: [planCode, priceIdr], references: [code, priceIdr], onDelete: Restrict, onUpdate: Restrict, map: "membership_application_plan")
   consentAt           DateTime        @map("consent_at")
   // SUBMITTED, ACCEPTED, DECLINED or WITHDRAWN. One SUBMITTED row per account
   // (membership_application_one_open); decided_at is set exactly when it leaves SUBMITTED.
@@ -61,8 +43,8 @@ model MembershipApplication {
 }
 
 // Created when an application is accepted. At most one per account that isn't cancelled
-// (membership_one_live). Its state (pending payment, active, lapsed, cancelled) is derived from
-// paid_through and cancelled_at, never stored.
+// (membership_one_live). Active until cancelled: its state is derived from cancelled_at alone, and
+// no date, payment or price affects it.
 model Membership {
   id                   String                @id @default(uuid()) @db.Uuid
   accountId            String                @map("account_id") @db.Uuid
@@ -70,41 +52,19 @@ model Membership {
   accountEmail         String                @map("account_email")
   applicationId        String                @unique @map("application_id") @db.Uuid
   application          MembershipApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  planCode             String                @map("plan_code")
-  priceIdr             Int                   @map("price_idr")
-  plan                 MembershipPlan        @relation(fields: [planCode, priceIdr], references: [code, priceIdr], onDelete: Restrict, onUpdate: Restrict, map: "membership_plan")
   acceptedAt           DateTime              @map("accepted_at")
-  paidThrough          DateTime?             @map("paid_through") @db.Date
   cancelledAt          DateTime?             @map("cancelled_at")
   cancelledByAccountId String?               @map("cancelled_by_account_id") @db.Uuid
   cancelledByName      String?               @map("cancelled_by_name")
   cancelNote           String?               @map("cancel_note")
   createdAt            DateTime              @default(now()) @map("created_at")
-  payments             MembershipPayment[]
 
   @@index([accountId])
   @@map("membership")
 }
 
-// A payment taken outside the site and recorded by hand. Amount = months × unit price (CHECK).
-model MembershipPayment {
-  id                  String     @id @default(uuid()) @db.Uuid
-  membershipId        String     @map("membership_id") @db.Uuid
-  membership          Membership @relation(fields: [membershipId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  months              Int
-  unitPriceIdr        Int        @map("unit_price_idr")
-  amountIdr           Int        @map("amount_idr")
-  paidOn              DateTime   @map("paid_on") @db.Date
-  reference           String
-  recordedAt          DateTime   @default(now()) @map("recorded_at")
-  recordedByAccountId String     @map("recorded_by_account_id") @db.Uuid
-  recordedByName      String     @map("recorded_by_name")
-
-  @@index([membershipId])
-  @@map("membership_payment")
-}
-
-// Append-only (trigger gg8_audit_append_only). Never holds a phone number or message.
+// Append-only (trigger c_suite_audit_append_only). Never holds a phone number or message. The action
+// check still allows PAYMENT, for history written before payments were removed; nothing writes it now.
 model AuditEvent {
   id             String   @id @default(uuid()) @db.Uuid
   at             DateTime @default(now())
@@ -117,7 +77,7 @@ model AuditEvent {
   detail         String?
 
   @@index([at])
-  @@map("gg8_audit_event")
+  @@map("c_suite_audit_event")
 }
 
 // Every application post by an account, valid or not, for the per-account rate limit.

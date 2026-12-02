@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // The two partner tiles after the three catalog programs (ccg-public-site: "Programs lists two
-// partner tiles after the three programs"; c-suite-site: "The Programs tile is the one GG8 link").
+// partner tiles after the three programs"; c-suite-site: "The Programs tile is the one C-Suite link").
 
 const CATALOG = ["leadership-advisory", "group-coaching", "premium-coaching"];
 

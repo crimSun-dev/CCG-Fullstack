@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { C_SUITE_MEMBERSHIP, C_SUITE_PLAN, POSITIONS } from "@/content/c-suite-membership-copy";
+import { C_SUITE_MEMBERSHIP, POSITIONS } from "@/content/c-suite-membership-copy";
 import { requireCSuiteMember } from "@/lib/c-suite-access";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 import { longDate, type AccountView } from "@/lib/membership-lifecycle";
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Apply", robots: { index: false, foll
 
 // Outcomes carried back from a plain form post (?application=). Fixed strings, never query text.
 const OUTCOMES: Record<string, { role: "status" | "alert"; text: string }> = {
-  sent: { role: "status", text: "Thank you. Your application is in. We will contact you to arrange payment." },
+  sent: { role: "status", text: "Thank you. Your application is in. We will be in touch." },
   withdrawn: { role: "status", text: "Your application is withdrawn. You can apply again at any time." },
   INVALID: { role: "alert", text: "Please choose your position and give your company and phone number." },
   NO_CONSENT: { role: "alert", text: "Please tick the consent box so we can store your application." },
@@ -34,7 +34,7 @@ export default async function CSuiteApplyPage({ searchParams }: Props) {
     try {
       view = await cSuite.lifecycle.accountView(account.id);
     } catch {
-      view = null; // the GG8 database went away after the check: show "not open right now"
+      view = null; // the section's database went away after the check: show "not open right now"
     }
   }
 
@@ -42,9 +42,6 @@ export default async function CSuiteApplyPage({ searchParams }: Props) {
     <div className="cs-operate">
       <div className="cs-panel">
         <h1>Apply: {C_SUITE_NAMES.membership}</h1>
-        <p className="cs-panel__price">
-          <strong>{C_SUITE_PLAN.priceLabel}</strong>
-        </p>
         <p className="cs-panel__meta">
           Applying as {account.name} ({account.email})
         </p>
@@ -63,8 +60,8 @@ function AccountState({ view }: { view: AccountView | null }) {
       <section className="cs-ticket cs-ticket--gold" aria-labelledby="cs-your-application">
         <h2 id="cs-your-application">Your application</h2>
         <p>
-          Your application is already with {C_SUITE_NAMES.short}, since {longDate(view.submittedOn)}. We will contact you
-          to arrange payment.
+          Your application is already with {C_SUITE_NAMES.short}, since {longDate(view.submittedOn)}. We will be in
+          touch.
         </p>
         <form method="post" action="/c-suite/membership/withdraw">
           <p>
@@ -79,20 +76,9 @@ function AccountState({ view }: { view: AccountView | null }) {
 
   if (view.kind === "MEMBER") {
     return (
-      <section
-        className={`cs-ticket ${view.state === "ACTIVE" ? "cs-ticket--jade" : view.state === "LAPSED" ? "cs-ticket--silver" : "cs-ticket--gold"}`}
-        aria-labelledby="cs-your-membership"
-      >
+      <section className="cs-ticket cs-ticket--jade" aria-labelledby="cs-your-membership">
         <h2 id="cs-your-membership">Your membership</h2>
-        {view.state === "PENDING_PAYMENT" && (
-          <p>Your application is accepted. We will contact you to arrange payment.</p>
-        )}
-        {view.state === "ACTIVE" && view.paidThrough && (
-          <p>You are a member, paid through {longDate(view.paidThrough)}.</p>
-        )}
-        {view.state === "LAPSED" && view.paidThrough && (
-          <p>Your membership was paid through {longDate(view.paidThrough)}, which has passed. We will contact you.</p>
-        )}
+        <p>You are a member, accepted on {longDate(view.acceptedOn)}.</p>
       </section>
     );
   }
@@ -141,10 +127,10 @@ function AccountState({ view }: { view: AccountView | null }) {
           these details to review my application and contact me.</span>
         </label>
       </p>
-      <p className="cs-panel__meta">{C_SUITE_MEMBERSHIP.payment}</p>
+      <p className="cs-panel__meta">{C_SUITE_MEMBERSHIP.join}</p>
       <p>
         <button type="submit" className="cs-btn">
-          Send application
+          {C_SUITE_MEMBERSHIP.applyLabel}
         </button>
       </p>
     </form>

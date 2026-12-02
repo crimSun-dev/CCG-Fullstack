@@ -13,10 +13,12 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 
 const LEADS_PER_PAGE = 50;
 
-// The enquiry list's channel filter. CCG is the public /contact form, GG8 the members-only one.
-// Any other value lists every channel.
-const CHANNELS = ["CCG", "GG8"] as const;
+// The enquiry list's channel filter. CCG is the public /contact form; C-Suite marks enquiries from
+// the section's retired members-only form, kept readable. Any other value lists every channel.
+const CHANNELS = ["CCG", "C_SUITE"] as const;
 type Channel = (typeof CHANNELS)[number];
+const CHANNEL_LABEL: Record<string, string> = { CCG: "CCG", C_SUITE: "C-Suite" };
+const channelLabel = (c: string) => CHANNEL_LABEL[c] ?? c;
 function channelFilter(value: string | undefined): Channel | undefined {
   return (CHANNELS as readonly string[]).includes(value ?? "") ? (value as Channel) : undefined;
 }
@@ -87,11 +89,11 @@ export default async function AdminPage({ searchParams }: Props) {
             {CHANNELS.map((c) =>
               c === channel ? (
                 <span key={c} aria-current="true">
-                  {c}
+                  {channelLabel(c)}
                 </span>
               ) : (
                 <Link key={c} href={`/admin?channel=${c}`}>
-                  {c}
+                  {channelLabel(c)}
                 </Link>
               ),
             )}
@@ -115,7 +117,7 @@ export default async function AdminPage({ searchParams }: Props) {
                 {leads.map((l) => (
                   <tr key={l.id}>
                     <td>{l.createdAt.toISOString()}</td>
-                    <td>{l.channel}</td>
+                    <td>{channelLabel(l.channel)}</td>
                     <td>{l.name}</td>
                     <td>{l.email}</td>
                     <td>{l.phone}</td>

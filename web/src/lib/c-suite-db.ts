@@ -3,7 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/c-suite-prisma/client";
 import { env } from "./env";
 
-// The GG8 section's own database (prisma-c-suite/schema.prisma), never this site's. Same adapter rule
+// The C-Suite section's own database (prisma-c-suite/schema.prisma), never this site's. Same adapter rule
 // as src/lib/db.ts: Neon's serverless driver on *.neon.tech, node-postgres anywhere else.
 export type CSuitePrismaClient = PrismaClient;
 
@@ -17,7 +17,7 @@ export function createCSuiteClient(url: string): CSuitePrismaClient {
 
 const globalForCSuite = globalThis as unknown as { cSuitePrisma?: CSuitePrismaClient };
 
-// One client per process, or null when C_SUITE_DATABASE_URL is not set: the GG8 pages still render
+// One client per process, or null when C_SUITE_DATABASE_URL is not set: the C-Suite pages still render
 // and the membership application says it is not open yet.
 export function cSuiteDb(): CSuitePrismaClient | null {
   const url = env().C_SUITE_DATABASE_URL;

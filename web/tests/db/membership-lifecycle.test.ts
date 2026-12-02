@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Mailer, MembershipDecisionMessage } from "@/lib/mailer";
 import { createMembershipLifecycle } from "@/lib/membership-lifecycle";
-import { cSuitePriceLabel } from "@/lib/membership-service";
 import { cSuite, resetCSuiteData } from "./c-suite-client";
 
 const admin = { id: randomUUID(), name: "Admin One" };
@@ -20,7 +19,7 @@ function lifecycle(opts: { now?: () => Date; failMail?: boolean } = {}) {
     sendCode: async () => ({ status: "SENT" }),
     sendEmailChanged: async () => ({ status: "SENT" }),
   };
-  return { lc: createMembershipLifecycle({ prisma: cSuite, mailer, priceLabel: cSuitePriceLabel, now: opts.now }), decisions };
+  return { lc: createMembershipLifecycle({ prisma: cSuite, mailer, now: opts.now }), decisions };
 }
 
 async function submitted(over: Record<string, unknown> = {}) {
@@ -33,8 +32,6 @@ async function submitted(over: Record<string, unknown> = {}) {
       company: "PT Contoh",
       phone: "+62 812",
       message: "Hello",
-      planCode: "gg8-monthly",
-      priceIdr: 5_000_000,
       consentAt: new Date(),
       ...over,
     },
@@ -48,19 +45,21 @@ beforeEach(async () => {
 });
 
 describe("decisions", () => {
-  it("accept creates the membership from the application's snapshot, plan and price, and emails the applicant", async () => {
+  it("accept creates an ACTIVE membership from the application's snapshot, with no price, and emails the applicant", async () => {
     const app = await submitted();
     const { lc, decisions } = lifecycle();
     const result = await lc.decide(admin, app.id, "ACCEPT");
     expect(result).toMatchObject({ ok: true, status: "ACCEPTED" });
     const m = await cSuite.membership.findUniqueOrThrow({ where: { applicationId: app.id } });
-    expect(m).toMatchObject({ accountId: app.accountId, accountEmail: "rina@example.com", planCode: "gg8-monthly", priceIdr: 5_000_000, paidThrough: null });
+    expect(m).toMatchObject({ accountId: app.accountId, accountEmail: "rina@example.com", cancelledAt: null });
+    expect(Object.keys(m)).not.toEqual(expect.arrayContaining(["priceIdr"]));
     expect(await cSuite.membershipApplication.findUniqueOrThrow({ where: { id: app.id } })).toMatchObject({
       status: "ACCEPTED",
       decidedByName: "Admin One",
       decisionEmailStatus: "SENT",
     });
-    expect(decisions).toEqual([expect.objectContaining({ to: "rina@example.com", decision: "ACCEPTED", priceLabel: "Rp 5.000.000 per month" })]);
+    expect(decisions).toEqual([expect.objectContaining({ to: "rina@example.com", decision: "ACCEPTED" })]);
+    expect(decisions[0]).not.toHaveProperty("priceLabel");
     const events = await audits({ applicationId: app.id });
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ action: "ACCEPT", actorAccountId: admin.id, membershipId: m.id });
@@ -117,7 +116,7 @@ describe("withdrawal", () => {
   });
 });
 
-describe("payments, cancellation and the applicant's view", () => {
+describe("membership state, cancellation and the applicant's view", () => {
   async function member(lc: ReturnType<typeof lifecycle>["lc"]) {
     const app = await submitted();
     const result = await lc.decide(admin, app.id, "ACCEPT");
@@ -125,52 +124,35 @@ describe("payments, cancellation and the applicant's view", () => {
     return { accountId: app.accountId, membershipId: result.membershipId };
   }
 
-  it("records amounts and advances paid-through in Jakarta calendar months", async () => {
-    const { lc } = lifecycle({ now: () => new Date("2026-12-20T03:00:00Z") });
-    const { accountId, membershipId } = await member(lc);
-    expect(await lc.accountView(accountId)).toEqual({ kind: "MEMBER", state: "PENDING_PAYMENT", paidThrough: null });
-
-    expect(await lc.recordPayment(admin, membershipId, { months: 1, paidOn: "2026-12-15", reference: "INV-1" })).toEqual({
-      ok: true,
-      paidThrough: "2026-12-31",
-      amountIdr: 5_000_000,
-    });
-    expect(await lc.recordPayment(admin, membershipId, { months: 3, paidOn: "2026-12-20", reference: "INV-2" })).toMatchObject({
-      paidThrough: "2027-03-31",
-      amountIdr: 15_000_000,
-    });
-    const payments = await cSuite.membershipPayment.findMany({ where: { membershipId }, orderBy: { recordedAt: "asc" } });
-    expect(payments.map((p) => [p.months, p.unitPriceIdr, p.amountIdr])).toEqual([
-      [1, 5_000_000, 5_000_000],
-      [3, 5_000_000, 15_000_000],
-    ]);
-    expect(await lc.accountView(accountId)).toEqual({ kind: "MEMBER", state: "ACTIVE", paidThrough: "2027-03-31" });
+  it("an accepted member is ACTIVE, shown with the date accepted, and stays active as time passes", async () => {
+    let now = new Date("2027-01-02T03:00:00Z");
+    const { lc } = lifecycle({ now: () => now });
+    const { accountId } = await member(lc);
+    expect(await lc.accountView(accountId)).toEqual({ kind: "MEMBER", acceptedOn: "2027-01-02" });
     expect(await lc.isActiveCSuiteMember(accountId)).toBe(true);
-    expect((await audits({ membershipId })).map((e) => e.action).sort()).toEqual(["ACCEPT", "PAYMENT", "PAYMENT"]);
+    now = new Date("2029-06-30T03:00:00Z");
+    expect(await lc.isActiveCSuiteMember(accountId)).toBe(true);
+    expect(await lc.accountView(accountId)).toEqual({ kind: "MEMBER", acceptedOn: "2027-01-02" });
   });
 
-  it("refuses bad payment input", async () => {
-    const { lc } = lifecycle();
-    const { membershipId } = await member(lc);
-    for (const bad of [
-      { months: 0, paidOn: "2026-12-15", reference: "x" },
-      { months: 13, paidOn: "2026-12-15", reference: "x" },
-      { months: 1, paidOn: "2026-02-30", reference: "x" },
-      { months: 1, paidOn: "2026-12-15", reference: "  " },
-      { months: 1, paidOn: "2026-12-15", reference: "r".repeat(121) },
-    ]) {
-      expect(await lc.recordPayment(admin, membershipId, bad)).toEqual({ ok: false, error: "INVALID" });
-    }
-  });
-
-  it("cancel stops payments, a second cancel is ALREADY_CANCELLED, and the account may apply again", async () => {
+  it("cancel ends it, a second cancel is ALREADY_CANCELLED, and the account may apply again", async () => {
     const { lc } = lifecycle();
     const { accountId, membershipId } = await member(lc);
     expect(await lc.cancel(admin, membershipId, "Moved abroad")).toEqual({ ok: true });
+    expect(await cSuite.membership.findUniqueOrThrow({ where: { id: membershipId } })).toMatchObject({
+      cancelledByName: "Admin One",
+      cancelNote: "Moved abroad",
+    });
     expect(await lc.cancel(admin, membershipId)).toEqual({ ok: false, error: "ALREADY_CANCELLED" });
-    expect(await lc.recordPayment(admin, membershipId, { months: 1, paidOn: "2026-12-15", reference: "x" })).toEqual({ ok: false, error: "CANCELLED" });
+    expect(await lc.cancel(admin, randomUUID())).toEqual({ ok: false, error: "NOT_FOUND" });
+    expect(await lc.isActiveCSuiteMember(accountId)).toBe(false);
     expect(await lc.accountView(accountId)).toEqual({ kind: "FORM", lastStatus: "CANCELLED" });
     expect((await audits({ membershipId })).map((e) => e.action).sort()).toEqual(["ACCEPT", "CANCEL"]);
+  });
+
+  it("offers no way to record a payment", () => {
+    const { lc } = lifecycle();
+    expect("recordPayment" in lc).toBe(false);
   });
 });
 

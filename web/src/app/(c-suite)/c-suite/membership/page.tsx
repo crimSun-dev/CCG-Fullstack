@@ -1,38 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Img, Tee } from "@/components/c-suite/media";
-import { C_SUITE_MEMBERSHIP, C_SUITE_PLAN, POSITIONS, SEATS_PER_SESSION } from "@/content/c-suite-membership-copy";
+import { C_SUITE_MEMBERSHIP, POSITIONS, SEATS_PER_SESSION } from "@/content/c-suite-membership-copy";
 import { C_SUITE_CLUB } from "@/content/c-suite-copy";
 import { C_SUITE_SIGN_IN } from "@/lib/c-suite-access";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 
-// The public listing: one plan, one price, laid out like a single property listing.
-// Applying needs a CCG account (/c-suite/membership/apply).
+// The public listing: one membership, no price, laid out like a single property listing.
+// Signing up needs a CCG account (/c-suite/membership/apply), and every sign-up is reviewed.
 export const metadata: Metadata = {
   title: "Membership",
-  description: `${C_SUITE_NAMES.membership}: ${C_SUITE_PLAN.priceLabel}.`,
+  description: `${C_SUITE_NAMES.membership}: sign up with your CCG account.`,
 };
 
 const FLIGHTS = SEATS_PER_SESSION / 4;
 
 export default function CSuiteMembershipPage() {
-  const [figure, ...rest] = C_SUITE_PLAN.priceLabel.split(" per ");
-  const per = rest.length ? `per ${rest.join(" per ")}` : "";
-
   return (
     <div className="cs-member">
       <section className="cs-offer" aria-labelledby="cs-listing" style={{ paddingTop: 72 }}>
         <article className="cs-listing">
           <div className="cs-listing__photo">
-            <Img src="/c-suite/poster" alt={`The event poster: a lake at sunset under the crest and the name ${C_SUITE_NAMES.full}`} sizes="(max-width: 960px) 96vw, 420px" priority />
+            <Img src="/c-suite/play" alt="Four golfers walking together down a fairway between bunkers" sizes="(max-width: 960px) 96vw, 420px" priority />
           </div>
           <div className="cs-listing__body">
             <h1 id="cs-listing" style={{ fontSize: "clamp(32px, 3.2vw, 48px)", lineHeight: 1.06 }}>
               {C_SUITE_NAMES.membership}
             </h1>
-            <p className="cs-price">
-              <b>{figure}</b> <span>{per}</span>
-            </p>
             <dl className="cs-stats">
               <div>
                 <Tee />
@@ -94,8 +88,8 @@ export default function CSuiteMembershipPage() {
       <section className="cs-sec" aria-labelledby="cs-join">
         <div className="cs-sec__grid">
           <div className="cs-sec__intro">
-            <h2 id="cs-join">{C_SUITE_MEMBERSHIP.paymentHeading}</h2>
-            <p className="cs-lead">{C_SUITE_MEMBERSHIP.payment}</p>
+            <h2 id="cs-join">{C_SUITE_MEMBERSHIP.joinHeading}</h2>
+            <p className="cs-lead">{C_SUITE_MEMBERSHIP.join}</p>
           </div>
           <ol className="cs-howto">
             <li>
@@ -105,11 +99,11 @@ export default function CSuiteMembershipPage() {
             </li>
             <li>
               <span>
-                <Link href="/c-suite/membership/apply">Apply</Link>: your position, company and phone.
+                <Link href="/c-suite/membership/apply">Sign up</Link>: your position, company and phone.
               </span>
             </li>
             <li>
-              <span>We review your application and contact you to arrange payment of {C_SUITE_PLAN.priceLabel}.</span>
+              <span>We review your application and will be in touch.</span>
             </li>
           </ol>
         </div>

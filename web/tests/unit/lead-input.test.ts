@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hashIp, judgeLeadInput } from "@/lib/lead-service";
+import { FORMER } from "../former-names";
 
 const valid = { name: "Budi", email: "budi@example.com", interest: "group-coaching", consent: true };
 
@@ -44,9 +45,9 @@ describe("judgeLeadInput", () => {
   });
 });
 
-describe("judgeLeadInput and the old GG8 interests", () => {
-  it("keeps GG8 interests off the public CCG form", () => {
-    for (const interest of ["gg8-event", "gg8-partnership", "gg8-general"]) {
+describe("judgeLeadInput and the C-Suite interests", () => {
+  it("keeps C-Suite interests, and the former codes, off the public CCG form", () => {
+    for (const interest of ["c-suite-event", "c-suite-partnership", "c-suite-general", ...FORMER.interests]) {
       expect(judgeLeadInput({ ...valid, interest })).toEqual({ kind: "invalid" });
     }
   });

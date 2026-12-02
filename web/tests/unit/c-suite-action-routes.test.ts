@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AdminUser } from "@/lib/session-service";
@@ -11,7 +12,6 @@ vi.mock("@/lib/admin-auth", () => ({ adminFromRequest: async () => current, curr
 const lifecycle = {
   withdraw: vi.fn(),
   decide: vi.fn(),
-  recordPayment: vi.fn(),
   cancel: vi.fn(),
 };
 vi.mock("@/lib/services", () => ({
@@ -21,7 +21,6 @@ vi.mock("@/lib/services", () => ({
 
 const { POST: withdraw } = await import("@/app/(c-suite)/c-suite/membership/withdraw/route");
 const { POST: decision } = await import("@/app/(c-suite)/c-suite/staff/applications/[id]/decision/route");
-const { POST: payments } = await import("@/app/(c-suite)/c-suite/staff/memberships/[id]/payments/route");
 const { POST: cancel } = await import("@/app/(c-suite)/c-suite/staff/memberships/[id]/cancel/route");
 
 const ID = "22222222-2222-4222-8222-222222222222";
@@ -50,7 +49,7 @@ beforeEach(() => {
 describe("POST /c-suite/membership/withdraw", () => {
   const path = "/c-suite/membership/withdraw";
 
-  it("403 from another origin, 401 signed out, 303 to the GG8 sign-in for a signed-out form", async () => {
+  it("403 from another origin, 401 signed out, 303 to the C-Suite sign-in for a signed-out form", async () => {
     expect((await withdraw(req(path, { origin: "https://evil.example" }))).status).toBe(403);
     current = null;
     expect((await withdraw(req(path))).status).toBe(401);
@@ -58,7 +57,7 @@ describe("POST /c-suite/membership/withdraw", () => {
     expect(form.headers.get("location")).toBe("http://localhost/c-suite/sign-in?next=/c-suite/membership/apply");
   });
 
-  it("503 when the GG8 database isn't open", async () => {
+  it("503 when the C-Suite database isn't open", async () => {
     status = "UNREACHABLE";
     expect((await withdraw(req(path))).status).toBe(503);
     expect(lifecycle.withdraw).not.toHaveBeenCalled();
@@ -89,13 +88,12 @@ describe("staff actions", () => {
     for (const role of ["STAFF", "EDITOR", "MEMBER"] as const) {
       current = user(role);
       expect((await decision(req(`/c-suite/staff/applications/${ID}/decision`, { form: "decision=ACCEPT" }), ctx())).status).toBe(403);
-      expect((await payments(req(`/c-suite/staff/memberships/${ID}/payments`, { form: "months=1" }), ctx())).status).toBe(403);
       expect((await cancel(req(`/c-suite/staff/memberships/${ID}/cancel`, { form: "" }), ctx())).status).toBe(403);
     }
     for (const f of Object.values(lifecycle)) expect(f).not.toHaveBeenCalled();
   });
 
-  it("answer 503 when the GG8 database isn't open, even for an ADMIN", async () => {
+  it("answer 503 when the C-Suite database isn't open, even for an ADMIN", async () => {
     current = user("ADMIN");
     status = "UNREACHABLE";
     const res = await decision(req(`/c-suite/staff/applications/${ID}/decision`, { json: {} }), ctx());
@@ -128,20 +126,20 @@ describe("staff actions", () => {
     );
   });
 
-  it("payments and cancel: success and refusals go back to the members page", async () => {
+  it("cancel: success goes back to the members page, a second cancel answers 409", async () => {
     current = user("ADMIN");
-    lifecycle.recordPayment.mockResolvedValueOnce({ ok: true, paidThrough: "2026-12-31", amountIdr: 5_000_000 });
-    const paid = await payments(req(`/c-suite/staff/memberships/${ID}/payments`, { form: "months=1&paidOn=2026-12-15&reference=INV-1" }), ctx());
-    expect(paid.headers.get("location")).toBe("http://localhost/c-suite/staff/members?done=payment");
-    expect(lifecycle.recordPayment).toHaveBeenCalledWith(current, ID, { months: 1, paidOn: "2026-12-15", reference: "INV-1" });
-
-    lifecycle.recordPayment.mockResolvedValueOnce({ ok: false, error: "CANCELLED" });
-    expect((await payments(req(`/c-suite/staff/memberships/${ID}/payments`, { form: "months=1" }), ctx())).headers.get("location")).toBe(
-      "http://localhost/c-suite/staff/members?error=CANCELLED",
-    );
+    lifecycle.cancel.mockResolvedValueOnce({ ok: true });
+    const done = await cancel(req(`/c-suite/staff/memberships/${ID}/cancel`, { form: "note=Moved%20abroad" }), ctx());
+    expect(done.headers.get("location")).toBe("http://localhost/c-suite/staff/members?done=cancelled");
+    expect(lifecycle.cancel).toHaveBeenCalledWith(current, ID, "Moved abroad");
 
     lifecycle.cancel.mockResolvedValueOnce({ ok: false, error: "ALREADY_CANCELLED" });
     const twice = await cancel(req(`/c-suite/staff/memberships/${ID}/cancel`, { json: {} }), ctx());
     expect(twice.status).toBe(409);
+  });
+
+  it("there is no payment route any more (a post to its former address is a 404)", () => {
+    const route = new URL("../../src/app/(c-suite)/c-suite/staff/memberships/[id]/payments/route.ts", import.meta.url);
+    expect(existsSync(route)).toBe(false);
   });
 });

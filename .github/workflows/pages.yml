@@ -74,7 +74,7 @@ jobs:
 
       - name: Generate Prisma client
         working-directory: web
-        # Both clients: src/lib/c-suite-db.ts stays in the build even though the GG8 pages are pruned.
+        # Both clients: src/lib/c-suite-db.ts stays in the build even though the C-Suite pages are pruned.
         run: pnpm exec prisma generate && pnpm exec prisma generate --config prisma.c-suite.config.ts && node scripts/c-suite-schema-version.mjs
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

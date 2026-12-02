@@ -4,9 +4,10 @@ import { hashPassword, SESSION_COOKIE } from "@/lib/session-service";
 import { GET as loginGet, POST as loginPost } from "@/app/login/route";
 import { GET as registerGet, POST as registerPost } from "@/app/register/route";
 import { prisma } from "./client";
+import { FORMER } from "../former-names";
 
 // The real /login and /register handlers against the test database: sign-in returns to an allowed
-// GG8 page and to nothing else.
+// C-Suite page and to nothing else.
 
 const ORIGIN = "http://localhost:3200";
 const PASSWORD = "a long enough password";
@@ -38,8 +39,8 @@ beforeEach(async () => {
   const passwordHash = await hashPassword(PASSWORD);
   await prisma.adminUser.createMany({
     data: [
-      { email: MEMBER, name: "GG8 Member", role: "MEMBER", passwordHash },
-      { email: STAFF, name: "GG8 Staff", role: "STAFF", passwordHash },
+      { email: MEMBER, name: "C-Suite Member", role: "MEMBER", passwordHash },
+      { email: STAFF, name: "C-Suite Staff", role: "STAFF", passwordHash },
     ],
   });
 });
@@ -58,7 +59,7 @@ describe("password sign-in with a return page", () => {
   });
 
   it.each([
-    // The former GG8 return pages, public now.
+    // The former C-Suite return pages, public now.
     "/c-suite",
     "/c-suite/contact",
     "//evil.example",
@@ -98,15 +99,17 @@ describe("password sign-in with a return page", () => {
 });
 
 describe("GET /login with a return page", () => {
-  it("renders the hidden field and a register link that carries the page, with no GG8 wording", async () => {
+  it("renders the hidden field and a register link that carries the page, with no C-Suite wording", async () => {
     const res = await loginGet(get("/login?next=/c-suite/membership/apply"));
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('<input type="hidden" name="next" value="/c-suite/membership/apply">');
     expect(html).toContain('href="/register?next=/c-suite/membership/apply"');
-    for (const word of ["GG8", "Grand Golf", "auth-gate"]) expect(html).not.toContain(word);
+    expect(html).not.toMatch(FORMER.pattern);
+    expect(html).not.toContain("auth-gate");
     const register = await (await registerGet(get("/register?next=/c-suite/membership/apply"))).text();
-    for (const word of ["GG8", "Grand Golf", "auth-gate"]) expect(register).not.toContain(word);
+    expect(register).not.toMatch(FORMER.pattern);
+    expect(register).not.toContain("auth-gate");
   });
 
   it("renders no hidden field for a disallowed next", async () => {
@@ -126,12 +129,12 @@ describe("GET /login with a return page", () => {
 describe("registration with a return page", () => {
   it("creates a MEMBER, signs it in, and lands on /c-suite/membership/apply", async () => {
     const res = await registerPost(
-      form("/register", { email: "new-gg8@test.ccg", password: PASSWORD, name: "New Member", next: "/c-suite/membership/apply" }),
+      form("/register", { email: "new-cs@test.ccg", password: PASSWORD, name: "New Member", next: "/c-suite/membership/apply" }),
     );
     expect(res.status).toBe(303);
     expect(location(res)).toBe(`${ORIGIN}/c-suite/membership/apply`);
     expect(sessionToken(res)).toBeTruthy();
-    expect((await prisma.adminUser.findUniqueOrThrow({ where: { email: "new-gg8@test.ccg" } })).role).toBe("MEMBER");
+    expect((await prisma.adminUser.findUniqueOrThrow({ where: { email: "new-cs@test.ccg" } })).role).toBe("MEMBER");
   });
 
   it("keeps the return page through an error re-render", async () => {
