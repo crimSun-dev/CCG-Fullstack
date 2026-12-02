@@ -31,6 +31,8 @@ const SWELL = 1100; // ms to grow into the backdrop
 const FULL = "scale(1.15)"; // past the edges, so its soft border ends off the section
 const PARALLAX = 22; // px at most
 const DEPTHS = [0.9, -0.5, 0.4, -0.9, 0.6, -0.3];
+const SLOW_FRAME = 40; // ms: a device that keeps missing frames this long is struggling
+const QUIET_AFTER_SCROLL = 1.2; // s: no photograph takes the section by itself during or just after a scroll
 const ease = (a: number) => 1 - (1 - a) ** 3;
 
 export function createField(root: HTMLElement) {
@@ -54,8 +56,11 @@ export function createField(root: HTMLElement) {
     size: 1,
     alpha: 0,
   }));
+  // A field already on screen when the script arrives stays as it is; only one still below arrives.
+  const box0 = box.getBoundingClientRect();
+  const arrives = box0.top > window.innerHeight || box0.bottom < 0;
   root.classList.add("is-live");
-  for (const p of bodies) p.el.style.opacity = "0";
+  if (arrives) for (const p of bodies) p.el.style.opacity = "0";
 
   function measure() {
     for (const p of bodies) {
@@ -71,7 +76,7 @@ export function createField(root: HTMLElement) {
   function start() {
     started = true;
     measure();
-    bodies.forEach((p, i) => (p.born = clock + STAGGER * i));
+    bodies.forEach((p, i) => (p.born = arrives ? clock + STAGGER * i : clock - ARRIVE));
   }
 
   // ---- pointer -------------------------------------------------------------------------------------
@@ -105,6 +110,10 @@ export function createField(root: HTMLElement) {
     if (hit?.el.dataset.backdrop) void take(hit, true);
     else if (taken) release();
   });
+
+  // Scrolling, and a device that cannot keep up: both quieten the field.
+  let lastScroll = -Infinity, slowFrames = 0, still = false;
+  on(window, "scroll", () => (lastScroll = clock));
 
   // ---- one photograph takes the section, then settles back -----------------------------------------
   let taken: Body | null = null;
@@ -191,8 +200,9 @@ export function createField(root: HTMLElement) {
     for (const p of bodies) {
       const a = Math.max(0, Math.min(1, (clock - p.born) / ARRIVE));
       const e = ease(a);
-      const tx = Math.sin(clock * 0.33 + p.seed) * 5;
-      const ty = Math.cos(clock * 0.27 + p.seed * 1.7) * 6 + progress * PARALLAX * p.depth + (1 - e) * 26;
+      // Held still on a device that is struggling: a late frame would make the drift stutter.
+      const tx = still ? 0 : Math.sin(clock * 0.33 + p.seed) * 5;
+      const ty = still ? (1 - e) * 26 : Math.cos(clock * 0.27 + p.seed * 1.7) * 6 + progress * PARALLAX * p.depth + (1 - e) * 26;
       p.ox += (tx - p.ox) * k;
       p.oy = a < 1 ? ty : p.oy + (ty - p.oy) * k;
       const want = (p === over && !taken ? 1.035 : taken ? 0.95 : 1) * (0.94 + 0.06 * e);
@@ -202,10 +212,17 @@ export function createField(root: HTMLElement) {
     }
   }
 
+  // Written only when it changes, so a photograph at rest is never repainted.
+  const drawn = new WeakMap<Body, string>();
   function draw() {
     for (const p of bodies) {
-      p.el.style.transform = `translate(${p.ox.toFixed(1)}px, ${p.oy.toFixed(1)}px) scale(${p.size.toFixed(4)})`;
-      p.el.style.opacity = p.alpha.toFixed(3);
+      const transform = `translate(${p.ox.toFixed(1)}px, ${p.oy.toFixed(1)}px) scale(${p.size.toFixed(3)})`;
+      const opacity = p.alpha.toFixed(2);
+      const key = transform + opacity;
+      if (drawn.get(p) === key) continue;
+      drawn.set(p, key);
+      p.el.style.transform = transform;
+      p.el.style.opacity = opacity;
     }
   }
 
@@ -233,7 +250,7 @@ export function createField(root: HTMLElement) {
     } else if (taken && byHand && finePointer && !over) release();
     else if (taken && !byHand && (clock - takenAt > HOLD || !attended())) release();
     else if (taken && byHand && !finePointer && clock - takenAt > HOLD * 1.6) release();
-    else if (!taken && !over && clock > nextTurn && attended()) {
+    else if (!taken && !over && !still && clock > nextTurn && clock - lastScroll > QUIET_AFTER_SCROLL && attended()) {
       const able = bodies.filter((p) => p.el.dataset.backdrop);
       nextTurn = clock + 1.5; // while it loads
       if (able.length) void take(able[(turnIndex = (turnIndex + 3) % able.length)], false);
@@ -246,7 +263,11 @@ export function createField(root: HTMLElement) {
   let visible = false;
   let paused = false;
   function frame(now: number) {
-    step(Math.min(0.05, (now - last) / 1000));
+    // Twenty late frames in a row (not a single hitch, nor a return from a hidden tab): hold still.
+    const gap = now - last;
+    slowFrames = gap > SLOW_FRAME && gap < 1000 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+    if (slowFrames > 20) still = true;
+    step(Math.min(0.05, gap / 1000));
     last = now;
     direct(now);
     draw();
@@ -290,6 +311,7 @@ export function createField(root: HTMLElement) {
           p.born = Math.min(p.born, clock - ARRIVE);
         }
         root.classList.add("is-paused");
+        for (const p of bodies) drawn.delete(p);
         draw();
       } else root.classList.remove("is-paused");
       paused = value;
