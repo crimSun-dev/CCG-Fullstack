@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/ConstructionField";
+import { FrameScatter } from "@/components/FrameScatter";
+import { framesFor } from "@/content/photos";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
 import { BENEFITS, COACH, WELCOME } from "@/content/deck-copy";
 import { content } from "@/lib/content";
@@ -36,6 +38,7 @@ export default async function CoachPage() {
           height={688}
         />
       </div>
+      <FrameScatter frames={framesFor("/coach", "frames")} className="page-run" />
       <section className="coach__benefits">
         <h2>Coaching program benefits</h2>
         <ol className="benefits-home__list">
@@ -48,7 +51,7 @@ export default async function CoachPage() {
         </ol>
       </section>
     </PageFrame>
-    <EnquireBand />
+    <EnquireBand page="/coach" />
     </>
   );
 }

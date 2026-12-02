@@ -4,7 +4,7 @@ import { createClient } from "../src/lib/db";
 type Db = ReturnType<typeof createClient>;
 
 // Seed from CK COACHING_2026.pptx. No prices, no internship, no camp, no university.
-// Erry Sunarli's role stays null until one title is confirmed (slide 29 vs the card mock).
+// Erry Sunarli's role is the one on slide 29, CCG's own management-team page (owner asked for it, 3 Dec 2026).
 
 const programs = [
   {
@@ -47,7 +47,7 @@ export const people = [
     sortOrder: 0,
     isFounder: true,
   },
-  { name: "Erry Sunarli", role: null, bio: "", sortOrder: 1, isFounder: false },
+  { name: "Erry Sunarli", role: "GM Indonesia", bio: "", sortOrder: 1, isFounder: false },
   { name: "Sandi Benedicta", role: "Creation Director", bio: "", sortOrder: 2, isFounder: false },
   { name: "JS OH", role: "GM Korea", bio: "", sortOrder: 3, isFounder: false },
   // Also added to populated databases by migrations 20261203000000_person_draven_chen and

@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/ConstructionField";
+import { FrameRun } from "@/components/FrameRun";
+import { FrameScatter } from "@/components/FrameScatter";
+import { LivingSection } from "@/components/LivingSection";
+import { PageHead } from "@/components/PageHead";
+import { framesFor } from "@/content/photos";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
 import { BENEFITS, PHILOSOPHY } from "@/content/deck-copy";
 
@@ -9,35 +14,41 @@ export default function PhilosophyPage() {
   return (
     <>
     <PageFrame>
-      <h1 className="page__title">Philosophy</h1>
-      <div className="page__body statements">
-        <section className="statement">
+      <PageHead field="philosophy">
+        <h1 className="page__title">Philosophy</h1>
+      </PageHead>
+      <div className="page__body statements statements--living">
+        <LivingSection field="philosophy-vision" className="statement">
           <h2>Vision</h2>
           <p>{PHILOSOPHY.vision}</p>
-        </section>
-        <section className="statement">
+        </LivingSection>
+        <LivingSection field="philosophy-mission" words="right" className="statement">
           <h2>Mission</h2>
           <p>{PHILOSOPHY.mission}</p>
-        </section>
-        <section className="statement">
+        </LivingSection>
+        <LivingSection field="philosophy-purpose" className="statement">
           <h2>Purpose: {PHILOSOPHY.purposeHeading}</h2>
           <p>{PHILOSOPHY.purpose}</p>
-        </section>
-        <section className="statement statement--values">
+        </LivingSection>
+        <LivingSection field="philosophy-values" words="right" className="statement statement--values">
           <h2>Our values</h2>
           <p>{PHILOSOPHY.values}</p>
-        </section>
+        </LivingSection>
         <section className="statement">
           <h2>Coaching program benefits</h2>
-          <ul>
-            {BENEFITS.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
+          <div className="statement__beside">
+            <ul>
+              {BENEFITS.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+            <FrameScatter frames={framesFor("/philosophy", "purpose")} />
+          </div>
+          <FrameRun run="philosophy-values" className="statement__run" />
         </section>
       </div>
     </PageFrame>
-    <EnquireBand />
+    <EnquireBand page="/philosophy" />
     </>
   );
 }

@@ -21,11 +21,11 @@ describe("seed", () => {
     expect(columns.some((c) => /price/i.test(c))).toBe(false);
   });
 
-  it("test_seed_erry_role_is_null", async () => {
+  it("gives Erry the role on CCG's management-team slide", async () => {
     const people = await repo.listPeople();
     const erry = people.find((p) => p.name === "Erry Sunarli");
     expect(erry).toBeDefined();
-    expect(erry?.role).toBeNull();
+    expect(erry?.role).toBe("GM Indonesia");
 
     const founders = people.filter((p) => p.isFounder);
     expect(founders.map((p) => p.name)).toEqual(["CK Song"]);

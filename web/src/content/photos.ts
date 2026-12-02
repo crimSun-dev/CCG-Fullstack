@@ -152,8 +152,6 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "s0106", set: "csuite", source: cs("0106"), width: 1080, height: 1434, focal: f(0, 0.1, 1, 0.8), kind: "run", page: "/programs", section: "course", run: "programs-course-1" },
   { id: "s0107", set: "csuite", source: cs("0107"), width: 1079, height: 1428, focal: f(0.1, 0.6, 0.8, 0.2), kind: "run", page: "/programs", section: "course", run: "programs-course-1" },
   { id: "s0109", set: "csuite", source: cs("0109"), width: 1079, height: 1434, focal: f(0.1, 0.5, 0.8, 0.15), kind: "run", page: "/programs", section: "course", run: "programs-course-1" },
-  // A loud multicolour venue sign: an inset until the owner decides (proposal, open question 5).
-  { id: "s0112", set: "csuite", source: cs("0112"), width: 4160, height: 2773, focal: f(0.05, 0.35, 0.9, 0.35), kind: "inset", page: "/programs", section: "course", alt: "Golfers gathered behind a large, colourful golf-day sign at a country club, palm trees behind" },
   { id: "s0141", set: "csuite", source: cs("0141"), width: T.w, height: T.h, focal: f(0, 0.4, 0.7, 0.45), kind: "run", page: "/programs", section: "course", run: "programs-course-2" },
   { id: "s0143", set: "csuite", source: cs("0143"), width: T.w, height: T.h, focal: f(0, 0.45, 0.8, 0.35), kind: "run", page: "/programs", section: "course", run: "programs-course-2" },
   { id: "s0145", set: "csuite", source: cs("0145"), width: T.w, height: T.h, focal: f(0, 0.25, 1, 0.5), kind: "run", page: "/programs", section: "course", run: "programs-course-2" },
@@ -319,6 +317,15 @@ export function framesFor(page: PhotoPage, section?: string): EventFrame[] {
 export function framesShown(page: PhotoPage, hasTestimonials: boolean): EventFrame[] {
   const hidden = hasTestimonials ? "until-testimonials" : "with-testimonials";
   return framesFor(page).filter((p) => p.shown !== hidden);
+}
+
+/** The enquiry band's frame on a page: always the same one, and neighbours in the menu differ. */
+const BAND_ROUTES: readonly PhotoPage[] = [
+  "/philosophy", "/why", "/coach", "/programs", "/programs/leadership-advisory", "/programs/group-coaching", "/programs/premium-coaching", "/team", "/locations",
+];
+export function enquireFrameFor(page: PhotoPage): EventFrame {
+  const pool = framesFor("enquire-band");
+  return pool[Math.max(0, BAND_ROUTES.indexOf(page)) % pool.length];
 }
 
 /** Members of one run, in order. */

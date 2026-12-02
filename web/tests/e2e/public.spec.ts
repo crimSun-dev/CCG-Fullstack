@@ -46,10 +46,10 @@ test("test_contact_page_has_no_bank_account", async ({ page }) => {
   await expect(page.locator("address")).toContainText("Jalur Sutera Boulevard Kav. 28A");
 });
 
-test("team page omits the unconfirmed title and stores no card contact", async ({ request }) => {
+test("team page has Erry's role from the deck and no card contact", async ({ request }) => {
   const html = await (await request.get("/team")).text();
   expect(html).toContain("Erry Sunarli");
-  expect(html).not.toContain("GM Indonesia");
+  expect(html).toContain("GM Indonesia");
   expect(html).not.toContain("Director | Executive Coach");
   expect(html).not.toContain("kmk.co.id");
   expect(html).toContain("GM Korea");
@@ -65,8 +65,12 @@ test("team page lists the five people in order, with Draven's portfolio in a new
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   await expect(link).toHaveAccessibleName(/opens in a new tab/);
-  // Erry's title is still not confirmed: no line under the name.
-  await expect(team.locator('li[data-person="Erry Sunarli"] p')).toHaveCount(0);
+  const erry = team.locator('li[data-person="Erry Sunarli"]');
+  await expect(erry).toContainText("GM Indonesia");
+  const site = erry.locator('a[href="https://www.errysunarli.com/"]');
+  await expect(site).toHaveAttribute("target", "_blank");
+  await expect(site).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(site).toHaveAccessibleName(/opens in a new tab/);
   await expect(team.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
   expect(await team.innerHTML()).not.toMatch(/mailto:|tel:|@[a-z0-9-]+\.[a-z]{2,}/i);
 });

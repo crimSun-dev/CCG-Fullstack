@@ -24,7 +24,7 @@ export function PressureOrbit({ pressures, centerLabel }: { pressures: { id: str
               style={{ ["--x" as string]: `${x.toFixed(2)}%`, ["--y" as string]: `${y.toFixed(2)}%`, ["--i" as string]: i }}
             >
               <span className="orbit__dot" aria-hidden="true" />
-              <span className="orbit__label">{p.title}</span>
+              <span className="orbit__label" data-keep>{p.title}</span>
             </li>
           );
         })}

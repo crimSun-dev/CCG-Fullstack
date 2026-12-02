@@ -67,9 +67,18 @@ describe("team media", () => {
     expect(html).not.toContain("target=");
   });
 
+  it("links Erry's website in a new tab, without the opener", () => {
+    const html = renderToStaticMarkup(createElement(TeamPerson, { person: { name: "Erry Sunarli", role: "GM Indonesia", bio: "" } }));
+    expect(html).toContain("GM Indonesia");
+    expect(html).toContain('href="https://www.errysunarli.com/"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain("opens in a new tab");
+  });
+
   it("omits a role that is not confirmed", () => {
-    const html = renderToStaticMarkup(createElement(TeamPerson, { person: { name: "Erry Sunarli", role: null, bio: "" } }));
-    expect(html).toContain("Erry Sunarli");
+    const html = renderToStaticMarkup(createElement(TeamPerson, { person: { name: "Sandi Benedicta", role: null, bio: "" } }));
+    expect(html).toContain("Sandi Benedicta");
     expect(html).not.toContain("<p");
   });
 });

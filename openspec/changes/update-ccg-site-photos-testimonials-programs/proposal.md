@@ -55,6 +55,10 @@ Unchanged and asserted by tests: the three-program catalog (`local-build-proof`,
 12. The event photographs with guests stay as they are, without captions: the site needs the human touch (this answers the review's question about telling team and guests apart, and keeps `C0071`).
 13. Draven's portrait keeps the sunglasses. JS OH's portrait is now `OH3.jpeg`, chosen from seven new photos (this answers open question 3).
 14. The C-Suite and K-nity tiles carry no description and no photograph: each is its logo as an animated button, and the partners' own sites do the talking (this answers open question 4).
+15. Decision 10 is replaced: every page without photographs gets them, and Home's white vision section is filled with them too. "Make it genuinely feel alive and dynamic. Not rigid and plain like a slideshow."
+16. Photographs on Home's vision and "The job of a CEO" sections, the inner pages' openings, and every section of `/philosophy` and `/why` live as a field: close-ups of people at their usual soft-edged shape, any of which can become the whole backdrop of its section (on hover, on a tap, or in turn) and then return to being one among many.
+17. That motion stays formal: the photographs rise gently into place and drift very slowly, never tumbling, bouncing or jumbled. On "The job of a CEO" they frame the section rather than sit inside the ring.
+18. Erry Sunarli's role is "GM Indonesia", as CCG's management-team slide gives it (slide 29 of the 2026 deck); the card mock's "Director | Executive Coach" is not used. His website is linked from his row. His description is still to be drafted and approved (task 5.4).
 
 ## Assumption to confirm
 

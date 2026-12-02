@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/ConstructionField";
+import { FrameScatter } from "@/components/FrameScatter";
+import { PageHead } from "@/components/PageHead";
+import { framesFor, type PhotoPage } from "@/content/photos";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,8 +35,10 @@ export default async function ProgramPage({ params }: Props) {
   return (
     <>
     <PageFrame>
-      <h1 className="page__title">{program.title}</h1>
-      <p className="program__summary">{program.summary}</p>
+      <PageHead field={code as "leadership-advisory" | "group-coaching" | "premium-coaching"}>
+        <h1 className="page__title">{program.title}</h1>
+        <p className="program__summary">{program.summary}</p>
+      </PageHead>
       <dl className="spec">
         {program.durationLabel && (
           <div>
@@ -72,8 +77,9 @@ export default async function ProgramPage({ params }: Props) {
           <Arrow />
         </Link>
       </p>
+      <FrameScatter frames={framesFor(`/programs/${code}` as PhotoPage)} className="page-run" />
     </PageFrame>
-    <EnquireBand />
+    <EnquireBand page={`/programs/${code}` as PhotoPage} />
     </>
   );
 }

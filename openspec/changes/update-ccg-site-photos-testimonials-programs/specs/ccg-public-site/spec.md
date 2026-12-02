@@ -5,7 +5,7 @@ Defines the public CK Coaching Group site's human layer: the real event photogra
 ## ADDED Requirements
 
 ### Requirement: Every public marketing page shows framed photography
-The Home page (its dark sections; the white vision and welcome sections stay type only), `/why`, `/philosophy`, `/coach`, `/programs` and its three program detail pages, `/team`, `/locations` and `/contact`, plus the shared enquiry band that closes every inner page, SHALL show the people photographs the site's photo ledger assigns to them. The ledger SHALL account for each of the 85 supplied event frames (40 CCG, 45 C-Suite): either assigned to exactly one place on the site, or held back with a recorded reason, such as being a near-duplicate of a placed frame. No page SHALL show more than 24 event frames. Near-duplicates of one moment SHALL NOT be shown side by side. Frames assigned to the testimonial section SHALL appear only with an approved testimonial; until then one coaching photograph SHALL stand in that place. The five team portraits MAY appear on both Home and `/team`. The Home hero emblem film, `/privacy`, `/login`, `/register`, `/account`, `/admin` pages and the 404 page SHALL show no event photograph. A photograph SHALL NOT sit behind a form field.
+The Home page (its dark sections and the white vision section; the welcome note stays type only), `/why`, `/philosophy`, `/coach`, `/programs` and its three program detail pages, `/team`, `/locations` and `/contact`, plus the shared enquiry band that closes every inner page, SHALL show the people photographs the site's photo ledger assigns to them. The ledger SHALL account for each of the 85 supplied event frames (40 CCG, 45 C-Suite): either assigned to exactly one place on the site, or held back with a recorded reason, such as being a near-duplicate of a placed frame. No page SHALL show more than 24 event frames. Near-duplicates of one moment SHALL NOT be shown side by side. Frames assigned to the testimonial section SHALL appear only with an approved testimonial; until then one coaching photograph SHALL stand in that place. The five team portraits MAY appear on both Home and `/team`. The Home hero emblem film, `/privacy`, `/login`, `/register`, `/account`, `/admin` pages and the 404 page SHALL show no event photograph. A photograph SHALL NOT sit behind a form field.
 
 #### Scenario: A marketing page shows its assigned frames
 - **WHEN** a visitor opens any page named above
@@ -103,7 +103,7 @@ Every published photograph SHALL be a downscaled derivative with no EXIF or loca
 - **THEN** none is one of the supplied original JPEGs, and the published photo set is at most 25 MB
 
 ### Requirement: Photographic motion is limited and respects the visitor
-Across the whole site, photographs SHALL have no more than two authored motions, and each SHALL be tied to scrolling. There SHALL be no slideshow, carousel, auto-rotation or looping animation of photographs. A photograph SHALL NOT animate while off screen. When the visitor prefers reduced motion, or JavaScript is unavailable, every photograph SHALL appear at rest, fully visible and unmoved.
+Whole photographs (event frames placed by the ledger) SHALL have no more than two authored light motions, each tied to scrolling, and MAY drift slightly with the scroll where they are scattered. There SHALL be no carousel of whole photographs. A photograph SHALL NOT animate while off screen. When the visitor prefers reduced motion, or JavaScript is unavailable, every photograph SHALL appear at rest, fully visible and unmoved. Living photograph fields are governed by their own requirement.
 
 #### Scenario: Reduced motion
 - **WHEN** a visitor with reduced-motion preference opens any page
@@ -116,6 +116,25 @@ Across the whole site, photographs SHALL have no more than two authored motions,
 #### Scenario: The motion budget holds
 - **WHEN** the site's photograph motions are enumerated
 - **THEN** there are at most two, each driven by scroll position, and none runs while its photograph is off screen
+
+### Requirement: Living photograph fields
+Home's vision and "The job of a CEO" sections, the opening of every inner page that has photographs, and every section of `/philosophy` and `/why` SHALL carry a living field: close-ups of people cut from published event frames, at the site's soft-edged shape, set around the section's words and never over them. With motion allowed, the close-ups SHALL rise gently into place one after another and then drift slowly, with slight depth as the page scrolls; they SHALL NOT tumble, bounce or collide. A close-up cut from a wide frame MAY swell into that whole photograph behind its section, under a veil that keeps the words readable, when the visitor points at it or taps it, and in turn while nobody does, one at a time and only in the section across the middle of the screen; it SHALL then return to its place. Every page with a living field SHALL offer a control that pauses every field on the page. A close-up SHALL NOT repeat within a page. With reduced motion or without JavaScript, the close-ups SHALL stand still in their places with no control shown.
+
+#### Scenario: A photograph takes the section
+- **WHEN** a visitor points at a close-up that can open
+- **THEN** its whole photograph fills the section behind the words, and moving away returns it to its place
+
+#### Scenario: Pause
+- **WHEN** a visitor activates "Pause photos"
+- **THEN** every field on the page settles in place and holds still until "Play photos" is activated
+
+#### Scenario: Words stay clear
+- **WHEN** a page with living fields is shown at rest at any width from 390 to 1920 px
+- **THEN** no close-up lies on the words of its section
+
+#### Scenario: At rest without motion
+- **WHEN** a visitor with reduced motion, or without JavaScript, opens such a page
+- **THEN** every close-up is fully visible and unmoved, and no pause control is shown
 
 ### Requirement: A testimonial is public only with a recorded approval
 Testimonial wording SHALL appear on a public page only when an approval record exists for it, naming who approved it, when, and by which channel. A testimonial with no approval record SHALL NOT appear anywhere a visitor can reach, including the page markup and any data the page sends to the browser. While no testimonial is approved, the Home page SHALL show no testimonial heading. An approved testimonial SHALL show the attribution exactly as approved and SHALL NOT be given a name, role or organisation the speaker did not approve. When approved testimonials include one about CK Song, it SHALL lead the section as a large pull quote beside his frame, followed by the remaining approved quotes as plain ruled rows without star ratings, avatar circles or quote icons. A signed-in staff account SHALL be able to preview every testimonial, each marked as a draft where unapproved, at `/admin/testimonials`.
@@ -171,7 +190,7 @@ The Programs section on `/` and the `/programs` page SHALL list the three catalo
 - **THEN** it contains no price, calendar date, venue or the word "camp", and does not use the name "GG8 TC"
 
 ### Requirement: The Team section shows five people with photographs
-The `/team` page and the Home team strip SHALL show five people in this order, each with a photograph: CK Song, Erry Sunarli, Sandi Benedicta, JS OH, Draven Chen. The five portraits SHALL be cropped to matching head sizes and drawn at one size. CK Song's photograph SHALL be cropped from the existing portrait. The section SHALL be headed "The CCG team". Draven Chen's entry SHALL show the role "Lead Developer" and a link to `https://crimsun-dev.github.io/portfolio/` that opens in a new tab without exposing the opener. Erry Sunarli's title SHALL remain omitted until confirmed. No email address or phone number SHALL appear in the team section. Draven Chen's record SHALL reach an already-populated database exactly once through the migration, and running it again SHALL change nothing.
+The `/team` page and the Home team strip SHALL show five people in this order, each with a photograph: CK Song, Erry Sunarli, Sandi Benedicta, JS OH, Draven Chen. The five portraits SHALL be cropped to matching head sizes and drawn at one size. CK Song's photograph SHALL be cropped from the existing portrait. The section SHALL be headed "The CCG team". Draven Chen's entry SHALL show the role "Lead Developer" and a link to `https://crimsun-dev.github.io/portfolio/` that opens in a new tab without exposing the opener. Erry Sunarli's entry SHALL show the role "GM Indonesia" and a link to `https://www.errysunarli.com/` that opens in a new tab without exposing the opener. No email address or phone number SHALL appear in the team section. Draven Chen's record SHALL reach an already-populated database exactly once through the migration, and running it again SHALL change nothing.
 
 #### Scenario: Five people in order
 - **WHEN** a visitor opens `/team`
@@ -181,9 +200,9 @@ The `/team` page and the Home team strip SHALL show five people in this order, e
 - **WHEN** a visitor reads Draven Chen's entry
 - **THEN** it shows his role line, and his portfolio link opens in a new tab with `noopener`
 
-#### Scenario: Erry's title stays omitted
+#### Scenario: Erry's entry
 - **WHEN** a visitor reads Erry Sunarli's entry
-- **THEN** it shows no title line
+- **THEN** it shows "GM Indonesia", and his website link opens in a new tab with `noopener`
 
 #### Scenario: Migration adds him once
 - **WHEN** the migration runs against a database holding the four existing people, and then runs again

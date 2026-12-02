@@ -2,9 +2,10 @@ import { expect, test } from "@playwright/test";
 import { EVENT_FRAMES, framesShown, type PhotoPage } from "../../src/content/photos";
 import { BUDGET, photoReport, violations, type Width } from "./photo-checks";
 
-// The shared photograph checks, page by page. Pages join this list as their photographs are placed
-// (tasks 8.x and 9.x).
-const PAGES = ["/", "/team"];
+// The shared photograph checks, on every page that has photographs.
+const PAGES = [
+  "/", "/team", "/why", "/philosophy", "/coach", "/programs", "/programs/leadership-advisory", "/programs/group-coaching", "/programs/premium-coaching", "/locations", "/contact",
+];
 const WIDTHS: Width[] = [390, 1440];
 
 for (const path of PAGES) {
@@ -22,7 +23,9 @@ for (const path of PAGES) {
     const shown = new Set(await page.locator("img[data-photo]").evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).dataset.photo!)));
     // No testimonial is approved yet, so Home shows the frame that stands in that slot.
     const own = framesShown(path as PhotoPage, false).map((f) => f.id);
-    for (const id of own) expect(shown.has(id), `${path} is missing ${id}`).toBe(true);
+    // Two of /philosophy's frames are whole only as the backdrops their close-ups open into.
+    const backdrops = await page.locator("[data-backdrop]").evaluateAll((els) => els.map((e) => JSON.parse((e as HTMLElement).dataset.backdrop!).id as string));
+    for (const id of own) expect(shown.has(id) || backdrops.includes(id), `${path} is missing ${id}`).toBe(true);
     const elsewhere = EVENT_FRAMES.filter((f) => f.page !== "enquire-band" && !own.includes(f.id)).map((f) => f.id);
     expect(elsewhere.filter((id) => shown.has(id)), `${path} shows frames placed elsewhere`).toEqual([]);
   });
@@ -48,7 +51,7 @@ test("layout size caps apply, and no photograph is drawn wider than its file", a
 
 test("the checks catch an oversized photograph", async ({ browser, baseURL }) => {
   // Eight full-width files (about 1.6 MB, fetched for real) added to Home: the phone budget must fail.
-  const big = ["c0033", "c0035", "c0051", "c0053", "c0045", "c0048", "s0153", "s0151"].map((id) => `${baseURL}/photos/${id}-1920.webp`);
+  const big = ["c0033", "c0010", "c0051", "c0053", "c0045", "c0018", "s0153", "s0151"].map((id) => `${baseURL}/photos/${id}-1920.webp`);
   const report = await photoReport(browser, `${baseURL}/`, 390, big);
   expect(report.photoBytes).toBeGreaterThan(BUDGET[390]);
   expect(violations(report, 390).some((v) => v.startsWith("photo bytes"))).toBe(true);

@@ -69,20 +69,21 @@ All inside the mark's range (black, #0a5fbf, #1088f8, #3e9ff8, #70b8f8). Dark sc
 
 ## Motion
 
-- Three authored moments on the site: the assembly and two photographic ones (below). The assembly (`src/components/home/AssemblyHero.tsx`, `emblem-film.ts`) plays by itself in one viewport, about 26 seconds, once the hero is on screen, and rests on its last picture (the Group line and the people icon). It pauses off screen. A Pause / Play / Replay control sits bottom right. Captions use the same cue contract as the scrollcraft engine, driven by the clock.
+- Authored moments on the site: the assembly, two photographic light moments, and the living photograph fields (below). The assembly (`src/components/home/AssemblyHero.tsx`, `emblem-film.ts`) plays by itself in one viewport, about 26 seconds, once the hero is on screen, and rests on its last picture (the Group line and the people icon). It pauses off screen. A Pause / Play / Replay control sits bottom right. Captions use the same cue contract as the scrollcraft engine, driven by the clock.
 - After the lock the page is quiet: a kinetic vision line, a staggered welcome note, program titles wiped in (the title only: a half-wiped summary or photograph reads as a fault).
 - **Photographs move by light, never by position.** The picture stays still and its lamps come up. Two such moments exist, both tied to the scroll and finished before the photograph is wholly on screen, so nobody stops on a half-lit frame:
   1. *The room lights up* (`.house-lights`): Home's seminar room, before "Who does a CEO ask for help? A coach."
   2. *Lamp by lamp* (`.frame-run`): a run of photographs lights from left to right.
-  A third needs one of these retired. No slideshow, parallax, zoom or loop. `tests/e2e/photo-motion.spec.ts` counts them.
+  Scattered whole photographs (`.scatter`) part slightly as they pass. No carousel. `tests/e2e/photo-motion.spec.ts` counts the light moments.
+- **Living photograph fields** (`LivingPhotos.tsx`, `src/lib/living-field.ts`, close-ups in `src/content/closeups.ts`): people from the events, at the soft-edged shape, set around a section's words. Formal, not playful: each rises about 26px and fades in over 1.2s, 140ms after the one before, then drifts a few pixels over many seconds with up to 22px of depth as the page scrolls. No tumbling, spinning, bouncing or collisions. One that was cut from a wide frame swells over 1.1s into that whole photograph behind the section, under a navy veil, on hover (after 200ms), on a tap, or in turn every few seconds in the section across the middle of the screen, then settles back. "Pause photos" stops every field on the page. On "The job of a CEO" they frame the section in a band above and below, never inside the ring.
 - **Logo buttons** (`PartnerTiles.tsx`): the same light, as a band at the emblem's 45 degrees, crosses the wordmark once, on the clock, when the whole button is first on screen, and again on hover or keyboard focus (800ms). Scroll only triggers it, so it never stops half-way. The logo is its mask, so only the letters catch it. The arrow steps along its own direction, and the face gives 1.5% when pressed. The link itself never moves under the pointer.
 - Hover transitions 160ms to 300ms ease-out on `transform`, `opacity`, `clip-path` and colour. The light uses `filter` and `background-position`.
-- Reduced motion or no JavaScript: every photograph is simply lit. A browser without scroll-driven animation also shows them lit. With reduced motion the light never crosses a logo, and the button still answers with its border; without JavaScript it answers hover and focus only.
+- Reduced motion or no JavaScript: every photograph is simply lit, and every close-up stands in its place. A browser without scroll-driven animation also shows them lit. With reduced motion the light never crosses a logo, and the button still answers with its border; without JavaScript it answers hover and focus only.
 - `prefers-reduced-motion`, no JavaScript, or no WebGL: `html[data-motion]` is not `on`, and the hero renders as the still emblem, the wordmark, and the deck's sentences.
 
 ## Photography (Dec 2026)
 
-- Real event photographs and five portraits, on the dark ground only. The white fields stay type.
+- Real event photographs and five portraits, on the dark ground, plus the close-ups on Home's white vision field (a short 5% edge there: a long soft edge turns to grey fog on white). The welcome note stays type.
 - A frame dissolves into the ground on all four sides (`.frame`): no box, border, shadow, radius, card, grid or carousel. Fade length and darkening come from the photo's measured light (`src/lib/framing.ts`), over one grade: `saturate(0.92) contrast(1.04)`.
 - One photograph per moment; near-duplicates are held back in `src/content/photos-held-back.json`. A run is two to four different frames in one strip, aspect-true.
 - Portraits are cropped 4:5 to matching heads with eyes near one line (`src/content/portrait-crops.json`). A new portrait follows the same crop, and a dark or plain background suits the ground best.

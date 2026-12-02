@@ -7,7 +7,7 @@ import type { Browser } from "@playwright/test";
 export const BUDGET = { 390: 1.2e6, 1440: 3.5e6 } as const;
 export type Width = keyof typeof BUDGET;
 
-const PHOTO_URL = /\/(photos|partners)\/[^/?]+\.webp|\/brand\/ck-song\.jpg/;
+const PHOTO_URL = /\/(photos|partners|closeups)\/[^/?]+\.webp|\/brand\/ck-song\.jpg/;
 
 export type PhotoReport = {
   overflow: number;
@@ -85,11 +85,12 @@ export async function photoReport(
     });
     maxInViewport = Math.max(maxInViewport, inView);
   }
-  await page.waitForFunction(() => [...document.images].every((img) => img.complete), null, { timeout: 15_000 });
+  // Images that are not drawn (a run's second pair on a phone) are never fetched, so they are left out.
+  await page.waitForFunction(() => [...document.images].filter((img) => img.getClientRects().length).every((img) => img.complete), null, { timeout: 15_000 });
   await Promise.all(pending);
 
   const report = await page.evaluate(() => {
-    const brokenImages = [...document.images].filter((img) => img.naturalWidth === 0).map((img) => img.currentSrc || img.src);
+    const brokenImages = [...document.images].filter((img) => img.getClientRects().length && img.naturalWidth === 0).map((img) => img.currentSrc || img.src);
     const styled = [...document.querySelectorAll<HTMLImageElement>("img[data-photo]")]
       .filter((img) => {
         const s = getComputedStyle(img);

@@ -25,7 +25,7 @@ export default async function TeamPage() {
       <FrameRun run="team-gathering" className="team__gathering" />
       <Photo photo={photoById("s0118")} sizes="(min-width: 75rem) 72rem, 100vw" className="frame frame--dark team__band" />
     </PageFrame>
-    <EnquireBand />
+    <EnquireBand page="/team" />
     </>
   );
 }

@@ -12,7 +12,7 @@ export type TeamMedia = {
 export const TEAM_MEDIA: Readonly<Record<string, TeamMedia>> = {
   // Cropped from the existing /coach portrait.
   "CK Song": { photo: "p-ck-song", link: { href: "/coach", label: "About CK Song", external: false } },
-  "Erry Sunarli": { photo: "p-erry" },
+  "Erry Sunarli": { photo: "p-erry", link: { href: "https://www.errysunarli.com/", label: "Website", external: true } },
   // SANDI.jpg as supplied, cropped to her; marked replaceable in the registry.
   "Sandi Benedicta": { photo: "p-sandi" },
   "JS OH": { photo: "p-oh" },

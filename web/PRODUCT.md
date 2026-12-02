@@ -105,7 +105,7 @@ One shared limiter (`src/lib/rate-limit.ts`, table `rate_limit_counter` in the C
 - Logo deck pictures in `output/logo-source/` (image2 assembled mark, image3 to image8 the assembly steps, image9 the people icon).
 - Meshy 3D emblem `Assets/Meshy_AI_CK_Logo_Emblem_1017052629_image-to-3d-texture_fbx/` with base color, metallic, roughness and normal maps. Shipped as `public/brand/ccg-emblem.glb`.
 - Two cited stats (PwC 2024, Stanford and Miles) and seven CEO pressures, from the coaching deck, in the database.
-- **Absent and not to be invented:** approved placement for the 45 photographs inside the coaching deck (`CLARIFY-002`; the event photographs and portraits the owner supplied in December 2026 are a different set and are placed in `src/content/photos.ts`), Erry Sunarli's title, prices, client names, and any testimonial without a recorded approval (`src/content/testimonials.ts`).
+- **Absent and not to be invented:** approved placement for the 45 photographs inside the coaching deck (`CLARIFY-002`; the event photographs and portraits the owner supplied in December 2026 are a different set and are placed in `src/content/photos.ts`), prices, client names, and any testimonial without a recorded approval (`src/content/testimonials.ts`).
 
 ## Product Principles
 

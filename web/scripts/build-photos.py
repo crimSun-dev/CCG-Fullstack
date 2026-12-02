@@ -40,6 +40,7 @@ WEB = Path(__file__).resolve().parent.parent
 ASSETS = WEB.parent / "Assets"
 PHOTOS_OUT = WEB / "public" / "photos"
 PARTNERS_OUT = WEB / "public" / "partners"
+CLOSEUPS_OUT = WEB / "public" / "closeups"
 MEASURES = WEB / "src" / "content" / "photo-measures.json"
 
 QUALITY = 74
@@ -194,6 +195,36 @@ def build_photos(measures: dict) -> None:
         print(f"{pid:8} {im.width}x{im.height} -> {widths} edge {m['edgeLuma']:.3f} p95 {m['p95Luma']:.3f}")
 
 
+def build_closeups() -> None:
+    """Close-ups of people for the living photo fields: see src/content/closeups.ts."""
+    crops = json.loads((WEB / "src" / "content" / "closeup-crops.json").read_text(encoding="utf-8"))
+    CLOSEUPS_OUT.mkdir(parents=True, exist_ok=True)
+    for stale in CLOSEUPS_OUT.glob("*.webp*"):
+        stale.unlink()
+    for cid, (cx, cy, share, ratio) in crops.items():
+        folder = "CCG" if cid[0] == "c" else "C-Suite"
+        name = f"IMG-20261202-WA{cid[1:5]}.jpg"
+        im = open_srgb(find_folder(folder) / name)
+        h = share * min(im.size)
+        w = h * ratio
+        if w > im.width:
+            w, h = im.width, im.width / ratio
+        x = min(max(0, cx * im.width - w / 2), im.width - w)
+        y = min(max(0, cy * im.height - h / 2), im.height - h)
+        cut = im.crop((round(x), round(y), round(x + w), round(y + h)))
+        assert cut.width >= 480, f"{cid}: the crop is only {cut.width}px wide"
+        for width in (240, 480):
+            height = round(width / ratio)
+            out = CLOSEUPS_OUT / f"{cid}-{width}.webp"
+            cut.resize((width, height), Image.Resampling.LANCZOS).save(out, "WEBP", quality=QUALITY, method=6)
+            write_json(Path(f"{out}.json"), {
+                "origin": f"Close-up cropped from the owner-supplied photograph Assets/{folder}/{name}, resized to {width}w WebP for the CCG public site.",
+                "consent": CONSENT, "createdAt": created_at(find_folder(folder) / name, SUPPLIED_ON),
+                "source": {"file": f"{folder}/{name}", "width": im.width, "height": im.height}, "width": width, "height": height,
+            })
+    print(f"{len(crops)} close-ups")
+
+
 def rematte(file: Path) -> Image.Image:
     """Remove the speckled fringe: keep only the large solid shapes, make their cores opaque,
     keep the original soft edge one ring deep, and trim to the mark with a small margin."""
@@ -299,13 +330,15 @@ def build_logos(measures: dict, composites: Path | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only", choices=["photos", "logos"])
+    parser.add_argument("--only", choices=["photos", "logos", "closeups"])
     parser.add_argument("--composites", type=Path, help="write 4x logo composites on both grounds here")
     args = parser.parse_args()
 
     measures = json.loads(MEASURES.read_text(encoding="utf-8")) if MEASURES.exists() else {}
     if args.only in (None, "photos"):
         build_photos(measures)
+    if args.only in (None, "closeups"):
+        build_closeups()
     if args.only in (None, "logos"):
         build_logos(measures, args.composites)
     MEASURES.write_text(json.dumps(dict(sorted(measures.items())), indent=2) + "\n", encoding="utf-8")

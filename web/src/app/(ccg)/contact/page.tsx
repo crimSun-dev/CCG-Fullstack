@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { FrameScatter } from "@/components/FrameScatter";
+import { PageHead } from "@/components/PageHead";
+import { framesFor } from "@/content/photos";
 import { PageFrame } from "@/components/ConstructionField";
 import { LeadForm } from "@/components/LeadForm";
 import { content } from "@/lib/content";
@@ -20,12 +23,15 @@ export default async function ContactPage({ searchParams }: Props) {
 
   return (
     <PageFrame>
-      <h1 className="page__title">Contact</h1>
+      <PageHead field="contact">
+        <h1 className="page__title">Contact</h1>
+      </PageHead>
       <div className="contact">
         {head?.address && (
           <section>
             <h2>Head office, {head.city}</h2>
             <address>{head.address}</address>
+            <FrameScatter frames={framesFor("/contact")} className="contact__frames" />
           </section>
         )}
         <section className="contact__form">

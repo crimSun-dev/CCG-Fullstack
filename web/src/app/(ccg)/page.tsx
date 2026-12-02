@@ -3,6 +3,7 @@ import { AssemblyHero } from "@/components/home/AssemblyHero";
 import { ScrollStage } from "@/components/home/ScrollStage";
 import { ConstructionField } from "@/components/ConstructionField";
 import { Arrow } from "@/components/Arrow";
+import { LivingPhotos } from "@/components/LivingPhotos";
 import { PartnerRows } from "@/components/PartnerTiles";
 import { Photo } from "@/components/Photo";
 import { framesFor, photoById } from "@/content/photos";
@@ -43,10 +44,11 @@ export default async function HomePage() {
       <AssemblyHero tagline={BRAND.tagline} />
 
       <div className="scene scene--paper">
-        <section className="vision" data-sc-act="flow" aria-label="Vision">
+        <section className="vision" data-sc-act="flow" data-stage aria-label="Vision">
           <ConstructionField className="vision__field" tone="paper" />
+          <LivingPhotos field="vision" />
           <div className="ccg-wrap">
-            <p className="vision__line" data-sc-cue="0.08 1.6 0.12 0.01" data-sc-kinetic="lines">
+            <p className="vision__line" data-keep data-sc-cue="0.08 1.6 0.12 0.01" data-sc-kinetic="lines">
               {PHILOSOPHY.vision}
             </p>
           </div>
@@ -77,13 +79,16 @@ export default async function HomePage() {
       {/* Act 4: why a CEO needs a coach. The deck's seven forces around the rings, the two cited
           figures counting up once, then the answer. */}
       <section className="why-home" data-sc-act="flow" data-sc-spotlight aria-labelledby="why-home-title">
+        <div className="why-home__stage" data-stage>
+        <LivingPhotos field="ceo" />
         <div className="ccg-wrap why-home__grid">
-          <div className="why-home__copy" data-sc-in data-sc-stagger="70">
+          <div className="why-home__copy" data-keep data-sc-in data-sc-stagger="70">
             <h2 id="why-home-title">{WHY.openingLines[0]}</h2>
             <p className="why-home__second">{WHY.openingLines[1]}</p>
             <StatFigures stats={stats} />
           </div>
           <PressureOrbit pressures={pressures} centerLabel="CEO" />
+        </div>
         </div>
         {/* The rooms from behind, quiet under the orbit, before the answer. */}
         <div className="ccg-wrap why-home__run">

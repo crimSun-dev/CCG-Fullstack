@@ -22,7 +22,7 @@ function trackedFiles(): string[] | null {
 
 describe("published photo set", () => {
   it("totals at most 25 MB, sidecars included", () => {
-    const total = bytesIn(join(WEB, "public/photos")) + bytesIn(join(WEB, "public/partners"));
+    const total = bytesIn(join(WEB, "public/photos")) + bytesIn(join(WEB, "public/partners")) + bytesIn(join(WEB, "public/closeups"));
     expect(total).toBeLessThanOrEqual(CAP_BYTES);
   });
 
