@@ -3,13 +3,13 @@ import { createAvatarStore, type AvatarStore } from "./avatar";
 import { createContentRepository } from "./content-repository";
 import { db } from "./db";
 import { env } from "./env";
-import { gg8Availability, type Gg8Availability } from "./gg8-availability";
-import { gg8Db } from "./gg8-db";
+import { cSuiteAvailability, type CSuiteAvailability } from "./c-suite-availability";
+import { cSuiteDb } from "./c-suite-db";
 import { createGoogleOidc, googleConfig, type GoogleOidc } from "./google-oidc";
 import { createLeadService, type LeadService } from "./lead-service";
 import { createLogMailer, createResendMailer, type Mailer } from "./mailer";
 import { createMembershipLifecycle, type MembershipLifecycle } from "./membership-lifecycle";
-import { createMembershipService, gg8PriceLabel, type MembershipService } from "./membership-service";
+import { createMembershipService, cSuitePriceLabel, type MembershipService } from "./membership-service";
 import { createRateLimiter, type RateLimiter } from "./rate-limit";
 import { createSessionService, type SessionService } from "./session-service";
 
@@ -26,21 +26,21 @@ export function leadService(): LeadService {
   return createLeadService({ prisma: db(), mailer: mailer(), limiter: rateLimiter() });
 }
 
-// The GG8 section's services, built only when its database is OPEN (src/lib/gg8-availability.ts):
+// The GG8 section's services, built only when its database is OPEN (src/lib/c-suite-availability.ts):
 // configured, reachable and on this build's migrations. Otherwise `status` says why, and GG8 pages
 // answer "not open right now" (503 for endpoints). CCG code never calls this.
-export type Gg8Services =
+export type CSuiteServices =
   | { status: "OPEN"; membership: MembershipService; lifecycle: MembershipLifecycle }
-  | { status: Exclude<Gg8Availability, "OPEN"> };
+  | { status: Exclude<CSuiteAvailability, "OPEN"> };
 
-export async function gg8Services(): Promise<Gg8Services> {
-  const status = await gg8Availability();
-  const prisma = gg8Db();
+export async function cSuiteServices(): Promise<CSuiteServices> {
+  const status = await cSuiteAvailability();
+  const prisma = cSuiteDb();
   if (status !== "OPEN" || !prisma) return { status: status === "OPEN" ? "NOT_CONFIGURED" : status };
   return {
     status,
     membership: createMembershipService({ prisma, mailer: mailer(), limiter: rateLimiter() }),
-    lifecycle: createMembershipLifecycle({ prisma, mailer: mailer(), priceLabel: gg8PriceLabel }),
+    lifecycle: createMembershipLifecycle({ prisma, mailer: mailer(), priceLabel: cSuitePriceLabel }),
   };
 }
 

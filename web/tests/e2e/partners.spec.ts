@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // The two partner tiles after the three catalog programs (ccg-public-site: "Programs lists two
-// partner tiles after the three programs"; gg8-site: "The Programs tile is the one GG8 link").
+// partner tiles after the three programs"; c-suite-site: "The Programs tile is the one GG8 link").
 
 const CATALOG = ["leadership-advisory", "group-coaching", "premium-coaching"];
 
@@ -26,11 +26,11 @@ for (const { path, programs, entries } of PAGES) {
 
   test(`${path} has exactly one link to the club, inside Programs, in the same tab`, async ({ page }) => {
     await page.goto(path);
-    const clubLinks = page.locator('a[href^="/gg8"]');
+    const clubLinks = page.locator('a[href^="/c-suite"]');
     await expect(clubLinks).toHaveCount(1);
-    await expect(page.locator(`${programs} a[href="/gg8"]`)).toHaveCount(1);
-    await expect(page.locator('a[href="/gg8"]')).not.toHaveAttribute("target", /.*/);
-    await expect(page.locator(".site-head a[href^='/gg8'], .site-foot a[href^='/gg8']")).toHaveCount(0);
+    await expect(page.locator(`${programs} a[href="/c-suite"]`)).toHaveCount(1);
+    await expect(page.locator('a[href="/c-suite"]')).not.toHaveAttribute("target", /.*/);
+    await expect(page.locator(".site-head a[href^='/c-suite'], .site-foot a[href^='/c-suite']")).toHaveCount(0);
   });
 
   test(`${path} sends K-nity to its own site in a new tab, without the opener`, async ({ page }) => {

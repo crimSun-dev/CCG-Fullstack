@@ -24,9 +24,9 @@ const schema = z
     // never this site's, and its company. LAB_URL, when set, sends the button elsewhere instead.
     LAB_DATABASE_URL: blankIsUnset(z.string()),
     LAB_COMPANY_SLUG: z.string().trim().min(1).default("kmk"),
-    // The GG8 section's own database (src/lib/gg8-db.ts), never this site's or the lab's. Without it
+    // The GG8 section's own database (src/lib/c-suite-db.ts), never this site's or the lab's. Without it
     // the GG8 pages still render and the membership application says it is not open yet.
-    GG8_DATABASE_URL: blankIsUnset(z.string()),
+    C_SUITE_DATABASE_URL: blankIsUnset(z.string()),
     // How many proxies in front of the app append to X-Forwarded-For (src/lib/client-ip.ts). The
     // client address is that many entries from the right; anything further left is the client's
     // own claim. 0 ignores forwarded headers. Set from Hostinger's real chain (PRODUCT.md).
@@ -51,18 +51,18 @@ const schema = z
         message: "LAB_DATABASE_URL is this site's database. The lab keeps its own (separate databases).",
       });
     }
-    if (env.GG8_DATABASE_URL && env.GG8_DATABASE_URL === env.DATABASE_URL) {
+    if (env.C_SUITE_DATABASE_URL && env.C_SUITE_DATABASE_URL === env.DATABASE_URL) {
       ctx.addIssue({
         code: "custom",
-        path: ["GG8_DATABASE_URL"],
-        message: "GG8_DATABASE_URL is this site's database. The GG8 section keeps its own.",
+        path: ["C_SUITE_DATABASE_URL"],
+        message: "C_SUITE_DATABASE_URL is this site's database. The GG8 section keeps its own.",
       });
     }
-    if (env.GG8_DATABASE_URL && env.LAB_DATABASE_URL && env.GG8_DATABASE_URL === env.LAB_DATABASE_URL) {
+    if (env.C_SUITE_DATABASE_URL && env.LAB_DATABASE_URL && env.C_SUITE_DATABASE_URL === env.LAB_DATABASE_URL) {
       ctx.addIssue({
         code: "custom",
-        path: ["GG8_DATABASE_URL"],
-        message: "GG8_DATABASE_URL is the lab's database. The GG8 section keeps its own.",
+        path: ["C_SUITE_DATABASE_URL"],
+        message: "C_SUITE_DATABASE_URL is the lab's database. The GG8 section keeps its own.",
       });
     }
     if (env.HUB_DATABASE_HOST && databaseHost(env.DATABASE_URL) === env.HUB_DATABASE_HOST) {

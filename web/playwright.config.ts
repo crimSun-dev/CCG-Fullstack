@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // Runs against `next start` on the test database. Build first: `pnpm build && pnpm test:e2e`.
 const PORT = 3200;
 const testDb = process.env.TEST_DATABASE_URL ?? "";
-const testGg8Db = process.env.TEST_GG8_DATABASE_URL ?? "";
+const testCSuiteDb = process.env.TEST_C_SUITE_DATABASE_URL ?? "";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -22,6 +22,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}/privacy`,
     reuseExistingServer: false,
     timeout: 60_000,
-    env: { DATABASE_URL: testDb, CCG_APP_DATABASE_URL: process.env.DATABASE_URL ?? "", GG8_DATABASE_URL: testGg8Db },
+    env: { DATABASE_URL: testDb, CCG_APP_DATABASE_URL: process.env.DATABASE_URL ?? "", C_SUITE_DATABASE_URL: testCSuiteDb },
   },
 });

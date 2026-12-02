@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Mailer, MembershipDecisionMessage } from "@/lib/mailer";
 import { createMembershipLifecycle } from "@/lib/membership-lifecycle";
-import { gg8PriceLabel } from "@/lib/membership-service";
-import { gg8, resetGg8Data } from "./gg8-client";
+import { cSuitePriceLabel } from "@/lib/membership-service";
+import { cSuite, resetCSuiteData } from "./c-suite-client";
 
 const admin = { id: randomUUID(), name: "Admin One" };
 const admin2 = { id: randomUUID(), name: "Admin Two" };
@@ -20,11 +20,11 @@ function lifecycle(opts: { now?: () => Date; failMail?: boolean } = {}) {
     sendCode: async () => ({ status: "SENT" }),
     sendEmailChanged: async () => ({ status: "SENT" }),
   };
-  return { lc: createMembershipLifecycle({ prisma: gg8, mailer, priceLabel: gg8PriceLabel, now: opts.now }), decisions };
+  return { lc: createMembershipLifecycle({ prisma: cSuite, mailer, priceLabel: cSuitePriceLabel, now: opts.now }), decisions };
 }
 
 async function submitted(over: Record<string, unknown> = {}) {
-  return gg8.membershipApplication.create({
+  return cSuite.membershipApplication.create({
     data: {
       accountId: randomUUID(),
       accountName: "Rina Wijaya",
@@ -41,10 +41,10 @@ async function submitted(over: Record<string, unknown> = {}) {
   });
 }
 
-const audits = (where: { applicationId?: string; membershipId?: string }) => gg8.gg8AuditEvent.findMany({ where });
+const audits = (where: { applicationId?: string; membershipId?: string }) => cSuite.auditEvent.findMany({ where });
 
 beforeEach(async () => {
-  await resetGg8Data();
+  await resetCSuiteData();
 });
 
 describe("decisions", () => {
@@ -53,9 +53,9 @@ describe("decisions", () => {
     const { lc, decisions } = lifecycle();
     const result = await lc.decide(admin, app.id, "ACCEPT");
     expect(result).toMatchObject({ ok: true, status: "ACCEPTED" });
-    const m = await gg8.membership.findUniqueOrThrow({ where: { applicationId: app.id } });
+    const m = await cSuite.membership.findUniqueOrThrow({ where: { applicationId: app.id } });
     expect(m).toMatchObject({ accountId: app.accountId, accountEmail: "rina@example.com", planCode: "gg8-monthly", priceIdr: 5_000_000, paidThrough: null });
-    expect(await gg8.membershipApplication.findUniqueOrThrow({ where: { id: app.id } })).toMatchObject({
+    expect(await cSuite.membershipApplication.findUniqueOrThrow({ where: { id: app.id } })).toMatchObject({
       status: "ACCEPTED",
       decidedByName: "Admin One",
       decisionEmailStatus: "SENT",
@@ -70,12 +70,12 @@ describe("decisions", () => {
     const app = await submitted();
     const { lc } = lifecycle({ failMail: true });
     expect(await lc.decide(admin, app.id, "DECLINE", "  Not this round.  ")).toMatchObject({ ok: true, status: "DECLINED" });
-    expect(await gg8.membershipApplication.findUniqueOrThrow({ where: { id: app.id } })).toMatchObject({
+    expect(await cSuite.membershipApplication.findUniqueOrThrow({ where: { id: app.id } })).toMatchObject({
       status: "DECLINED",
       decisionNote: "Not this round.",
       decisionEmailStatus: "FAILED",
     });
-    expect(await gg8.membership.count()).toBe(0);
+    expect(await cSuite.membership.count()).toBe(0);
     expect((await audits({ applicationId: app.id })).map((e) => e.action)).toEqual(["DECLINE"]);
   });
 
@@ -100,7 +100,7 @@ describe("decisions", () => {
     // Same account, a second SUBMITTED application while the first is a live membership.
     const second = await submitted({ accountId: first.accountId });
     expect(await lc.decide(admin, second.id, "ACCEPT")).toEqual({ ok: false, error: "ALREADY_MEMBER" });
-    expect((await gg8.membershipApplication.findUniqueOrThrow({ where: { id: second.id } })).status).toBe("SUBMITTED");
+    expect((await cSuite.membershipApplication.findUniqueOrThrow({ where: { id: second.id } })).status).toBe("SUBMITTED");
   });
 });
 
@@ -110,7 +110,7 @@ describe("withdrawal", () => {
     const { lc } = lifecycle();
     expect(await lc.withdraw({ id: randomUUID(), name: "Someone" })).toEqual({ ok: false, error: "NOTHING_TO_WITHDRAW" });
     expect(await lc.withdraw({ id: app.accountId, name: "Rina" })).toEqual({ ok: true });
-    expect(await gg8.membershipApplication.findUniqueOrThrow({ where: { id: app.id } })).toMatchObject({ status: "WITHDRAWN", decidedByAccountId: null });
+    expect(await cSuite.membershipApplication.findUniqueOrThrow({ where: { id: app.id } })).toMatchObject({ status: "WITHDRAWN", decidedByAccountId: null });
     expect(await lc.withdraw({ id: app.accountId, name: "Rina" })).toEqual({ ok: false, error: "NOTHING_TO_WITHDRAW" });
     expect((await audits({ applicationId: app.id })).map((e) => e.action)).toEqual(["WITHDRAW"]);
     expect(await lc.accountView(app.accountId)).toEqual({ kind: "FORM", lastStatus: "WITHDRAWN" });
@@ -139,13 +139,13 @@ describe("payments, cancellation and the applicant's view", () => {
       paidThrough: "2027-03-31",
       amountIdr: 15_000_000,
     });
-    const payments = await gg8.membershipPayment.findMany({ where: { membershipId }, orderBy: { recordedAt: "asc" } });
+    const payments = await cSuite.membershipPayment.findMany({ where: { membershipId }, orderBy: { recordedAt: "asc" } });
     expect(payments.map((p) => [p.months, p.unitPriceIdr, p.amountIdr])).toEqual([
       [1, 5_000_000, 5_000_000],
       [3, 5_000_000, 15_000_000],
     ]);
     expect(await lc.accountView(accountId)).toEqual({ kind: "MEMBER", state: "ACTIVE", paidThrough: "2027-03-31" });
-    expect(await lc.isActiveGg8Member(accountId)).toBe(true);
+    expect(await lc.isActiveCSuiteMember(accountId)).toBe(true);
     expect((await audits({ membershipId })).map((e) => e.action).sort()).toEqual(["ACCEPT", "PAYMENT", "PAYMENT"]);
   });
 
@@ -183,15 +183,15 @@ describe("retention", () => {
     const accepted = await submitted({ status: "ACCEPTED", decidedAt: new Date("2025-01-01T00:00:00Z") });
 
     expect(await lc.redactExpired()).toBe(1);
-    expect(await gg8.membershipApplication.findUniqueOrThrow({ where: { id: old.id } })).toMatchObject({
+    expect(await cSuite.membershipApplication.findUniqueOrThrow({ where: { id: old.id } })).toMatchObject({
       phone: null,
       message: null,
       accountName: "Rina Wijaya",
       company: "PT Contoh",
       status: "DECLINED",
     });
-    expect((await gg8.membershipApplication.findUniqueOrThrow({ where: { id: recent.id } })).phone).toBe("+62 812");
-    expect((await gg8.membershipApplication.findUniqueOrThrow({ where: { id: accepted.id } })).phone).toBe("+62 812");
+    expect((await cSuite.membershipApplication.findUniqueOrThrow({ where: { id: recent.id } })).phone).toBe("+62 812");
+    expect((await cSuite.membershipApplication.findUniqueOrThrow({ where: { id: accepted.id } })).phone).toBe("+62 812");
     expect(await audits({ applicationId: old.id })).toEqual([expect.objectContaining({ action: "REDACT", actorAccountId: null })]);
 
     for (let i = 0; i < 3; i += 1) await submitted({ status: "WITHDRAWN", decidedAt: new Date("2026-01-01T00:00:00Z") });

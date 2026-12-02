@@ -13,7 +13,7 @@ const { SiteNav } = await import("@/components/SiteNav");
 describe("SiteNav", () => {
   it("never links to the separate GG8 section", () => {
     const html = renderToStaticMarkup(createElement(SiteNav));
-    expect(html).not.toContain("/gg8");
+    expect(html).not.toContain("/c-suite");
     expect(html).not.toContain("GG8");
     expect(html).not.toContain("Grand Golf");
     expect(html).toContain('href="/contact"');

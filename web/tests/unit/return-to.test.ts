@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { landingFor, nextQuery, RETURN_PAGES, safeNext } from "@/lib/return-to";
 
-const APPLY = "/gg8/membership/apply";
+const APPLY = "/c-suite/membership/apply";
 
 describe("safeNext (the sign-in return-page allowlist)", () => {
   it("lists exactly the membership application", () => {
@@ -14,19 +14,19 @@ describe("safeNext (the sign-in return-page allowlist)", () => {
 
   it.each([
     // The former GG8 return pages are public now, so they are no longer return pages.
-    "/gg8",
-    "/gg8/contact",
-    "/gg8/membership",
-    "/gg8/membership/apply?x=1",
-    "/gg8/membership/apply/",
-    "/gg8/membership/apply#form",
+    "/c-suite",
+    "/c-suite/contact",
+    "/c-suite/membership",
+    "/c-suite/membership/apply?x=1",
+    "/c-suite/membership/apply/",
+    "/c-suite/membership/apply#form",
     "/GG8/membership/apply",
-    "%2Fgg8%2Fmembership%2Fapply",
-    "/gg8/membership/../../admin",
-    " /gg8/membership/apply",
+    "%2Fc-suite%2Fmembership%2Fapply",
+    "/c-suite/membership/../../admin",
+    " /c-suite/membership/apply",
     "//evil.example",
     "/\\evil.example",
-    "https://evil.example/gg8/membership/apply",
+    "https://evil.example/c-suite/membership/apply",
     "/admin",
     "",
   ])("rejects %j", (raw) => {
@@ -47,7 +47,7 @@ describe("landingFor", () => {
   it("falls back to the role home", () => {
     expect(landingFor("MEMBER", null)).toBe("/account");
     expect(landingFor("STAFF", null)).toBe("/admin");
-    expect(landingFor("OWNER", safeNext("/gg8"))).toBe("/admin");
+    expect(landingFor("OWNER", safeNext("/c-suite"))).toBe("/admin");
   });
 });
 

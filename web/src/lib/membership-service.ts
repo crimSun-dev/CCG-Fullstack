@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { GG8_PLAN, isPosition, POSITIONS, type Position } from "@/content/gg8-membership-copy";
-import type { Gg8PrismaClient } from "./gg8-db";
+import { C_SUITE_PLAN, isPosition, POSITIONS, type Position } from "@/content/c-suite-membership-copy";
+import type { CSuitePrismaClient } from "./c-suite-db";
 import type { Mailer } from "./mailer";
 import { RATE_LIMITS, type RateLimiter } from "./rate-limit";
 import type { AdminUser } from "./session-service";
@@ -20,7 +20,7 @@ export interface MembershipService {
 }
 
 // "Rp 5.000.000 per month" for a stored monthly price, the listing's own format.
-export function gg8PriceLabel(priceIdr: number): string {
+export function cSuitePriceLabel(priceIdr: number): string {
   return `Rp ${priceIdr.toLocaleString("id-ID")} per month`;
 }
 
@@ -75,7 +75,7 @@ function isUniqueViolation(err: unknown): boolean {
   return (err as { code?: string }).code === "P2002";
 }
 
-export function createMembershipService(deps: { prisma: Gg8PrismaClient; mailer: Mailer; limiter: RateLimiter }): MembershipService {
+export function createMembershipService(deps: { prisma: CSuitePrismaClient; mailer: Mailer; limiter: RateLimiter }): MembershipService {
   const { prisma, mailer, limiter } = deps;
 
   return {
@@ -111,14 +111,14 @@ export function createMembershipService(deps: { prisma: Gg8PrismaClient; mailer:
               company: application.company,
               phone: application.phone,
               message: application.message ?? null,
-              planCode: GG8_PLAN.code,
-              priceIdr: GG8_PLAN.priceIdr,
+              planCode: C_SUITE_PLAN.code,
+              priceIdr: C_SUITE_PLAN.priceIdr,
               consentAt: new Date(),
               status: "SUBMITTED",
               emailStatus: "PENDING",
             },
           });
-          await tx.gg8AuditEvent.create({
+          await tx.auditEvent.create({
             data: {
               id: randomUUID(),
               actorAccountId: account.id,
@@ -157,7 +157,7 @@ export function createMembershipService(deps: { prisma: Gg8PrismaClient; mailer:
             company: row.company,
             phone: row.phone ?? "",
             message: row.message,
-            priceLabel: GG8_PLAN.priceLabel,
+            priceLabel: C_SUITE_PLAN.priceLabel,
           });
           if (mail.status === "FAILED") console.warn(`[membership] email failed for ${row.id}: ${mail.reason}`);
           await prisma.membershipApplication.update({ where: { id: row.id }, data: { emailStatus: mail.status } });

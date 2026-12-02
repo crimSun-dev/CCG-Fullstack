@@ -3,7 +3,7 @@
 // three, and /programs/<anything else> stays 404). Each is its logo and a link, with no descriptive
 // line: the partners' own sites do the talking (owner, 3 Dec 2026).
 
-import { GG8_HOME } from "@/lib/gg8-paths";
+import { C_SUITE_HOME } from "@/lib/c-suite-paths";
 
 export type PartnerTile = {
   id: "c-suite" | "k-nity";
@@ -27,7 +27,7 @@ export function partnerTiles(staticCopy: boolean = Boolean(process.env.NEXT_PUBL
       id: "c-suite",
       label: "C-Suite Business Coaching & Golf",
       logo: "l-c-suite",
-      href: staticCopy ? null : GG8_HOME,
+      href: staticCopy ? null : C_SUITE_HOME,
       external: false,
     },
     {

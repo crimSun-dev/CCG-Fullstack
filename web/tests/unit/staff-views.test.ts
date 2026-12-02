@@ -231,13 +231,13 @@ describe("enquiry channel (/admin)", () => {
 });
 
 describe("/account after the GG8 section moved out", () => {
-  it.each(["MEMBER", "STAFF"] as const)("a signed-in %s sees no link to /gg8", async (role) => {
+  it.each(["MEMBER", "STAFF"] as const)("a signed-in %s sees no link to /c-suite", async (role) => {
     current = user(role);
     const tree = await AccountPage({ searchParams: Promise.resolve({}) });
     const hrefs = findAll(tree, (el) => typeof (el.props as { href?: unknown }).href === "string").map(
       (el) => (el.props as { href: string }).href,
     );
-    expect(hrefs.some((h) => h.startsWith("/gg8"))).toBe(false);
+    expect(hrefs.some((h) => h.startsWith("/c-suite"))).toBe(false);
     expect(text(tree)).not.toContain("GG8");
   });
 });

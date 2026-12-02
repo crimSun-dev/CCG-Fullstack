@@ -72,7 +72,7 @@ model Lead {
   consentAt    DateTime @map("consent_at")
   emailStatus  String   @default("PENDING") @map("email_status")
   createdAt    DateTime @default(now()) @map("created_at")
-  // CCG (the public /contact form) or GG8 (the members-only /gg8/contact form).
+  // CCG (the public /contact form) or GG8 (the members-only /c-suite/contact form).
   channel      String   @default("CCG")
   // The signed-in account that sent a GG8 enquiry. Null for public CCG enquiries.
   accountId    String?    @map("account_id") @db.Uuid

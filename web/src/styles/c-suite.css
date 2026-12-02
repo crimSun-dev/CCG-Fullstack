@@ -1,0 +1,3905 @@
+/* The GG8 world: the pendopo. Forest ground, gold-leaf line, ivory type, jade for focus.
+   Imported only by app/(c-suite)/layout.tsx. Scroll motion reads one value per act, --p (0..1),
+   written by components/c-suite/CSuiteScroll.tsx. Without JavaScript or with reduced motion, every
+   act renders in its resolved state as an ordinary document. */
+
+:root {
+  --cs-forest: #042c22;
+  --cs-forest-2: #0c3c2c;
+  --cs-forest-3: #06362a;
+  --cs-deep: #021d16;
+  --cs-gold: #e2a843;
+  --cs-gold-soft: #f0cd84;
+  --cs-ivory: #f8f4e8;
+  --cs-ivory-soft: #d6d1c0;
+  --cs-silver: #c4c2c4;
+  --cs-jade: #72d4a0;
+  --cs-line: rgb(226 168 67 / 0.55);
+  --cs-line-faint: rgb(226 168 67 / 0.22);
+  --cs-display: var(--font-cs-display), "Times New Roman", serif;
+  --cs-text: var(--font-cs-text), system-ui, sans-serif;
+  --cs-header: 96px;
+  --cs-gutter: clamp(16px, 4vw, 64px);
+  --cs-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--cs-forest);
+  scroll-padding-top: calc(var(--cs-header) + 16px);
+}
+
+body.c-suite {
+  margin: 0;
+  background: var(--cs-forest);
+  color: var(--cs-ivory);
+  font-family: var(--cs-text);
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.c-suite ::selection {
+  background: var(--cs-gold);
+  color: var(--cs-forest);
+}
+
+.c-suite a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+.c-suite :focus-visible {
+  outline: 2px solid var(--cs-jade);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.c-suite h1,
+.c-suite h2,
+.c-suite h3 {
+  font-family: var(--cs-display);
+  font-weight: 400;
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+.c-suite p {
+  margin: 0;
+}
+
+.cs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- the lintel (header) */
+
+.cs-lintel {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--cs-header);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0 var(--cs-gutter);
+  background: linear-gradient(180deg, var(--cs-forest-3), rgb(4 44 34 / 0.94));
+  backdrop-filter: saturate(1.2) blur(6px);
+  border-bottom: 1px solid var(--cs-line);
+  box-shadow: 0 4px 0 -3px var(--cs-line-faint), 0 10px 24px -14px rgb(0 0 0 / 0.6);
+}
+
+.cs-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.cs-brand {
+  gap: 14px;
+}
+
+.cs-brand__emblem {
+  height: 66px;
+  width: auto;
+  filter: drop-shadow(0 2px 10px rgb(226 168 67 / 0.18));
+}
+
+.cs-brand__word {
+  height: 53px;
+  width: auto;
+}
+
+@media (max-width: 960px) {
+  .cs-brand {
+    gap: 10px;
+  }
+  .cs-brand__emblem {
+    height: 48px;
+  }
+  .cs-brand__word {
+    height: 38px;
+  }
+}
+
+.cs-nav {
+  margin: 0 auto;
+}
+
+.cs-nav ul {
+  display: flex;
+  gap: 30px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cs-nav a {
+  position: relative;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--cs-silver);
+  padding: 8px 0;
+  transition: color 160ms var(--cs-ease);
+}
+
+.cs-nav a:hover,
+.cs-nav a[aria-current="page"] {
+  color: var(--cs-ivory);
+}
+
+/* a gold-leaf rule that grows from the centre under the hovered link and rests under the current one */
+.cs-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--cs-gold);
+  transform: scaleX(0);
+  opacity: 0.7;
+  transition: transform 320ms var(--cs-ease), opacity 320ms var(--cs-ease);
+}
+
+.cs-nav a:hover::after {
+  transform: scaleX(1);
+}
+
+.cs-nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.cs-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--cs-ivory-soft);
+  white-space: nowrap;
+}
+
+.cs-who form {
+  display: contents;
+}
+
+.cs-btn-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--cs-gold);
+  color: var(--cs-gold);
+  background: linear-gradient(var(--cs-gold), var(--cs-gold)) no-repeat left / 0% 100%;
+  padding: 9px 15px;
+  font: 600 14px/1 var(--cs-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-size 360ms var(--cs-ease), color 220ms var(--cs-ease);
+}
+
+.cs-btn-line__ccg {
+  height: 22px;
+  width: auto;
+  flex: none;
+}
+
+/* the gold fills in from the left, like leaf laid on a carving */
+.cs-btn-line:hover {
+  background-size: 100% 100%;
+  color: var(--cs-forest);
+}
+
+.cs-btn-line:active {
+  transform: translateY(1px);
+}
+
+/* The lintel is one row. Signed in, the sentence names the account, so its length is the name's: it
+   takes the room the row has left and wraps only when it must, never pushing the row off screen. */
+@media (min-width: 961px) {
+  .cs-lintel > .cs-who > span {
+    min-width: 14ch;
+    white-space: normal;
+    line-height: 1.35;
+  }
+}
+
+/* Narrow desktops: signed out the row needs ~1035px at full size, so it is set tighter here.
+   tests/e2e/c-suite-layout.spec.ts checks the page never scrolls sideways. */
+@media (min-width: 961px) and (max-width: 1360px) {
+  .cs-lintel {
+    gap: 20px;
+  }
+  .cs-brand {
+    gap: 10px;
+  }
+  .cs-brand__emblem {
+    height: 54px;
+  }
+  .cs-brand__word {
+    height: 44px;
+  }
+  .cs-nav ul {
+    gap: 20px;
+  }
+  .cs-lintel > .cs-who {
+    gap: 10px;
+  }
+}
+
+/* signed in on the narrowest desktops: the emblem alone (the link keeps the club's full name) */
+@media (min-width: 961px) and (max-width: 1100px) {
+  .cs-lintel:has(> form.cs-who) .cs-brand__word {
+    display: none;
+  }
+}
+
+.cs-menu {
+  display: none;
+}
+
+/* the phone menu: a carved panel that drops from the lintel like a curtain; links settle in turn */
+@media (max-width: 960px) {
+  .cs-lintel {
+    gap: 12px;
+  }
+  .cs-nav,
+  .cs-who {
+    display: none;
+  }
+  .cs-menu {
+    display: block;
+    margin-left: auto;
+  }
+  .cs-menu > summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    border: 1px solid var(--cs-gold);
+    color: var(--cs-gold);
+    padding: 0 14px;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background 220ms var(--cs-ease), color 220ms var(--cs-ease);
+  }
+  .cs-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .cs-menu > summary:active {
+    transform: translateY(1px);
+  }
+  .cs-menu[open]:not([data-closing]) > summary {
+    background: var(--cs-gold);
+    color: var(--cs-forest);
+  }
+  .cs-menu__word--close,
+  .cs-menu[open]:not([data-closing]) .cs-menu__word--open {
+    display: none;
+  }
+  .cs-menu[open]:not([data-closing]) .cs-menu__word--close {
+    display: inline;
+  }
+  /* two gold strokes that cross into a close mark */
+  .cs-menu__glyph {
+    position: relative;
+    width: 16px;
+    height: 10px;
+  }
+  .cs-menu__glyph::before,
+  .cs-menu__glyph::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 320ms var(--cs-ease), top 320ms var(--cs-ease);
+  }
+  .cs-menu__glyph::before {
+    top: 0;
+  }
+  .cs-menu__glyph::after {
+    top: calc(100% - 1.5px);
+  }
+  .cs-menu[open]:not([data-closing]) .cs-menu__glyph::before {
+    top: calc(50% - 0.75px);
+    transform: rotate(45deg);
+  }
+  .cs-menu[open]:not([data-closing]) .cs-menu__glyph::after {
+    top: calc(50% - 0.75px);
+    transform: rotate(-45deg);
+  }
+  .cs-menu:not([open]) .cs-menu__panel {
+    display: none;
+  }
+  /* fixed, but the lintel's backdrop blur makes the lintel its box: so a height, not bottom: 0 */
+  .cs-menu__panel {
+    position: fixed;
+    top: var(--cs-header);
+    left: 0;
+    right: 0;
+    height: calc(100dvh - var(--cs-header));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgb(226 168 67 / 0.08), transparent 60%),
+      linear-gradient(180deg, var(--cs-forest-3), var(--cs-deep));
+    border-top: 1px solid var(--cs-line);
+    padding: 28px var(--cs-gutter) calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    animation: cs-curtain-down 520ms var(--cs-ease) both;
+  }
+  .cs-menu[data-closing] .cs-menu__panel {
+    animation: cs-curtain-up 240ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+  .cs-menu__carving {
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+    pointer-events: none;
+    opacity: 0.38;
+    -webkit-mask-image: linear-gradient(0deg, #000 10%, transparent);
+    mask-image: linear-gradient(0deg, #000 10%, transparent);
+  }
+  .cs-menu__carving svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cs-menu__panel > nav,
+  .cs-menu__panel > .cs-who {
+    position: relative;
+  }
+  .cs-menu__panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .cs-menu__panel li {
+    animation: cs-settle 620ms var(--cs-ease) both;
+    animation-delay: calc(110ms + var(--i, 0) * 55ms);
+  }
+  .cs-menu__panel li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    font-family: var(--cs-display);
+    font-size: 30px;
+    line-height: 1.1;
+    text-decoration: none;
+    color: var(--cs-ivory);
+    -webkit-tap-highlight-color: transparent;
+    /* the rule under each room draws itself after the word arrives */
+    background: linear-gradient(var(--cs-line-faint), var(--cs-line-faint)) no-repeat left bottom / 100% 1px;
+    animation: cs-rule-draw 760ms var(--cs-ease) both;
+    animation-delay: calc(200ms + var(--i, 0) * 55ms);
+    transition: color 200ms var(--cs-ease);
+  }
+  .cs-menu__panel li a::after {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border: 1px solid var(--cs-line);
+    transform: rotate(45deg);
+    transition: background 200ms var(--cs-ease), border-color 200ms var(--cs-ease);
+  }
+  .cs-menu__panel li a:active,
+  .cs-menu__panel li a[aria-current="page"] {
+    color: var(--cs-gold-soft);
+  }
+  .cs-menu__panel li a:active::after,
+  .cs-menu__panel li a[aria-current="page"]::after {
+    background: var(--cs-gold);
+    border-color: var(--cs-gold);
+  }
+  .cs-menu__panel .cs-who {
+    display: flex;
+    flex-wrap: wrap;
+    white-space: normal;
+    margin-top: auto;
+    animation: cs-settle 620ms var(--cs-ease) 420ms both;
+  }
+  .cs-menu__panel .cs-btn-line {
+    min-height: 48px;
+    padding: 0 18px;
+  }
+  html.cs-menu-open {
+    overflow: hidden;
+  }
+}
+
+/* reduced motion: the menu fades in and out; nothing drops or slides */
+@media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+  .cs-menu__panel {
+    animation: cs-gate-dim 160ms linear both;
+  }
+  .cs-menu__panel li,
+  .cs-menu__panel li a,
+  .cs-menu__panel .cs-who {
+    animation: none;
+  }
+  .cs-menu__glyph::before,
+  .cs-menu__glyph::after {
+    transition: none;
+  }
+}
+
+@keyframes cs-curtain-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes cs-curtain-up {
+  from {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.6;
+  }
+}
+
+@keyframes cs-settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes cs-rule-draw {
+  from {
+    background-size: 0% 1px;
+  }
+}
+
+/* ---------------------------------------------------------------- shared pieces */
+
+.cs-main {
+  display: block;
+}
+
+/* the gold-over-jade stripe that runs at the foot of each act */
+.cs-spine {
+  height: 6px;
+  background: linear-gradient(var(--cs-gold) 0 3px, var(--cs-jade) 3px 6px);
+}
+
+/* a carved nameplate: the deck's section label, set on the threshold rather than over a heading */
+.cs-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px 7px;
+  border: 1px solid var(--cs-line);
+  outline: 1px solid var(--cs-line-faint);
+  outline-offset: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: var(--cs-gold-soft);
+  background: var(--cs-forest-2);
+}
+
+.cs-plaque {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--cs-gold);
+  color: var(--cs-forest);
+  padding: 13px 22px 12px;
+  text-decoration: none;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  transition: transform 140ms var(--cs-ease), background 220ms var(--cs-ease);
+}
+
+/* light runs across the gold leaf on hover; the plaque itself stays put under the pointer */
+.cs-plaque::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 250 232 / 0.55) 48%, rgb(255 250 232 / 0.15) 56%, transparent 70%);
+  transform: translateX(-110%);
+}
+
+.cs-plaque:hover {
+  background: var(--cs-gold-soft);
+}
+
+.cs-plaque:hover::after {
+  transform: translateX(110%);
+  transition: transform 900ms var(--cs-ease);
+}
+
+.cs-plaque:active {
+  transform: translateY(1px);
+}
+
+.cs-plaque small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.cs-plaque span {
+  font-family: var(--cs-display);
+  font-size: 28px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.cs-plaque em {
+  font-style: normal;
+  font-family: var(--cs-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cs-textlink {
+  font-weight: 600;
+  text-decoration: none;
+  padding-bottom: 3px;
+  background:
+    linear-gradient(var(--cs-gold-soft), var(--cs-gold-soft)) no-repeat left bottom / 0% 2px,
+    linear-gradient(var(--cs-gold), var(--cs-gold)) no-repeat left bottom / 100% 1px;
+  transition: color 200ms var(--cs-ease), background-size 420ms var(--cs-ease);
+}
+
+.cs-textlink:hover {
+  color: var(--cs-gold-soft);
+  background-size: 100% 2px, 100% 1px;
+}
+
+.cs-id {
+  color: var(--cs-ivory-soft);
+  font-style: italic;
+}
+
+/* acts: a tall section with a sticky stage; --p is written by the driver */
+.cs-act {
+  position: relative;
+  --p: 0;
+}
+
+.cs-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* entrance for flow sections: already visible by default, lifted once when the driver is live */
+.cs-live [data-in] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 700ms var(--cs-ease), transform 900ms var(--cs-ease);
+}
+
+.cs-live [data-in].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- act 1: the pendopo */
+
+.cs-hero {
+  height: 210svh;
+  margin-top: calc(var(--cs-header) * -1);
+}
+
+.cs-hero .cs-stage {
+  background: var(--cs-forest);
+}
+
+.cs-hero__screen {
+  position: absolute;
+  top: var(--cs-header);
+  bottom: 0;
+  width: 180px;
+  z-index: 4;
+  background: var(--cs-forest);
+  padding: 16px;
+  transform: translateX(calc(var(--p) * var(--dir) * 120%));
+}
+
+.cs-hero__screen--l {
+  left: 0;
+  --dir: -1;
+}
+
+.cs-hero__screen--r {
+  right: 0;
+  --dir: 1;
+}
+
+.cs-hero__screen svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cs-hero__opening {
+  position: absolute;
+  left: calc(var(--screen, 180px) * (1 - var(--p)));
+  right: calc(var(--screen, 180px) * (1 - var(--p)));
+  top: var(--cs-header);
+  bottom: 0;
+  z-index: 1;
+}
+
+.cs-hero__plate {
+  position: absolute;
+  inset: calc(var(--plate-t, 62px) * (1 - var(--p))) calc(var(--plate-x, 62px) * (1 - var(--p))) 0;
+  overflow: hidden;
+}
+
+.cs-hero__plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  transform: scale(calc(1.02 + var(--p) * 1.3));
+  transform-origin: 49% 60%;
+  will-change: transform;
+}
+
+/* through the doorway: the fairway beyond takes over as the doors pass the camera */
+.cs-hero__beyond {
+  position: absolute;
+  inset: 0;
+  --b: clamp(0, calc((var(--p) - 0.5) / 0.32), 1);
+  opacity: var(--b);
+}
+
+.cs-hero__beyond img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  transform: scale(calc(1.22 - var(--b) * 0.2));
+}
+
+/* a scrim only where the board hangs, never a full-frame veil */
+.cs-hero__plate::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(4 44 34 / 0.88) 0%, rgb(4 44 34 / 0.5) 34%, rgb(4 44 34 / 0) 58%),
+    linear-gradient(0deg, rgb(2 29 22 / 0.65), rgb(2 29 22 / 0) 30%);
+  opacity: calc(1 - var(--p) * 0.6);
+}
+
+.cs-hero__step {
+  position: absolute;
+  border: 1px solid var(--cs-gold);
+  border-bottom: 0;
+  z-index: 2;
+  transform-origin: 50% 70%;
+  transform: scale(calc(1 + var(--p) * var(--k)));
+  opacity: calc(var(--o) - var(--p) * 1.4);
+}
+
+.cs-hero__step--1 {
+  inset: 14px 14px 0;
+  --k: 0.9;
+  --o: 0.95;
+}
+
+.cs-hero__step--2 {
+  inset: 30px 30px 0;
+  --k: 0.6;
+  --o: 0.65;
+}
+
+.cs-hero__step--3 {
+  inset: 46px 46px 0;
+  --k: 0.35;
+  --o: 0.4;
+}
+
+.cs-hero__cord {
+  position: absolute;
+  top: var(--cs-header);
+  width: 1px;
+  height: 48px;
+  background: var(--cs-gold);
+  z-index: 3;
+  transform: translateY(calc(var(--p) * -70svh));
+}
+
+/* the sign: carries the board's place and motion, so the crest can perch on its corner */
+.cs-hero__sign {
+  position: absolute;
+  z-index: 3;
+  left: 300px;
+  top: calc(var(--cs-header) + 46px);
+  width: min(580px, calc(100vw - 380px));
+  transform: translateY(calc(var(--p) * -70svh));
+  opacity: calc(1 - var(--p) * var(--fade, 1.6));
+}
+
+.cs-hero__finial {
+  position: absolute;
+  z-index: 2;
+  top: 30px;
+  right: 26px;
+  width: 168px;
+  height: 168px;
+  pointer-events: none;
+}
+
+.cs-hero__board {
+  position: relative;
+  padding: 50px 52px 44px;
+  background: var(--cs-gold);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+}
+
+/* the outer gold line is the board's own ground showing 1px around this forest face */
+.cs-hero__board::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--cs-forest-2);
+  clip-path: polygon(15.6px 0, calc(100% - 15.6px) 0, 100% 15.6px, 100% calc(100% - 15.6px), calc(100% - 15.6px) 100%, 15.6px 100%, 0 calc(100% - 15.6px), 0 15.6px);
+}
+
+/* the inner gilt line, stepped in like the ceiling frames */
+.cs-hero__board::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border: 1px solid var(--cs-line);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+
+.cs-hero__board {
+  isolation: isolate;
+}
+
+.cs-hero__board h1 {
+  font-size: clamp(40px, 4.2vw, 60px);
+  line-height: 1.02;
+}
+
+.cs-hero__line {
+  margin-top: 18px;
+  font-size: 19px;
+  color: var(--cs-ivory);
+}
+
+.cs-hero__line strong {
+  color: var(--cs-gold);
+  font-weight: 600;
+}
+
+.cs-hero__promise {
+  margin-top: 6px;
+  color: var(--cs-ivory-soft);
+}
+
+.cs-hero__acts {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px 26px;
+}
+
+.cs-hero__foot {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cs-line-faint);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--cs-jade);
+}
+
+.cs-hero__foot span:last-child {
+  color: var(--cs-silver);
+}
+
+/* the second beat: once inside, the motto stands over the fairway */
+.cs-hero__motto {
+  position: absolute;
+  z-index: 3;
+  left: calc(180px + 110px);
+  bottom: 14svh;
+  max-width: 760px;
+  font-family: var(--cs-display);
+  font-size: clamp(40px, 5.4vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 30px rgb(2 29 22 / 0.7);
+  --e: clamp(0, calc((var(--p) - var(--motto-at, 0.5)) / 0.22), 1);
+  opacity: var(--e);
+  transform: translateY(calc((1 - var(--e)) * 40px));
+}
+
+.cs-hero__motto span {
+  display: block;
+}
+
+.cs-hero__motto span:last-child {
+  color: var(--cs-gold-soft);
+}
+
+.cs-hero__cap {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--plate-x, 62px) + 34px);
+  bottom: 34px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-shadow: 0 1px 12px rgb(2 29 22 / 0.8);
+  opacity: calc(1 - var(--p) * 2.4);
+}
+
+.cs-hero__cap b {
+  color: var(--cs-gold);
+  font-weight: 600;
+}
+
+.cs-hero__spine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+}
+
+/* ---------------------------------------------------------------- act 2: the club (pan) */
+
+.cs-club {
+  height: 300svh;
+}
+
+.cs-club .cs-stage {
+  padding-top: var(--cs-header);
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-threshold {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.cs-threshold::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--cs-line-faint);
+}
+
+.cs-value .cs-threshold {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+}
+
+.cs-club__head {
+  padding: 40px var(--cs-gutter) 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.cs-club__head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--cs-line-faint);
+}
+
+/* min-height: 0 holds the track to what the stage has left; without it the intro's height set the
+   track's and the stage clipped the foot of every card. The pictures (1fr) take the shortfall. */
+.cs-track {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 28px;
+  padding: 36px var(--cs-gutter) 56px;
+  width: max-content;
+  transform: translateX(calc(var(--p) * var(--travel, 0px) * -1));
+  will-change: transform;
+}
+
+.cs-track__intro {
+  width: min(520px, 80vw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding-right: 32px;
+}
+
+.cs-track__intro h2 {
+  font-size: clamp(36px, 3.6vw, 56px);
+  line-height: 1.04;
+}
+
+.cs-track__intro .cs-lead {
+  font-size: 19px;
+  max-width: 44ch;
+}
+
+.cs-track__intro h3 {
+  margin-top: 10px;
+  font-family: var(--cs-text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--cs-jade);
+}
+
+.cs-format {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.cs-format dt {
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  color: var(--cs-silver);
+}
+
+.cs-format dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cs-format dd span {
+  border: 1px solid var(--cs-line);
+  padding: 6px 12px;
+  font-size: 15px;
+}
+
+.cs-pillar {
+  position: relative;
+  width: min(560px, 82vw);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: var(--cs-forest-2);
+  border: 1px solid var(--cs-line-faint);
+}
+
+.cs-pillar__img {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.cs-pillar__img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cs-pillar__body {
+  padding: 26px 30px 30px;
+  display: grid;
+  gap: 6px;
+}
+
+.cs-pillar__num {
+  font-size: 0.9em;
+  color: var(--cs-gold);
+  margin-right: 0.35em;
+}
+
+.cs-pillar h3 {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.cs-pillar p {
+  color: var(--cs-ivory);
+}
+
+.cs-pillar p + p {
+  color: var(--cs-silver);
+  font-size: 15px;
+}
+
+.cs-club__spine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* Short wide screens (landscape tablets, small laptops). Both heights depend on the intro: about
+   510px tall at 1440+ wide, it needs ~820px of screen at full size. Longer intro copy moves them;
+   tests/e2e/c-suite-layout.spec.ts sweeps the heights and fails if a card or the intro is clipped. */
+
+/* compact: the pan still pins, set tighter */
+@media (min-width: 961px) and (max-height: 860px) {
+  .cs-club__head {
+    padding-top: 16px;
+    margin-bottom: 20px;
+  }
+  .cs-track {
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+  .cs-track__intro {
+    gap: 10px;
+  }
+  .cs-track__intro h2 {
+    font-size: clamp(28px, min(3.6vw, 6svh), 56px);
+  }
+  .cs-track__intro .cs-lead {
+    font-size: 17px;
+  }
+  .cs-track__intro h3 {
+    margin-top: 4px;
+  }
+  .cs-pillar__body {
+    padding: 18px 22px 22px;
+  }
+  .cs-pillar h3 {
+    font-size: 28px;
+  }
+}
+
+/* too short to pin (the compact intro needs ~580px): the plain document, as with reduced motion */
+@media (min-width: 961px) and (max-height: 620px) {
+  .cs-club {
+    height: auto;
+  }
+  .cs-club .cs-stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+  .cs-track {
+    flex-wrap: wrap;
+    width: auto;
+    transform: none;
+  }
+  .cs-pillar__img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* ---------------------------------------------------------------- act 3: the city (peak) */
+
+.cs-city {
+  height: 320svh;
+  background: var(--cs-deep);
+}
+
+.cs-city .cs-stage {
+  padding-top: var(--cs-header);
+  display: grid;
+  grid-template-columns: minmax(340px, 0.82fr) 1.4fr;
+}
+
+.cs-atlas__side {
+  position: relative;
+  z-index: 2;
+  padding: 44px 32px 32px var(--cs-gutter);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--cs-line-faint);
+  background: var(--cs-forest);
+}
+
+.cs-atlas__side h2 {
+  font-size: clamp(36px, 3.4vw, 54px);
+  line-height: 1.04;
+  margin-top: 20px;
+}
+
+.cs-atlas__lead {
+  margin-top: 14px;
+  color: var(--cs-ivory);
+  max-width: 40ch;
+}
+
+.cs-atlas__note {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--cs-silver);
+  max-width: 44ch;
+}
+
+.cs-atlas__tabs {
+  margin-top: 22px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.cs-atlas__tabs button {
+  flex: none;
+  font: 600 13px/1 var(--cs-text);
+  letter-spacing: 0.08em;
+  color: var(--cs-silver);
+  background: none;
+  border: 1px solid var(--cs-line-faint);
+  padding: 9px 12px;
+  cursor: pointer;
+  transition: color 160ms var(--cs-ease), border-color 160ms var(--cs-ease), background 160ms var(--cs-ease);
+}
+
+.cs-atlas__tabs button:hover {
+  color: var(--cs-ivory);
+  border-color: var(--cs-line);
+}
+
+.cs-atlas__tabs button[aria-selected="true"] {
+  background: var(--cs-gold);
+  border-color: var(--cs-gold);
+  color: var(--cs-forest);
+}
+
+.cs-atlas__list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0 6px 0 0;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cs-line) transparent;
+}
+
+.cs-atlas__list li + li {
+  border-top: 1px solid var(--cs-line-faint);
+}
+
+.cs-atlas__item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 12px 10px;
+  cursor: pointer;
+  font: inherit;
+  transition: background 160ms var(--cs-ease), transform 200ms var(--cs-ease);
+}
+
+.cs-atlas__item b {
+  font-family: var(--cs-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.cs-atlas__item span {
+  font-size: 13px;
+  color: var(--cs-silver);
+  grid-column: 1;
+}
+
+.cs-atlas__item i {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--cs-gold-soft);
+}
+
+.cs-atlas__item:hover,
+.cs-atlas__item[data-hot="true"] {
+  background: rgb(226 168 67 / 0.08);
+}
+
+.cs-atlas__item[aria-pressed="true"] {
+  background: var(--cs-forest-2);
+  transform: translate(8px, -2px);
+  box-shadow: inset 0 0 0 1px var(--cs-gold), 0 10px 20px -12px rgb(0 0 0 / 0.8);
+}
+
+.cs-atlas__map {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* the tumpang sari steps, framing the city like the gate */
+.cs-atlas__map::before,
+.cs-atlas__map::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid var(--cs-line);
+}
+
+.cs-atlas__map::before {
+  inset: 14px;
+}
+
+.cs-atlas__map::after {
+  inset: 26px;
+  border-color: var(--cs-line-faint);
+}
+
+.cs-atlas__map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* the map draws in with the act's progress */
+.cs-map__coast {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--p) - 0.02) / 0.16, 1));
+}
+
+.cs-map__road {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--p) - 0.14) / 0.2, 1));
+}
+
+.cs-map__river {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--p) - 0.18) / 0.22, 1));
+}
+
+.cs-map__label,
+.cs-map__node,
+.cs-map__mark {
+  opacity: clamp(0, (var(--p) - 0.28) / 0.08, 1);
+}
+
+.cs-map__land {
+  opacity: calc(0.35 + clamp(0, var(--p) / 0.16, 1) * 0.65);
+}
+
+.cs-pin {
+  --d: clamp(0, (var(--p) - var(--at)) / 0.06, 1);
+  opacity: var(--d);
+  transform: translateY(calc((1 - var(--d)) * -28px));
+  transition: opacity 200ms linear;
+  cursor: pointer;
+}
+
+.cs-pin__halo {
+  opacity: calc(var(--d) * 0.9);
+}
+
+.cs-pin__head {
+  transition: transform 220ms var(--cs-ease);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.cs-pin[data-dim="true"] {
+  opacity: calc(var(--d) * 0.28);
+}
+
+.cs-pin:hover .cs-pin__head,
+.cs-pin:focus-visible .cs-pin__head,
+.cs-pin[data-hot="true"] .cs-pin__head {
+  transform: scale(1.25);
+}
+
+.cs-pin[aria-pressed="true"] .cs-pin__head {
+  transform: scale(1.4);
+  filter: drop-shadow(0 0 10px rgb(114 212 160 / 0.9));
+}
+
+.cs-pin:focus-visible {
+  outline: none;
+}
+
+.cs-pin:focus-visible .cs-pin__ring {
+  stroke: var(--cs-jade);
+  stroke-width: 2;
+}
+
+/* the docked course card: the image grows out of the pin */
+.cs-card {
+  position: absolute;
+  z-index: 3;
+  left: 24px;
+  top: 24px;
+  max-height: calc(100% - 48px);
+  width: min(400px, calc(100% - 48px));
+  display: flex;
+  flex-direction: column;
+  background: var(--cs-forest-2);
+  box-shadow: 0 0 0 1px var(--cs-gold), 0 0 0 6px var(--cs-forest-2), 0 0 0 7px var(--cs-line), 0 24px 50px rgb(0 0 0 / 0.55);
+  overflow: hidden;
+}
+
+.cs-card[data-side="right"] {
+  left: auto;
+  right: 76px;
+}
+
+.cs-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  flex: none;
+  overflow: hidden;
+  background: var(--cs-forest);
+}
+
+.cs-card__media img,
+.cs-card__media svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cs-card__media > * {
+  animation: cs-grow 620ms var(--cs-ease) both;
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+}
+
+@keyframes cs-grow {
+  from {
+    clip-path: circle(4% at var(--ox, 50%) var(--oy, 50%));
+    transform: scale(1.08);
+  }
+  to {
+    clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%));
+    transform: none;
+  }
+}
+
+.cs-card__body {
+  padding: 20px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.cs-card__body h3 {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.cs-card__district {
+  font-size: 14px;
+  color: var(--cs-silver);
+}
+
+.cs-card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.cs-card__stats div {
+  display: flex;
+  gap: 6px;
+}
+
+.cs-card__stats dt {
+  color: var(--cs-silver);
+}
+
+.cs-card__stats dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-gold-soft);
+}
+
+.cs-card__credit {
+  font-size: 12px;
+  color: var(--cs-silver);
+}
+
+.cs-card__credit a {
+  color: var(--cs-silver);
+}
+
+.cs-card__foot {
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.cs-card__close {
+  font: 600 14px/1 var(--cs-text);
+  color: var(--cs-ivory);
+  background: none;
+  border: 1px solid var(--cs-line);
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.cs-card__close:hover {
+  border-color: var(--cs-gold);
+  color: var(--cs-gold-soft);
+}
+
+.cs-atlas__zoom {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+}
+
+.cs-atlas__zoom button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--cs-forest-2);
+  color: var(--cs-ivory);
+  border: 1px solid var(--cs-line);
+  cursor: pointer;
+}
+
+.cs-atlas__zoom button:hover:not(:disabled) {
+  border-color: var(--cs-gold);
+  color: var(--cs-gold);
+}
+
+.cs-atlas__zoom button:disabled {
+  opacity: 0.55;
+  color: var(--cs-silver);
+  cursor: default;
+}
+
+.cs-atlas__osm {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  z-index: 2;
+  font-size: 11px;
+  color: var(--cs-silver);
+  opacity: 0.8;
+}
+
+.cs-map-svg {
+  transition: none;
+}
+
+/* the nav's Courses link lands where the map has drawn (80% through the pinned span) */
+.cs-anchor {
+  position: absolute;
+  left: 0;
+  top: calc(max(0px, 100% - 100svh) * 0.8);
+}
+
+.cs-city__spine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+}
+
+/* ---------------------------------------------------------------- act 4: the value */
+
+.cs-value {
+  position: relative;
+  padding: 140px var(--cs-gutter) 120px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 28px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.cs-value__head {
+  grid-row: 2;
+  grid-column: 1 / span 5;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.cs-value__head h2 {
+  font-size: clamp(36px, 3.6vw, 56px);
+  line-height: 1.04;
+  margin-top: 10px;
+}
+
+.cs-value__head .cs-lead {
+  font-size: 19px;
+  max-width: 40ch;
+}
+
+.cs-value__lead-photo {
+  margin: 0;
+  grid-column: 7 / span 6;
+  grid-row: 2 / span 2;
+  align-self: start;
+  aspect-ratio: 4 / 3;
+  position: relative;
+  border: 1px solid var(--cs-line-faint);
+  padding: 10px;
+}
+
+.cs-value__lead-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 50%;
+  display: block;
+}
+
+.cs-value__items {
+  grid-column: 1 / span 6;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.cs-value__items li {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 4px 24px;
+  padding: 22px 0;
+  border-top: 1px solid var(--cs-line-faint);
+}
+
+.cs-value__items h3 {
+  font-size: 23px;
+  line-height: 1.2;
+  grid-row: span 2;
+}
+
+.cs-value__items p:last-child {
+  font-size: 15px;
+}
+
+.cs-value__strip {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.4fr;
+  gap: 28px;
+  margin-top: 40px;
+}
+
+.cs-value__strip figure {
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--cs-line-faint);
+}
+
+.cs-value__strip figure:nth-child(2) {
+  margin-top: 56px;
+}
+
+.cs-value__strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------------------------------------------------------------- act 5: the offer (listing) */
+
+.cs-offer {
+  position: relative;
+  padding: 40px var(--cs-gutter) 140px;
+  background: linear-gradient(180deg, var(--cs-forest), var(--cs-deep));
+}
+
+.cs-listing {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  background: var(--cs-forest-2);
+  box-shadow: 0 0 0 1px var(--cs-gold), 0 0 0 8px var(--cs-forest-2), 0 0 0 9px var(--cs-line), 0 40px 80px rgb(0 0 0 / 0.45);
+}
+
+.cs-live [data-wipe] .cs-listing {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1100ms var(--cs-ease);
+}
+
+.cs-live [data-wipe].is-in .cs-listing {
+  clip-path: inset(-20px -20px -20px -20px);
+}
+
+.cs-listing__photo {
+  position: relative;
+  min-height: 560px;
+}
+
+.cs-listing__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cs-listing__body {
+  padding: 46px 52px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cs-listing__body h2 {
+  font-size: clamp(30px, 2.8vw, 42px);
+  line-height: 1.08;
+}
+
+.cs-price {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--cs-line);
+  border-bottom: 1px solid var(--cs-line);
+}
+
+.cs-price b {
+  white-space: nowrap;
+  font-family: var(--cs-display);
+  font-weight: 400;
+  font-size: clamp(44px, 4.6vw, 64px);
+  line-height: 1;
+  color: var(--cs-gold);
+  font-variant-numeric: lining-nums;
+}
+
+.cs-price span {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--cs-gold-soft);
+}
+
+.cs-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+  margin: 0;
+}
+
+.cs-stats div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-stats svg {
+  width: 22px;
+  height: 22px;
+  color: var(--cs-gold);
+  flex: none;
+}
+
+.cs-stats dt {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.cs-stats dd {
+  margin: 0;
+  color: var(--cs-silver);
+}
+
+.cs-seats {
+  font-size: 15px;
+  color: var(--cs-ivory-soft);
+}
+
+.cs-includes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.cs-includes li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 12px;
+}
+
+.cs-includes svg {
+  margin-top: 5px;
+  width: 14px;
+  height: 18px;
+  color: var(--cs-jade);
+}
+
+.cs-who-can {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.cs-who-can span {
+  border: 1px solid var(--cs-line);
+  padding: 6px 12px;
+}
+
+.cs-who-can p {
+  width: 100%;
+  color: var(--cs-silver);
+}
+
+.cs-listing__acts {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+}
+
+.cs-offer__spine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* ---------------------------------------------------------------- close */
+
+.cs-close {
+  padding: 120px var(--cs-gutter) 120px;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-areas:
+    "crest words"
+    "crest nav";
+  gap: 40px 64px;
+  align-items: end;
+}
+
+.cs-close__words {
+  grid-area: words;
+}
+
+.cs-close nav {
+  grid-area: nav;
+}
+
+/* the finial: no frame, just the crest catching the light on the sign's corner */
+.cs-crest.cs-crest--finial {
+  border: 0;
+  outline: 0;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%, rgb(226 168 67 / 0.22), transparent 66%);
+}
+
+.cs-crest.cs-crest--finial .cs-crest__still {
+  padding: 18%;
+}
+
+/* the 3D crest: the club's seal at the exit; the still emblem holds the place until it loads */
+.cs-crest {
+  grid-area: crest;
+  position: relative;
+  aspect-ratio: 1 / 1;
+  align-self: center;
+  border: 1px solid var(--cs-line-faint);
+  outline: 1px solid var(--cs-line-faint);
+  outline-offset: 10px;
+  background: radial-gradient(circle at 50% 48%, rgb(226 168 67 / 0.14), transparent 62%);
+}
+
+.cs-crest__still,
+.cs-crest__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-crest__still {
+  object-fit: contain;
+  padding: 16%;
+  transition: opacity 600ms var(--cs-ease);
+}
+
+.cs-crest__canvas {
+  opacity: 0;
+  transition: opacity 800ms var(--cs-ease);
+}
+
+.cs-crest[data-live="true"] .cs-crest__canvas {
+  opacity: 1;
+}
+
+.cs-crest[data-live="true"] .cs-crest__still {
+  opacity: 0;
+}
+
+.cs-close h2 {
+  font-size: clamp(48px, 6vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.cs-close__line {
+  margin-top: 24px;
+  font-size: 21px;
+}
+
+.cs-close__stages {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--cs-jade);
+}
+
+.cs-close__stages i {
+  width: 22px;
+  height: 1px;
+  background: var(--cs-line);
+}
+
+.cs-close nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--cs-line);
+}
+
+.cs-close nav li {
+  border-bottom: 1px solid var(--cs-line-faint);
+}
+
+.cs-close nav a {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 4px;
+  text-decoration: none;
+  transition: color 200ms var(--cs-ease);
+}
+
+.cs-close nav a:hover {
+  color: var(--cs-gold-soft);
+}
+
+.cs-close nav a svg {
+  flex: none;
+  width: 18px;
+  color: var(--cs-gold);
+  transition: transform 320ms var(--cs-ease);
+}
+
+.cs-close nav a:hover svg {
+  transform: translateX(6px);
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.cs-foot {
+  border-top: 1px solid var(--cs-line);
+  padding: 34px var(--cs-gutter) 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--cs-silver);
+}
+
+.cs-foot img.cs-foot__ccg {
+  height: 48px;
+  width: auto;
+}
+
+/* ---------------------------------------------------------------- course plate (illustration) */
+
+.cs-plate-art text {
+  font-family: var(--cs-display);
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 960px) {
+  :root {
+    --cs-header: 72px;
+  }
+  .cs-hero {
+    --screen: 26px;
+    --plate-t: 34px;
+    --plate-x: 12px;
+    height: 170svh;
+  }
+  .cs-hero__screen {
+    width: 26px;
+    padding: 4px 0;
+  }
+  .cs-hero__cap {
+    display: none;
+  }
+  .cs-hero__plate img {
+    object-position: 58% 62%;
+  }
+  .cs-hero__step--1 {
+    inset: 8px 4px 0;
+  }
+  .cs-hero__step--2 {
+    inset: 18px 8px 0;
+  }
+  .cs-hero__step--3 {
+    display: none;
+  }
+  .cs-hero__cord {
+    display: none;
+  }
+  .cs-hero__sign {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    top: auto;
+    bottom: 22px;
+  }
+  .cs-hero__board {
+    padding: 30px 26px 26px;
+  }
+  .cs-hero__finial {
+    top: 14px;
+    right: 10px;
+    width: 116px;
+    height: 116px;
+  }
+  .cs-hero__board h1 {
+    font-size: 34px;
+  }
+  .cs-hero__line {
+    font-size: 16px;
+    margin-top: 12px;
+  }
+  .cs-hero__promise {
+    font-size: 15px;
+  }
+  .cs-hero__acts {
+    margin-top: 18px;
+    gap: 14px 20px;
+  }
+  .cs-plaque span {
+    font-size: 22px;
+  }
+  .cs-hero__foot {
+    display: none;
+  }
+  .cs-hero__plate::after {
+    background: linear-gradient(0deg, rgb(2 29 22 / 0.92) 10%, rgb(2 29 22 / 0) 60%);
+  }
+  .cs-hero {
+    --fade: 3.6;
+    --motto-at: 0.48;
+  }
+  .cs-hero__motto {
+    left: 30px;
+    right: 30px;
+    top: calc(var(--cs-header) + 70px);
+    bottom: auto;
+    font-size: 40px;
+  }
+
+
+  /* the pan becomes a vertical stack on phones */
+  .cs-club {
+    height: auto;
+  }
+  .cs-club .cs-stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    padding-top: 0;
+  }
+  .cs-track {
+    flex-direction: column;
+    width: auto;
+    transform: none;
+    padding-top: 28px;
+  }
+  .cs-track__intro,
+  .cs-pillar {
+    width: 100%;
+  }
+  .cs-pillar__img {
+    aspect-ratio: 4 / 3;
+  }
+  .cs-pillar__body {
+    padding: 20px 20px 22px;
+  }
+  .cs-pillar h3 {
+    font-size: 28px;
+  }
+
+  .cs-city {
+    height: auto;
+  }
+  .cs-city .cs-stage {
+    position: relative;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 72px var(--cs-gutter) 48px;
+    overflow: visible;
+    background: var(--cs-forest);
+  }
+  .cs-atlas__side {
+    display: contents;
+  }
+  .cs-atlas__side h2 {
+    margin-top: 0;
+  }
+  .cs-atlas__tabs {
+    margin-bottom: 18px;
+  }
+  .cs-atlas__map {
+    order: 1;
+    margin: 0 calc(var(--cs-gutter) * -1);
+    height: 60svh;
+    min-height: 400px;
+    flex: none;
+  }
+  .cs-atlas__list {
+    order: 2;
+    overflow: visible;
+  }
+  .cs-city__spine {
+    order: 3;
+  }
+  .cs-threshold {
+    margin-bottom: 28px;
+  }
+  .cs-card,
+  .cs-card[data-side="right"] {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: calc(var(--cs-header) + 12px);
+    max-height: calc(100svh - var(--cs-header) - 24px);
+    width: auto;
+    z-index: 60;
+  }
+
+  .cs-value {
+    display: flex;
+    flex-direction: column;
+    padding: 96px var(--cs-gutter) 80px;
+    gap: 24px;
+  }
+  .cs-value__lead-photo {
+    min-height: 260px;
+  }
+  .cs-value__items li {
+    grid-template-columns: 1fr;
+  }
+  .cs-value__items h3 {
+    grid-row: auto;
+  }
+  .cs-value__strip {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cs-value__strip figure:nth-child(2) {
+    margin-top: 0;
+  }
+  .cs-value__strip figure:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .cs-offer {
+    padding: 24px 12px 96px;
+  }
+  .cs-listing {
+    grid-template-columns: 1fr;
+  }
+  /* the poster whole: the box takes the picture's own shape (public/c-suite/poster-*.webp, 1070 × 1470),
+     so cover crops nothing; capped so a portrait tablet does not stand it a metre tall */
+  .cs-listing__photo {
+    min-height: 0;
+    aspect-ratio: 1070 / 1470;
+    width: min(100%, 440px);
+    justify-self: center;
+  }
+  .cs-listing__body {
+    padding: 28px 22px 30px;
+  }
+  .cs-price {
+    flex-wrap: wrap;
+  }
+  .cs-price b {
+    font-size: 40px;
+  }
+
+  .cs-close {
+    grid-template-areas: "crest" "words" "nav";
+    grid-template-columns: minmax(0, 1fr);
+    padding: 96px var(--cs-gutter) 80px;
+    gap: 40px;
+  }
+}
+
+/* ---------------------------------------------------------------- reduced motion: a plain document */
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-act {
+    --p: 1 !important;
+  }
+  .cs-hero {
+    --p: 0 !important;
+    height: auto;
+  }
+  .cs-hero .cs-stage {
+    position: relative;
+    height: 100svh;
+  }
+  .cs-hero__motto {
+    display: none;
+  }
+  .cs-club,
+  .cs-city {
+    height: auto;
+  }
+  .cs-club .cs-stage,
+  .cs-city .cs-stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+  .cs-city .cs-stage {
+    min-height: 100svh;
+  }
+  .cs-track {
+    flex-wrap: wrap;
+    width: auto;
+    transform: none;
+  }
+  .cs-pillar__img {
+    aspect-ratio: 4 / 3;
+  }
+  .cs-live [data-in],
+  .cs-live [data-wipe] .cs-listing,
+  .cs-live [data-wipe].is-in .cs-listing {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+  .cs-card__media > * {
+    animation: none;
+  }
+  .cs-pin {
+    transition: none;
+  }
+}
+
+/* without the driver (no JavaScript): the same plain document as reduced motion */
+html:not(.cs-live) .cs-act {
+    --p: 1 !important;
+  }
+html:not(.cs-live) .cs-hero {
+    --p: 0 !important;
+    height: auto;
+  }
+html:not(.cs-live) .cs-hero .cs-stage {
+    position: relative;
+    height: 100svh;
+  }
+html:not(.cs-live) .cs-hero__motto {
+    display: none;
+  }
+html:not(.cs-live) .cs-club,
+html:not(.cs-live) .cs-city {
+    height: auto;
+  }
+html:not(.cs-live) .cs-club .cs-stage,
+html:not(.cs-live) .cs-city .cs-stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+html:not(.cs-live) .cs-city .cs-stage {
+    min-height: 100svh;
+  }
+html:not(.cs-live) .cs-track {
+    flex-wrap: wrap;
+    width: auto;
+    transform: none;
+  }
+html:not(.cs-live) .cs-pillar__img {
+    aspect-ratio: 4 / 3;
+  }
+html:not(.cs-live) [data-in],
+html:not(.cs-live) [data-wipe] .cs-listing {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+html:not(.cs-live) .cs-card__media > * {
+    animation: none;
+  }
+html:not(.cs-live) .cs-pin {
+    transition: none;
+  }
+
+
+/* ================================================================ inner pages (Persuade) */
+
+.cs-pagehead {
+  position: relative;
+  padding: 88px var(--cs-gutter) 64px;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 32px 56px;
+  align-items: end;
+}
+
+.cs-pagehead h1 {
+  font-size: clamp(44px, 5.6vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.cs-pagehead__lead {
+  font-size: 19px;
+  color: var(--cs-ivory-soft);
+  max-width: 46ch;
+}
+
+.cs-pagehead__art {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--cs-line-faint);
+  padding: 10px;
+}
+
+.cs-pagehead__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* the in-page index: the rooms of this page, as plates on one rule */
+.cs-index {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--cs-line);
+  padding-top: 18px;
+}
+
+.cs-index ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.cs-index a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--cs-line-faint);
+  font-size: 15px;
+  text-decoration: none;
+  color: var(--cs-ivory);
+  transition: border-color 160ms var(--cs-ease), color 160ms var(--cs-ease), background 160ms var(--cs-ease);
+}
+
+.cs-index a:hover {
+  border-color: var(--cs-gold);
+  color: var(--cs-gold-soft);
+  background: rgb(226 168 67 / 0.06);
+}
+
+.cs-index a::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid var(--cs-gold);
+  transition: transform 420ms var(--cs-ease), background 200ms var(--cs-ease);
+}
+
+.cs-index a:hover::before {
+  transform: rotate(225deg);
+  background: var(--cs-gold);
+}
+
+.cs-sec {
+  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 96px var(--cs-gutter);
+  scroll-margin-top: var(--cs-header);
+}
+
+.cs-sec + .cs-sec {
+  border-top: 1px solid var(--cs-line-faint);
+}
+
+.cs-sec__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px 72px;
+  align-items: start;
+}
+
+.cs-sec__grid--flip {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.cs-sec h2 {
+  font-size: clamp(34px, 3.4vw, 52px);
+  line-height: 1.05;
+}
+
+.cs-sec__intro {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.cs-sec__intro .cs-lead {
+  font-size: 19px;
+  max-width: 44ch;
+}
+
+.cs-figure {
+  margin: 0;
+  border: 1px solid var(--cs-line-faint);
+  padding: 10px;
+}
+
+.cs-figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.cs-note {
+  display: grid;
+  gap: 4px;
+  padding: 14px 18px;
+  border: 1px solid var(--cs-line);
+  background: rgb(114 212 160 / 0.06);
+  font-size: 15px;
+}
+
+.cs-note strong {
+  font-weight: 600;
+  color: var(--cs-ivory);
+}
+
+/* the agenda as a route: stops on one gold line, times in tabular columns */
+.cs-route {
+  --stop-w: 56px;
+  --route-gap: 20px;
+  --mark-x: calc(var(--stop-w) + var(--route-gap) + 24px);
+  --stop-h: 64px; /* one stop's row, for the scroll-traced route */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.cs-route::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--mark-x) - 0.5px);
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  background: var(--cs-line);
+}
+
+.cs-route li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--stop-w) 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--route-gap);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--cs-line-faint);
+}
+
+.cs-route__stop {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--cs-silver);
+}
+
+.cs-route__mark {
+  justify-self: center;
+  width: 13px;
+  height: 13px;
+  transform: rotate(45deg);
+  background: var(--cs-forest);
+  border: 1px solid var(--cs-gold);
+  position: relative;
+  z-index: 1;
+}
+
+.cs-route li:first-child .cs-route__mark,
+.cs-route li:last-child .cs-route__mark {
+  background: var(--cs-gold);
+}
+
+.cs-route__what {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+
+.cs-route time {
+  font-family: var(--cs-display);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--cs-gold);
+  font-variant-numeric: tabular-nums lining-nums;
+  min-width: 3.2ch;
+}
+
+.cs-route__item {
+  font-size: 18px;
+}
+
+/* numbered steps: a row of rooms, each number set in the display face */
+.cs-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  background: linear-gradient(var(--cs-line), var(--cs-line)) no-repeat left top / 100% 1px;
+}
+
+.cs-steps li {
+  padding: 22px 24px 26px 0;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.cs-steps li + li {
+  padding-left: 24px;
+  border-left: 1px solid var(--cs-line-faint);
+}
+
+.cs-steps__n {
+  font-family: var(--cs-display);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--cs-gold);
+}
+
+.cs-steps h3 {
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.cs-steps p {
+  color: var(--cs-ivory-soft);
+  font-size: 16px;
+}
+
+/* a labelled run of tags; the separators stay as text so the line reads as one sentence */
+.cs-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+  font-size: 15px;
+}
+
+.cs-tags__label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--cs-silver);
+  margin-right: 8px;
+  text-transform: uppercase;
+}
+
+.cs-tags__item {
+  border: 1px solid var(--cs-line);
+  padding: 6px 12px;
+}
+
+.cs-tags__sep {
+  color: var(--cs-gold);
+  font-size: 12px;
+}
+
+.cs-defs {
+  margin: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--cs-line-faint);
+}
+
+.cs-defs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 4px 28px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--cs-line-faint);
+}
+
+.cs-defs dt {
+  font-family: var(--cs-display);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.cs-defs dd {
+  margin: 0;
+  color: var(--cs-ivory-soft);
+}
+
+.cs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.cs-list li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.cs-list svg {
+  margin-top: 5px;
+  width: 14px;
+  height: 18px;
+  color: var(--cs-jade);
+}
+
+/* identity: the deck's three colours as material swatches */
+.cs-swatches {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.cs-swatches > div {
+  display: grid;
+  grid-template-rows: 180px auto auto;
+  border: 1px solid var(--cs-line-faint);
+  padding: 10px 10px 22px;
+}
+
+.cs-swatches i {
+  display: block;
+  background: var(--sw);
+  margin-bottom: 18px;
+}
+
+.cs-swatches dt {
+  font-family: var(--cs-display);
+  font-size: 26px;
+  padding: 0 12px;
+}
+
+.cs-swatches dt span {
+  font-family: var(--cs-text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--cs-gold-soft);
+  margin-left: 10px;
+  text-transform: uppercase;
+}
+
+.cs-swatches dd {
+  margin: 8px 0 0;
+  padding: 0 12px;
+  color: var(--cs-ivory-soft);
+  font-size: 15px;
+}
+
+.cs-emblem-figure {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  border: 1px solid var(--cs-line-faint);
+  background: radial-gradient(circle at 40% 45%, rgb(226 168 67 / 0.12), transparent 60%);
+}
+
+.cs-emblem-figure img {
+  width: min(360px, 80%);
+  height: auto;
+}
+
+/* the join band at the foot of each inner page */
+.cs-join {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 72px var(--cs-gutter) 96px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--cs-line);
+}
+
+.cs-join p {
+  font-family: var(--cs-display);
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.1;
+  max-width: 22ch;
+}
+
+/* ================================================================ membership page */
+
+.cs-member .cs-listing {
+  margin-top: 8px;
+}
+
+.cs-howto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: linear-gradient(var(--cs-line), var(--cs-line)) no-repeat left top / 100% 1px;
+}
+
+.cs-howto li {
+  counter-increment: step;
+  padding: 22px 24px 24px 0;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.cs-howto li + li {
+  padding-left: 24px;
+  border-left: 1px solid var(--cs-line-faint);
+}
+
+.cs-howto li::before {
+  content: counter(step);
+  font-family: var(--cs-display);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--cs-gold);
+}
+
+/* ================================================================ Operate: sign-in, apply, staff */
+
+.cs-operate {
+  --ink: var(--cs-forest);
+  --ink-soft: #3d5a4f;
+  --field: #f8f4e8;
+  --field-2: #efe8d6;
+  --rule: #d8ceb4;
+  background: var(--field);
+  color: var(--ink);
+  min-height: calc(100svh - var(--cs-header));
+}
+
+.cs-operate ::selection {
+  background: var(--cs-forest);
+  color: var(--cs-ivory);
+}
+
+.cs-operate :focus-visible {
+  outline-color: #1f7a54;
+}
+
+.cs-operate a {
+  color: var(--ink);
+  text-decoration-color: #b4781a;
+}
+
+.cs-operate h1 {
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1.02;
+}
+
+.cs-operate h2 {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.cs-panel {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 72px var(--cs-gutter) 96px;
+  display: grid;
+  gap: 22px;
+  align-content: start;
+}
+
+.cs-panel__meta {
+  color: var(--ink-soft);
+}
+
+.cs-panel__price {
+  font-family: var(--cs-display);
+  font-size: 30px;
+  color: #8a5a10;
+}
+
+/* sign-in: the gate, closed, beside the form */
+.cs-signin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: calc(100svh - var(--cs-header));
+}
+
+.cs-signin__gate {
+  position: relative;
+  background: var(--cs-forest);
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  padding: 40px;
+  color: var(--cs-ivory);
+}
+
+.cs-signin__gate img.cs-signin__photo {
+  position: absolute;
+  inset: 20px;
+  width: calc(100% - 40px);
+  height: calc(100% - 40px);
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.cs-signin__gate::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  z-index: 1;
+  border: 1px solid var(--cs-gold);
+  background: linear-gradient(0deg, rgb(2 29 22 / 0.92), rgb(2 29 22 / 0) 55%);
+}
+
+.cs-signin__gate::after {
+  content: "";
+  position: absolute;
+  inset: 32px;
+  z-index: 1;
+  border: 1px solid var(--cs-line);
+  pointer-events: none;
+}
+
+.cs-signin__mark {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  padding: 0 24px 24px;
+}
+
+.cs-signin__mark img {
+  width: 120px;
+  height: auto;
+}
+
+.cs-signin__mark p {
+  font-family: var(--cs-display);
+  font-size: 26px;
+  line-height: 1.15;
+  max-width: 18ch;
+}
+
+.cs-signin .cs-panel {
+  max-width: 560px;
+  width: 100%;
+  margin: 0;
+  justify-self: center;
+  align-self: center;
+}
+
+/* forms */
+.cs-form {
+  display: grid;
+  gap: 18px;
+}
+
+.cs-field {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cs-field input,
+.cs-field select,
+.cs-field textarea {
+  font: 400 17px/1.4 var(--cs-text);
+  color: var(--ink);
+  background: #fffdf6;
+  border: 1px solid #b9ad8f;
+  padding: 12px 14px;
+  min-height: 48px;
+  border-radius: 0;
+  transition: border-color 160ms var(--cs-ease), box-shadow 160ms var(--cs-ease);
+}
+
+.cs-field textarea {
+  resize: vertical;
+}
+
+.cs-field input:hover,
+.cs-field select:hover,
+.cs-field textarea:hover {
+  border-color: var(--ink-soft);
+}
+
+.cs-field input:focus,
+.cs-field select:focus,
+.cs-field textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgb(114 212 160 / 0.45);
+}
+
+.cs-field :user-invalid {
+  border-color: #a4521c;
+  box-shadow: 0 0 0 3px rgb(164 82 28 / 0.15);
+}
+
+.cs-check {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-size: 15px;
+}
+
+.cs-check input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--cs-forest);
+}
+
+.cs-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 26px;
+  font: 700 16px/1 var(--cs-text);
+  letter-spacing: 0.02em;
+  color: var(--cs-forest);
+  background: var(--cs-gold);
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  transition: background 140ms var(--cs-ease), transform 140ms var(--cs-ease);
+}
+
+.cs-btn:hover {
+  background: var(--cs-gold-soft);
+}
+
+.cs-btn:active {
+  transform: translateY(1px);
+}
+
+.cs-btn--quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  clip-path: none;
+}
+
+.cs-btn--quiet:hover {
+  background: var(--field-2);
+}
+
+.cs-operate [role="status"],
+.cs-operate [role="alert"] {
+  padding: 14px 18px;
+  border: 1px solid;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cs-operate [role="status"] {
+  border-color: #3a9b6e;
+  background: #e5f3ea;
+}
+
+.cs-operate [role="alert"] {
+  border-color: #a4521c;
+  background: #f7e6d9;
+  color: #5a2a0c;
+}
+
+.cs-ways {
+  display: grid;
+  gap: 10px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+}
+
+.cs-ways h2 {
+  font-size: 20px;
+  font-family: var(--cs-text);
+  font-weight: 700;
+}
+
+.cs-ways ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  color: var(--ink-soft);
+}
+
+.cs-back {
+  font-weight: 600;
+}
+
+/* the account's state, shown as a ticket */
+.cs-ticket {
+  position: relative;
+  padding: 26px 28px;
+  background: #fffdf6;
+  border: 1px solid var(--rule);
+  box-shadow: inset 0 0 0 6px #fffdf6, inset 0 0 0 7px var(--tone, #b9ad8f);
+  display: grid;
+  gap: 12px;
+}
+
+.cs-ticket--gold {
+  --tone: #c48f2c;
+}
+
+.cs-ticket--jade {
+  --tone: #3a9b6e;
+}
+
+.cs-ticket--silver {
+  --tone: #9a9a9a;
+}
+
+.cs-ticket form {
+  margin-top: 4px;
+}
+
+/* staff tables: dense, scrolling inside their own frame */
+.cs-staff {
+  max-width: none;
+  padding: 56px var(--cs-gutter) 80px;
+  display: grid;
+  gap: 18px;
+}
+
+.cs-staff nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cs-staff nav a,
+.cs-staff nav span {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.cs-staff nav span[aria-current] {
+  background: var(--cs-forest);
+  color: var(--cs-ivory);
+  border-color: var(--cs-forest);
+}
+
+.cs-table {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  background: #fffdf6;
+}
+
+.cs-table table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-table th,
+.cs-table td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+  max-width: 280px;
+}
+
+.cs-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--field-2);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.cs-table tbody tr:hover {
+  background: #f6efdc;
+}
+
+.cs-table td:first-child,
+.cs-table th:first-child {
+  position: sticky;
+  left: 0;
+  background: inherit;
+}
+
+.cs-table td:first-child {
+  background: #fffdf6;
+}
+
+.cs-table form {
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+}
+
+.cs-table input,
+.cs-staff form input,
+.cs-staff form select {
+  font: 400 14px/1.3 var(--cs-text);
+  padding: 7px 9px;
+  border: 1px solid #b9ad8f;
+  background: #fff;
+}
+
+.cs-table button,
+.cs-staff form button {
+  font: 700 13px/1 var(--cs-text);
+  padding: 9px 12px;
+  border: 1px solid var(--cs-forest);
+  background: var(--cs-forest);
+  color: var(--cs-ivory);
+  cursor: pointer;
+}
+
+.cs-table button[value="DECLINE"] {
+  background: transparent;
+  color: var(--cs-forest);
+}
+
+.cs-staff section {
+  display: grid;
+  gap: 12px;
+  padding: 22px 24px;
+  background: #fffdf6;
+  border: 1px solid var(--rule);
+}
+
+.cs-staff dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px 20px;
+  font-size: 14px;
+}
+
+.cs-staff dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cs-notfound {
+  min-height: calc(100svh - var(--cs-header));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  text-align: center;
+  padding: 40px var(--cs-gutter);
+}
+
+.cs-notfound img {
+  width: 140px;
+  height: auto;
+  opacity: 0.85;
+}
+
+.cs-notfound h1 {
+  font-size: clamp(40px, 5vw, 72px);
+}
+
+/* hyphenated words in display lines never break at the hyphen */
+.cs-nobreak {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- inner pages on phones */
+
+@media (max-width: 960px) {
+  .cs-pagehead {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 48px var(--cs-gutter) 40px;
+  }
+  .cs-sec {
+    padding: 64px var(--cs-gutter);
+  }
+  .cs-sec__grid,
+  .cs-sec__grid--flip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-steps,
+  .cs-howto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-steps li + li,
+  .cs-howto li + li {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--cs-line-faint);
+  }
+  .cs-route {
+    --stop-w: 40px;
+    --route-gap: 12px;
+    --stop-h: 83px;
+  }
+  .cs-route__what {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cs-route time {
+    font-size: 24px;
+  }
+  .cs-route__item {
+    font-size: 16px;
+  }
+  .cs-defs > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-swatches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-swatches > div {
+    grid-template-rows: 90px auto auto;
+  }
+  .cs-signin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-signin__gate {
+    min-height: 260px;
+    padding: 24px;
+  }
+  .cs-signin__gate img.cs-signin__photo,
+  .cs-signin__gate::before {
+    inset: 12px;
+  }
+  .cs-signin__gate img.cs-signin__photo {
+    width: calc(100% - 24px);
+    height: calc(100% - 24px);
+  }
+  .cs-signin__gate::after {
+    inset: 20px;
+  }
+  .cs-signin__mark {
+    padding: 0 12px 12px;
+  }
+  .cs-signin__mark img {
+    width: 84px;
+  }
+  .cs-signin__mark p {
+    font-size: 21px;
+  }
+  .cs-panel {
+    padding: 40px var(--cs-gutter) 64px;
+  }
+}
+
+/* join plaque carries the full plan name: let it wrap, never overflow */
+.cs-join .cs-plaque {
+  max-width: 100%;
+}
+
+.cs-join .cs-plaque span {
+  white-space: normal;
+}
+
+@media (min-width: 961px) {
+  .cs-join p {
+    white-space: nowrap;
+    max-width: none;
+  }
+}
+
+/* tag separators stay in the text (the line reads as one sentence) but the chips carry the rhythm */
+.cs-tags__sep {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
+/* ================================================================ browser surfaces */
+
+html {
+  scrollbar-color: rgb(226 168 67 / 0.5) var(--cs-deep);
+}
+
+.c-suite input,
+.c-suite textarea {
+  caret-color: var(--cs-gold);
+}
+
+.cs-operate input,
+.cs-operate textarea {
+  caret-color: #1f7a54;
+}
+
+.c-suite :is(a, button, summary) {
+  -webkit-tap-highlight-color: rgb(226 168 67 / 0.18);
+}
+
+/* ================================================================ the gate (components/c-suite/CSuiteGate.tsx)
+   Two carved leaves below the lintel. html[data-gate] is idle, closing, shut or opening. */
+
+/* above the lintel's layer so the leaves close over an open phone menu; it starts below the lintel,
+   so the lintel itself is never covered */
+.cs-gate {
+  position: fixed;
+  inset: var(--cs-header) 0 0;
+  z-index: 55;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+  perspective: 2200px;
+  perspective-origin: 50% 40%;
+}
+
+html:is([data-gate="closing"], [data-gate="shut"], [data-gate="opening"]) .cs-gate {
+  visibility: visible;
+}
+
+html:is([data-gate="closing"], [data-gate="shut"]) .cs-gate {
+  pointer-events: auto;
+  cursor: progress;
+}
+
+/* the dim of the hall behind the doors, lifting as they part */
+.cs-gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(80% 70% at 50% 45%, rgb(2 29 22 / 0.4), rgb(2 29 22 / 0.88));
+  opacity: 0;
+}
+
+.cs-gate__leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 1;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background:
+    radial-gradient(90% 60% at 50% 38%, rgb(226 168 67 / 0.07), transparent 70%),
+    linear-gradient(180deg, var(--cs-forest-2), var(--cs-forest) 65%, var(--cs-deep));
+}
+
+/* two stepped gilt frames, like the ceiling's tumpang sari */
+.cs-gate__leaf::before,
+.cs-gate__leaf::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.cs-gate__leaf::before {
+  inset: 18px;
+  border: 1px solid var(--cs-line);
+}
+
+.cs-gate__leaf::after {
+  inset: 30px;
+  border: 1px solid var(--cs-line-faint);
+}
+
+.cs-gate__leaf svg {
+  position: absolute;
+  inset: 42px;
+  width: calc(100% - 84px);
+  height: calc(100% - 84px);
+  opacity: 0.75;
+}
+
+/* the meeting stiles: a fine gilt edge on each leaf, and a darker reveal between */
+.cs-gate__leaf--l {
+  left: 0;
+  transform-origin: 0 50%;
+  box-shadow: inset -1px 0 0 var(--cs-gold), inset -4px 0 0 var(--cs-deep), inset -5px 0 0 var(--cs-line);
+}
+
+.cs-gate__leaf--r {
+  right: 0;
+  transform-origin: 100% 50%;
+  box-shadow: inset 1px 0 0 var(--cs-gold), inset 4px 0 0 var(--cs-deep), inset 5px 0 0 var(--cs-line);
+}
+
+/* light from the next room, flaring through the gap as the doors part */
+.cs-gate__light {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 160px;
+  margin-left: -80px;
+  z-index: 0;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(240 205 132 / 0.5) 45%, rgb(255 246 220 / 0.7) 50%, rgb(240 205 132 / 0.5) 55%, transparent);
+}
+
+/* the crest, set across the seam while the doors are shut */
+.cs-gate__crest {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 2;
+  width: clamp(96px, 11vw, 150px);
+  height: auto;
+  translate: -50% -50%;
+  opacity: 0;
+  filter: drop-shadow(0 6px 24px rgb(226 168 67 / 0.28));
+}
+
+html[data-gate="closing"] .cs-gate::before {
+  animation: cs-gate-dim 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html[data-gate="closing"] .cs-gate__leaf--l {
+  animation: cs-leaf-l-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html[data-gate="closing"] .cs-gate__leaf--r {
+  animation: cs-leaf-r-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html[data-gate="closing"] .cs-gate__crest {
+  animation: cs-crest-seat 220ms var(--cs-ease) 240ms both;
+}
+
+html[data-gate="shut"] .cs-gate::before,
+html[data-gate="shut"] .cs-gate__crest {
+  opacity: 1;
+}
+
+html[data-gate="opening"] .cs-gate::before {
+  animation: cs-gate-dim 360ms var(--cs-ease) 120ms reverse both;
+}
+
+html[data-gate="opening"] .cs-gate__leaf--l {
+  animation: cs-leaf-l-open 640ms cubic-bezier(0.55, 0, 0.1, 1) both;
+}
+
+html[data-gate="opening"] .cs-gate__leaf--r {
+  animation: cs-leaf-r-open 640ms cubic-bezier(0.55, 0, 0.1, 1) both;
+}
+
+html[data-gate="opening"] .cs-gate__light {
+  animation: cs-gate-flare 600ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+html[data-gate="opening"] .cs-gate__crest {
+  animation: cs-crest-lift 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes cs-gate-dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cs-leaf-l-shut {
+  from {
+    transform: rotateY(82deg);
+    filter: brightness(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cs-leaf-r-shut {
+  from {
+    transform: rotateY(-82deg);
+    filter: brightness(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cs-leaf-l-open {
+  from {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(86deg);
+    filter: brightness(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes cs-leaf-r-open {
+  from {
+    transform: rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(-86deg);
+    filter: brightness(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes cs-gate-flare {
+  from {
+    opacity: 0.95;
+    transform: scaleX(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(7);
+  }
+}
+
+@keyframes cs-crest-seat {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes cs-crest-lift {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+
+/* reduced motion: no swing, the passage is a short dim and lift */
+@media (prefers-reduced-motion: reduce) {
+  .cs-gate__leaf,
+  .cs-gate__light {
+    display: none;
+  }
+  html[data-gate="closing"] .cs-gate::before {
+    animation: cs-gate-dim 160ms linear both;
+  }
+  html[data-gate="opening"] .cs-gate::before {
+    animation: cs-gate-dim 220ms linear reverse both;
+  }
+  .cs-gate__crest {
+    display: none;
+  }
+}
+
+/* ================================================================ arrival: inner pages
+   Played once when a page arrives (or loads). Held while the gate is shut, so the room settles
+   as the doors part rather than behind them. Already visible without motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-pagehead h1 {
+    animation: cs-arrive-title 1000ms var(--cs-ease) both;
+  }
+  .cs-pagehead__lead {
+    animation: cs-settle 900ms var(--cs-ease) 180ms both;
+  }
+  .cs-pagehead__art,
+  .cs-pagehead .cs-emblem-figure {
+    animation: cs-frame-in 700ms var(--cs-ease) 80ms both;
+  }
+  /* the picture opens from its centre, like the doors that brought you here */
+  .cs-pagehead__art img,
+  .cs-member .cs-listing__photo img {
+    animation: cs-part 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;
+  }
+  .cs-pagehead .cs-emblem-figure img {
+    animation: cs-settle 1100ms var(--cs-ease) 260ms both;
+  }
+  .cs-index {
+    animation: cs-draw-x 760ms var(--cs-ease) 240ms both;
+  }
+  .cs-index li {
+    animation: cs-settle 700ms var(--cs-ease) both;
+    animation-delay: calc(300ms + var(--k, 0) * 60ms);
+  }
+  .cs-index li:nth-child(2) {
+    --k: 1;
+  }
+  .cs-index li:nth-child(3) {
+    --k: 2;
+  }
+  .cs-index li:nth-child(4) {
+    --k: 3;
+  }
+  .cs-index li:nth-child(5) {
+    --k: 4;
+  }
+  .cs-member .cs-listing {
+    animation: cs-settle 900ms var(--cs-ease) both;
+  }
+  .cs-member .cs-listing__body > * {
+    animation: cs-settle 800ms var(--cs-ease) 260ms both;
+  }
+  .cs-signin__photo {
+    animation: cs-light-in 1200ms var(--cs-ease) both;
+  }
+  .cs-signin .cs-panel {
+    animation: cs-settle 520ms var(--cs-ease) 120ms both;
+  }
+
+  html:is([data-gate="closing"], [data-gate="shut"], [data-gate="opening"]:not([data-gate-clear])) :is(
+      .cs-pagehead h1,
+      .cs-pagehead__lead,
+      .cs-pagehead__art,
+      .cs-pagehead__art img,
+      .cs-pagehead .cs-emblem-figure,
+      .cs-pagehead .cs-emblem-figure img,
+      .cs-index,
+      .cs-index li,
+      .cs-member .cs-listing,
+      .cs-member .cs-listing__body > *,
+      .cs-member .cs-listing__photo img,
+      .cs-signin__photo,
+      .cs-signin .cs-panel
+    ) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes cs-arrive-title {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes cs-frame-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cs-part {
+  from {
+    clip-path: inset(0 50% 0 50%);
+    filter: brightness(0.55);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes cs-light-in {
+  from {
+    filter: brightness(0.45) saturate(0.8);
+  }
+}
+
+@keyframes cs-draw-x {
+  from {
+    clip-path: inset(-12px 100% -12px 0);
+  }
+  to {
+    clip-path: inset(-12px 0 -12px 0);
+  }
+}
+
+/* ================================================================ walking the rooms: scroll-traced
+   Each reveal is tied to the reader's own scroll (CSS scroll timelines). Browsers without them,
+   and reduced motion, show every element in place from the start. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cs-sec .cs-threshold {
+      view-timeline: --cs-threshold block;
+    }
+    /* the rule runs out from the nameplate */
+    .cs-sec .cs-threshold::after {
+      transform-origin: left center;
+      animation: cs-scale-x linear both;
+      animation-timeline: --cs-threshold;
+      animation-range: entry 20% cover 40%;
+    }
+    .cs-sec .cs-plate {
+      animation: cs-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .cs-sec :is(h2, .cs-lead, .cs-note, .cs-tags, .cs-id, .cs-defs > div, .cs-list li),
+    .cs-join > * {
+      animation: cs-settle cubic-bezier(0.2, 0.6, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .cs-figure img {
+      animation: cs-part cubic-bezier(0.45, 0, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+    .cs-swatches i {
+      animation: cs-fill-up cubic-bezier(0.45, 0, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+    .cs-steps,
+    .cs-howto {
+      animation: cs-rule-x linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+    .cs-steps li,
+    .cs-howto li {
+      animation: cs-settle cubic-bezier(0.2, 0.6, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+    .cs-steps li:nth-child(2),
+    .cs-howto li:nth-child(2) {
+      animation-range: entry 25% cover 34%;
+    }
+    .cs-steps li:nth-child(n + 3),
+    .cs-howto li:nth-child(n + 3) {
+      animation-range: entry 40% cover 38%;
+    }
+
+    /* the agenda: the gold route is walked stop by stop as the reader passes 60% down the screen */
+    .cs-route {
+      --line-at: 40vh;
+    }
+    .cs-route::before {
+      background: var(--cs-line-faint);
+    }
+    .cs-route li {
+      view-timeline: --cs-stop block;
+    }
+    .cs-route li:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--mark-x) - 0.5px);
+      top: 50%;
+      height: 100%;
+      width: 1px;
+      background: var(--cs-gold);
+      transform-origin: top center;
+      animation: cs-scale-y linear both;
+      animation-timeline: --cs-stop;
+      animation-range: cover calc(var(--line-at) + var(--stop-h) * 0.5) cover calc(var(--line-at) + var(--stop-h) * 1.5);
+    }
+    .cs-route__mark,
+    .cs-route li:first-child .cs-route__mark,
+    .cs-route li:last-child .cs-route__mark {
+      animation: cs-stop-lit linear both;
+      animation-timeline: --cs-stop;
+      animation-range: cover calc(var(--line-at) + var(--stop-h) * 0.35) cover calc(var(--line-at) + var(--stop-h) * 0.55);
+    }
+    .cs-route time {
+      animation: cs-time-lit linear both;
+      animation-timeline: --cs-stop;
+      animation-range: cover calc(var(--line-at) + var(--stop-h) * 0.15) cover calc(var(--line-at) + var(--stop-h) * 0.6);
+    }
+  }
+}
+
+@keyframes cs-scale-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes cs-scale-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes cs-rule-x {
+  from {
+    background-size: 0% 1px;
+  }
+}
+
+@keyframes cs-fill-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes cs-stop-lit {
+  from {
+    background: var(--cs-forest);
+    box-shadow: 0 0 0 0 rgb(226 168 67 / 0);
+  }
+  to {
+    background: var(--cs-gold);
+    box-shadow: 0 0 0 5px rgb(226 168 67 / 0.16);
+  }
+}
+
+@keyframes cs-time-lit {
+  from {
+    color: var(--cs-silver);
+  }
+  to {
+    color: var(--cs-gold);
+  }
+}

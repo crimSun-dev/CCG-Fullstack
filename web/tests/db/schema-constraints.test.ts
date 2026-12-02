@@ -38,18 +38,18 @@ describe("CHECK constraints", () => {
     });
 
     it("accepts a GG8 row with a GG8 interest, and defaults a row to CCG", async () => {
-      const gg8 = await lead("GG8", "gg8-partnership");
+      const cSuite = await lead("GG8", "gg8-partnership");
       const plain = await prisma.lead.create({
         data: { name: "n", email: "a@b", interest: "general", consentAt: new Date() },
       });
-      expect(gg8.channel).toBe("GG8");
+      expect(cSuite.channel).toBe("GG8");
       expect(plain.channel).toBe("CCG");
-      await prisma.lead.deleteMany({ where: { id: { in: [gg8.id, plain.id] } } });
+      await prisma.lead.deleteMany({ where: { id: { in: [cSuite.id, plain.id] } } });
     });
 
     it("keeps the enquiry and clears account_id when the account is deleted", async () => {
       const user = await prisma.adminUser.create({
-        data: { email: "gg8-delete@test.ccg", name: "Gone", passwordHash: "h", role: "MEMBER" },
+        data: { email: "cs-delete@test.ccg", name: "Gone", passwordHash: "h", role: "MEMBER" },
       });
       const row = await prisma.lead.create({
         data: { name: "Gone", email: user.email, interest: "gg8-event", channel: "GG8", accountId: user.id, consentAt: new Date() },

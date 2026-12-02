@@ -30,10 +30,10 @@ export function assertPublicCode(slug: string): ProgramCode {
 // these never appear in PUBLIC_PROGRAM_CODES or on the public /contact form. The lead table's
 // `lead_interest` and `lead_channel_interest` CHECKs list the same strings (migration
 // 20261127000000_gg8_channel); change both in one commit.
-export const GG8_INTEREST_CODES = ["gg8-event", "gg8-partnership", "gg8-general"] as const;
+export const C_SUITE_INTEREST_CODES = ["gg8-event", "gg8-partnership", "gg8-general"] as const;
 
-export type Gg8Interest = (typeof GG8_INTEREST_CODES)[number];
+export type CSuiteInterest = (typeof C_SUITE_INTEREST_CODES)[number];
 
-export function isGg8Interest(value: string): value is Gg8Interest {
-  return (GG8_INTEREST_CODES as readonly string[]).includes(value);
+export function isCSuiteInterest(value: string): value is CSuiteInterest {
+  return (C_SUITE_INTEREST_CODES as readonly string[]).includes(value);
 }

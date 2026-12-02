@@ -70,7 +70,7 @@ export type LoginResult =
   | { ok: false; reason: "RATE_LIMITED"; retryAfterSeconds: number };
 
 export interface SessionService {
-  // `meta.ip` is the trusted client address (src/lib/client-ip.ts). /login and /gg8/sign-in share
+  // `meta.ip` is the trusted client address (src/lib/client-ip.ts). /login and /c-suite/sign-in share
   // the same counts, because both come here.
   login(email: string, password: string, meta: { ip: string }): Promise<LoginResult>;
   loginWithGoogle(identity: GoogleIdentity): Promise<{ user: AdminUser; token: string } | null>;

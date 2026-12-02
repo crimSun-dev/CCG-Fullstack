@@ -1,6 +1,6 @@
 import { Resend } from "resend";
-import { GG8_DECISION_MAIL } from "@/content/gg8-membership-copy";
-import { GG8_NAMES } from "./gg8-brand";
+import { C_SUITE_DECISION_MAIL } from "@/content/c-suite-membership-copy";
+import { C_SUITE_NAMES } from "./c-suite-brand";
 
 export type MailResult = { status: "SENT" } | { status: "FAILED"; reason: string };
 
@@ -29,7 +29,7 @@ export type MembershipNotice = {
   priceLabel: string;
 };
 
-// The applicant's email after a staff decision (gg8-membership-lifecycle).
+// The applicant's email after a staff decision (c-suite-membership).
 export type MembershipDecisionMessage = {
   to: string;
   name: string;
@@ -79,17 +79,17 @@ function errorMessage(err: unknown): string {
 // The staff inbox sorts on the subject.
 export function leadSubject(lead: Pick<LeadNotice, "channel" | "interest">): string {
   return lead.channel === "GG8"
-    ? `GG8 enquiry (${GG8_NAMES.full}): ${lead.interest}`
+    ? `GG8 enquiry (${C_SUITE_NAMES.full}): ${lead.interest}`
     : `Website enquiry: ${lead.interest}`;
 }
 
 export function membershipSubject(a: Pick<MembershipNotice, "position" | "company">): string {
-  return `${GG8_NAMES.membership}: ${a.position}, ${a.company}`;
+  return `${C_SUITE_NAMES.membership}: ${a.position}, ${a.company}`;
 }
 
 export function membershipText(a: MembershipNotice): string {
   return [
-    `New ${GG8_NAMES.membership} application (${a.priceLabel})`,
+    `New ${C_SUITE_NAMES.membership} application (${a.priceLabel})`,
     ``,
     `Name: ${a.name}`,
     `Email: ${a.email}`,
@@ -105,15 +105,15 @@ export function membershipText(a: MembershipNotice): string {
 }
 
 export function renderMembershipDecision(m: MembershipDecisionMessage): { subject: string; text: string } {
-  const copy = m.decision === "ACCEPTED" ? GG8_DECISION_MAIL.accepted : GG8_DECISION_MAIL.declined;
-  const lines = m.decision === "ACCEPTED" ? GG8_DECISION_MAIL.accepted.lines(m.name, m.priceLabel) : GG8_DECISION_MAIL.declined.lines(m.name);
-  return { subject: copy.subject, text: [...lines, "", GG8_NAMES.full].join("\n") };
+  const copy = m.decision === "ACCEPTED" ? C_SUITE_DECISION_MAIL.accepted : C_SUITE_DECISION_MAIL.declined;
+  const lines = m.decision === "ACCEPTED" ? C_SUITE_DECISION_MAIL.accepted.lines(m.name, m.priceLabel) : C_SUITE_DECISION_MAIL.declined.lines(m.name);
+  return { subject: copy.subject, text: [...lines, "", C_SUITE_NAMES.full].join("\n") };
 }
 
 export function noticeText(lead: LeadNotice): string {
   return [
     lead.channel === "GG8"
-      ? `New ${GG8_NAMES.full} enquiry from a signed-in CCG account (channel GG8)`
+      ? `New ${C_SUITE_NAMES.full} enquiry from a signed-in CCG account (channel GG8)`
       : `New enquiry from the CK Coaching Group website`,
     ``,
     `Name: ${lead.name}`,

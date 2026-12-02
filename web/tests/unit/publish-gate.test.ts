@@ -5,7 +5,7 @@ vi.mock("@/lib/db", () => {
   throw new Error("PublishGate must not import the database layer");
 });
 
-const { assertPublicCode, GG8_INTEREST_CODES, isGg8Interest, isPublicPath, OfferNotPublicError, PUBLIC_PROGRAM_CODES } =
+const { assertPublicCode, C_SUITE_INTEREST_CODES, isCSuiteInterest, isPublicPath, OfferNotPublicError, PUBLIC_PROGRAM_CODES } =
   await import("@/lib/publish-gate");
 
 describe("PublishGate", () => {
@@ -33,13 +33,13 @@ describe("PublishGate", () => {
   });
 
   it("lists exactly three GG8 interests, none of them a program", () => {
-    expect(GG8_INTEREST_CODES).toEqual(["gg8-event", "gg8-partnership", "gg8-general"]);
-    for (const code of GG8_INTEREST_CODES) {
-      expect(isGg8Interest(code)).toBe(true);
+    expect(C_SUITE_INTEREST_CODES).toEqual(["gg8-event", "gg8-partnership", "gg8-general"]);
+    for (const code of C_SUITE_INTEREST_CODES) {
+      expect(isCSuiteInterest(code)).toBe(true);
       expect(isPublicPath(code)).toBe(false);
     }
     for (const other of ["general", "group-coaching", "gg8", "GG8-event", " gg8-event", ""]) {
-      expect(isGg8Interest(other)).toBe(false);
+      expect(isCSuiteInterest(other)).toBe(false);
     }
   });
 

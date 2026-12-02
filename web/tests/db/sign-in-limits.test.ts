@@ -33,7 +33,7 @@ vi.mock("@/lib/services", async () => {
   };
 });
 const { POST: loginPost } = await import("@/app/login/route");
-const { POST: gg8SignIn } = await import("@/app/(gg8)/gg8/session/route");
+const { POST: cSuiteSignIn } = await import("@/app/(c-suite)/c-suite/session/route");
 const { POST: registerPost } = await import("@/app/register/route");
 const { POST: forgotPost } = await import("@/app/forgot-password/route");
 const { POST: resetPost } = await import("@/app/reset-password/route");
@@ -114,15 +114,15 @@ describe("password sign-in lockout", () => {
     expect(signedIn(await post(loginPost, "/login", { email: EMAIL, password: PASSWORD }))).toBe(true);
   });
 
-  it("counts /login and /gg8/sign-in together", async () => {
+  it("counts /login and /c-suite/sign-in together", async () => {
     for (let i = 0; i < 3; i += 1) await post(loginPost, "/login", { email: EMAIL, password: "wrong password!!" });
     for (let i = 0; i < 2; i += 1) {
-      const res = await post(gg8SignIn, "/gg8/session", { email: EMAIL, password: "wrong password!!" });
-      expect(res.headers.get("location")).toBe(`${ORIGIN}/gg8/sign-in?error=signin`);
+      const res = await post(cSuiteSignIn, "/c-suite/session", { email: EMAIL, password: "wrong password!!" });
+      expect(res.headers.get("location")).toBe(`${ORIGIN}/c-suite/sign-in?error=signin`);
     }
-    const gg8 = await post(gg8SignIn, "/gg8/session", { email: EMAIL, password: PASSWORD, next: "/gg8/membership/apply" });
-    expect(gg8.headers.get("location")).toMatch(/\/gg8\/sign-in\?next=\/gg8\/membership\/apply&error=too_many&wait=\d+$/);
-    expect(signedIn(gg8)).toBe(false);
+    const cSuite = await post(cSuiteSignIn, "/c-suite/session", { email: EMAIL, password: PASSWORD, next: "/c-suite/membership/apply" });
+    expect(cSuite.headers.get("location")).toMatch(/\/c-suite\/sign-in\?next=\/c-suite\/membership\/apply&error=too_many&wait=\d+$/);
+    expect(signedIn(cSuite)).toBe(false);
     expect((await post(loginPost, "/login", { email: EMAIL, password: PASSWORD })).status).toBe(429);
   });
 

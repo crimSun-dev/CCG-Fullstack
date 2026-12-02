@@ -103,8 +103,8 @@ describe("Google sign-in link order", () => {
 
 describe("Google sign-in returns to an allowed GG8 page", () => {
   const ORIGIN = "http://localhost:3200";
-  const MEMBER_SUB = "google-sub-gg8-member";
-  const MEMBER_EMAIL = "gg8-google@gmail.test";
+  const MEMBER_SUB = "google-sub-cs-member";
+  const MEMBER_EMAIL = "cs-google@gmail.test";
 
   async function start(query = "") {
     const res = await googleStart(new NextRequest(`${ORIGIN}/login/google${query}`, { headers: { host: "localhost:3200" } }));
@@ -126,12 +126,12 @@ describe("Google sign-in returns to an allowed GG8 page", () => {
 
   const signedIn = (res: Response) => res.headers.getSetCookie().some((c) => c.startsWith(`${SESSION_COOKIE}=`) && !c.includes("Max-Age=0"));
 
-  it("stores next=/gg8/membership/apply in the cookie and lands on /gg8/membership/apply", async () => {
-    const { value, state, nonce } = await start("?next=/gg8/membership/apply");
-    expect(value).toBe(`${state}.${nonce}./gg8/membership/apply`);
+  it("stores next=/c-suite/membership/apply in the cookie and lands on /c-suite/membership/apply", async () => {
+    const { value, state, nonce } = await start("?next=/c-suite/membership/apply");
+    expect(value).toBe(`${state}.${nonce}./c-suite/membership/apply`);
     const res = await callback(value, state, nonce);
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/gg8/membership/apply`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/c-suite/membership/apply`);
     expect(signedIn(res)).toBe(true);
   });
 
@@ -141,14 +141,14 @@ describe("Google sign-in returns to an allowed GG8 page", () => {
   });
 
   it("re-validates the cookie: a tampered next=/admin lands on the role home", async () => {
-    const { state, nonce } = await start("?next=/gg8/membership/apply");
+    const { state, nonce } = await start("?next=/c-suite/membership/apply");
     const res = await callback(`${state}.${nonce}./admin`, state, nonce);
     expect(res.headers.get("location")).toBe(`${ORIGIN}/account`);
   });
 
-  it("sends a cookie that still carries the former /gg8 return page to the role home", async () => {
+  it("sends a cookie that still carries the former /c-suite return page to the role home", async () => {
     const { state, nonce } = await start();
-    const res = await callback(`${state}.${nonce}./gg8`, state, nonce);
+    const res = await callback(`${state}.${nonce}./c-suite`, state, nonce);
     expect(res.headers.get("location")).toBe(`${ORIGIN}/account`);
   });
 
@@ -161,7 +161,7 @@ describe("Google sign-in returns to an allowed GG8 page", () => {
   });
 
   it("keeps the return page on the failure screen", async () => {
-    const { value, state } = await start("?next=/gg8/membership/apply");
+    const { value, state } = await start("?next=/c-suite/membership/apply");
     // Wrong state: the CSRF check fails before Google is asked.
     const res = await googleCallback(
       new NextRequest(`${ORIGIN}/login/google/callback?code=auth-code&state=not-${state}`, {
@@ -169,6 +169,6 @@ describe("Google sign-in returns to an allowed GG8 page", () => {
       }),
     );
     expect(res.status).toBe(401);
-    expect(await res.text()).toContain('<input type="hidden" name="next" value="/gg8/membership/apply">');
+    expect(await res.text()).toContain('<input type="hidden" name="next" value="/c-suite/membership/apply">');
   });
 });

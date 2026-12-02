@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { partnerTiles } from "@/content/partner-programs";
 import { LOGOS } from "@/content/photos";
-import { GG8_HOME } from "@/lib/gg8-paths";
-import { GG8_NAMES } from "@/lib/gg8-brand";
+import { C_SUITE_HOME } from "@/lib/c-suite-paths";
+import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 import { PUBLIC_PROGRAM_CODES } from "@/lib/publish-gate";
 
 const SRC = fileURLToPath(new URL("../../src", import.meta.url));
@@ -26,7 +26,7 @@ describe("partner tiles", () => {
 
   it("link C-Suite to the club home in the same tab, and K-nity out in a new tab", () => {
     const [cSuite, kNity] = partnerTiles(false);
-    expect(cSuite.href).toBe(GG8_HOME);
+    expect(cSuite.href).toBe(C_SUITE_HOME);
     expect(cSuite.external).toBe(false);
     expect(kNity.href).toBe("https://k-nity.com");
     expect(kNity.external).toBe(true);
@@ -51,7 +51,7 @@ describe("partner tiles", () => {
     expect(text).not.toMatch(/(Rp|IDR|USD|KRW|\$|₩|€)\s?\d|\d[\d.,]*\s?(juta|million|rupiah|won)\b/i);
     expect(text).not.toMatch(/\b\d{1,2}\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)|\b(19|20)\d{2}\b|\d{1,2}\/\d{1,2}/i);
     expect(text).not.toMatch(/country club|golf club|golf & country|jababeka|rancamaya|resort/i);
-    for (const name of Object.values(GG8_NAMES)) expect(text).not.toContain(name);
+    for (const name of Object.values(C_SUITE_NAMES)) expect(text).not.toContain(name);
   });
 
   it("are a logo and a link, with no descriptive line", () => {
@@ -60,7 +60,7 @@ describe("partner tiles", () => {
 
   it("import the club path from one module only", () => {
     const importers = files(SRC)
-      .filter((f) => /from\s+["'](?:@\/lib\/|\.\.?\/(?:[\w-]+\/)*)gg8-paths["']/.test(readFileSync(f, "utf8")))
+      .filter((f) => /from\s+["'](?:@\/lib\/|\.\.?\/(?:[\w-]+\/)*)c-suite-paths["']/.test(readFileSync(f, "utf8")))
       .map((f) => relative(SRC, f).split(sep).join("/"));
     expect(importers).toEqual(["content/partner-programs.ts"]);
   });

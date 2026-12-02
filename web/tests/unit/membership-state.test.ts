@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDecideGg8, canReadGg8 } from "@/lib/gg8-roles";
+import { canDecideCSuite, canReadCSuite } from "@/lib/c-suite-roles";
 import { endOfMonthKey, isCalendarDate, longDate, membershipState, nextPaidThrough, todayJakarta } from "@/lib/membership-lifecycle";
 
 describe("membershipState (derived from the dates, Asia/Jakarta)", () => {
@@ -48,10 +48,10 @@ describe("paid-through arithmetic", () => {
 
 describe("GG8 roles", () => {
   it("lets every staff role read and only ADMIN and OWNER decide", () => {
-    for (const role of ["STAFF", "EDITOR", "ADMIN", "OWNER"]) expect(canReadGg8(role)).toBe(true);
-    expect(canReadGg8("MEMBER")).toBe(false);
-    expect(canDecideGg8("ADMIN")).toBe(true);
-    expect(canDecideGg8("OWNER")).toBe(true);
-    for (const role of ["STAFF", "EDITOR", "MEMBER"]) expect(canDecideGg8(role)).toBe(false);
+    for (const role of ["STAFF", "EDITOR", "ADMIN", "OWNER"]) expect(canReadCSuite(role)).toBe(true);
+    expect(canReadCSuite("MEMBER")).toBe(false);
+    expect(canDecideCSuite("ADMIN")).toBe(true);
+    expect(canDecideCSuite("OWNER")).toBe(true);
+    for (const role of ["STAFF", "EDITOR", "MEMBER"]) expect(canDecideCSuite(role)).toBe(false);
   });
 });

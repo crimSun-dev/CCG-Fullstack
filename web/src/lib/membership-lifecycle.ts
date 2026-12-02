@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { GG8_NAMES } from "./gg8-brand";
-import type { Gg8PrismaClient } from "./gg8-db";
+import { C_SUITE_NAMES } from "./c-suite-brand";
+import type { CSuitePrismaClient } from "./c-suite-db";
 import type { Mailer } from "./mailer";
 import type { AdminUser } from "./session-service";
 
@@ -81,7 +81,7 @@ export interface MembershipLifecycle {
   recordPayment(actor: Actor, membershipId: string, input: { months: number; paidOn: string; reference: string }): Promise<PaymentResult>;
   cancel(actor: Actor, membershipId: string, note?: string): Promise<CancelResult>;
   accountView(accountId: string): Promise<AccountView>;
-  isActiveGg8Member(accountId: string): Promise<boolean>;
+  isActiveCSuiteMember(accountId: string): Promise<boolean>;
   // Erases phone and message on DECLINED and WITHDRAWN applications decided more than 12 months
   // ago, at most `limit` at a time. Returns how many were erased.
   redactExpired(limit?: number): Promise<number>;
@@ -107,7 +107,7 @@ class Rollback<T> extends Error {
 }
 
 export function createMembershipLifecycle(deps: {
-  prisma: Gg8PrismaClient;
+  prisma: CSuitePrismaClient;
   mailer: Mailer;
   priceLabel: (priceIdr: number) => string;
   now?: () => Date;
@@ -163,7 +163,7 @@ export function createMembershipLifecycle(deps: {
             });
             membershipId = created.id;
           }
-          await tx.gg8AuditEvent.create({
+          await tx.auditEvent.create({
             data: {
               id: randomUUID(),
               at,
@@ -190,7 +190,7 @@ export function createMembershipLifecycle(deps: {
           to: decided.accountEmail,
           name: decided.accountName,
           decision: status,
-          planName: GG8_NAMES.membership,
+          planName: C_SUITE_NAMES.membership,
           priceLabel: priceLabel(decided.priceIdr),
         });
         if (mail.status === "FAILED") console.warn(`[membership] decision email failed for ${applicationId}: ${mail.reason}`);
@@ -212,7 +212,7 @@ export function createMembershipLifecycle(deps: {
           data: { status: "WITHDRAWN", decidedAt: at },
         });
         if (count !== 1) return { ok: false as const, error: "NOTHING_TO_WITHDRAW" as const };
-        await tx.gg8AuditEvent.create({
+        await tx.auditEvent.create({
           data: { id: randomUUID(), at, actorAccountId: account.id, actorName: account.name, action: "WITHDRAW", applicationId: open.id },
         });
         return { ok: true as const };
@@ -258,7 +258,7 @@ export function createMembershipLifecycle(deps: {
             recordedByName: actor.name,
           },
         });
-        await tx.gg8AuditEvent.create({
+        await tx.auditEvent.create({
           data: {
             id: randomUUID(),
             at,
@@ -286,7 +286,7 @@ export function createMembershipLifecycle(deps: {
           const exists = await tx.membership.findUnique({ where: { id: membershipId }, select: { id: true } });
           return { ok: false as const, error: exists ? ("ALREADY_CANCELLED" as const) : ("NOT_FOUND" as const) };
         }
-        await tx.gg8AuditEvent.create({
+        await tx.auditEvent.create({
           data: { id: randomUUID(), at, actorAccountId: actor.id, actorName: actor.name, action: "CANCEL", membershipId },
         });
         return { ok: true as const };
@@ -311,7 +311,7 @@ export function createMembershipLifecycle(deps: {
       return { kind: "FORM", lastStatus: latest ? (latest.status as "DECLINED" | "WITHDRAWN") : null };
     },
 
-    async isActiveGg8Member(accountId) {
+    async isActiveCSuiteMember(accountId) {
       const membership = await liveMembership(accountId);
       return !!membership && membershipState({ paidThrough: ymd(membership.paidThrough), cancelledAt: null }, todayJakarta(now())) === "ACTIVE";
     },
@@ -333,7 +333,7 @@ export function createMembershipLifecycle(deps: {
           where: { id: { in: ids }, redactedAt: null },
           data: { phone: null, message: null, redactedAt: at },
         });
-        await tx.gg8AuditEvent.createMany({
+        await tx.auditEvent.createMany({
           data: ids.map((id) => ({ id: randomUUID(), at, actorAccountId: null, actorName: "system", action: "REDACT", applicationId: id })),
         });
         return count;

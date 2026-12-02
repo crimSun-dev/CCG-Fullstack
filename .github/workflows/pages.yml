@@ -41,7 +41,7 @@ jobs:
         working-directory: web
         run: |
           find src/app -name route.ts -delete
-          rm -rf "src/app/(ccg)/account" "src/app/(ccg)/admin" src/app/login src/app/api "src/app/(gg8)" tests
+          rm -rf "src/app/(ccg)/account" "src/app/(ccg)/admin" src/app/login src/app/api "src/app/(c-suite)" tests
 
       - name: Point public files at the project site
         working-directory: web
@@ -74,8 +74,8 @@ jobs:
 
       - name: Generate Prisma client
         working-directory: web
-        # Both clients: src/lib/gg8-db.ts stays in the build even though the GG8 pages are pruned.
-        run: pnpm exec prisma generate && pnpm exec prisma generate --config prisma.gg8.config.ts && node scripts/gg8-schema-version.mjs
+        # Both clients: src/lib/c-suite-db.ts stays in the build even though the GG8 pages are pruned.
+        run: pnpm exec prisma generate && pnpm exec prisma generate --config prisma.c-suite.config.ts && node scripts/c-suite-schema-version.mjs
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 

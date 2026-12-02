@@ -4,7 +4,7 @@ import type { Mailer, MailResult, MembershipNotice } from "@/lib/mailer";
 import { createMembershipService } from "@/lib/membership-service";
 import type { AdminUser } from "@/lib/session-service";
 import { prisma } from "./client";
-import { gg8, resetGg8Data } from "./gg8-client";
+import { cSuite, resetCSuiteData } from "./c-suite-client";
 import { testLimiter } from "./limiter";
 
 function stubMailer(result: MailResult = { status: "SENT" }) {
@@ -22,14 +22,14 @@ function stubMailer(result: MailResult = { status: "SENT" }) {
   return { mailer, notices };
 }
 
-const service = (mailer: Mailer = stubMailer().mailer) => createMembershipService({ prisma: gg8, mailer, limiter: testLimiter });
+const service = (mailer: Mailer = stubMailer().mailer) => createMembershipService({ prisma: cSuite, mailer, limiter: testLimiter });
 
 // The applicant is a CCG account; in this database only its id, name and email are kept.
 const account = (): AdminUser => ({ id: randomUUID(), email: "rina@example.com", name: "Rina Wijaya", role: "MEMBER" });
 const valid = { position: "CEO", company: "PT Contoh", phone: "+62 812 0000 0000", message: "Two of us.", consent: true };
 
 beforeEach(async () => {
-  await resetGg8Data();
+  await resetCSuiteData();
   await prisma.rateLimitCounter.deleteMany();
 });
 
@@ -42,7 +42,7 @@ describe("MembershipService.submit", () => {
     const receipt = await service(mailer).submit({ ...valid, name: "Someone Else", email: "else@example.com" }, who);
 
     expect(receipt.ok).toBe(true);
-    const row = await gg8.membershipApplication.findFirstOrThrow();
+    const row = await cSuite.membershipApplication.findFirstOrThrow();
     expect(row).toMatchObject({
       accountId: who.id,
       accountName: "Rina Wijaya",
@@ -55,8 +55,8 @@ describe("MembershipService.submit", () => {
       emailStatus: "SENT",
     });
     expect(notices).toEqual([expect.objectContaining({ position: "CEO", company: "PT Contoh", priceLabel: "Rp 5.000.000 per month" })]);
-    expect(await gg8.gg8AuditEvent.count({ where: { applicationId: row.id, action: "APPLY", actorAccountId: who.id } })).toBe(1);
-    expect(await gg8.membershipAttempt.count()).toBe(0);
+    expect(await cSuite.auditEvent.count({ where: { applicationId: row.id, action: "APPLY", actorAccountId: who.id } })).toBe(1);
+    expect(await cSuite.membershipAttempt.count()).toBe(0);
     expect({ leads: await prisma.lead.count() }).toEqual(ccgBefore);
   });
 
@@ -64,17 +64,17 @@ describe("MembershipService.submit", () => {
     const who = account();
     expect((await service().submit(valid, who)).ok).toBe(true);
     expect(await service().submit({ ...valid, company: "Another" }, who)).toEqual({ ok: false, error: "ALREADY_APPLIED" });
-    await gg8.membershipApplication.updateMany({ where: { accountId: who.id }, data: { status: "DECLINED", decidedAt: new Date() } });
+    await cSuite.membershipApplication.updateMany({ where: { accountId: who.id }, data: { status: "DECLINED", decidedAt: new Date() } });
     expect((await service().submit(valid, who)).ok).toBe(true);
-    expect(await gg8.membershipApplication.count({ where: { accountId: who.id } })).toBe(2);
+    expect(await cSuite.membershipApplication.count({ where: { accountId: who.id } })).toBe(2);
   });
 
   it("refuses a member with 409 ALREADY_MEMBER", async () => {
     const who = account();
     expect((await service().submit(valid, who)).ok).toBe(true);
-    const app = await gg8.membershipApplication.findFirstOrThrow({ where: { accountId: who.id } });
-    await gg8.membershipApplication.update({ where: { id: app.id }, data: { status: "ACCEPTED", decidedAt: new Date() } });
-    await gg8.membership.create({
+    const app = await cSuite.membershipApplication.findFirstOrThrow({ where: { accountId: who.id } });
+    await cSuite.membershipApplication.update({ where: { id: app.id }, data: { status: "ACCEPTED", decidedAt: new Date() } });
+    await cSuite.membership.create({
       data: { accountId: who.id, accountName: who.name, accountEmail: who.email, applicationId: app.id, planCode: "gg8-monthly", priceIdr: 5_000_000, acceptedAt: new Date() },
     });
     expect(await service().submit(valid, who)).toEqual({ ok: false, error: "ALREADY_MEMBER" });
@@ -93,26 +93,26 @@ describe("MembershipService.submit", () => {
     const who = account();
     for (let i = 0; i < 5; i += 1) expect(await service().submit({ ...valid, consent: false }, who)).toEqual({ ok: false, error: "NO_CONSENT" });
     expect(await service().submit(valid, who)).toEqual({ ok: false, error: "RATE_LIMITED" });
-    expect(await gg8.membershipApplication.count()).toBe(0);
+    expect(await cSuite.membershipApplication.count()).toBe(0);
     expect((await service().submit(valid, account())).ok).toBe(true);
   });
 
   it("answers a filled spam trap like a success, storing and mailing nothing", async () => {
     const { mailer, notices } = stubMailer();
     expect((await service(mailer).submit({ ...valid, companyWebsite: "x" }, account())).ok).toBe(true);
-    expect(await gg8.membershipApplication.count()).toBe(0);
+    expect(await cSuite.membershipApplication.count()).toBe(0);
     expect(notices).toHaveLength(0);
   });
 
   it("rejects a bad position and missing consent", async () => {
     expect(await service().submit({ ...valid, position: "Manager" }, account())).toEqual({ ok: false, error: "INVALID" });
     expect(await service().submit({ ...valid, consent: false }, account())).toEqual({ ok: false, error: "NO_CONSENT" });
-    expect(await gg8.membershipApplication.count()).toBe(0);
+    expect(await cSuite.membershipApplication.count()).toBe(0);
   });
 
   it("keeps the application and records FAILED when the email fails", async () => {
     const { mailer } = stubMailer({ status: "FAILED", reason: "provider 503" });
     expect((await service(mailer).submit(valid, account())).ok).toBe(true);
-    expect((await gg8.membershipApplication.findFirstOrThrow()).emailStatus).toBe("FAILED");
+    expect((await cSuite.membershipApplication.findFirstOrThrow()).emailStatus).toBe("FAILED");
   });
 });

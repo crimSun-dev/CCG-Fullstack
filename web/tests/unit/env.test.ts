@@ -31,11 +31,11 @@ describe("parseEnv", () => {
   });
 
   it("reads a blank GG8 database as unset, and keeps it apart from this site's and the lab's", () => {
-    expect(parseEnv({ ...base, GG8_DATABASE_URL: " " }).GG8_DATABASE_URL).toBeUndefined();
-    const gg8 = "postgresql://u:p@ep-gg8.neon.tech/gg8";
-    expect(parseEnv({ ...base, GG8_DATABASE_URL: gg8 }).GG8_DATABASE_URL).toBe(gg8);
-    expect(() => parseEnv({ ...base, GG8_DATABASE_URL: base.DATABASE_URL })).toThrow(/this site's database/);
-    expect(() => parseEnv({ ...base, GG8_DATABASE_URL: gg8, LAB_DATABASE_URL: gg8 })).toThrow(/the lab's database/);
+    expect(parseEnv({ ...base, C_SUITE_DATABASE_URL: " " }).C_SUITE_DATABASE_URL).toBeUndefined();
+    const cSuite = "postgresql://u:p@ep-gg8.neon.tech/c-suite";
+    expect(parseEnv({ ...base, C_SUITE_DATABASE_URL: cSuite }).C_SUITE_DATABASE_URL).toBe(cSuite);
+    expect(() => parseEnv({ ...base, C_SUITE_DATABASE_URL: base.DATABASE_URL })).toThrow(/this site's database/);
+    expect(() => parseEnv({ ...base, C_SUITE_DATABASE_URL: cSuite, LAB_DATABASE_URL: cSuite })).toThrow(/the lab's database/);
   });
 
   it("reads TRUSTED_PROXY_HOPS as an integer 0 to 5, defaulting to 1", () => {
