@@ -89,3 +89,4 @@ All inside the mark's range (black, #0a5fbf, #1088f8, #3e9ff8, #70b8f8). Dark sc
 - Portraits are cropped 4:5 to matching heads with eyes near one line (`src/content/portrait-crops.json`). A new portrait follows the same crop, and a dark or plain background suits the ground best.
 - Type over a photograph sits on the navy scrim and meets WCAG AA.
 - `src/content/photos.ts` says where each photograph goes. Files are built by hand with `scripts/build-photos.py`.
+- Golf and clubhouse photographs belong to the C-Suite section (tagged `topic: "golf"`) and never appear on a CCG page; `/programs` shows no photograph below the partner tiles.

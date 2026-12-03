@@ -128,6 +128,7 @@
 ## 10. Docs
 
 - [ ] 10.1 Update `web/PRODUCT.md`: the limits table, `TRUSTED_PROXY_HOPS` and its verified Hostinger value, the application lifecycle and roles, membership and hand payments, derived states, 12-month retention, the audit trail, GG8 availability behaviour, and the unchanged `/register` wording. Verify: every number matches `RATE_LIMITS` and the specs.
+  - *Folded into rename-gg8-to-c-suite-coaching-golf 5.1 (3 Dec 2026):* the limits table (matching `RATE_LIMITS`), the lifecycle, roles, retention, audit, availability and `/register` wording are in `PRODUCT.md`; payments and derived payment states were removed by that change. Open: the verified Hostinger value of `TRUSTED_PROXY_HOPS` (needs Hostinger access, like 1.4).
 
 ## 11. Final verification
 

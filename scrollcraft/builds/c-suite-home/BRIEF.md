@@ -1,21 +1,23 @@
-# GG8 TC home (`/gg8`): brief
+# C-Suite Business Coaching & Golf home (`/c-suite`): brief
 
-**Authored under explicit creative delegation.** The user said "please start developing the frontend". The eight topics are answered from the user's brief file (`CRIMSUN_POOL/IMPECCABLE_SCROLLCRAFT_PROMPT_GG8_FRONTEND.md` §5) and the Impeccable direction round, where the user re-rolled once and then chose "Pendopo". Quoted words are the user's; the rest is authored.
+> Updated 3 Dec 2026 for the section's rename (its OpenSpec change is under `openspec/changes/`): one name set as type, no logo, no price, and real event photographs. The gate in the first screen is the one generated image the owner kept. The direction below is unchanged.
 
-1. **Vibe:** a private club at golden hour: forest, gold, ivory; quiet money, warm welcome. References come from the deck images, the crest and the Javanese pendopo every Jakarta clubhouse borrows.
+**Authored under explicit creative delegation.** The user said "please start developing the frontend". The eight topics are answered from the user's brief file for the section's frontend (in `CRIMSUN_POOL/`, §5) and the Impeccable direction round, where the user re-rolled once and then chose "Pendopo". Quoted words are the user's; the rest is authored.
+
+1. **Vibe:** a private club at golden hour: forest, gold, ivory; quiet money, warm welcome. References come from the deck images and the Javanese pendopo every Jakarta clubhouse borrows.
 2. **Journey:** through the gate, into the club, up over the city (every course on the map), the value, the offer, the close.
 3. **Energy:** still at the gate, rising through the pillars, **peak over the map**, low and warm for the value, decisive at the offer, settled at the close.
 4. **Feeling:** see the feeling curve below. The one moment: the map of Jakarta draws itself and the courses light up.
 5. **The thing no site does:** from the user, "heavily taking inspiration from Dynasty 8 in gta online … a cool jakarta interactive map that shows all the major Golf locations … each location opens a cool image of each".
 6. **Distance from premium-minimal:** premium-editorial and photographic; the map is the one game-flavoured moment.
 7. **One world or scenes:** distinct scenes inside one place (the pavilion), each entered through a threshold. Not a continuous flight.
-8. **Assets:** 11 deck images (AI mockups, several with baked titles), the crest, the partnership lockup, 5 CC-licensed course photos from Wikimedia Commons. No footage, no generation (no kie.ai key needed).
+8. **Assets:** at the build, 11 deck images (AI mockups) and a crest; since 3 Dec 2026, fifteen real golf and clubhouse frames from the supplied event set (`web/src/content/photos.ts`), the one kept deck image (the gate), and 5 CC-licensed course photos from Wikimedia Commons. No logo, no footage, no generation.
 
 ## Grammar: Procession (new)
 
 A place visited in sequence, where moving between spaces is the story. Every act is entered through a threshold: a carved nameplate on a ruled line, stepped gold frames, a carved screen. Rooms alternate refuge and prospect.
 
-- **Nav:** a lintel bar that never changes: crest, short name, four links, sign-in.
+- **Nav:** a lintel bar that never changes: the name as type, the links, and sign-in (with CCG's mark, since the account is CCG's).
 - **Sequence:** gate (refuge) → club (prospect, lateral) → city (widest prospect: the peak) → value (refuge) → offer (refuge, decision) → close.
 - **Ending:** the closing line beside a list of the next rooms (program, about, membership): you leave through doors, not a footer.
 - **Bans:** counters, scroll cues, video scrub, a continuous gradient drift, centred copy in every act, any act without a threshold.
@@ -30,7 +32,7 @@ Why the other eight lost: **filmic one-shot** and **continuous world** hide the 
 | 2 Club | ease, recognition | three rooms (Learn, Connect, Play) glide past sideways, each a real scene from the day |
 | 3 City (**peak**) | wonder: "all of it, laid out for me" | the coast, toll roads and Monas draw in; gold flags drop area by area; any pin opens its course |
 | 4 Value | reassurance | an unhurried spread of four reasons and the club's own objects |
-| 5 Offer | clarity, decision | one listing card wipes in: price, 48 places, who may join, one action |
+| 5 Offer | clarity, decision | one listing card wipes in: 48 places, who may join, sign up with a CCG account (no price) |
 | 6 Close | resolve | "ONE DAY. LONG-TERM VALUE." and the doors onward |
 
 **Peak sentence:** "It's the club site where you walk through carved doors onto the fairway, then rise over Jakarta and every golf course lights up on the map like a GTA property app." The peak is Act 3, which holds the most scroll room (3.2vh on desktop).
@@ -50,13 +52,13 @@ Why the other eight lost: **filmic one-shot** and **continuous world** hide the 
 
 That is five device families, with no family twice in a row. **Signature move:** the Jakarta atlas. It is drawn from Lynch's five elements: the Java Sea coast is the edge, five toll roads are the paths, the areas are the districts, the airports are nodes and Monas is the landmark. It draws with scroll, drops gold tee-and-flag pins with halos area by area, and opens a docked Dynasty-8-style card whose image grows out of the pin.
 
-**Engine:** a bespoke driver (`web/src/components/gg8/Gg8Scroll.tsx`) writes `--p` per act, and all motion is CSS. The Scrollcraft engine was not loaded, because the GG8 layout promises no CCG stylesheet or motion and the engine's CSS is themed for CCG here. On phones the map act reads progress from the map rising into view, because the act does not pin there.
+**Engine:** a bespoke driver (`web/src/components/c-suite/CSuiteScroll.tsx`) writes `--p` per act, and all motion is CSS. The Scrollcraft engine was not loaded, because the section's layout promises no CCG stylesheet or motion and the engine's CSS is themed for CCG here. On phones the map act reads progress from the map rising into view, because the act does not pin there.
 
 ## Fingerprint gate (against `ccg-home`)
 
 The plan differs on all six dimensions:
 
-| Dimension | ccg-home | gg8-home |
+| Dimension | ccg-home | c-suite-home |
 |---|---|---|
 | Grammar | Typographic poster | Procession |
 | Nav | black bar with 8 links | gold-ruled lintel with 4 links and sign-in |

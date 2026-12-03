@@ -31,11 +31,7 @@ const ALLOW: { pattern: RegExp; reason: string }[] = [
   { pattern: /^web\/scripts\/migrate-c-suite\.mjs$/, reason: "the one warning that names the former variable (design D4)" },
   { pattern: /^web\/tests\/former-names\.ts$/, reason: "the former names, for tests that prove they are refused or absent" },
   { pattern: /^web\/tests\/unit\/c-suite-brand\.test\.ts$/, reason: "this guard, which names the folders and files it allows" },
-  // Until their tasks land; each entry goes with its task.
   { pattern: /^web\/public\/c-suite\/gate-(800|1600)\.webp\.json$/, reason: "the kept gate image's provenance names the deck file it came from" },
-  { pattern: /^web\/PRODUCT\.md$/, reason: "rewritten in task 5.1" },
-  { pattern: /^web\/\.impeccable\/surfaces\/src-app-gg8-gg8-page-tsx\.md$/, reason: "renamed in task 5.1" },
-  { pattern: /^scrollcraft\//, reason: "renamed in task 5.1" },
 ];
 
 const BINARY = /\.(png|webp|avif|jpe?g|gif|ico|glb|woff2?|ttf|pdf|pptx|docx|xlsx|zip|mp4|webm|mp3|wav)$/i;
