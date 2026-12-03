@@ -24,6 +24,7 @@ type Body = {
 
 const HOVER_INTENT = 200; // ms the pointer rests on a photo before it swells
 // Owner, 3 Dec 2026: the turns must catch the eye at once and keep coming.
+// Fixed timing (owner, 3 Dec 2026): the rhythm stays even; only the order of the photographs is shuffled.
 const FIRST_TURN = 0.5; // s after the field starts (it does not wait for every close-up to arrive)
 const HOLD = 2.4; // s it stays
 const REST = 0.8; // s between one turn and the next: the shrink (EXIT) is over, the close-ups are back
@@ -49,6 +50,30 @@ const DEPTHS = [0.9, -0.5, 0.4, -0.9, 0.6, -0.3];
 const SLOW_FRAME = 40; // ms: a device that keeps missing frames this long is struggling
 const QUIET_AFTER_SCROLL = 0.6; // s: no photograph takes the section by itself during or just after a scroll
 const ease = (a: number) => 1 - (1 - a) ** 3;
+
+/**
+ * The order a field's photographs take their turns: shuffled, every one once before any comes round
+ * again, and never the same one twice running (when there are two or more).
+ */
+export function createTurns(frames: readonly string[], random: () => number = Math.random) {
+  let bag: string[] = [];
+  let last: string | null = null;
+  return {
+    next(): string | null {
+      if (!frames.length) return null;
+      if (!bag.length) {
+        bag = [...frames];
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+        if (bag.length > 1 && bag[0] === last) bag.push(bag.shift()!);
+      }
+      last = bag.shift()!;
+      return last;
+    },
+  };
+}
 
 export function createField(root: HTMLElement) {
   const stage = root.closest<HTMLElement>("[data-stage]") ?? root;
@@ -136,7 +161,9 @@ export function createField(root: HTMLElement) {
   let byHand = false;
   let takenAt = 0;
   let nextTurn = Infinity;
-  let turnIndex = 0;
+  // The order of turns: every photograph this field can open, shuffled, each once before any again.
+  const frameOf = new Map(bodies.map((p) => [p, p.el.dataset.backdrop ? (JSON.parse(p.el.dataset.backdrop) as Backdrop).id : null]));
+  const turns = createTurns([...new Set([...frameOf.values()].filter((f): f is string => !!f))]);
   let wish = 0;
   let layer: HTMLElement | null = null;
 
@@ -452,7 +479,10 @@ export function createField(root: HTMLElement) {
     else if (!taken && !over && !still && clock > nextTurn && clock - lastScroll > QUIET_AFTER_SCROLL && attended()) {
       const able = bodies.filter((p) => p.el.dataset.backdrop);
       nextTurn = clock + 1.5; // while it loads
-      if (able.length) void take(able[(turnIndex = (turnIndex + 3) % able.length)], false);
+      // The next photograph in the shuffled order, opened from any close-up cut from it.
+      const frame = turns.next();
+      const from = able.filter((p) => frameOf.get(p) === frame);
+      if (from.length) void take(from[Math.floor(Math.random() * from.length)], false);
     }
   }
 
