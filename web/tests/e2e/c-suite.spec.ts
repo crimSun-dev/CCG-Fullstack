@@ -447,3 +447,160 @@ test.describe("the membership lifecycle, without JavaScript", () => {
     await admin.close();
   });
 });
+
+// c-suite-site: "Arriving from CCG's C-Suite button opens through the doors". A recorder on every C-Suite
+// document notes html[data-gate] on the first frame and on every change, with the time; a page restored
+// from the back/forward cache marks the restore, so only what follows it counts.
+type GateNote = { kind: "frame" | "change" | "restored"; at: number; gate: string | null; leaf: string | null };
+
+async function watchGate(page: Page) {
+  await page.addInitScript(() => {
+    if (!location.pathname.startsWith("/c-suite")) return;
+    const log: GateNote[] = [];
+    (window as unknown as { __gateLog: GateNote[] }).__gateLog = log;
+    const note = (kind: GateNote["kind"]) => {
+      const leaf = document.querySelector(".cs-gate__leaf");
+      log.push({
+        kind,
+        at: performance.now(),
+        gate: document.documentElement.getAttribute("data-gate"),
+        leaf: leaf ? getComputedStyle(leaf).display : null,
+      });
+    };
+    requestAnimationFrame(() => note("frame"));
+    new MutationObserver(() => note("change")).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-gate"] });
+    addEventListener("pageshow", (e) => {
+      if (e.persisted) note("restored");
+    });
+  });
+}
+
+async function gateLog(page: Page): Promise<GateNote[]> {
+  return page.evaluate(() => {
+    const log = (window as unknown as { __gateLog?: GateNote[] }).__gateLog ?? [];
+    const restored = log.map((n) => n.kind).lastIndexOf("restored");
+    return restored < 0 ? log : log.slice(restored);
+  });
+}
+
+// The phases the gate went through, in order, without repeats.
+const phases = (log: GateNote[]) =>
+  log.filter((n) => n.kind === "change").map((n) => n.gate).filter((g, i, all) => g !== all[i - 1]);
+
+// Presses CCG's C-Suite logo button once it has hydrated, and lands on /c-suite.
+async function pressCSuiteTile(page: Page, from: string) {
+  await page.goto(from);
+  await page.waitForFunction(() => {
+    const a = document.querySelector('[data-partner-link="c-suite"]');
+    return !!a && Object.keys(a).some((k) => k.startsWith("__reactProps"));
+  });
+  // CCG keeps its own look: no doors are drawn on the CCG page before it leaves.
+  await expect(page.locator(".cs-gate")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-gate", /.*/);
+  await page.locator('[data-partner-link="c-suite"]').click();
+  await page.waitForURL(/\/c-suite$/);
+}
+
+async function expectOpenAndUsable(page: Page) {
+  await expect(page.locator("html")).toHaveAttribute("data-gate", "idle", { timeout: 3000 });
+  await expect(page.locator(".cs-gate")).toBeHidden();
+  await expect(page.locator(".cs-hero")).toBeVisible();
+  const covered = await page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".cs-gate"));
+  expect(covered, "the middle of the page is under the doors").toBe(false);
+}
+
+async function expectNoDoors(page: Page) {
+  await expect(page.locator("html")).toHaveAttribute("data-gate", "idle");
+  // Long enough for a door arrival to have shown itself.
+  await page.waitForTimeout(400);
+  const log = await gateLog(page);
+  expect(log.filter((n) => n.gate && n.gate !== "idle"), "doors on a plain visit").toEqual([]);
+}
+
+test.describe("arriving from CCG's C-Suite button", () => {
+  for (const from of ["/programs", "/"]) {
+    test(`from ${from}, the doors are shut on the first frame, then open onto the home page @narrow`, async ({ page }) => {
+      await watchGate(page);
+      await pressCSuiteTile(page, from);
+      await expectOpenAndUsable(page);
+
+      const log = await gateLog(page);
+      expect(log.find((n) => n.kind === "frame")?.gate, "the first frame /c-suite paints").toBe("shut");
+      expect(phases(log)).toEqual(["shut", "opening", "idle"]);
+      const opening = log.find((n) => n.gate === "opening")!;
+      const idle = log.find((n) => n.gate === "idle")!;
+      expect(idle.at - opening.at).toBeGreaterThanOrEqual(600);
+      expect(idle.at - opening.at).toBeLessThan(640 + 400);
+      expect(log.filter((n) => n.leaf !== null).every((n) => n.leaf === "block"), "the leaves are drawn").toBe(true);
+      expect(await page.evaluate(() => sessionStorage.getItem("c-suite:enter")), "the mark is used up").toBeNull();
+    });
+  }
+
+  test("a direct visit opens plainly", async ({ page }) => {
+    await watchGate(page);
+    await page.goto("/c-suite");
+    await expectNoDoors(page);
+  });
+
+  test("a reload after the door arrival opens plainly", async ({ page }) => {
+    await watchGate(page);
+    await pressCSuiteTile(page, "/programs");
+    await expectOpenAndUsable(page);
+    await page.reload();
+    await expectNoDoors(page);
+  });
+
+  test("Back and Forward open plainly", async ({ page }) => {
+    await watchGate(page);
+    await pressCSuiteTile(page, "/programs");
+    await expectOpenAndUsable(page);
+
+    await page.goBack();
+    await page.waitForURL(/\/programs$/);
+    await expect(page.locator(".cs-gate")).toHaveCount(0);
+    await page.goForward();
+    await page.waitForURL(/\/c-suite$/);
+    await expectNoDoors(page);
+
+    await page.goto("/c-suite/about");
+    await page.goBack();
+    await page.waitForURL(/\/c-suite$/);
+    await expectNoDoors(page);
+  });
+
+  test("with reduced motion, the arrival is a short dim that lifts, with no swinging leaves", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await watchGate(page);
+    await pressCSuiteTile(page, "/programs");
+    await expectOpenAndUsable(page);
+
+    const log = await gateLog(page);
+    expect(log.find((n) => n.kind === "frame")?.gate).toBe("shut");
+    expect(phases(log)).toEqual(["shut", "opening", "idle"]);
+    expect(log.every((n) => n.leaf === null || n.leaf === "none"), "a leaf was drawn").toBe(true);
+    const opening = log.find((n) => n.gate === "opening")!;
+    const idle = log.find((n) => n.gate === "idle")!;
+    expect(idle.at - opening.at).toBeLessThan(220 + 400);
+  });
+
+  test("if the gate never mounts, the doors give way on their own within the safety delay", async ({ page }) => {
+    test.setTimeout(30_000);
+    await watchGate(page);
+    await page.goto("/programs");
+    await page.waitForFunction(() => {
+      const a = document.querySelector('[data-partner-link="c-suite"]');
+      return !!a && Object.keys(a).some((k) => k.startsWith("__reactProps"));
+    });
+    // From here on no script loads, so the C-Suite page has only its head script.
+    await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+    await page.locator('[data-partner-link="c-suite"]').click();
+    await page.waitForURL(/\/c-suite$/);
+
+    await expect(page.locator("html")).toHaveAttribute("data-gate", "idle", { timeout: 8000 });
+    const log = await gateLog(page);
+    expect(log.find((n) => n.kind === "frame")?.gate).toBe("shut");
+    const idle = log.find((n) => n.gate === "idle")!;
+    expect(idle.at).toBeGreaterThan(5000);
+    await expect(page.locator(".cs-gate")).toBeHidden();
+  });
+});

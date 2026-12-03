@@ -5,6 +5,7 @@ import { CSuiteGate } from "@/components/c-suite/CSuiteGate";
 import { CSuiteMenu } from "@/components/c-suite/CSuiteMenu";
 import { CSuiteNavLinks } from "@/components/c-suite/CSuiteNav";
 import { currentAdmin } from "@/lib/admin-auth";
+import { ARRIVAL_SCRIPT } from "@/lib/c-suite-arrival";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 import "@/styles/c-suite.css";
 
@@ -41,6 +42,9 @@ export const metadata: Metadata = {
 // Marks the page live before first paint so the scroll acts take their pinned layout at once.
 // Without JavaScript the class never lands and every act renders as a plain document.
 const LIVE = "document.documentElement.classList.add('cs-live')";
+// Then, if the visitor has just pressed CCG's C-Suite button, the doors are shut before first paint
+// and CSuiteGate opens them once the page has painted (lib/c-suite-arrival.ts).
+const HEAD = `${LIVE};${ARRIVAL_SCRIPT}`;
 
 export default async function CSuiteRootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentAdmin();
@@ -87,7 +91,7 @@ export default async function CSuiteRootLayout({ children }: { children: React.R
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: LIVE }} />
+        <script dangerouslySetInnerHTML={{ __html: HEAD }} />
       </head>
       <body className="c-suite">
         <header className="cs-lintel">

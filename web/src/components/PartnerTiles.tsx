@@ -1,4 +1,5 @@
 import { Arrow } from "@/components/Arrow";
+import { CSuiteArrivalLink } from "@/components/CSuiteArrivalLink";
 import { LogoLight } from "@/components/LogoLight";
 import { Photo } from "@/components/Photo";
 import { NEW_TAB_NOTE, partnerTiles, type PartnerTile } from "@/content/partner-programs";
@@ -26,8 +27,10 @@ function LogoButton({ tile }: { tile: PartnerTile }) {
     </span>
   );
   if (!tile.href) return <span className="logo-button">{face}</span>;
+  // C-Suite's press leaves the mark that opens /c-suite through its doors; K-nity is a plain link out.
+  const Anchor = tile.id === "c-suite" ? CSuiteArrivalLink : "a";
   return (
-    <a
+    <Anchor
       className="logo-button"
       href={tile.href}
       {...(tile.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -35,7 +38,7 @@ function LogoButton({ tile }: { tile: PartnerTile }) {
     >
       {face}
       {tile.external && <span className="ccg-visually-hidden"> ({NEW_TAB_NOTE})</span>}
-    </a>
+    </Anchor>
   );
 }
 

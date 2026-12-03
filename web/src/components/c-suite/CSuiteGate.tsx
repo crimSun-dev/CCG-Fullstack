@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useCallback, useEffect, useRef } from "react";
+import { ARRIVAL_FALLBACK, GATE_GIVE_UP_MS } from "@/lib/c-suite-arrival";
 import { Lattice } from "./Lattice";
 
 // The passage between C-Suite pages: two carved leaves swing shut over the old room while the next
@@ -11,7 +12,8 @@ import { Lattice } from "./Lattice";
 // clicks, downloads or same-page anchors). The page is fetched while the doors close and is shown
 // only once they are shut, so the old room never vanishes behind open doors. html[data-gate] carries the
 // phase for the CSS (styles/c-suite.css, "the gate"); arrival entrances are held while it is shut.
-// Back and forward, and every visit without JavaScript, are plain navigations.
+// Back and forward, and every visit without JavaScript, are plain navigations. A full-page arrival
+// from CCG's C-Suite button finds the doors already shut (lib/c-suite-arrival.ts) and opens them.
 
 type Phase = "idle" | "closing" | "shut" | "opening";
 type Job = { path: string; closed: boolean; arrived: boolean; giveUp: number };
@@ -22,7 +24,7 @@ const OPEN_MS = 640;
 // The new room's arrival waits this long into the opening, so it plays in the widening gap.
 const CLEAR_MS = 180;
 const OPEN_MS_REDUCED = 220;
-const GIVE_UP_MS = 6000;
+const GIVE_UP_MS = GATE_GIVE_UP_MS;
 
 const setPhase = (phase: Phase) => {
   const root = document.documentElement;
@@ -65,7 +67,19 @@ export function CSuiteGate() {
   }, [pathname, openWhenReady]);
 
   useEffect(() => {
-    setPhase("idle");
+    if (document.documentElement.dataset.gate === "shut" && !job.current) {
+      // Shut by the head script for a visitor arriving from CCG's C-Suite button: this page is the
+      // arrival, so open onto it once it has painted. The gate's give-up replaces the script's.
+      window.clearTimeout((window as unknown as Record<string, number | undefined>)[ARRIVAL_FALLBACK]);
+      const arrival: Job = { path: window.location.pathname, closed: true, arrived: true, giveUp: 0 };
+      job.current = arrival;
+      arrival.giveUp = window.setTimeout(() => {
+        if (job.current === arrival) open();
+      }, GIVE_UP_MS);
+      openWhenReady();
+    } else if (!job.current) {
+      setPhase("idle");
+    }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const onClick = (e: MouseEvent) => {
@@ -103,7 +117,7 @@ export function CSuiteGate() {
 
     window.addEventListener("click", onClick, true);
     return () => window.removeEventListener("click", onClick, true);
-  }, [router, open]);
+  }, [router, open, openWhenReady]);
 
   return (
     <div className="cs-gate" aria-hidden="true">
