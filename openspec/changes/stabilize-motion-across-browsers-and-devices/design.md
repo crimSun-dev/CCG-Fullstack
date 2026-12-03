@@ -78,7 +78,7 @@ Measured on the NTFS copy with Playwright 1.64.1: Chromium 1255 headless shell, 
 | D-21 | reproduced, all 6 | the hero plate takes 39–66 layout sizes during a 70-frame scroll |
 | D-22 | reproduced, all 6 | 3 `--p` writes per scrolled frame (one per act, moving or not) |
 | D-23 | reproduced (Chromium) | `.cs-figure img`'s scroll-driven `cs-part`: 215 Paint events over a 120-frame scroll, against 103 with that animation disabled |
-| D-24 | reproduced (Chromium) | sign-in arrival (title blur + `cs-light-in`): 37 paints in 1.6 s against 0 once settled; a passage (leaf brightness): 125 paints in 1.6 s |
+| D-24 | **not shown** (corrected at checkpoint 3: these paints are the same with the filters gone, so they did not come from them; the change was kept as planned) | sign-in arrival (title blur + `cs-light-in`): 37 paints in 1.6 s against 0 once settled; a passage (leaf brightness): 125 paints in 1.6 s |
 | D-25 | reproduced | the motion suite did not exist; every row above passed the old Chromium-only CI |
 
 **Decision 13 (photo light):** the `.house-lights` scroll-driven `filter` animation adds **no** paints in Chromium (373 Paint events over a 120-frame scroll with and without it). It stays unchanged, and the motion lint lists it as an allowed exception with this measurement. WebKit could not be measured here; the checkpoint-4 device pass watches it on iPad/iPhone Safari.
@@ -225,6 +225,10 @@ Checkpoint 0 measures whether the scroll-driven `filter` animation repaints per 
 ### Changes to these decisions made while implementing checkpoint 2
 - **Decision 7:** `arrives` is still decided at mount (D-08 had D-07's cause), and a close-up's scroll depth eases in from rest. The hero's custom properties stay on the stage, because the glow is the stage's `::before`.
 - **Decision 9:** the head script checks that the WebGL API exists and creates no context on any page, instead of a probe on Home that is released. A restored context is redrawn by three.js, not rebuilt. Preparing the shader and textures is not enough for D-19: the film also waits on a GPU fence, because drawing only queues the work. `powerPreference` is unchanged (D-18 was dropped).
+
+### Changes to these decisions made while implementing checkpoint 3
+- **Decision 5:** the straight wipes keep their look exactly, with a frame and its contents sliding opposite ways, so the menu and the listing each gained a wrapper. The centre-opening photographs use two flat panels. `cs-grow` became a picture growing from its pin with a fade, and titles lost their blur: the two visible differences.
+- **`C_SUITE_DESIGN.md` does not exist** and never has (it is only named in a code comment). The rendering rules for both sites are in `web/DESIGN.md`, "How motion is drawn".
 
 ### Budgets (calibrated in checkpoint 0, then enforced)
 

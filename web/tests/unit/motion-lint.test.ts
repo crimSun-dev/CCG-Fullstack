@@ -39,27 +39,8 @@ const ALLOWED: Record<string, string> = {
     "the photo light (decision 13): measured in task 1.6 to add no paints in Chromium over a scroll through its range (373 with and without)",
 };
 
-/** Today's violations, removed one by one as each checkpoint fixes them (tasks.md 2.8, 3.12, 4.6). */
-const EXPECTED_FAILURES: string[] = [
-  // D-21: the C-Suite doorway widens by changing its layout.
-  "c-suite.css | .cs-hero__opening | left <- per-frame value",
-  "c-suite.css | .cs-hero__opening | right <- per-frame value",
-  "c-suite.css | .cs-hero__plate | inset <- per-frame value",
-  // D-23: photographs (and the phone menu) revealed by clip-path.
-  "c-suite.css | .cs-live [data-wipe] .cs-listing | clip-path",
-  "c-suite.css | @keyframes cs-curtain-down | clip-path",
-  "c-suite.css | @keyframes cs-curtain-up | clip-path",
-  "c-suite.css | @keyframes cs-grow | clip-path",
-  "c-suite.css | @keyframes cs-part | clip-path",
-  "c-suite.css | @keyframes cs-part | filter",
-  // D-24: blur and brightness animated on titles, photographs and the door leaves.
-  "c-suite.css | @keyframes cs-arrive-title | filter",
-  "c-suite.css | @keyframes cs-light-in | filter",
-  "c-suite.css | @keyframes cs-leaf-l-open | filter",
-  "c-suite.css | @keyframes cs-leaf-l-shut | filter",
-  "c-suite.css | @keyframes cs-leaf-r-open | filter",
-  "c-suite.css | @keyframes cs-leaf-r-shut | filter",
-];
+/** Known violations waiting for a fix. Empty since checkpoint 3; a new one needs a reason in ALLOWED or a fix. */
+const EXPECTED_FAILURES: string[] = [];
 
 type Decl = { file: string; where: string; keyframes: string | null; prop: string; value: string };
 

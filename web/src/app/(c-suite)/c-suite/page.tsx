@@ -220,53 +220,57 @@ export default function CSuiteHomePage() {
 
       {/* 5. the offer: the listing */}
       <section className="cs-offer" data-sc-act="offer" data-wipe aria-labelledby="cs-offer">
-        <article className="cs-listing">
-          <div className="cs-listing__photo">
-            <Shot id="s0109" sizes="(max-width: 960px) 96vw, 420px" priority />
-          </div>
-          <div className="cs-listing__body">
-            <h2 id="cs-offer">{C_SUITE_NAMES.membership}</h2>
-            <dl className="cs-stats">
-              <div>
-                <Tee />
-                <dt>{SEATS_PER_SESSION}</dt>
-                <dd>places per session</dd>
+        <div className="cs-wipe">
+          <div className="cs-wipe__in">
+            <article className="cs-listing">
+              <div className="cs-listing__photo">
+                <Shot id="s0109" sizes="(max-width: 960px) 96vw, 420px" priority />
               </div>
-              <div>
-                <svg viewBox="0 0 22 22" aria-hidden="true">
-                  <path d="M6 20V3l11 4-11 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M2 20h18" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-                <dt>{FLIGHTS}</dt>
-                <dd>flights of four</dd>
+              <div className="cs-listing__body">
+                <h2 id="cs-offer">{C_SUITE_NAMES.membership}</h2>
+                <dl className="cs-stats">
+                  <div>
+                    <Tee />
+                    <dt>{SEATS_PER_SESSION}</dt>
+                    <dd>places per session</dd>
+                  </div>
+                  <div>
+                    <svg viewBox="0 0 22 22" aria-hidden="true">
+                      <path d="M6 20V3l11 4-11 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M2 20h18" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                    <dt>{FLIGHTS}</dt>
+                    <dd>flights of four</dd>
+                  </div>
+                </dl>
+                <p className="cs-seats">{C_SUITE_MEMBERSHIP.seats}</p>
+                <ul className="cs-includes" aria-label={C_SUITE_MEMBERSHIP.includesHeading}>
+                  {C_SUITE_MEMBERSHIP.includes.map((line) => (
+                    <li key={line}>
+                      <Tee />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="cs-who-can">
+                  {POSITIONS.map((p) => (
+                    <span key={p.value}>{p.label}</span>
+                  ))}
+                  <p>{C_SUITE_MEMBERSHIP.eligibility}</p>
+                </div>
+                <div className="cs-listing__acts">
+                  <Link className="cs-plaque" href="/c-suite/membership">
+                    <small>{C_SUITE_MEMBERSHIP.applyLabel.toUpperCase()}</small>
+                    <span>{C_SUITE_MEMBERSHIP.signUpWith}</span>
+                  </Link>
+                  <Link className="cs-textlink" href="/c-suite/program">
+                    See the program
+                  </Link>
+                </div>
               </div>
-            </dl>
-            <p className="cs-seats">{C_SUITE_MEMBERSHIP.seats}</p>
-            <ul className="cs-includes" aria-label={C_SUITE_MEMBERSHIP.includesHeading}>
-              {C_SUITE_MEMBERSHIP.includes.map((line) => (
-                <li key={line}>
-                  <Tee />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="cs-who-can">
-              {POSITIONS.map((p) => (
-                <span key={p.value}>{p.label}</span>
-              ))}
-              <p>{C_SUITE_MEMBERSHIP.eligibility}</p>
-            </div>
-            <div className="cs-listing__acts">
-              <Link className="cs-plaque" href="/c-suite/membership">
-                <small>{C_SUITE_MEMBERSHIP.applyLabel.toUpperCase()}</small>
-                <span>{C_SUITE_MEMBERSHIP.signUpWith}</span>
-              </Link>
-              <Link className="cs-textlink" href="/c-suite/program">
-                See the program
-              </Link>
-            </div>
+            </article>
           </div>
-        </article>
+        </div>
         <div className="cs-offer__spine cs-spine" />
       </section>
 

@@ -16,7 +16,8 @@ import { Lattice } from "./Lattice";
 // from CCG's C-Suite button finds the doors already shut (lib/c-suite-arrival.ts) and opens them.
 
 type Phase = "idle" | "closing" | "shut" | "opening";
-type Job = { path: string; closed: boolean; arrived: boolean; giveUp: number };
+/** `from` is the page the passage left: arriving anywhere else counts, the named page or not. */
+type Job = { path: string; from: string; closed: boolean; arrived: boolean; giveUp: number; closing: number };
 
 const CLOSE_MS = 320;
 const CLOSE_MS_REDUCED = 160;
@@ -58,9 +59,12 @@ export function CSuiteGate() {
     if (current?.closed && current.arrived) requestAnimationFrame(() => requestAnimationFrame(open));
   }, [open]);
 
+  // The passage has arrived when the page changes, wherever it lands: the named page, or another one
+  // (a members-only link that redirects a signed-out visitor to sign in). Before, only the named page
+  // counted (motion-stability, D-20).
   useEffect(() => {
     const current = job.current;
-    if (current && pathname === current.path) {
+    if (current && (pathname === current.path || pathname !== current.from)) {
       current.arrived = true;
       openWhenReady();
     }
@@ -71,7 +75,7 @@ export function CSuiteGate() {
       // Shut by the head script for a visitor arriving from CCG's C-Suite button: this page is the
       // arrival, so open onto it once it has painted. The gate's give-up replaces the script's.
       window.clearTimeout((window as unknown as Record<string, number | undefined>)[ARRIVAL_FALLBACK]);
-      const arrival: Job = { path: window.location.pathname, closed: true, arrived: true, giveUp: 0 };
+      const arrival: Job = { path: window.location.pathname, from: window.location.pathname, closed: true, arrived: true, giveUp: 0, closing: 0 };
       job.current = arrival;
       arrival.giveUp = window.setTimeout(() => {
         if (job.current === arrival) open();
@@ -95,8 +99,11 @@ export function CSuiteGate() {
       e.preventDefault();
       e.stopPropagation();
 
-      if (job.current) window.clearTimeout(job.current.giveUp);
-      const next: Job = { path: url.pathname, closed: false, arrived: false, giveUp: 0 };
+      if (job.current) {
+        window.clearTimeout(job.current.giveUp);
+        window.clearTimeout(job.current.closing);
+      }
+      const next: Job = { path: url.pathname, from: window.location.pathname, closed: false, arrived: false, giveUp: 0, closing: 0 };
       job.current = next;
       next.giveUp = window.setTimeout(() => {
         if (job.current === next) open();
@@ -105,7 +112,7 @@ export function CSuiteGate() {
       const href = url.pathname + url.search + url.hash;
       router.prefetch(href);
       setPhase("closing");
-      window.setTimeout(() => {
+      next.closing = window.setTimeout(() => {
         if (job.current !== next) return;
         next.closed = true;
         setPhase("shut");
@@ -115,17 +122,33 @@ export function CSuiteGate() {
       }, reduce.matches ? CLOSE_MS_REDUCED : CLOSE_MS);
     };
 
+    // Back or Forward while the doors close or wait: the visitor has chosen another page, so the
+    // passage is called off (its page is not pushed after all) and the doors open onto wherever the
+    // browser goes. Without this they stayed shut until the give-up (motion-stability, D-20).
+    const onPop = () => {
+      const current = job.current;
+      if (!current || current.arrived) return;
+      window.clearTimeout(current.closing);
+      open();
+    };
+
     window.addEventListener("click", onClick, true);
-    return () => window.removeEventListener("click", onClick, true);
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onPop);
+    };
   }, [router, open, openWhenReady]);
 
   return (
     <div className="cs-gate" aria-hidden="true">
       <div className="cs-gate__leaf cs-gate__leaf--l">
         <Lattice id="gate-l" />
+        <i className="cs-gate__shade" />
       </div>
       <div className="cs-gate__leaf cs-gate__leaf--r">
         <Lattice id="gate-r" />
+        <i className="cs-gate__shade" />
       </div>
       <i className="cs-gate__light" />
     </div>

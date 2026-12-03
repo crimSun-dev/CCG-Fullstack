@@ -352,6 +352,14 @@ body.c-suite {
     left: 0;
     right: 0;
     height: calc(100dvh - var(--cs-header));
+    overflow: hidden;
+    animation: cs-curtain-down 520ms var(--cs-ease) both;
+  }
+  /* the curtain: the panel is a clipping frame that drops while its sheet moves up by the same amount, so
+     the menu stands still and only the curtain's edge moves (motion-stability, D-23) */
+  .cs-menu__sheet {
+    position: relative;
+    height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
     background:
@@ -362,10 +370,13 @@ body.c-suite {
     display: flex;
     flex-direction: column;
     gap: 32px;
-    animation: cs-curtain-down 520ms var(--cs-ease) both;
+    animation: cs-sheet-down 520ms var(--cs-ease) both;
   }
   .cs-menu[data-closing] .cs-menu__panel {
     animation: cs-curtain-up 240ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+  .cs-menu[data-closing] .cs-menu__sheet {
+    animation: cs-sheet-up 240ms cubic-bezier(0.5, 0, 0.75, 0) both;
   }
   .cs-menu__carving {
     position: absolute;
@@ -381,8 +392,8 @@ body.c-suite {
     width: 100%;
     height: 100%;
   }
-  .cs-menu__panel > nav,
-  .cs-menu__panel > .cs-who {
+  .cs-menu__sheet > nav,
+  .cs-menu__sheet > .cs-who {
     position: relative;
   }
   .cs-menu__panel ul {
@@ -453,6 +464,9 @@ body.c-suite {
   .cs-menu__panel {
     animation: cs-gate-dim 160ms linear both;
   }
+  .cs-menu__sheet {
+    animation: none;
+  }
   .cs-menu__panel li,
   .cs-menu__panel li a,
   .cs-menu__panel .cs-who {
@@ -466,21 +480,26 @@ body.c-suite {
 
 @keyframes cs-curtain-down {
   from {
-    clip-path: inset(0 0 100% 0);
+    transform: translateY(-100%);
   }
-  to {
-    clip-path: inset(0 0 0 0);
+}
+
+@keyframes cs-sheet-down {
+  from {
+    transform: translateY(100%);
   }
 }
 
 @keyframes cs-curtain-up {
-  from {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
   to {
-    clip-path: inset(0 0 100% 0);
+    transform: translateY(-100%);
     opacity: 0.6;
+  }
+}
+
+@keyframes cs-sheet-up {
+  to {
+    transform: translateY(100%);
   }
 }
 
@@ -665,28 +684,93 @@ body.c-suite {
   display: block;
 }
 
+/* The doorway widens without anything changing size (motion-stability, D-21: the photograph used to be
+   laid out and redrawn on every scroll frame). The opening and its photograph are always the full
+   stage; what narrows the doorway is three jambs in the wall's own green, which slide away with --p.
+   The photograph's crop follows the doorway by transform alone: --ww and --wh are the doorway's width
+   and height, and tan(atan2(a, b)) is the plain number a / b for two lengths. */
 .cs-hero__opening {
   position: absolute;
-  left: calc(var(--screen, 180px) * (1 - var(--p)));
-  right: calc(var(--screen, 180px) * (1 - var(--p)));
-  top: var(--cs-header);
-  bottom: 0;
+  inset: var(--cs-header) 0 0;
   z-index: 1;
+  container-type: size;
+  --q: calc(1 - var(--p));
+  --sx: calc(var(--screen, 180px) * var(--q));
+  --ax: calc((var(--screen, 180px) + var(--plate-x, 62px)) * var(--q));
+  --ay: calc(var(--plate-t, 62px) * var(--q));
+  --ww: calc(100cqw - 2 * var(--ax));
+  --wh: calc(100cqh - var(--ay));
+}
+
+.cs-hero__opening::before,
+.cs-hero__opening::after,
+.cs-hero__plate::before {
+  content: "";
+  position: absolute;
+  background: var(--cs-forest);
+}
+
+.cs-hero__opening::before,
+.cs-hero__opening::after {
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--screen, 180px) + var(--plate-x, 62px));
+}
+
+.cs-hero__opening::before {
+  left: 0;
+  transform: translateX(calc(var(--p) * -100%));
+}
+
+.cs-hero__opening::after {
+  right: 0;
+  transform: translateX(calc(var(--p) * 100%));
+}
+
+.cs-hero__plate::before {
+  z-index: 2;
+  inset: 0 0 auto;
+  height: var(--plate-t, 62px);
+  transform: translateY(calc(var(--p) * -100%));
 }
 
 .cs-hero__plate {
   position: absolute;
-  inset: calc(var(--plate-t, 62px) * (1 - var(--p))) calc(var(--plate-x, 62px) * (1 - var(--p))) 0;
+  inset: 0;
   overflow: hidden;
 }
 
+/* --fx, --fy: the photograph's focus; --r: its width / height; --z: its zoom. Read right to left: fit the
+   full-stage photograph to the doorway about its focus, then zoom it about the doorway's own 49% 60%. */
 .cs-hero__plate img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 62%;
-  transform: scale(calc(1.02 + var(--p) * 1.3));
-  transform-origin: 49% 60%;
+  --fx: 0.5;
+  --fy: 0.62;
+  --r: 1.496;
+  --z: calc(1.02 + var(--p) * 1.3);
+  --ox: calc(49cqw + var(--ax) * 0.02);
+  --oy: calc(60cqh + var(--ay) * 0.4);
+  /* laid out whole, at the size that covers the stage: cropped to the stage, its edges would be missing
+     where the narrower doorway shows more of it */
+  --iw: max(100cqw, 100cqh * var(--r));
+  --ih: calc(var(--iw) / var(--r));
+  --il: calc((100cqw - var(--iw)) * var(--fx));
+  --it: calc((100cqh - var(--ih)) * var(--fy));
+  position: absolute;
+  left: var(--il);
+  top: var(--it);
+  width: var(--iw);
+  height: var(--ih);
+  max-width: none;
+  /* measured from the stage's corner */
+  transform-origin: calc(var(--il) * -1) calc(var(--it) * -1);
+  transform:
+    translate(var(--ox), var(--oy))
+    scale(var(--z))
+    translate(calc(var(--ox) * -1), calc(var(--oy) * -1))
+    translate(calc(var(--ax) * (1 - 2 * var(--fx)) + 100cqw * var(--fx)), calc(var(--ay) * (1 - var(--fy)) + 100cqh * var(--fy)))
+    scale(tan(atan2(max(var(--ww), var(--wh) * var(--r)), var(--iw))))
+    translate(calc(-100cqw * var(--fx)), calc(-100cqh * var(--fy)));
   will-change: transform;
 }
 
@@ -698,12 +782,12 @@ body.c-suite {
   opacity: var(--b);
 }
 
-.cs-hero__beyond img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 40%;
-  transform: scale(calc(1.22 - var(--b) * 0.2));
+/* s0153's own focal centre (content/photos.ts), at every width */
+.cs-hero__plate .cs-hero__beyond img {
+  --fx: 0.5;
+  --fy: 0.5;
+  --r: 2.1405;
+  --z: calc(1.22 - var(--b) * 0.2);
 }
 
 /* a scrim only where the board hangs, never a full-frame veil */
@@ -716,6 +800,9 @@ body.c-suite {
     linear-gradient(90deg, rgb(4 44 34 / 0.88) 0%, rgb(4 44 34 / 0.5) 34%, rgb(4 44 34 / 0) 58%),
     linear-gradient(0deg, rgb(2 29 22 / 0.65), rgb(2 29 22 / 0) 30%);
   opacity: calc(1 - var(--p) * 0.6);
+  /* laid over the doorway, not the whole stage */
+  transform-origin: 0 0;
+  transform: translate(var(--ax), var(--ay)) scale(tan(atan2(var(--ww), 100cqw)), tan(atan2(var(--wh), 100cqh)));
 }
 
 .cs-hero__step {
@@ -723,25 +810,31 @@ body.c-suite {
   border: 1px solid var(--cs-gold);
   border-bottom: 0;
   z-index: 2;
+  /* --i, --j: how far in from the doorway's sides and top; the frame widens with the doorway */
+  inset: var(--j) calc(var(--screen, 180px) + var(--i)) 0;
   transform-origin: 50% 70%;
-  transform: scale(calc(1 + var(--p) * var(--k)));
+  transform: scale(calc(1 + var(--p) * var(--k)))
+    scaleX(tan(atan2(100cqw - 2 * var(--sx) - 2 * var(--i), 100cqw - 2 * var(--screen, 180px) - 2 * var(--i))));
   opacity: calc(var(--o) - var(--p) * 1.4);
 }
 
 .cs-hero__step--1 {
-  inset: 14px 14px 0;
+  --i: 14px;
+  --j: 14px;
   --k: 0.9;
   --o: 0.95;
 }
 
 .cs-hero__step--2 {
-  inset: 30px 30px 0;
+  --i: 30px;
+  --j: 30px;
   --k: 0.6;
   --o: 0.65;
 }
 
 .cs-hero__step--3 {
-  inset: 46px 46px 0;
+  --i: 46px;
+  --j: 46px;
   --k: 0.35;
   --o: 0.4;
 }
@@ -871,8 +964,9 @@ body.c-suite {
 .cs-hero__cap {
   position: absolute;
   z-index: 3;
-  right: calc(var(--plate-x, 62px) + 34px);
+  right: calc(var(--screen, 180px) + var(--plate-x, 62px) + 34px);
   bottom: 34px;
+  transform: translateX(calc(var(--p) * var(--screen, 180px)));
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.24em;
@@ -891,6 +985,7 @@ body.c-suite {
   right: 0;
   bottom: 0;
   z-index: 3;
+  transform: scaleX(tan(atan2(100cqw - 2 * var(--sx), 100cqw)));
 }
 
 /* ---------------------------------------------------------------- act 2: the club (pan) */
@@ -1397,14 +1492,14 @@ body.c-suite {
   transform-origin: var(--ox, 50%) var(--oy, 50%);
 }
 
+/* the picture grows out of its pin (by transform: a growing clip-path circle redrew it every frame) */
 @keyframes cs-grow {
   from {
-    clip-path: circle(4% at var(--ox, 50%) var(--oy, 50%));
-    transform: scale(1.08);
+    opacity: 0;
+    transform: scale(0.2);
   }
-  to {
-    clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%));
-    transform: none;
+  40% {
+    opacity: 1;
   }
 }
 
@@ -1661,13 +1756,33 @@ body.c-suite {
   box-shadow: 0 0 0 1px var(--cs-gold), 0 0 0 8px var(--cs-forest-2), 0 0 0 9px var(--cs-line), 0 40px 80px rgb(0 0 0 / 0.45);
 }
 
-.cs-live [data-wipe] .cs-listing {
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 1100ms var(--cs-ease);
+/* The wipe: a clipping frame slides in from the left while its contents slide the other way by the same
+   amount, so the listing stands still and only its edge moves. Two transforms on one curve cancel
+   exactly; a clip-path did the same but redrew the photograph every frame (motion-stability, D-23).
+   The frame reaches 20px past the listing for its gilt border and shadow. */
+.cs-wipe {
+  margin: -20px calc(max((100% - 1180px) / 2, 0px) - 20px);
 }
 
-.cs-live [data-wipe].is-in .cs-listing {
-  clip-path: inset(-20px -20px -20px -20px);
+.cs-wipe__in {
+  padding: 20px;
+}
+
+.cs-live .cs-wipe {
+  overflow: hidden;
+}
+
+.cs-live .cs-wipe,
+.cs-live .cs-wipe__in {
+  transition: transform 1100ms var(--cs-ease);
+}
+
+.cs-live [data-wipe]:not(.is-in) .cs-wipe {
+  transform: translateX(-100%);
+}
+
+.cs-live [data-wipe]:not(.is-in) .cs-wipe__in {
+  transform: translateX(100%);
 }
 
 .cs-listing__photo {
@@ -1936,13 +2051,16 @@ body.c-suite {
     display: none;
   }
   .cs-hero__plate img {
-    object-position: 58% 62%;
+    --fx: 0.58;
+    --fy: 0.62;
   }
   .cs-hero__step--1 {
-    inset: 8px 4px 0;
+    --i: 4px;
+    --j: 8px;
   }
   .cs-hero__step--2 {
-    inset: 18px 8px 0;
+    --i: 8px;
+    --j: 18px;
   }
   .cs-hero__step--3 {
     display: none;
@@ -2176,11 +2294,10 @@ body.c-suite {
     aspect-ratio: 4 / 3;
   }
   .cs-live [data-in],
-  .cs-live [data-wipe] .cs-listing,
-  .cs-live [data-wipe].is-in .cs-listing {
+  .cs-live [data-wipe] .cs-wipe,
+  .cs-live [data-wipe] .cs-wipe__in {
     opacity: 1;
     transform: none;
-    clip-path: none;
     transition: none;
   }
   .cs-card__media > * {
@@ -2227,11 +2344,9 @@ html:not(.cs-live) .cs-track {
 html:not(.cs-live) .cs-pillar__img {
     aspect-ratio: 4 / 3;
   }
-html:not(.cs-live) [data-in],
-html:not(.cs-live) [data-wipe] .cs-listing {
+html:not(.cs-live) [data-in] {
     opacity: 1;
     transform: none;
-    clip-path: none;
     transition: none;
   }
 html:not(.cs-live) .cs-card__media > * {
@@ -3320,6 +3435,22 @@ html:is([data-gate="closing"], [data-gate="shut"]) .cs-gate {
   box-shadow: inset 1px 0 0 var(--cs-gold), inset 4px 0 0 var(--cs-deep), inset 5px 0 0 var(--cs-line);
 }
 
+.cs-gate__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  opacity: 0;
+}
+
+html[data-gate="closing"] .cs-gate__shade {
+  animation: cs-shade-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+html[data-gate="opening"] .cs-gate__shade {
+  animation: cs-shade-open 640ms cubic-bezier(0.55, 0, 0.1, 1) both;
+}
+
 /* light from the next room, flaring through the gap as the doors part */
 .cs-gate__light {
   position: absolute;
@@ -3377,7 +3508,6 @@ html[data-gate="opening"] .cs-gate__light {
 @keyframes cs-leaf-l-shut {
   from {
     transform: rotateY(82deg);
-    filter: brightness(0.4);
     opacity: 0;
   }
   25% {
@@ -3385,7 +3515,6 @@ html[data-gate="opening"] .cs-gate__light {
   }
   to {
     transform: rotateY(0deg);
-    filter: brightness(1);
     opacity: 1;
   }
 }
@@ -3393,7 +3522,6 @@ html[data-gate="opening"] .cs-gate__light {
 @keyframes cs-leaf-r-shut {
   from {
     transform: rotateY(-82deg);
-    filter: brightness(0.4);
     opacity: 0;
   }
   25% {
@@ -3401,7 +3529,6 @@ html[data-gate="opening"] .cs-gate__light {
   }
   to {
     transform: rotateY(0deg);
-    filter: brightness(1);
     opacity: 1;
   }
 }
@@ -3409,7 +3536,6 @@ html[data-gate="opening"] .cs-gate__light {
 @keyframes cs-leaf-l-open {
   from {
     transform: rotateY(0deg);
-    filter: brightness(1);
     opacity: 1;
   }
   70% {
@@ -3417,7 +3543,6 @@ html[data-gate="opening"] .cs-gate__light {
   }
   to {
     transform: rotateY(86deg);
-    filter: brightness(0.35);
     opacity: 0;
   }
 }
@@ -3425,7 +3550,6 @@ html[data-gate="opening"] .cs-gate__light {
 @keyframes cs-leaf-r-open {
   from {
     transform: rotateY(0deg);
-    filter: brightness(1);
     opacity: 1;
   }
   70% {
@@ -3433,8 +3557,27 @@ html[data-gate="opening"] .cs-gate__light {
   }
   to {
     transform: rotateY(-86deg);
-    filter: brightness(0.35);
     opacity: 0;
+  }
+}
+
+/* each leaf darkens as it turns from the light: a shade over it fades, where the leaf's own brightness
+   used to be animated and redrew its carving every frame (motion-stability, D-24) */
+@keyframes cs-shade-shut {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cs-shade-open {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.65;
   }
 }
 
@@ -3478,9 +3621,13 @@ html[data-gate="opening"] .cs-gate__light {
     animation: cs-frame-in 700ms var(--cs-ease) 80ms both;
   }
   /* the picture opens from its centre, like the doors that brought you here */
+  :is(.cs-pagehead__art, .cs-member .cs-listing__photo)::before,
+  :is(.cs-pagehead__art, .cs-member .cs-listing__photo)::after {
+    animation: cs-part 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;
+  }
   .cs-pagehead__art img,
   .cs-member .cs-listing__photo img {
-    animation: cs-part 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;
+    animation: cs-part-light 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;
   }
   .cs-index {
     animation: cs-draw-x 760ms var(--cs-ease) 240ms both;
@@ -3519,6 +3666,10 @@ html[data-gate="opening"] .cs-gate__light {
       .cs-pagehead__lead,
       .cs-pagehead__art,
       .cs-pagehead__art img,
+      .cs-pagehead__art::before,
+      .cs-pagehead__art::after,
+      .cs-member .cs-listing__photo::before,
+      .cs-member .cs-listing__photo::after,
       .cs-index,
       .cs-index li,
       .cs-member .cs-listing,
@@ -3535,12 +3686,6 @@ html[data-gate="opening"] .cs-gate__light {
   from {
     opacity: 0;
     transform: translateY(0.3em);
-    filter: blur(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
   }
 }
 
@@ -3550,20 +3695,58 @@ html[data-gate="opening"] .cs-gate__light {
   }
 }
 
+/* The picture opens from its centre: two panels in the wall's green lie over it and draw back to its
+   outer edges, while it comes up to full light. A flat panel can be narrowed by scale with no visible
+   difference from being cropped, and nothing is redrawn (motion-stability, D-23). */
+.cs-pagehead__art,
+.cs-figure,
+.cs-member .cs-listing__photo {
+  position: relative;
+  --edge: 10px;
+}
+
+.cs-member .cs-listing__photo {
+  --edge: 0px;
+}
+
+:is(.cs-pagehead__art, .cs-figure, .cs-member .cs-listing__photo)::before,
+:is(.cs-pagehead__art, .cs-figure, .cs-member .cs-listing__photo)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: var(--edge);
+  bottom: var(--edge);
+  width: calc(50% - var(--edge));
+  background: var(--cs-forest);
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+:is(.cs-pagehead__art, .cs-figure, .cs-member .cs-listing__photo)::before {
+  left: var(--edge);
+  transform-origin: 0 50%;
+}
+
+:is(.cs-pagehead__art, .cs-figure, .cs-member .cs-listing__photo)::after {
+  right: var(--edge);
+  transform-origin: 100% 50%;
+}
+
 @keyframes cs-part {
   from {
-    clip-path: inset(0 50% 0 50%);
-    filter: brightness(0.55);
+    transform: scaleX(1);
   }
-  to {
-    clip-path: inset(0 0 0 0);
-    filter: brightness(1);
+}
+
+@keyframes cs-part-light {
+  from {
+    opacity: 0.55;
   }
 }
 
 @keyframes cs-light-in {
   from {
-    filter: brightness(0.45) saturate(0.8);
+    opacity: 0.45;
   }
 }
 
@@ -3603,9 +3786,18 @@ html[data-gate="opening"] .cs-gate__light {
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
-    .cs-figure img {
+    .cs-figure {
+      view-timeline: --cs-figure block;
+    }
+    .cs-figure::before,
+    .cs-figure::after {
       animation: cs-part cubic-bezier(0.45, 0, 0.2, 1) both;
-      animation-timeline: view();
+      animation-timeline: --cs-figure;
+      animation-range: entry 10% cover 42%;
+    }
+    .cs-figure img {
+      animation: cs-part-light cubic-bezier(0.45, 0, 0.2, 1) both;
+      animation-timeline: --cs-figure;
       animation-range: entry 10% cover 42%;
     }
     .cs-swatches i {

@@ -18,12 +18,6 @@ import {
 // recorded defect (design.md, Defect ledger: D-xx), run in Chromium, WebKit and Firefox and on phone
 // and tablet profiles (playwright.config.ts, @motion). Budgets are in design.md, "Budgets".
 
-/**
- * Checkpoint 0: the defect is still in the code, so its test is expected to fail. Each fix task removes
- * its call (tasks.md: "turns its checkpoint-0 test from expected-failure to passing").
- */
-const brokenToday = (id: string) => test.fail(true, `${id}: not fixed yet (expected to fail until its task lands)`);
-
 const hasWebGL = (page: Page) => page.evaluate(() => document.documentElement.dataset.motion === "on");
 /** A client-side navigation, as a visitor's click on a site link makes it (works when the nav is folded away). */
 const follow = (page: Page, selector: string) => page.locator(selector).first().evaluate((a) => (a as HTMLElement).click());
@@ -379,7 +373,6 @@ for (const [from, link] of [
 }
 
 test("D-20 the doors open at once when the visitor goes Back during the passage @motion", async ({ page }) => {
-  brokenToday("D-20");
   await page.goto("/c-suite/about");
   await page.waitForLoadState("load");
   await page.locator('a[href="/c-suite/program"]').first().evaluate((a) => (a as HTMLElement).click());
@@ -398,7 +391,6 @@ test("D-20 the doors open at once when the visitor goes Back during the passage 
 });
 
 test("D-21 the C-Suite opening scene never resizes its photograph while scrolling @motion", async ({ page }) => {
-  brokenToday("D-21");
   await installProbe(page, [".cs-hero__plate", ".cs-hero__opening"]);
   await page.goto("/c-suite");
   await page.waitForLoadState("load");
@@ -412,7 +404,6 @@ test("D-21 the C-Suite opening scene never resizes its photograph while scrollin
 });
 
 test("D-22 the C-Suite scroll driver updates only what moved @motion", async ({ page, browser }, testInfo) => {
-  brokenToday("D-22");
   test.setTimeout(60_000);
   await installProbe(page);
   await page.goto("/c-suite");

@@ -83,10 +83,12 @@ export function CSuiteMenu({ children }: { children: React.ReactNode }) {
           if ((e.target as Element).closest("a")) close(true);
         }}
       >
-        <div className="cs-menu__carving" aria-hidden="true">
-          <Lattice id="menu" />
+        <div className="cs-menu__sheet">
+          <div className="cs-menu__carving" aria-hidden="true">
+            <Lattice id="menu" />
+          </div>
+          {children}
         </div>
-        {children}
       </div>
     </details>
   );
