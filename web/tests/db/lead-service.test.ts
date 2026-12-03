@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createLeadService, type RequestMeta } from "@/lib/lead-service";
 import type { Mailer, MailResult } from "@/lib/mailer";
+import type { AdminUser } from "@/lib/session-service";
 import { prisma } from "./client";
 import { testLimiter } from "./limiter";
 import { FORMER } from "../former-names";
@@ -140,12 +141,15 @@ describe("LeadService.submit", () => {
 });
 
 describe("LeadService.submitCSuite (the members-only C-Suite form)", () => {
-  let account: { id: string; email: string; name: string; role: string };
+  let account: AdminUser;
 
   beforeEach(async () => {
     await prisma.adminUser.deleteMany({ where: { email: "cs-sender@test.ccg" } });
-    const row = await prisma.adminUser.create({ data: { email: "cs-sender@test.ccg", name: "Rina Wijaya", role: "MEMBER" } });
-    account = { id: row.id, email: row.email, name: row.name, role: row.role };
+    // The hash is never checked here: the service takes the account as already signed in.
+    const row = await prisma.adminUser.create({
+      data: { email: "cs-sender@test.ccg", name: "Rina Wijaya", role: "MEMBER", passwordHash: "unused" },
+    });
+    account = { id: row.id, email: row.email, name: row.name, role: "MEMBER" };
   });
 
   it("stores channel C_SUITE with the account's name, email and id, never the form's", async () => {
