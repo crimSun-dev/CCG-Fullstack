@@ -1403,6 +1403,21 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 /* Each moving photograph keeps its own layer, so its soft-edged mask is drawn once and only moved:
    repainting it every frame is what makes it blink on a tablet that falls behind. */
 .living.is-live .living__item { will-change: transform, opacity; backface-visibility: hidden; }
+/* The slow drift: a few pixels over many seconds (living-field.ts sets each photograph's own --drift
+   and --drift-at). Only with a mouse: animating a dozen masked photographs restyles them every frame,
+   which a laptop absorbs and a tablet or phone does not, so on touch screens they rest between turns
+   and the frame loop sleeps (owner, 3 Dec 2026: choppy on a Samsung tablet). Only while the field is
+   live; held where it is when paused or on a device that keeps missing frames. */
+@media (hover: hover) and (pointer: fine) {
+  .living.is-live .living__item img { will-change: transform; animation: living-drift var(--drift, 20s) ease-in-out var(--drift-at, 0s) infinite alternate; }
+  .living.is-paused .living__item img, .living.is-still .living__item img { animation-play-state: paused; }
+}
+@keyframes living-drift {
+  0% { translate: -4px 4px; }
+  35% { translate: 5px -3px; }
+  70% { translate: -2px -6px; }
+  100% { translate: 4px 5px; }
+}
 /* The photograph that has taken the section, under its veil. */
 .living__backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 /* The plate holds the photograph: its one GPU layer, moved and faded but never repainted, and no
@@ -1417,6 +1432,10 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 }
 .living__plate img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
 .living__iris { position: absolute; inset: 0; }
+/* The opening's disc: a fixed circle scaled by transform (living-field.ts, take), holding its own copy
+   of the photograph; its round clip is drawn once, never per frame. */
+.living__disc { position: absolute; border-radius: 50%; overflow: hidden; transform-origin: 50% 50%; will-change: transform, opacity; }
+.living__plate--disc { will-change: auto; -webkit-mask-image: none; mask-image: none; }
 /* The emblem's two Cs ring the opening as the photograph takes the section (living-field.ts,
    openMark): the outer C in the mark's blue, the inner C a step paler, above the veil. */
 .living__mark { position: absolute; z-index: 1; max-width: none; max-height: none; overflow: visible; pointer-events: none; transform-origin: 50% 50%; will-change: transform, opacity; }

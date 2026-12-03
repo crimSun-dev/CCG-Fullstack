@@ -101,6 +101,12 @@ export function createField(root: HTMLElement) {
   const arrives = box0.top > window.innerHeight || box0.bottom < 0;
   root.classList.add("is-live");
   if (arrives) for (const p of bodies) p.el.style.opacity = "0";
+  // The slow drift is a CSS animation (site.css, living-drift), run by the compositor off the main
+  // thread; each photograph gets its own length and phase so they never move in step.
+  bodies.forEach((p, i) => {
+    p.el.style.setProperty("--drift", `${(17 + ((i * 7) % 9)).toFixed(0)}s`);
+    p.el.style.setProperty("--drift-at", `-${((p.seed * 5.3) % 20).toFixed(1)}s`);
+  });
 
   function measure() {
     for (const p of bodies) {
@@ -128,12 +134,14 @@ export function createField(root: HTMLElement) {
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   if (finePointer) {
     on(stage, "pointermove", (e) => {
+      wake();
       const b = box.getBoundingClientRect();
       px = (e as PointerEvent).clientX - b.left;
       py = (e as PointerEvent).clientY - b.top;
       pointing = true;
     });
     on(stage, "pointerleave", () => {
+      wake();
       pointing = false;
       px = py = -1e4;
     });
@@ -143,6 +151,7 @@ export function createField(root: HTMLElement) {
   // The words lie over the photographs, so a tap is matched by where it lands.
   on(stage, "click", (e) => {
     if (paused || !started || (e.target as Element).closest("a, button")) return;
+    wake();
     const b = box.getBoundingClientRect();
     const x = (e as MouseEvent).clientX - b.left;
     const y = (e as MouseEvent).clientY - b.top;
@@ -154,7 +163,10 @@ export function createField(root: HTMLElement) {
   // Scrolling, and a device that cannot keep up: both quieten the field.
   // `data-living-still` on <html> starts a field as a struggling device would (for checks of the fallback).
   let lastScroll = -Infinity, slowFrames = 0, still = document.documentElement.hasAttribute("data-living-still");
-  on(window, "scroll", () => (lastScroll = clock));
+  on(window, "scroll", () => {
+    wake();
+    lastScroll = clock;
+  });
 
   // ---- one photograph takes the section, then settles back -----------------------------------------
   let taken: Body | null = null;
@@ -171,14 +183,20 @@ export function createField(root: HTMLElement) {
     if (!p.el.dataset.backdrop || taken === p) return;
     const ticket = ++wish;
     const data = JSON.parse(p.el.dataset.backdrop) as Backdrop;
-    const img = new Image();
-    img.sizes = "100vw";
-    img.srcset = data.srcset;
-    img.src = data.src;
-    img.alt = "";
-    img.style.objectPosition = data.focus;
+    // Two copies: one on the plate, one in the opening disc; both decoded before anything shows.
+    const copy = () => {
+      const i = new Image();
+      i.sizes = "100vw";
+      i.srcset = data.srcset;
+      i.src = data.src;
+      i.alt = "";
+      i.style.objectPosition = data.focus;
+      return i;
+    };
+    const img = copy();
+    const img2 = copy();
     try {
-      await img.decode();
+      await Promise.all([img.decode(), img2.decode()]);
     } catch {
       return;
     }
@@ -217,23 +235,18 @@ export function createField(root: HTMLElement) {
     const placed = fit ? onCloseup(data, r, s, cx, cy) : null;
     let box = { x0: 0, y0: 0, x1: W, y1: H };
     let crop: string | null = null;
-    let popMost = radius * POP_SIZE;
     if (fit && placed && !still) {
-      // The full pop first; if that needs too much of the photograph, a smaller one, down to none.
-      for (const grow of [POP_SIZE, 1.4, 1]) {
-        const half = (radius * grow) / placed.k;
-        const want = {
-          x0: Math.max(fit.ox, Math.min(0, placed.cropX - half)),
-          y0: Math.max(fit.oy, Math.min(0, placed.cropY - half)),
-          x1: Math.min(fit.ox + fit.rw, Math.max(W, placed.cropX + half)),
-          y1: Math.min(fit.oy + fit.rh, Math.max(H, placed.cropY + half)),
-        };
-        if ((want.x1 - want.x0) * (want.y1 - want.y0) <= PLATE_BUDGET * W * H) {
-          box = want;
-          crop = placed.transform;
-          popMost = radius * grow;
-          break;
-        }
+      // The disc zooms into the close-up's own crop, so the plate needs only that much more.
+      const half = radius / placed.k;
+      const want = {
+        x0: Math.max(fit.ox, Math.min(0, placed.cropX - half)),
+        y0: Math.max(fit.oy, Math.min(0, placed.cropY - half)),
+        x1: Math.min(fit.ox + fit.rw, Math.max(W, placed.cropX + half)),
+        y1: Math.min(fit.oy + fit.rh, Math.max(H, placed.cropY + half)),
+      };
+      if ((want.x1 - want.x0) * (want.y1 - want.y0) <= PLATE_BUDGET * W * H) {
+        box = want;
+        crop = placed.transform;
       }
     }
     layer.dataset.mode = still ? "swell" : crop ? "mark" : "mark-cover"; // read by the motion checks
@@ -274,26 +287,55 @@ export function createField(root: HTMLElement) {
         return Math.hypot(Math.max(b.left - s.left - cx, 0, cx - (b.right - s.left)), Math.max(b.top - s.top - cy, 0, cy - (b.bottom - s.top)));
       });
       const byWords = words.length ? (Math.min(...words) - 12) / 1.2 : Infinity;
-      // The plate's edges where they sit at the start, inside its soft edge.
-      const k = start.k;
-      const at = (v: number, mid: number, t: number) => mid + t + k * (v - mid);
-      const soft = 0.065 * k;
-      const pw = (box.x1 - box.x0) * soft;
-      const phh = (box.y1 - box.y0) * soft;
-      const byPhoto = Math.min(
-        cx - (at(box.x0, W / 2, start.tx) + pw),
-        at(box.x1, W / 2, start.tx) - pw - cx,
-        cy - (at(box.y0, H / 2, start.ty) + phh),
-        at(box.y1, H / 2, start.ty) - phh - cy,
+      const pop = Math.max(radius, Math.min(radius * POP_SIZE, byEdge, byWords));
+
+      // The disc: a circle the close-up's size that grows to the pop by a transform alone, holding a
+      // second copy of the photograph laid so the disc shows the close-up's own crop, zoomed in by
+      // as much as the disc grows. Nothing is clipped or repainted frame by frame (a clip-path circle
+      // was, and stuttered on tablets).
+      const z = pop / radius;
+      const zx = cx - W / 2 + z * (W / 2 + start.tx - cx);
+      const zy = cy - H / 2 + z * (H / 2 + start.ty - cy);
+      const zoomed = `translate(${zx.toFixed(1)}px, ${zy.toFixed(1)}px) scale(${(z * start.k).toFixed(4)})`;
+      const disc = document.createElement("div");
+      disc.className = "living__disc";
+      Object.assign(disc.style, { left: `${cx - pop}px`, top: `${cy - pop}px`, width: `${2 * pop}px`, height: `${2 * pop}px` });
+      const inner = document.createElement("div");
+      inner.className = "living__plate living__plate--disc";
+      Object.assign(inner.style, {
+        left: `${box.x0 - (cx - pop)}px`,
+        top: `${box.y0 - (cy - pop)}px`,
+        width: plate.style.width,
+        height: plate.style.height,
+        transformOrigin: plate.style.transformOrigin,
+        transform: zoomed,
+      });
+      Object.assign(img2.style, { left: img.style.left, top: img.style.top, width: img.style.width, height: img.style.height });
+      inner.append(img2);
+      disc.append(inner);
+      iris.append(disc);
+      disc.animate(
+        [
+          { transform: `scale(${(radius / pop).toFixed(4)})`, opacity: 0, easing: POP_EASE },
+          { opacity: 1, offset: 0.06 },
+          { transform: "scale(1)", opacity: 1, offset: POP },
+          { transform: "scale(1)", opacity: 1, offset: POP + 0.1 },
+          { transform: "scale(1)", opacity: 0, offset: POP + 0.24 },
+          { transform: "scale(1)", opacity: 0 },
+        ],
+        { duration: OPEN, fill: "both" },
+      ).finished.then(
+        () => disc.remove(),
+        () => disc.remove(),
       );
-      const pop = Math.max(radius, Math.min(popMost, byEdge, byWords, byPhoto));
-      openMark(layer, iris, cx, cy, radius, pop, W, H);
-      // The photograph holds still inside the disc while the mark turns, then grows with the spread.
+      openMark(layer, cx, cy, radius, pop);
+      // The photograph waits under the disc, laid exactly as the disc shows it, fades in there, then
+      // blooms out to fill the section as the disc and the Cs fade.
       plate.animate(
         [
-          { transform: from, opacity: 0 },
-          { transform: from, opacity: 1, offset: 0.12 },
-          { transform: from, opacity: 1, offset: POP, easing: SPREAD_EASE },
+          { transform: zoomed, opacity: 0 },
+          { transform: zoomed, opacity: 0, offset: POP },
+          { transform: zoomed, opacity: 1, offset: POP + 0.1, easing: SPREAD_EASE },
           { transform: FULL, opacity: 1 },
         ],
         { duration: OPEN, fill: "both" },
@@ -307,6 +349,7 @@ export function createField(root: HTMLElement) {
       });
     }
     stage.classList.add("is-taken");
+    wake();
   }
 
   /** The size and place `object-fit: cover` gives a photograph over the layer, at its focus. */
@@ -338,23 +381,11 @@ export function createField(root: HTMLElement) {
   }
 
   /**
-   * The opening: a circle from the close-up to the far corner, ringed by the emblem's two Cs, centred
-   * on the close-up throughout. `pop` is the first beat's size (take() works it out). The Cs are drawn
-   * once at the pop's size and only turned, scaled and faded, so no frame repaints them: they turn
-   * into place with the pop, then fade as the opening spreads out through them.
+   * The emblem's two Cs around the opening disc, centred on the close-up. `pop` is the disc's grown
+   * size (take() works it out). They are drawn once at that size and only turned, scaled and faded, so
+   * no frame repaints them: they turn into place with the pop, then fade as the photograph blooms out.
    */
-  function openMark(into: HTMLElement, iris: HTMLElement, cx: number, cy: number, from: number, pop: number, w: number, h: number) {
-    const to = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) + 2;
-    const at = `at ${cx}px ${cy}px`;
-    iris.animate(
-      [
-        { clipPath: `circle(${from}px ${at})`, easing: POP_EASE },
-        { clipPath: `circle(${pop}px ${at})`, offset: POP, easing: SPREAD_EASE },
-        { clipPath: `circle(${to}px ${at})` },
-      ],
-      { duration: OPEN, fill: "both" },
-    );
-
+  function openMark(into: HTMLElement, cx: number, cy: number, from: number, pop: number) {
     const R = Math.ceil(pop * 1.2 + 3);
     const mark = document.createElementNS(SVG, "svg");
     mark.setAttribute("class", "living__mark");
@@ -406,6 +437,7 @@ export function createField(root: HTMLElement) {
     );
   }
   function release() {
+    wake();
     wish++;
     if (!taken) return;
     drop(true);
@@ -414,9 +446,15 @@ export function createField(root: HTMLElement) {
   }
 
   // ---- motion --------------------------------------------------------------------------------------
+  // The section's place, read once per frame (frame()): reading it again after the frame's writes
+  // would force the browser to restyle and lay out the page a second time.
+  let rect = stage.getBoundingClientRect();
+  // Whether any photograph is still on its way to where it should be (the loop sleeps only once none is).
+  let settling = true;
   function step(dt: number) {
     clock += dt;
-    const s = stage.getBoundingClientRect();
+    settling = false;
+    const s = rect;
     // -1 while the section is below the middle of the screen, 1 once it is above it.
     const progress = Math.max(-1, Math.min(1, (window.innerHeight / 2 - (s.top + s.height / 2)) / window.innerHeight));
     const k = 1 - Math.exp(-5 * dt);
@@ -424,21 +462,24 @@ export function createField(root: HTMLElement) {
     for (const p of bodies) {
       const a = Math.max(0, Math.min(1, (clock - p.born) / ARRIVE));
       const e = ease(a);
-      // Held still on a device that is struggling: a late frame would make the drift stutter.
-      const tx = still ? 0 : Math.sin(clock * 0.33 + p.seed) * 5;
-      const ty = still ? (1 - e) * 26 : Math.cos(clock * 0.27 + p.seed * 1.7) * 6 + progress * PARALLAX * p.depth + (1 - e) * 26;
+      // Only the rise into place and the depth with scrolling are written here; at rest nothing
+      // changes, so nothing is written (the drift is CSS). A struggling device drops the depth too.
+      const tx = 0;
+      const ty = (still ? 0 : progress * PARALLAX * p.depth) + (1 - e) * 26;
       p.ox += (tx - p.ox) * k;
       p.oy = a < 1 ? ty : p.oy + (ty - p.oy) * k;
       const want = (p === over && !taken ? 1.035 : taken ? 0.96 : 1) * (0.94 + 0.06 * e);
       p.size = a < 1 ? want : p.size + (want - p.size) * k;
       const alpha = taken ? 0 : e;
       p.alpha = a < 1 ? alpha : p.alpha + (alpha - p.alpha) * kAlpha;
+      if (a < 1 || Math.abs(alpha - p.alpha) > 0.004 || Math.abs(want - p.size) > 0.0005 || Math.abs(ty - p.oy) > 0.05 || Math.abs(tx - p.ox) > 0.05) settling = true;
     }
   }
 
   // Written only when it changes, so a photograph at rest is never repainted.
   const drawn = new WeakMap<Body, string>();
-  function draw() {
+  function draw(): boolean {
+    let changed = false;
     for (const p of bodies) {
       const opacity = p.alpha.toFixed(2);
       // Hidden behind a backdrop: it holds its last place, so nothing is restyled while it cannot be seen.
@@ -449,12 +490,14 @@ export function createField(root: HTMLElement) {
       drawn.set(p, key);
       p.el.style.transform = transform;
       p.el.style.opacity = opacity;
+      changed = true;
     }
+    return changed;
   }
 
   /** The section the visitor is looking at: the one across the middle of the screen. */
   function attended(): boolean {
-    const r = stage.getBoundingClientRect();
+    const r = rect;
     const middle = window.innerHeight / 2;
     return r.top < middle && r.bottom > middle;
   }
@@ -487,24 +530,69 @@ export function createField(root: HTMLElement) {
   }
 
   // ---- running -------------------------------------------------------------------------------------
+  // The loop runs only while something moves: photographs arriving or settling, a backdrop coming or
+  // going, the pointer over the field, or a scroll. At rest it sleeps (the drift is CSS, run by the
+  // compositor), so the main thread is left alone between turns, and a timer wakes it for the next
+  // turn or the end of a hold. Time asleep still counts; time hidden or paused does not.
   let raf = 0;
   let last = 0;
   let visible = false;
   let paused = false;
+  let asleep = false;
+  let sleptAt = 0;
+  let alarm = 0;
+  function wake() {
+    if (!asleep) return;
+    asleep = false;
+    clearTimeout(alarm);
+    clock += (performance.now() - sleptAt) / 1000;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function restful(): boolean {
+    if (settling || pointing || clock - lastScroll < QUIET_AFTER_SCROLL + 0.1) return false;
+    return bodies.every((p) => clock - p.born > ARRIVE + 0.1);
+  }
+  /** Seconds until something is due without any event: the end of a hold, or the next turn. */
+  function due(): number {
+    if (taken && !byHand) return takenAt + HOLD - clock;
+    if (taken && byHand && !finePointer) return takenAt + HOLD * 1.6 - clock;
+    if (taken || still) return Infinity;
+    return nextTurn - clock;
+  }
   function frame(now: number) {
+    rect = stage.getBoundingClientRect();
     // Twenty late frames in a row (not a single hitch, nor a return from a hidden tab): hold still.
     const gap = now - last;
     slowFrames = gap > SLOW_FRAME && gap < 1000 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
-    if (slowFrames > 20) still = true;
+    if (slowFrames > 20 && !still) {
+      still = true;
+      root.classList.add("is-still");
+    }
     step(Math.min(0.05, gap / 1000));
     last = now;
+    const before = taken;
     direct(now);
-    draw();
+    if (taken !== before) settling = true;
+    if (!draw() && restful()) {
+      raf = 0;
+      asleep = true;
+      sleptAt = now;
+      const wait = due();
+      if (Number.isFinite(wait)) alarm = window.setTimeout(wake, Math.max(0, wait) * 1000 + 10);
+      return;
+    }
     raf = requestAnimationFrame(frame);
   }
   function sync() {
     const run = visible && !paused && !document.hidden;
-    if (run && !raf) {
+    if (!run && asleep) {
+      // Stopping while asleep: count the time slept, then stop the clock.
+      clearTimeout(alarm);
+      clock += (performance.now() - sleptAt) / 1000;
+      asleep = false;
+    }
+    if (run && !raf && !asleep) {
       if (!started) {
         start();
         nextTurn = clock + FIRST_TURN;
@@ -551,10 +639,15 @@ export function createField(root: HTMLElement) {
       seen.disconnect();
       sized.disconnect();
       cancelAnimationFrame(raf);
+      clearTimeout(alarm);
       stage.querySelectorAll(":scope > .living__backdrop").forEach((e) => e.remove());
       stage.classList.remove("is-taken");
-      root.classList.remove("is-paused", "is-live");
-      for (const p of bodies) p.el.style.transform = p.el.style.opacity = "";
+      root.classList.remove("is-paused", "is-live", "is-still");
+      for (const p of bodies) {
+        p.el.style.transform = p.el.style.opacity = "";
+        p.el.style.removeProperty("--drift");
+        p.el.style.removeProperty("--drift-at");
+      }
     },
   };
 }
