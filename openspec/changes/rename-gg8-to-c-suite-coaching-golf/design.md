@@ -112,6 +112,7 @@ Removed from the repository: `crest.png`, `crest-3d.glb`, `emblem.webp`, `wordma
 - **Lintel.** The name as type replaces crest and name; the lintel's height and links do not change.
 - **Hero.** The finial that perched on the sign's corner is removed and the board keeps its place; the layout is checked at 390, 1024 and 1440 px and the gap closed.
 - **Close.** The closing act drops its crest; its heading, line and links stay.
+- **CCG's mark on the sign-in button (owner, 3 Dec 2026).** The one exception: `ccg-mark.webp` is back in `public/c-suite`, on the "Sign in with your CCG account" button (and the phone menu's "Sign in"), because the account is CCG's. The section still shows no logo of its own; `c-suite-public-files.test.ts` allows exactly this file.
 - **Gate (page-transition doors).** The doors stay and still close and open; the crest image across the seam (it is the emblem file, so it would 404 once the file goes) and its two keyframes go, and nothing takes its place on the seam.
 - **Sign-in, 404.** The photograph or emblem becomes a real photograph (sign-in) or nothing (404).
 - **Tab icon.** None is declared; the layout adds an empty-data icon so browsers do not request a missing `/favicon.ico`.
@@ -142,7 +143,23 @@ The 19 frames were runs (alt `""`, one label per run). On C-Suite pages they sta
 
 `s0107`, `s0125` and `s0149` carry readable third-party signage (open question 4). The copy still names no venue. Nineteen frames fill seventeen slots plus the two-frame About strip, so none is held back.
 
-**CCG after the move.** `/programs` keeps its two group panels and the shared enquiry band; the five run blocks and the inset leave the page, and its test counts drop with them. Because the page loses most of its photography, it gets one `impeccable critique` and `polish` pass (D12), not a rebuild.
+**As built (owner, 3 Dec 2026).** The owner kept the generated gate in the home hero's first screen and asked for the golf frames on the C-Suite pages now, and for no photographs at all below the partner tiles on CCG's `/programs`. The registry has four C-Suite pages (About gained no slot), fifteen slots and fifteen frames:
+
+| Page and slot | Was | Frame |
+|---|---|---|
+| Home, hero plate | `gate` | `gate` (kept) |
+| Home, hero "beyond" | `play` | `s0153` |
+| Home, pillars Learn, Connect, Play | `learn`, `connect`, `play` | `s0114`, `s0127`, `s0139` |
+| Home, value lead | `arrive` | `s0107` |
+| Home, value strip (3) | `carts`, `kit`, `invite` | `s0141`, `s0151`, `s0129` |
+| Home, listing | `play` (interim) | `s0109` |
+| Program, head, masterclass, course, experience | `arrive`, `learn`, `play`, `kit` | `s0131`, `s0115`, `s0145`, `s0143` |
+| Membership, listing | `play` (interim) | `s0105` |
+| Sign-in, side photo | `gate` | `s0147` |
+
+Held back with reasons: `s0106` (empty sky), `s0125` (sponsors' banner), `s0149` (a sign naming the venue), `s0155` (too tall for any slot), and the two group panels `c0073` and `c0025` (`c0025` still lends its faces to the close-ups). `s0107` shows a country club's sign, which the pilot review may swap.
+
+**CCG after the move (as first planned).** `/programs` keeps its two group panels and the shared enquiry band; the five run blocks and the inset leave the page, and its test counts drop with them. Because the page loses most of its photography, it gets one `impeccable critique` and `polish` pass (D12), not a rebuild.
 
 ### D10. Photograph budget and checks on the new pages
 Reuse the previous change's rules: no frame wider than its source, no horizontal scroll, weight at DPR 1 within 1.2 MB at 390 px and 3.5 MB at 1440 px for `/c-suite`, and layout shift under 0.1. The existing `narrow` project is DPR 3, so byte checks run in a DPR 1 project, as before. `/programs` is expected to get lighter; its byte test asserts it stays inside the budget, not at a number.

@@ -209,6 +209,13 @@ body.c-suite {
   transition: background-size 360ms var(--cs-ease), color 220ms var(--cs-ease);
 }
 
+/* CCG's mark on the sign-in button: the account is a CCG account */
+.cs-btn-line__ccg {
+  height: 22px;
+  width: auto;
+  flex: none;
+}
+
 /* the gold fills in from the left, like leaf laid on a carving */
 .cs-btn-line:hover {
   background-size: 100% 100%;
@@ -2370,6 +2377,7 @@ html:not(.cs-live) .cs-pin {
 .cs-figure img {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
 }

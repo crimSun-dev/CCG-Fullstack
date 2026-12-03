@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/admin-auth";
 import { C_SUITE_HOME_AFTER_SIGN_IN } from "@/lib/c-suite-access";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
+import { Shot } from "@/components/c-suite/media";
 import { tooManyAttempts } from "@/lib/login-page";
 import { RETURN_PAGES, safeNext } from "@/lib/return-to";
 
@@ -32,8 +33,7 @@ export default async function CSuiteSignInPage({ searchParams }: Props) {
   return (
     <div className="cs-operate cs-signin">
       <div className="cs-signin__gate">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="cs-signin__photo" src="/c-suite/gate-1600.webp" alt="" />
+        <Shot id="s0147" className="cs-signin__photo" sizes="(max-width: 960px) 100vw, 50vw" priority decorative />
       </div>
 
       <div className="cs-panel">

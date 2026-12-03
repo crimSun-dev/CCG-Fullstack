@@ -26,10 +26,18 @@ export type PhotoPage =
   | "/team"
   | "/locations"
   | "/contact"
+  // The C-Suite section's pages: golf frames only, each standing alone with its own description.
+  | "/c-suite"
+  | "/c-suite/program"
+  | "/c-suite/membership"
+  | "/c-suite/sign-in"
   // The shared enquiry band that closes every inner page; one frame of its pool per route.
   | "enquire-band";
 
 export type EventSet = "ccg" | "csuite";
+
+/** Golf frames belong to the C-Suite section and never appear on a CCG page. */
+export type Topic = "golf";
 
 type Base = {
   id: string;
@@ -45,7 +53,7 @@ type Base = {
  * Home's testimonial slot: some frames wait for an approved testimonial, and one stands there until
  * then (owner, 3 Dec 2026). Frames without this are always shown.
  */
-type Conditional = { shown?: "with-testimonials" | "until-testimonials" };
+type Conditional = { shown?: "with-testimonials" | "until-testimonials"; topic?: Topic };
 
 export type RunFrame = Base & Conditional & {
   set: EventSet;
@@ -87,11 +95,6 @@ export const RUNS: Record<string, { label: string }> = {
   "home-room": { label: "Leaders in the room: a speaker beneath a full screen, dinners in private rooms, and a group in a bright restaurant" },
   "why-rooms": { label: "Coaching sessions from the back of the room: rows of participants facing the speaker and the screen" },
   "philosophy-values": { label: "A long dinner at a Korean restaurant, guests seated along both sides of the table" },
-  "programs-course-1": { label: "On the course: golfers on an early fairway, an open sky, and the group gathered by the country club sign" },
-  "programs-course-2": { label: "Golf carts on a tree-lined path and fairways rolling between forested hills" },
-  "programs-course-3": { label: "A hole marker on the Oak course, a pond with a fountain, a striped fairway and a yellow pin flag" },
-  "programs-room-1": { label: "In the clubhouse: tournament staff and players together, and award winners on the sponsors' stage" },
-  "programs-room-2": { label: "A busy clubhouse dining hall, and players posing together in matching team shirts" },
   "locations-plaza": { label: "Seoul: colleagues in front of glass towers and big screens on a city plaza at dusk" },
   "locations-towers": { label: "Seoul: glass office towers under a blue sky, and a university banner inside a campus building" },
   "locations-streets": { label: "Seoul streets: apartment towers along a wide avenue at dusk" },
@@ -118,7 +121,7 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "c0007", set: "ccg", source: ccg("0007"), width: W.w, height: W.h, focal: f(0.05, 0.3, 0.75, 0.35), kind: "inset", page: "/", section: "programs:leadership-advisory", alt: "A small working session around a long wooden table, notes and phones out" },
   { id: "c0002", set: "ccg", source: ccg("0002"), width: W.w, height: W.h, focal: f(0.05, 0.3, 0.9, 0.45), kind: "inset", page: "/", section: "programs:group-coaching", alt: "A large group gathered behind a banner reading “CCG & GT: Growing Together with CK Song”" },
   { id: "c0021", set: "ccg", source: ccg("0021"), width: W.w, height: W.h, focal: f(0, 0.2, 1, 0.45), kind: "inset", page: "/", section: "programs:premium-coaching", alt: "Participants at a Power Talk 2.0 session, seated along a table with laptops and coffee" },
-  { id: "s0139", set: "csuite", source: cs("0139"), width: W.w, height: W.h, focal: f(0.2, 0.45, 0.6, 0.2), kind: "inset", page: "/programs", section: "course", alt: "A line of golfers posing together on a fairway, wooded hills behind" },
+  { id: "s0139", set: "csuite", topic: "golf", source: cs("0139"), width: W.w, height: W.h, focal: f(0.2, 0.45, 0.6, 0.2), kind: "inset", page: "/c-suite", section: "pillar:play", alt: "A line of golfers posing together on a fairway, wooded hills behind" },
   { id: "s0161", set: "csuite", source: cs("0161"), width: T.w, height: T.h, focal: f(0, 0.1, 1, 0.6), kind: "inset", page: "/locations", section: "seoul", alt: "Office towers above a line of trees in Seoul, under a clear sky" },
   { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "inset", page: "/philosophy", section: "values-slide", alt: "A speaker presenting beside a slide that lists integrity, generosity, competence and fresh ideas" },
   { id: "c0038", set: "ccg", source: ccg("0038"), width: W.w, height: W.h, focal: f(0.6, 0.35, 0.3, 0.45), kind: "panel", page: "/", section: "testimonials:lead", shown: "with-testimonials", alt: "A speaker with a microphone presenting in front of a slide titled “Miracle of $1”" },
@@ -146,26 +149,20 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "c0061", set: "ccg", source: ccg("0061"), width: T.w, height: T.h, focal: f(0.3, 0.4, 0.35, 0.2), kind: "panel", page: "/coach", section: "frames", alt: "Two presenters at the front of a seminar room beneath a screen reading “Power Talk 2.0 Leadership Building”" },
 
   // /programs
-  { id: "c0073", set: "ccg", source: ccg("0073"), width: T.w, height: T.h, focal: f(0.1, 0.5, 0.85, 0.12), kind: "panel", page: "/programs", section: "group-panels", alt: "A group of men in suits standing together in a marble lobby lined with flower stands" },
-  { id: "c0025", set: "ccg", source: ccg("0025"), width: T.w, height: T.h, focal: f(0.2, 0.38, 0.5, 0.12), kind: "panel", page: "/programs", section: "group-panels", alt: "Four colleagues standing together on a city pavement outside a row of shops" },
-  { id: "s0105", set: "csuite", source: cs("0105"), width: 1080, height: 1438, focal: f(0.15, 0.55, 0.4, 0.2), kind: "run", page: "/programs", section: "course", run: "programs-course-1" },
-  { id: "s0106", set: "csuite", source: cs("0106"), width: 1080, height: 1434, focal: f(0, 0.1, 1, 0.8), kind: "run", page: "/programs", section: "course", run: "programs-course-1" },
-  { id: "s0107", set: "csuite", source: cs("0107"), width: 1079, height: 1428, focal: f(0.1, 0.6, 0.8, 0.2), kind: "run", page: "/programs", section: "course", run: "programs-course-1" },
-  { id: "s0109", set: "csuite", source: cs("0109"), width: 1079, height: 1434, focal: f(0.1, 0.5, 0.8, 0.15), kind: "run", page: "/programs", section: "course", run: "programs-course-1" },
-  { id: "s0141", set: "csuite", source: cs("0141"), width: T.w, height: T.h, focal: f(0, 0.4, 0.7, 0.45), kind: "run", page: "/programs", section: "course", run: "programs-course-2" },
-  { id: "s0143", set: "csuite", source: cs("0143"), width: T.w, height: T.h, focal: f(0, 0.45, 0.8, 0.35), kind: "run", page: "/programs", section: "course", run: "programs-course-2" },
-  { id: "s0145", set: "csuite", source: cs("0145"), width: T.w, height: T.h, focal: f(0, 0.25, 1, 0.5), kind: "run", page: "/programs", section: "course", run: "programs-course-2" },
-  { id: "s0147", set: "csuite", source: cs("0147"), width: T.w, height: T.h, focal: f(0, 0.4, 1, 0.5), kind: "run", page: "/programs", section: "course", run: "programs-course-2" },
-  { id: "s0149", set: "csuite", source: cs("0149"), width: T.w, height: T.h, focal: f(0.2, 0.3, 0.5, 0.45), kind: "run", page: "/programs", section: "course", run: "programs-course-3" },
-  { id: "s0151", set: "csuite", source: cs("0151"), width: W.w, height: W.h, focal: f(0, 0.15, 1, 0.75), kind: "run", page: "/programs", section: "course", run: "programs-course-3" },
-  { id: "s0153", set: "csuite", source: cs("0153"), width: W.w, height: W.h, focal: f(0, 0.1, 1, 0.8), kind: "run", page: "/programs", section: "course", run: "programs-course-3" },
-  { id: "s0155", set: "csuite", source: cs("0155"), width: T.w, height: T.h, focal: f(0.3, 0.1, 0.5, 0.85), kind: "run", page: "/programs", section: "course", run: "programs-course-3" },
-  { id: "s0114", set: "csuite", source: cs("0114"), width: 1079, height: 1434, focal: f(0, 0.35, 1, 0.3), kind: "run", page: "/programs", section: "room", run: "programs-room-1" },
-  { id: "s0115", set: "csuite", source: cs("0115"), width: 1079, height: 1434, focal: f(0.15, 0.5, 0.75, 0.15), kind: "run", page: "/programs", section: "room", run: "programs-room-1" },
-  { id: "s0125", set: "csuite", source: cs("0125"), width: 4000, height: 3000, focal: f(0.2, 0.4, 0.7, 0.25), kind: "run", page: "/programs", section: "room", run: "programs-room-1" },
-  { id: "s0127", set: "csuite", source: cs("0127"), width: 4000, height: 3000, focal: f(0, 0.3, 1, 0.3), kind: "run", page: "/programs", section: "room", run: "programs-room-2" },
-  { id: "s0129", set: "csuite", source: cs("0129"), width: 4000, height: 3000, focal: f(0.2, 0.2, 0.65, 0.2), kind: "run", page: "/programs", section: "room", run: "programs-room-2" },
-  { id: "s0131", set: "csuite", source: cs("0131"), width: 3000, height: 4000, focal: f(0.05, 0.33, 0.7, 0.15), kind: "run", page: "/programs", section: "room", run: "programs-room-2" },
+  { id: "s0105", set: "csuite", topic: "golf", source: cs("0105"), width: 1080, height: 1438, focal: f(0.15, 0.55, 0.4, 0.2), kind: "inset", page: "/c-suite/membership", section: "listing", alt: "Three golfers on a fairway at dusk, palm trees against the evening sky" },
+  { id: "s0107", set: "csuite", topic: "golf", source: cs("0107"), width: 1079, height: 1428, focal: f(0.1, 0.6, 0.8, 0.2), kind: "inset", page: "/c-suite", section: "value:lead", alt: "Golfers lined up behind a country club sign beneath a broad tree" },
+  { id: "s0109", set: "csuite", topic: "golf", source: cs("0109"), width: 1079, height: 1434, focal: f(0.1, 0.5, 0.8, 0.15), kind: "inset", page: "/c-suite", section: "listing", alt: "A group of golfers smiling together on a fairway lined with palm trees" },
+  { id: "s0141", set: "csuite", topic: "golf", source: cs("0141"), width: T.w, height: T.h, focal: f(0, 0.4, 0.7, 0.45), kind: "inset", page: "/c-suite", section: "value:strip", alt: "Golf carts waiting on a shaded path beside the course, forested hills behind" },
+  { id: "s0143", set: "csuite", topic: "golf", source: cs("0143"), width: T.w, height: T.h, focal: f(0, 0.45, 0.8, 0.35), kind: "inset", page: "/c-suite/program", section: "experience", alt: "A golf cart loaded with bags on a tree-shaded path" },
+  { id: "s0145", set: "csuite", topic: "golf", source: cs("0145"), width: T.w, height: T.h, focal: f(0, 0.25, 1, 0.5), kind: "inset", page: "/c-suite/program", section: "course", alt: "A sunlit fairway in a valley, a hotel among the hills beyond" },
+  { id: "s0147", set: "csuite", topic: "golf", source: cs("0147"), width: T.w, height: T.h, focal: f(0, 0.4, 1, 0.5), kind: "inset", page: "/c-suite/sign-in", section: "side", alt: "A fairway climbing between trees under a clear blue sky" },
+  { id: "s0151", set: "csuite", topic: "golf", source: cs("0151"), width: W.w, height: W.h, focal: f(0, 0.15, 1, 0.75), kind: "inset", page: "/c-suite", section: "value:strip", alt: "A pond with a fountain beside a striped fairway, wooded hills beyond" },
+  { id: "s0153", set: "csuite", topic: "golf", source: cs("0153"), width: W.w, height: W.h, focal: f(0, 0.1, 1, 0.8), kind: "inset", page: "/c-suite", section: "hero:beyond", alt: "A long striped fairway between pine trees, hills and a clubhouse in the distance" },
+  { id: "s0114", set: "csuite", topic: "golf", source: cs("0114"), width: 1079, height: 1434, focal: f(0, 0.35, 1, 0.3), kind: "inset", page: "/c-suite", section: "pillar:learn", alt: "Tournament staff and players gathered for a group photograph in a clubhouse, a painted mural behind them" },
+  { id: "s0115", set: "csuite", topic: "golf", source: cs("0115"), width: 1079, height: 1434, focal: f(0.15, 0.5, 0.75, 0.15), kind: "inset", page: "/c-suite/program", section: "masterclass", alt: "Players posing together in a clubhouse lounge, the scores on screens behind them" },
+  { id: "s0127", set: "csuite", topic: "golf", source: cs("0127"), width: 4000, height: 3000, focal: f(0, 0.3, 1, 0.3), kind: "inset", page: "/c-suite", section: "pillar:connect", alt: "Players around a lunch table in a busy clubhouse dining hall" },
+  { id: "s0129", set: "csuite", topic: "golf", source: cs("0129"), width: 4000, height: 3000, focal: f(0.2, 0.2, 0.65, 0.2), kind: "inset", page: "/c-suite", section: "value:strip", alt: "Four guests standing together in a busy clubhouse dining hall" },
+  { id: "s0131", set: "csuite", topic: "golf", source: cs("0131"), width: 3000, height: 4000, focal: f(0.05, 0.33, 0.7, 0.15), kind: "inset", page: "/c-suite/program", section: "head", alt: "Three players in matching team shirts standing together in the clubhouse" },
 
   // Program detail pages
   { id: "c0086", set: "ccg", source: ccg("0086"), width: 1600, height: 1200, focal: f(0.2, 0.38, 0.65, 0.25), kind: "band", page: "/programs/leadership-advisory", section: "frames", alt: "A working lunch around an oval table in a bright private dining room" },

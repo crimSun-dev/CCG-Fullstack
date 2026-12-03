@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CourseAtlas } from "@/components/c-suite/CourseAtlas";
 import { CSuiteScroll } from "@/components/c-suite/CSuiteScroll";
 import { Lattice } from "@/components/c-suite/Lattice";
-import { KeepWhole } from "@/components/c-suite/media";
+import { KeepWhole, Shot } from "@/components/c-suite/media";
 import { C_SUITE_MEMBERSHIP, POSITIONS, SEATS_PER_SESSION } from "@/content/c-suite-membership-copy";
 import { C_SUITE_CLOSING, C_SUITE_CLUB, C_SUITE_DESCRIPTION, C_SUITE_HERO, C_SUITE_VALUE } from "@/content/c-suite-copy";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
@@ -20,11 +20,9 @@ export const metadata: Metadata = { description: C_SUITE_DESCRIPTION };
 //   6 the close
 // All copy comes from the content modules; nothing here is new wording except the atlas's.
 
-const PILLAR_PHOTOS: Record<string, { src: string; alt: string }> = {
-  Learn: { src: "/c-suite/learn", alt: "Executives around a teak table in a masterclass, the fairway behind them" },
-  Connect: { src: "/c-suite/connect", alt: "Four executives in batik talking over lunch on a clubhouse terrace" },
-  Play: { src: "/c-suite/play", alt: "A flight of four walking a sunlit fairway between bunkers, seen from above" },
-};
+// Event photographs from the registry (content/photos.ts), by slot. The gate's own image stays the
+// generated one (owner, 3 Dec 2026).
+const PILLAR_PHOTOS: Record<string, string> = { Learn: "s0114", Connect: "s0127", Play: "s0139" };
 
 function Img({ src, alt, sizes, className, priority }: { src: string; alt: string; sizes: string; className?: string; priority?: boolean }) {
   return (
@@ -79,7 +77,7 @@ export default function CSuiteHomePage() {
             <div className="cs-hero__plate">
               <Img src="/c-suite/gate" alt="Carved teak doors standing open onto the fairway at dawn" sizes="100vw" priority />
               <div className="cs-hero__beyond" aria-hidden="true">
-                <Img src="/c-suite/play" alt="" sizes="100vw" />
+                <Shot id="s0153" sizes="100vw" decorative />
               </div>
             </div>
             <div className="cs-hero__step cs-hero__step--1" />
@@ -162,7 +160,7 @@ export default function CSuiteHomePage() {
             {C_SUITE_CLUB.pillars.map((p) => (
               <article className="cs-pillar" key={p.number}>
                 <div className="cs-pillar__img">
-                  <Img src={PILLAR_PHOTOS[p.title].src} alt={PILLAR_PHOTOS[p.title].alt} sizes="(max-width: 960px) 92vw, 560px" />
+                  <Shot id={PILLAR_PHOTOS[p.title]} sizes="(max-width: 960px) 92vw, 560px" />
                 </div>
                 <div className="cs-pillar__body">
                   <h3>
@@ -197,7 +195,7 @@ export default function CSuiteHomePage() {
           <p className="cs-lead">{C_SUITE_VALUE.lead}</p>
         </div>
         <figure className="cs-value__lead-photo" data-in>
-          <Img src="/c-suite/arrive" alt="A clubhouse entrance with carved stone signage among tropical planting" sizes="(max-width: 960px) 92vw, 46vw" />
+          <Shot id="s0107" sizes="(max-width: 960px) 92vw, 46vw" />
         </figure>
         <ul className="cs-value__items">
           {C_SUITE_VALUE.items.map((v) => (
@@ -209,13 +207,13 @@ export default function CSuiteHomePage() {
         </ul>
         <div className="cs-value__strip">
           <figure data-in>
-            <Img src="/c-suite/carts" alt="Two club golf carts in forest green waiting on a stone drive" sizes="(max-width: 960px) 46vw, 34vw" />
+            <Shot id="s0141" sizes="(max-width: 960px) 46vw, 34vw" />
           </figure>
           <figure data-in>
-            <Img src="/c-suite/kit" alt="A forest-green golf bag with gold trim, balls, tees and a towel" sizes="(max-width: 960px) 46vw, 28vw" />
+            <Shot id="s0151" sizes="(max-width: 960px) 46vw, 28vw" />
           </figure>
           <figure data-in>
-            <Img src="/c-suite/invite" alt="Forest and ivory business cards with the gold crest on stone" sizes="(max-width: 960px) 92vw, 38vw" />
+            <Shot id="s0129" sizes="(max-width: 960px) 92vw, 38vw" />
           </figure>
         </div>
       </section>
@@ -224,7 +222,7 @@ export default function CSuiteHomePage() {
       <section className="cs-offer" data-sc-act="offer" data-wipe aria-labelledby="cs-offer">
         <article className="cs-listing">
           <div className="cs-listing__photo">
-            <Img src="/c-suite/play" alt="Four golfers walking together down a fairway between bunkers" sizes="(max-width: 960px) 96vw, 420px" priority />
+            <Shot id="s0109" sizes="(max-width: 960px) 96vw, 420px" priority />
           </div>
           <div className="cs-listing__body">
             <h2 id="cs-offer">{C_SUITE_NAMES.membership}</h2>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Img, Tags } from "@/components/c-suite/media";
+import { Shot, Tags } from "@/components/c-suite/media";
 import { C_SUITE_AGENDA, C_SUITE_COURSE, C_SUITE_EXPERIENCE, C_SUITE_MASTERCLASS } from "@/content/c-suite-copy";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 
@@ -19,7 +19,7 @@ export default function CSuiteProgramPage() {
           <p className="cs-pagehead__lead">{C_SUITE_EXPERIENCE.journey}</p>
         </div>
         <figure className="cs-pagehead__art">
-          <Img src="/c-suite/arrive" alt="A clubhouse entrance with carved stone signage among tropical planting" sizes="(max-width: 960px) 92vw, 42vw" priority />
+          <Shot id="s0131" sizes="(max-width: 960px) 92vw, 42vw" priority />
         </figure>
         <nav className="cs-index" aria-label="On this page">
           <ul>
@@ -77,7 +77,7 @@ export default function CSuiteProgramPage() {
             <Tags label={C_SUITE_MASTERCLASS.themesLabel} items={C_SUITE_MASTERCLASS.themes} />
           </div>
           <figure className="cs-figure">
-            <Img src="/c-suite/learn" alt="Executives around a teak table in a masterclass, the fairway behind them" sizes="(max-width: 960px) 92vw, 40vw" />
+            <Shot id="s0115" sizes="(max-width: 960px) 92vw, 40vw" />
           </figure>
         </div>
         <ol className="cs-steps" style={{ marginTop: 48 }}>
@@ -99,7 +99,7 @@ export default function CSuiteProgramPage() {
         </div>
         <div className="cs-sec__grid">
           <figure className="cs-figure">
-            <Img src="/c-suite/play" alt="A flight of four walking a sunlit fairway between bunkers, seen from above" sizes="(max-width: 960px) 92vw, 40vw" />
+            <Shot id="s0145" sizes="(max-width: 960px) 92vw, 40vw" />
           </figure>
           <div className="cs-sec__intro">
             <h2 id="cs-course">{C_SUITE_COURSE.title}</h2>
@@ -139,7 +139,7 @@ export default function CSuiteProgramPage() {
             <Tags label={C_SUITE_EXPERIENCE.touchpointsLabel} items={C_SUITE_EXPERIENCE.touchpoints} />
           </div>
           <figure className="cs-figure">
-            <Img src="/c-suite/kit" alt="A forest-green golf bag with gold trim, balls, tees and a towel" sizes="(max-width: 960px) 92vw, 40vw" />
+            <Shot id="s0143" sizes="(max-width: 960px) 92vw, 40vw" />
           </figure>
         </div>
         <ol className="cs-steps" style={{ marginTop: 48, ["--n" as string]: 5 }}>

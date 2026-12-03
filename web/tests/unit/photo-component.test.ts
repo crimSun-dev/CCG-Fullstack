@@ -50,7 +50,7 @@ describe("<Photo>", () => {
   });
 
   it("is silent inside a run", () => {
-    const member = photoById("s0105");
+    const member = photoById("c0057");
     expect(member.kind).toBe("run");
     const html = renderToStaticMarkup(createElement(Photo, { photo: member, sizes: "33vw" }));
     expect(html).toContain('alt=""');

@@ -56,6 +56,9 @@ export default async function CSuiteRootLayout({ children }: { children: React.R
   ) : (
     <p className="cs-who">
       <Link className="cs-btn-line" href="/c-suite/sign-in">
+        {/* CCG's own mark: the account is a CCG account (owner, 3 Dec 2026). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="cs-btn-line__ccg" src="/c-suite/ccg-mark.webp" alt="" width={22} height={24} />
         Sign in with your CCG account
       </Link>
     </p>
@@ -73,6 +76,9 @@ export default async function CSuiteRootLayout({ children }: { children: React.R
   ) : (
     <p className="cs-who">
       <Link className="cs-btn-line" href="/c-suite/sign-in">
+        {/* CCG's own mark: the account is a CCG account (owner, 3 Dec 2026). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="cs-btn-line__ccg" src="/c-suite/ccg-mark.webp" alt="" width={22} height={24} />
         Sign in
       </Link>
     </p>

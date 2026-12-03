@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Img, Tee } from "@/components/c-suite/media";
+import { Shot, Tee } from "@/components/c-suite/media";
 import { C_SUITE_MEMBERSHIP, POSITIONS, SEATS_PER_SESSION } from "@/content/c-suite-membership-copy";
 import { C_SUITE_CLUB } from "@/content/c-suite-copy";
 import { C_SUITE_SIGN_IN } from "@/lib/c-suite-access";
@@ -21,7 +21,7 @@ export default function CSuiteMembershipPage() {
       <section className="cs-offer" aria-labelledby="cs-listing" style={{ paddingTop: 72 }}>
         <article className="cs-listing">
           <div className="cs-listing__photo">
-            <Img src="/c-suite/play" alt="Four golfers walking together down a fairway between bunkers" sizes="(max-width: 960px) 96vw, 420px" priority />
+            <Shot id="s0105" sizes="(max-width: 960px) 96vw, 420px" priority />
           </div>
           <div className="cs-listing__body">
             <h1 id="cs-listing" style={{ fontSize: "clamp(32px, 3.2vw, 48px)", lineHeight: 1.06 }}>

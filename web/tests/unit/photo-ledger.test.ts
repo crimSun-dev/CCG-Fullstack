@@ -148,6 +148,39 @@ describe("photo ledger", () => {
     expect(LOGOS.map((l) => l.alt)).toEqual(["C-Suite Business Coaching & Golf", "K-nity"]);
   });
 
+  it("shows golf frames only on the C-Suite pages, and only golf frames there", () => {
+    const cSuite = (p: EventFrame) => p.page.startsWith("/c-suite");
+    expect(EVENT_FRAMES.filter((p) => p.topic === "golf" && !cSuite(p)).map((p) => p.id)).toEqual([]);
+    expect(EVENT_FRAMES.filter((p) => cSuite(p) && (p.topic !== "golf" || p.kind === "run")).map((p) => p.id)).toEqual([]);
+  });
+
+  it("fills the C-Suite slots the owner chose (3 Dec 2026), each frame once", () => {
+    const slots = EVENT_FRAMES.filter((p) => p.page.startsWith("/c-suite")).map((p) => `${p.page} ${p.section} ${p.id}`);
+    expect(slots.sort()).toEqual(
+      [
+        "/c-suite hero:beyond s0153",
+        "/c-suite pillar:learn s0114",
+        "/c-suite pillar:connect s0127",
+        "/c-suite pillar:play s0139",
+        "/c-suite value:lead s0107",
+        "/c-suite value:strip s0141",
+        "/c-suite value:strip s0151",
+        "/c-suite value:strip s0129",
+        "/c-suite listing s0109",
+        "/c-suite/program head s0131",
+        "/c-suite/program masterclass s0115",
+        "/c-suite/program course s0145",
+        "/c-suite/program experience s0143",
+        "/c-suite/membership listing s0105",
+        "/c-suite/sign-in side s0147",
+      ].sort(),
+    );
+  });
+
+  it("leaves /programs with no frame of its own", () => {
+    expect(EVENT_FRAMES.filter((p) => p.page === "/programs").map((p) => p.id)).toEqual([]);
+  });
+
   it("keeps the enquiry band's pool at three frames", () => {
     expect(EVENT_FRAMES.filter((p) => p.page === "enquire-band").map((p) => p.id)).toEqual(["s0123", "s0134", "s0137"]);
   });

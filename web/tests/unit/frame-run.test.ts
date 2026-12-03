@@ -26,15 +26,16 @@ describe("<FrameRun>", () => {
   });
 
   it("refuses fewer than two frames or more than four", () => {
-    const four = runMembers("programs-course-1");
-    expect(() => render({ run: "programs-course-1", members: four.slice(0, 1) })).toThrow(/2 to 4/);
-    expect(() => render({ run: "programs-course-1", members: [...four, runMembers("programs-course-2")[0]] })).toThrow(/2 to 4/);
+    const four = runMembers("home-room");
+    expect(four).toHaveLength(4);
+    expect(() => render({ run: "home-room", members: four.slice(0, 1) })).toThrow(/2 to 4/);
+    expect(() => render({ run: "home-room", members: [...four, runMembers("why-rooms")[0]] })).toThrow(/2 to 4/);
   });
 
   it("keeps each frame's aspect: its share of the row is its own ratio", () => {
-    const html = render({ run: "programs-room-1" });
+    const html = render({ run: "locations-towers" });
     const grows = [...html.matchAll(/flex-grow:([\d.]+)/g)].map((m) => Number(m[1]));
-    const expected = runMembers("programs-room-1").map((m) => m.width / m.height);
+    const expected = runMembers("locations-towers").map((m) => m.width / m.height);
     expect(grows).toHaveLength(expected.length);
     grows.forEach((g, i) => expect(g).toBeCloseTo(expected[i], 5));
   });

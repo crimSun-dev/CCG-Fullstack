@@ -30,12 +30,14 @@ describe("close-ups", () => {
     expect(readdirSync(join(PUBLIC, "closeups")).filter((f) => f.endsWith(".webp"))).toHaveLength(IDS.length * CLOSEUP_WIDTHS.length);
   });
 
-  it("are cut only from photographs the ledger publishes", () => {
+  it("are cut only from photographs the ledger publishes, or keeps for its close-ups", () => {
     for (const id of IDS) {
       const number = id.slice(1, 5);
       const folder = id[0] === "c" ? "CCG" : "C-Suite";
-      expect(EVENT_FRAMES.some((f) => f.source === `${folder}/IMG-20261202-WA${number}.jpg`), id).toBe(true);
-      expect(Object.keys(NOT_PUBLISHED), id).not.toContain(`${folder}/IMG-20261202-WA${number}.jpg`);
+      const file = `${folder}/IMG-20261202-WA${number}.jpg`;
+      // A frame taken off its page may still lend its faces, when its reason says so.
+      const closeupOnly = /close-ups/.test(NOT_PUBLISHED[file] ?? "");
+      expect(EVENT_FRAMES.some((f) => f.source === file) || closeupOnly, id).toBe(true);
     }
   });
 

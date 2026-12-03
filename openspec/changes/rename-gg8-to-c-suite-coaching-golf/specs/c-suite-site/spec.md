@@ -50,7 +50,7 @@ Every page under `/c-suite` MUST be rendered without any of the CCG site's page 
 - **THEN** the response is 404
 
 ### Requirement: The section has one name and no logo
-The section MUST use one name set: "C-Suite Business Coaching & Golf" as the site name, page headings, browser titles and formal text; "C-Suite" as the short name in links and labels; and "C-Suite Business Coaching & Golf Membership" as the name of the membership. The names "GG8", "GG8 TC", "GG8 Training Club", "Grand Golf" and the alternate readings "Golden G8 (Gate) Training Club", "Grand Golf 8 Training Club", "Go Go Training Club" and "Golf Group 8 Training Club" MUST NOT appear in any page, page title, image description, email, or address the section serves, other than as the source of the redirect defined below. The section MUST show no logo: no crest, emblem, wordmark, lockup or monogram, no poster that carries one, and no 3D logo scene, in its pages, its browser tab or its emails. The name is set as type.
+The section MUST use one name set: "C-Suite Business Coaching & Golf" as the site name, page headings, browser titles and formal text; "C-Suite" as the short name in links and labels; and "C-Suite Business Coaching & Golf Membership" as the name of the membership. The names "GG8", "GG8 TC", "GG8 Training Club", "Grand Golf" and the alternate readings "Golden G8 (Gate) Training Club", "Grand Golf 8 Training Club", "Go Go Training Club" and "Golf Group 8 Training Club" MUST NOT appear in any page, page title, image description, email, or address the section serves, other than as the source of the redirect defined below. The section MUST show no logo of its own: no crest, emblem, wordmark, lockup or monogram, no poster that carries one, and no 3D logo scene, in its pages, its browser tab or its emails. The name is set as type. The one mark allowed is CCG's own, on the button that signs in with a CCG account.
 
 #### Scenario: Overview names
 - **WHEN** a visitor opens `/c-suite`
@@ -63,6 +63,7 @@ The section MUST use one name set: "C-Suite Business Coaching & Golf" as the sit
 #### Scenario: No logo
 - **WHEN** a visitor opens any C-Suite page
 - **THEN** the page shows no crest, emblem, wordmark, lockup or logo-bearing poster, and runs no 3D logo scene
+- **AND** the only mark on the page is CCG's, on the "Sign in with your CCG account" button
 - **AND** the browser tab shows no logo
 - **AND** a request for any of the former logo or poster files answers 404
 
@@ -98,19 +99,20 @@ Page copy MUST be limited to statements in the two programme decks (the proposal
 - **THEN** it contains no text marked as Indonesian and none of the earlier event deck's Indonesian lines
 
 ### Requirement: C-Suite photographs are real event photographs
-Every photograph on a C-Suite page MUST be a frame from the supplied C-Suite event set, or a credited, licensed photograph in the Jakarta course guide. No generated, illustrated or stock image MAY stand for a photograph, and no image MAY carry a baked-in title or logo. Each event frame MUST be assigned to exactly one place on the whole site, counted together with the CCG pages, and the site's photo ledger MUST record where. Each photograph MUST fade or sit within its section without a visible box that clips a face: the focal region recorded for the frame MUST stay fully visible at every viewport width, no photograph MAY be displayed wider than its source image's pixel width in CSS pixels, and no page MAY scroll horizontally because of a photograph. A photograph that carries meaning MUST have alternative text that describes what it shows; a purely decorative one MUST have none. Photographs below the first screen MUST load lazily and reserve their space so the page does not shift as they arrive. With reduced motion, or without JavaScript, every photograph MUST be fully visible and at rest.
+Every photograph on a C-Suite page MUST be a frame from the supplied C-Suite event set, or a credited, licensed photograph in the Jakarta course guide. No generated, illustrated or stock image MAY stand for a photograph, and no image MAY carry a baked-in title or logo; the one exception is the generated gate in the home page's first screen, which the owner kept (3 December 2026). Each event frame MUST be assigned to exactly one place on the whole site, counted together with the CCG pages, and the site's photo ledger MUST record where. Each photograph MUST fade or sit within its section without a visible box that clips a face: the focal region recorded for the frame MUST stay fully visible at every viewport width, no photograph MAY be displayed wider than its source image's pixel width in CSS pixels, and no page MAY scroll horizontally because of a photograph. A photograph that carries meaning MUST have alternative text that describes what it shows; a purely decorative one MUST have none. Photographs below the first screen MUST load lazily and reserve their space so the page does not shift as they arrive. With reduced motion, or without JavaScript, every photograph MUST be fully visible and at rest.
 
 #### Scenario: Every page shows its assigned frames
-- **WHEN** a visitor opens `/c-suite`, `/c-suite/program`, `/c-suite/about`, `/c-suite/membership` or `/c-suite/sign-in`
+- **WHEN** a visitor opens `/c-suite`, `/c-suite/program`, `/c-suite/membership` or `/c-suite/sign-in`
 - **THEN** every frame the ledger assigns to that page is present, and no other event frame is
 
 #### Scenario: No generated imagery
 - **WHEN** any C-Suite page is loaded and every image it requests is listed
-- **THEN** none is one of the former generated deck images, and the former image files answer 404
+- **THEN** none is one of the former generated deck images other than the home page's gate, and the other former image files answer 404
 
 #### Scenario: The golf frames moved from CCG
 - **WHEN** the ledger is read
-- **THEN** each of the 19 golf and clubhouse frames that were on CCG's `/programs` page is assigned to a C-Suite page, and none is assigned twice
+- **THEN** each of the 19 golf and clubhouse frames that were on CCG's `/programs` page is assigned to a C-Suite page or held back with a recorded reason, and none is assigned twice
+- **AND** no golf frame is assigned to a CCG page
 
 #### Scenario: A phone shows the membership photograph whole
 - **WHEN** a visitor opens `/c-suite/membership` on a 390 × 844 viewport

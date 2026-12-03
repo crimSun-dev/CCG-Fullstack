@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { EVENT_FRAMES } from "../../src/content/photos";
 import { lintelOverflow } from "./c-suite-lintel";
 
 // Layout guards for two C-Suite pages that once cut off their content (c-suite-site spec: "A phone
@@ -130,4 +131,37 @@ test.describe("the home club pillars are never clipped", () => {
       expect(s.pinned, `${w}×${h} pinned`).toBe(pins);
     }
   });
+});
+
+// The section's event photographs (owner, 3 Dec 2026): each page shows exactly the golf frames the
+// registry gives it, the gate is the one generated image left, and nothing is drawn wider than its
+// file or scrolls sideways on a phone.
+test.describe("the C-Suite pages show their golf frames", () => {
+  const PAGES = ["/c-suite", "/c-suite/program", "/c-suite/membership", "/c-suite/sign-in"] as const;
+  for (const path of PAGES) {
+    for (const width of [390, 1440]) {
+      test(`${path} at ${width}px`, async ({ page }) => {
+        const requested: string[] = [];
+        page.on("request", (r) => requested.push(new URL(r.url()).pathname));
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        // Scroll through once so the lazy frames load.
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += 600) {
+            window.scrollTo(0, y);
+            await new Promise((r) => setTimeout(r, 40));
+          }
+        });
+        const shown = await page.locator("img[data-photo]").evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).dataset.photo!).sort());
+        const own = EVENT_FRAMES.filter((f) => f.page === path).map((f) => f.id).sort();
+        expect(shown).toEqual(own);
+        const deck = requested.filter((p) => /^\/c-suite\/[\w-]+\.webp$/.test(p) && !/^\/c-suite\/(gate-(800|1600)|ccg-mark)\.webp$/.test(p));
+        expect(deck, "a generated image other than the gate").toEqual([]);
+        const over = await page.locator("img[data-photo]").evaluateAll((els) =>
+          (els as HTMLImageElement[]).filter((e) => e.getBoundingClientRect().width > Number(e.getAttribute("width")) + 1).map((e) => e.dataset.photo));
+        expect(over).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      });
+    }
+  }
 });

@@ -45,15 +45,15 @@ A GitHub Pages build SHALL reference every photograph and partner logo under its
 - **THEN** the C-Suite tile has no `href`, and the output contains no link to `/c-suite` or `/gg8`
 
 ### Requirement: CCG's Programs pages show no golf photographs
-`/programs`, its three program detail pages and the Programs section of Home SHALL show no golf or clubhouse frame: golf belongs to the C-Suite section's pages, where the photo ledger now assigns the nineteen frames that were on `/programs`. `/programs` SHALL still show its coaching photographs and the shared enquiry band, and every photography rule of this capability SHALL still hold on it.
+`/programs`, its three program detail pages and the Programs section of Home SHALL show no golf or clubhouse frame: golf belongs to the C-Suite section's pages, where the photo ledger now assigns the nineteen frames that were on `/programs`. `/programs` SHALL show no photograph below the partner tiles (owner, 3 December 2026); the shared enquiry band still closes the page, and every photography rule of this capability SHALL still hold on it.
 
 #### Scenario: No golf frames on Programs
 - **WHEN** a visitor opens `/programs`
 - **THEN** none of the frames the ledger gives the C-Suite pages is present on the page
 
-#### Scenario: Programs keeps its photography
+#### Scenario: Programs ends with the partner tiles
 - **WHEN** a visitor opens `/programs`
-- **THEN** it shows the coaching frames the ledger assigns to it, framed as before, and the enquiry band closes the page
+- **THEN** no event frame follows the K-nity and C-Suite tiles, the ledger assigns the page none, and the enquiry band closes the page
 
 #### Scenario: Every frame still sits in one place
 - **WHEN** the ledger is checked against the supplied photo set
