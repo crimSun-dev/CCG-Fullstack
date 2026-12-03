@@ -3,7 +3,8 @@
 // behind its section and settle back; while it is there, the others step out of its way. No dependency. Nothing runs while the field is off screen, the
 // tab is hidden, or the visitor has paused it.
 
-export type Backdrop = { focus: string; src: string; srcset: string; id: string };
+/** `ratio` is the photograph's width / height; `crop` is the close-up's place in it (closeups.ts). */
+export type Backdrop = { focus: string; src: string; srcset: string; id: string; ratio?: number; crop?: [number, number, number, number] };
 
 type Body = {
   el: HTMLElement;
@@ -22,12 +23,21 @@ type Body = {
 };
 
 const HOVER_INTENT = 200; // ms the pointer rests on a photo before it swells
-const FIRST_TURN = 3.6; // s after arriving before a photo takes the section by itself
-const HOLD = 5; // s it stays
-const REST = 2.6; // s the photographs are all back between one turn and the next
+const FIRST_TURN = 1.6; // s after arriving before a photo takes the section by itself
+const HOLD = 3.2; // s it stays (owner, 3 Dec 2026: the turns were too slow)
+const REST = 1.2; // s the photographs are all back between one turn and the next
 const ARRIVE = 1.2; // s each photo takes to rise into place
 const STAGGER = 0.14; // s between one arrival and the next
 const SWELL = 1100; // ms to grow into the backdrop
+// The mark opens around it: the photograph is the centre disc, and the two Cs of the emblem (CK Song
+// and Coaching, public/brand/ccg-mark.svg) draw round it, turn through the logo's 45 degree opening
+// to face right, and spread off the section as the photograph fills it.
+const OPEN = 1100; // ms for the whole opening, in two beats:
+const POP = 0.36; //   first the close-up opens to POP_SIZE times itself while the Cs draw and turn,
+const POP_SIZE = 1.8; //  near enough to read as the mark, then it spreads to the section's far corner
+const POP_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+const SPREAD_EASE = "cubic-bezier(0.55, 0, 0.25, 1)";
+const SVG = "http://www.w3.org/2000/svg";
 const FULL = "scale(1.15)"; // past the edges, so its soft border ends off the section
 const PARALLAX = 22; // px at most
 const DEPTHS = [0.9, -0.5, 0.4, -0.9, 0.6, -0.3];
@@ -112,7 +122,8 @@ export function createField(root: HTMLElement) {
   });
 
   // Scrolling, and a device that cannot keep up: both quieten the field.
-  let lastScroll = -Infinity, slowFrames = 0, still = false;
+  // `data-living-still` on <html> starts a field as a struggling device would (for checks of the fallback).
+  let lastScroll = -Infinity, slowFrames = 0, still = document.documentElement.hasAttribute("data-living-still");
   on(window, "scroll", () => (lastScroll = clock));
 
   // ---- one photograph takes the section, then settles back -----------------------------------------
@@ -149,19 +160,179 @@ export function createField(root: HTMLElement) {
     layer = document.createElement("div");
     layer.className = "living__backdrop";
     layer.dataset.frame = data.id;
-    layer.append(img);
+    const iris = document.createElement("div");
+    iris.className = "living__iris";
+    iris.append(img);
+    layer.append(iris);
     stage.prepend(layer);
     const s = layer.getBoundingClientRect(); // it may reach past the section's own edges
     const cx = r.left + r.width / 2 - s.left;
     const cy = r.top + r.height / 2 - s.top;
-    const from = `translate(${cx - s.width / 2}px, ${cy - s.height / 2}px) scale(${Math.max(r.width / s.width, r.height / s.height)})`;
+    // The whole photograph, at the size and place `object-fit: cover` would give it, so the opening
+    // can show any part of it (cover would crop it to the section's box); it scales about the
+    // section's centre, and the layer clips it to the section as before.
+    const fit = coverOf(data, s);
+    if (fit) {
+      Object.assign(img.style, {
+        inset: "auto",
+        left: `${fit.ox}px`,
+        top: `${fit.oy}px`,
+        width: `${fit.rw}px`,
+        height: `${fit.rh}px`,
+        maxWidth: "none", // scrollcraft.css caps every img at 100% of its box
+        maxHeight: "none",
+        transformOrigin: `${s.width / 2 - fit.ox}px ${s.height / 2 - fit.oy}px`,
+      });
+    }
+    // Where the photograph starts: its close-up's own crop laid exactly over the close-up, so the
+    // opening shows the same faces; without a crop, the whole photograph fitted to the close-up.
+    const placed = onCloseup(data, r, s, cx, cy);
+    const crop = placed?.transform ?? null;
+    const from = crop ?? `translate(${cx - s.width / 2}px, ${cy - s.height / 2}px) scale(${Math.max(r.width / s.width, r.height / s.height)})`;
     layer.dataset.from = from;
-    img.animate([{ transform: from, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: FULL, opacity: 1 }], {
-      duration: SWELL,
-      easing: "cubic-bezier(0.22, 0.8, 0.2, 1)",
-      fill: "both",
-    });
+    // A device already struggling gets the plain swell: the opening repaints the whole section.
+    if (!still && crop) {
+      const st = stage.getBoundingClientRect();
+      // What can be seen: the section, inside the window, below the sticky site header.
+      const bar = document.querySelector(".site-head")?.getBoundingClientRect().bottom ?? 0;
+      const seen = {
+        x0: Math.max(0, st.left - s.left, -s.left),
+        y0: Math.max(0, st.top - s.top, Math.max(0, bar) - s.top),
+        x1: Math.min(s.width, st.right - s.left, window.innerWidth - s.left),
+        y1: Math.min(s.height, st.bottom - s.top, window.innerHeight - s.top),
+      };
+      // The mark opens on the close-up itself. Its pop is as large as it can be, up to POP_SIZE: its
+      // Cs stay inside what can be seen and off the section's words, and the disc inside the photograph.
+      const radius = Math.min(r.width, r.height) / 2;
+      const MARGIN = 32;
+      const byEdge = (Math.min(cx - seen.x0, seen.x1 - cx, cy - seen.y0, seen.y1 - cy) - MARGIN) / 1.2;
+      const words = [...stage.querySelectorAll<HTMLElement>("[data-keep]")].map((e) => {
+        const b = e.getBoundingClientRect();
+        return Math.hypot(Math.max(b.left - s.left - cx, 0, cx - (b.right - s.left)), Math.max(b.top - s.top - cy, 0, cy - (b.bottom - s.top)));
+      });
+      const byWords = words.length ? (Math.min(...words) - 12) / 1.2 : Infinity;
+      const ph = placed!.photo;
+      const byPhoto = Math.min(cx - ph.x0, ph.x1 - cx, cy - ph.y0, ph.y1 - cy);
+      const pop = Math.max(radius, Math.min(radius * POP_SIZE, byEdge, byWords, byPhoto));
+      openMark(layer, iris, cx, cy, radius, pop, s.width, s.height);
+      // The photograph holds still inside the disc while the mark turns, then grows with the spread.
+      img.animate(
+        [
+          { transform: from, opacity: 0 },
+          { transform: from, opacity: 1, offset: 0.12 },
+          { transform: from, opacity: 1, offset: POP, easing: SPREAD_EASE },
+          { transform: FULL, opacity: 1 },
+        ],
+        { duration: OPEN, fill: "both" },
+      );
+    } else {
+      img.animate([{ transform: from, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: FULL, opacity: 1 }], {
+        duration: SWELL,
+        easing: "cubic-bezier(0.22, 0.8, 0.2, 1)",
+        fill: "both",
+      });
+    }
     stage.classList.add("is-taken");
+  }
+
+  /**
+   * The transform that lays a photograph (object-fit: cover over the layer, at its focus) so the
+   * close-up's crop sits exactly over the close-up's box `r`.
+   */
+  function coverOf(data: Backdrop, s: DOMRect): { rw: number; rh: number; ox: number; oy: number } | null {
+    if (!data.ratio) return null;
+    const W = s.width;
+    const H = s.height;
+    const [rw, rh] = W / H > data.ratio ? [W, W / data.ratio] : [H * data.ratio, H];
+    const [fx, fy] = data.focus.split(" ").map((v) => parseFloat(v) / 100);
+    return { rw, rh, ox: (W - rw) * fx, oy: (H - rh) * fy };
+  }
+  function onCloseup(
+    data: Backdrop,
+    r: DOMRect,
+    s: DOMRect,
+    cx: number,
+    cy: number,
+  ): { transform: string; photo: { x0: number; y0: number; x1: number; y1: number } } | null {
+    const fit = coverOf(data, s);
+    if (!data.crop || !fit) return null;
+    const [kx, ky, kh, kr] = data.crop;
+    const W = s.width;
+    const H = s.height;
+    const { rw, rh, ox, oy } = fit;
+    const cropW = kh * Math.min(rw, rh) * kr;
+    const k = r.width / cropW;
+    const tx = cx - W / 2 - k * (ox + kx * rw - W / 2);
+    const ty = cy - H / 2 - k * (oy + ky * rh - H / 2);
+    // Where the whole photograph lies at that start, inside its soft edge (6.5% of each side).
+    const at = (v: number, half: number, t: number) => half + t + k * (v - half);
+    const softX = 0.065 * rw * k;
+    const softY = 0.065 * rh * k;
+    return {
+      transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`,
+      photo: {
+        x0: at(ox, W / 2, tx) + softX,
+        x1: at(ox + rw, W / 2, tx) - softX,
+        y0: at(oy, H / 2, ty) + softY,
+        y1: at(oy + rh, H / 2, ty) - softY,
+      },
+    };
+  }
+
+  /**
+   * The opening: a circle from the close-up to the far corner, ringed by the emblem's two Cs. The mark
+   * eases inward if it would cross the edge of what can be seen, so both Cs stay whole.
+   */
+  /**
+   * The opening: a circle from the close-up to the far corner, ringed by the emblem's two Cs, centred
+   * on the close-up throughout. `pop` is the first beat's size (take() works it out).
+   */
+  function openMark(into: HTMLElement, iris: HTMLElement, cx: number, cy: number, from: number, pop: number, w: number, h: number) {
+    const to = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) + 2;
+    const at = `at ${cx}px ${cy}px`;
+    iris.animate(
+      [
+        { clipPath: `circle(${from}px ${at})`, easing: POP_EASE },
+        { clipPath: `circle(${pop}px ${at})`, offset: POP, easing: SPREAD_EASE },
+        { clipPath: `circle(${to}px ${at})` },
+      ],
+      { duration: OPEN, fill: "both" },
+    );
+
+    const mark = document.createElementNS(SVG, "svg");
+    mark.setAttribute("class", "living__mark");
+    mark.setAttribute("viewBox", "-1 -1 2 2");
+    mark.setAttribute("aria-hidden", "true");
+    Object.assign(mark.style, { left: `${cx - to}px`, top: `${cy - to}px`, width: `${to * 2}px`, height: `${to * 2}px` });
+    // Outer C (CK Song) and inner C (Coaching), just outside the opening; each leaves a quarter open.
+    // The turn and growth go on an inner group: a constant line width (non-scaling-stroke) holds only
+    // for transforms inside the SVG, not for a CSS transform on the <svg> element itself.
+    const ring = document.createElementNS(SVG, "g");
+    mark.append(ring);
+    // Each is a 270 degree arc from 45 to 315 degrees: the open quarter faces right, as in the mark.
+    for (const [cls, radius] of [["living__mark-outer", 1.2], ["living__mark-inner", 1.08]] as const) {
+      const k = (radius * Math.SQRT1_2).toFixed(4);
+      const arc = document.createElementNS(SVG, "path");
+      arc.setAttribute("class", cls);
+      arc.setAttribute("d", `M${k} ${k}A${radius} ${radius} 0 1 1 ${k} -${k}`);
+      arc.setAttribute("vector-effect", "non-scaling-stroke"); // a constant line while the mark grows
+      ring.append(arc);
+    }
+    into.append(mark);
+    const turn = ring.animate(
+      [
+        { transform: `rotate(-45deg) scale(${from / to})`, opacity: 0, easing: POP_EASE },
+        { opacity: 1, offset: POP * 0.4 },
+        { transform: `rotate(0deg) scale(${pop / to})`, opacity: 1, offset: POP, easing: SPREAD_EASE },
+        { opacity: 0.85, offset: 0.7 },
+        { transform: "rotate(0deg) scale(1)", opacity: 0 },
+      ],
+      { duration: OPEN, fill: "both" },
+    );
+    turn.finished.then(
+      () => mark.remove(),
+      () => mark.remove(),
+    );
   }
 
   function drop(shrink: boolean) {
@@ -169,7 +340,7 @@ export function createField(root: HTMLElement) {
     layer = null;
     taken = null;
     if (!old) return;
-    const img = old.firstElementChild as HTMLElement;
+    const img = old.querySelector("img")!;
     const out = img.animate(
       shrink
         ? [{ transform: FULL, opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: old.dataset.from!, opacity: 0 }]

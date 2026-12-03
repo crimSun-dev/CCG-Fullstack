@@ -54,7 +54,10 @@ for (const [path, sel] of FIELDS) {
     // One that can open, brought to the middle of the screen (a section may be taller than the screen).
     const item = stage.locator("[data-backdrop]").first();
     await centre(page, `${sel} [data-backdrop] >> nth=0`);
-    await page.waitForTimeout(2600); // they have settled; nothing has taken a turn yet
+    // The first photograph takes its turn by itself (1.6s after they arrive, for 3.2s); once it has
+    // settled back, the pointer has the field to itself for the 1.2s rest.
+    await expect(stage).toHaveClass(/is-taken/, { timeout: 15_000 });
+    await expect(stage).not.toHaveClass(/is-taken/, { timeout: 10_000 });
     const box = (await item.boundingBox())!;
     const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     await page.mouse.move(at.x, at.y, { steps: 3 });
@@ -71,8 +74,8 @@ for (const [path, sel] of FIELDS) {
     expect(cover, "the photograph fills the section").toBe(true);
     await page.mouse.move(720, 20);
     await expect(stage).not.toHaveClass(/is-taken/);
-    await expect(layer).toHaveCount(0);
-    await page.waitForTimeout(700);
+    // Checked frame by frame: the next turn begins 1.2s after this one ends, so the gap is short.
+    await page.waitForFunction((s) => document.querySelectorAll(`${s} > .living__backdrop`).length === 0, sel, { polling: "raf", timeout: 3000 });
     expect(Math.min(...(await others())), "and come back").toBeGreaterThan(0.95);
   });
 }

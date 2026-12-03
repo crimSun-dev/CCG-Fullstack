@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { LivingField, type LivingItem } from "@/components/LivingField";
-import { backdropOf, closeupPath, closeupRatio, CLOSEUP_WIDTHS, FIELDS, type FieldName, type Spot } from "@/content/closeups";
+import { backdropOf, closeupCrop, closeupPath, closeupRatio, CLOSEUP_WIDTHS, FIELDS, type FieldName, type Spot } from "@/content/closeups";
 import { assetUrl } from "@/lib/asset-url";
 
 /** Fields beside a page title, in half the page's width; the rest span a whole section. */
@@ -27,7 +27,7 @@ export function LivingPhotos({ field, className }: { field: FieldName; className
       width: CLOSEUP_WIDTHS[1],
       height: Math.round(CLOSEUP_WIDTHS[1] / closeupRatio(id)),
       backdrop: back
-        ? { id: back.id, focus: back.focus, src: assetUrl(back.paths[0].path), srcset: back.paths.map((p) => `${assetUrl(p.path)} ${p.width}w`).join(", ") }
+        ? { id: back.id, focus: back.focus, ratio: back.ratio, crop: closeupCrop(id), src: assetUrl(back.paths[0].path), srcset: back.paths.map((p) => `${assetUrl(p.path)} ${p.width}w`).join(", ") }
         : null,
     };
   });

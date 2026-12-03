@@ -11,13 +11,15 @@ export type CloseupId = keyof typeof CROPS;
 export const CLOSEUP_WIDTHS = [240, 480] as const;
 
 export const closeupRatio = (id: CloseupId): number => CROPS[id][3];
+/** A close-up's crop in its photograph: centre x and y (shares), height as a share of the short side, width / height. */
+export const closeupCrop = (id: CloseupId): [number, number, number, number] => CROPS[id] as [number, number, number, number];
 export const closeupPath = (id: CloseupId, width: number): string => `/closeups/${id}-${width}.webp`;
 
 /**
  * The whole photograph behind a close-up, when it is wide and large enough to stand behind a section:
  * the close-up opens into the room it was cut from.
  */
-export function backdropOf(id: CloseupId): { id: string; paths: { width: number; path: string }[]; focus: string } | null {
+export function backdropOf(id: CloseupId): { id: string; paths: { width: number; path: string }[]; focus: string; ratio: number } | null {
   const frame = EVENT_FRAMES.find((f) => f.id === id.replace(/b$/, ""));
   if (!frame || frame.width < 1920 || frame.width / frame.height < 1.3) return null;
   const { x, y, w, h } = frame.focal;
@@ -25,6 +27,7 @@ export function backdropOf(id: CloseupId): { id: string; paths: { width: number;
     id: frame.id,
     paths: publishedWidths(frame).map((width) => ({ width, path: photoPath(frame, width) })),
     focus: `${((x + w / 2) * 100).toFixed(0)}% ${((y + h / 2) * 100).toFixed(0)}%`,
+    ratio: frame.width / frame.height,
   };
 }
 
