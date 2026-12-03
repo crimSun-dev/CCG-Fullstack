@@ -23,9 +23,11 @@ type Body = {
 };
 
 const HOVER_INTENT = 200; // ms the pointer rests on a photo before it swells
-const FIRST_TURN = 1.6; // s after arriving before a photo takes the section by itself
-const HOLD = 3.2; // s it stays (owner, 3 Dec 2026: the turns were too slow)
-const REST = 1.2; // s the photographs are all back between one turn and the next
+// Owner, 3 Dec 2026: the turns must catch the eye at once and keep coming.
+const FIRST_TURN = 0.5; // s after the field starts (it does not wait for every close-up to arrive)
+const HOLD = 2.4; // s it stays
+const REST = 0.8; // s between one turn and the next: the shrink (EXIT) is over, the close-ups are back
+const EXIT = 600; // ms to settle back into the close-up: quicker than the opening
 const ARRIVE = 1.2; // s each photo takes to rise into place
 const STAGGER = 0.14; // s between one arrival and the next
 const SWELL = 1100; // ms to grow into the backdrop
@@ -42,7 +44,7 @@ const FULL = "scale(1.15)"; // past the edges, so its soft border ends off the s
 const PARALLAX = 22; // px at most
 const DEPTHS = [0.9, -0.5, 0.4, -0.9, 0.6, -0.3];
 const SLOW_FRAME = 40; // ms: a device that keeps missing frames this long is struggling
-const QUIET_AFTER_SCROLL = 1.2; // s: no photograph takes the section by itself during or just after a scroll
+const QUIET_AFTER_SCROLL = 0.6; // s: no photograph takes the section by itself during or just after a scroll
 const ease = (a: number) => 1 - (1 - a) ** 3;
 
 export function createField(root: HTMLElement) {
@@ -345,7 +347,7 @@ export function createField(root: HTMLElement) {
       shrink
         ? [{ transform: FULL, opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: old.dataset.from!, opacity: 0 }]
         : [{ opacity: 1 }, { opacity: 0 }],
-      { duration: shrink ? SWELL * 0.8 : 500, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "both" },
+      { duration: shrink ? EXIT : 500, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "both" },
     );
     out.finished.then(
       () => old.remove(),
@@ -449,7 +451,7 @@ export function createField(root: HTMLElement) {
     if (run && !raf) {
       if (!started) {
         start();
-        nextTurn = clock + FIRST_TURN + STAGGER * bodies.length;
+        nextTurn = clock + FIRST_TURN;
       }
       last = performance.now();
       raf = requestAnimationFrame(frame);
