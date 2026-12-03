@@ -1011,13 +1011,20 @@ html:not([data-motion="on"]) .hero__field { display: none; }
 body > main, .site-foot { position: relative; z-index: 1; }
 .hero { background: transparent; }
 .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+/* The grid drifts one cell a minute. The mask stays put on the container; the tiled lines are a layer
+   one cell larger that moves by transform, so nothing is repainted as it drifts (motion-stability,
+   D-03: animating background-position repainted the whole screen every frame). */
 .ambient__grid {
-  position: absolute; inset: -2px;
+  position: absolute; inset: -2px; overflow: hidden;
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 85%);
+}
+.ambient__grid::before {
+  content: ""; position: absolute; inset: -72px 0 0 -72px;
   background-image:
     linear-gradient(to right, color-mix(in oklab, var(--sc-ink) 5%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklab, var(--sc-ink) 5%, transparent) 1px, transparent 1px);
   background-size: 72px 72px;
-  mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 85%);
+  will-change: transform;
   animation: ccg-grid-drift 60s linear infinite;
 }
 .ambient__glow { position: absolute; width: 70vmax; aspect-ratio: 1; border-radius: 50%; opacity: 0.9; will-change: transform; }
@@ -1026,7 +1033,11 @@ body > main, .site-foot { position: relative; z-index: 1; }
 .ambient__pointer { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--sc-ease-out);
   background: radial-gradient(30rem 30rem at var(--mx, 50%) var(--my, 30%), color-mix(in oklab, var(--ccg-blue) 11%, transparent), transparent 70%); }
 html[data-pointer="1"] .ambient__pointer { opacity: 1; }
-@keyframes ccg-grid-drift { to { background-position: 72px 72px, 72px 72px; } }
+@keyframes ccg-grid-drift { to { transform: translate3d(72px, 72px, 0); } }
+/* Touch screens: the ground holds still, as the living close-ups do (2566cae; open question 1). */
+@media (hover: none), (pointer: coarse) {
+  .ambient__grid::before, .ambient__glow { animation: none; }
+}
 @keyframes ccg-float-a { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
 @keyframes ccg-float-b { to { transform: translate(-16vmax, -12vmax) scale(0.9); } }
 
@@ -1097,7 +1108,7 @@ html[data-pointer="1"] .site-head:hover .site-head__light { opacity: 1; }
 html:not([data-motion="on"]) .hero__ripples { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient__grid, .ambient__glow, .site-head__comet, .hero__ripples span { animation: none !important; }
+  .ambient__grid::before, .ambient__glow, .site-head__comet, .hero__ripples span { animation: none !important; }
   .site-head__comet { display: none; }
   .logo-still img, .logo-still__name > span { transition: none; }
 }

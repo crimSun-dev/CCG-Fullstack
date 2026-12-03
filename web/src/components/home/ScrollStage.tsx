@@ -6,7 +6,9 @@ import { useEffect, useRef } from "react";
 // the home page's acts. The engine reads data-sc-* attributes off the server-rendered markup; it
 // never builds DOM. Without JavaScript the page is complete: see the noscript rule below.
 
-type ScrollCraftApi = { mount: (root: Element) => unknown };
+/** `destroy` comes from this repo's patch to the vendored engine (public/vendor/SCROLLCRAFT_PATCHES.md). */
+type ScrollCraftInstance = { destroy?: () => void };
+type ScrollCraftApi = { mount: (root: Element) => ScrollCraftInstance };
 declare global {
   interface Window {
     ScrollCraft?: ScrollCraftApi;
@@ -27,21 +29,30 @@ function loadEngine(): Promise<ScrollCraftApi> {
   return loading;
 }
 
-const mounted = new WeakSet<Element>();
-
 export function ScrollStage({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = root.current;
-    if (!el || mounted.has(el)) return;
-    mounted.add(el);
+    if (!el) return;
+    // One engine per visit to the page. Leaving the page (a client-side navigation) undoes the mount,
+    // so coming back never stacks a second set of window listeners and frame loops on the first
+    // (motion-stability, D-02). An engine that finishes loading after the page has gone is not mounted.
+    let gone = false;
+    let engine: ScrollCraftInstance | null = null;
     loadEngine()
-      .then((sc) => sc.mount(el))
+      .then((sc) => {
+        if (!gone) engine = sc.mount(el);
+      })
       .catch(() => {
         // The engine failed: show every cue as plain content rather than leave it at opacity 0.
-        el.classList.add("sc-off");
+        if (!gone) el.classList.add("sc-off");
       });
+    return () => {
+      gone = true;
+      engine?.destroy?.();
+      engine = null;
+    };
   }, []);
 
   return (

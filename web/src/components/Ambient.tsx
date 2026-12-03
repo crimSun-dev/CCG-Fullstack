@@ -1,14 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 // The black ground is a lit drafting table, not a void: a faint grid, two slow blue lights, and a
 // third light that follows the pointer. This component only feeds the pointer position and the
-// "scrolled" state to CSS (html --mx/--my, html[data-scrolled]); everything else is in site.css.
+// "scrolled" state to CSS (--mx/--my, html[data-scrolled]); everything else is in site.css.
 // Gated to fine pointers and no reduced-motion preference.
+//
+// --mx/--my are set on the two elements whose lights read them (the ground and the top bar), not on
+// <html>: a custom property on <html> is inherited by the whole document, so every pointer frame
+// restyled every element on the page (motion-stability, D-03).
 export function Ambient() {
+  const ground = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const html = document.documentElement;
+    const lit = [ground.current, document.querySelector<HTMLElement>(".site-head")].filter((e): e is HTMLDivElement | HTMLElement => !!e);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
     let raf = 0;
@@ -25,8 +32,10 @@ export function Ambient() {
       if (!raf)
         raf = requestAnimationFrame(() => {
           raf = 0;
-          html.style.setProperty("--mx", `${mx}px`);
-          html.style.setProperty("--my", `${my}px`);
+          for (const el of lit) {
+            el.style.setProperty("--mx", `${mx}px`);
+            el.style.setProperty("--my", `${my}px`);
+          }
         });
     };
 
@@ -44,7 +53,7 @@ export function Ambient() {
   }, []);
 
   return (
-    <div className="ambient" aria-hidden="true">
+    <div ref={ground} className="ambient" aria-hidden="true">
       <div className="ambient__grid" />
       <div className="ambient__glow ambient__glow--a" />
       <div className="ambient__glow ambient__glow--b" />

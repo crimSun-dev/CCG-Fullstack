@@ -41,8 +41,6 @@ const ALLOWED: Record<string, string> = {
 
 /** Today's violations, removed one by one as each checkpoint fixes them (tasks.md 2.8, 3.12, 4.6). */
 const EXPECTED_FAILURES: string[] = [
-  // D-03: the ambient grid drifts by repainting.
-  "site.css | @keyframes ccg-grid-drift | background-position",
   // D-13: the hero's construction drawing, ripples and dial take their size from the film every frame.
   "site.css | .hero__field | height <- per-frame value",
   "site.css | .hero__field | width <- per-frame value",

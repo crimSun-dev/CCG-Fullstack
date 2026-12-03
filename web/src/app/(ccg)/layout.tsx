@@ -29,7 +29,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    // data-scroll-behavior: scrollcraft.css makes in-page links glide (scroll-behavior: smooth). Next 16
+    // keeps that glide during route changes too unless told otherwise, so every page change scrolled up
+    // through the new page (motion-stability, D-01). With this, Next turns smoothing off while it moves
+    // to a new page and anchors on the same page still glide.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: MOTION_GATE }} />
         <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossOrigin="" />

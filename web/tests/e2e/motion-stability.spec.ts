@@ -79,8 +79,30 @@ test("the home page opens with its header @motion", async ({ page }) => {
 
 // ---- cross-cutting ------------------------------------------------------------------------------
 
+test("D-01 a link within the page still glides to its target @motion", async ({ page, browserName }) => {
+  // In headless WebKit an injected anchor on the site does not scroll at all, with or without
+  // data-scroll-behavior (checked during task 2.1: 1 scroll position either way), while a bare page
+  // glides there. That predates this change, so WebKit's anchors are left to the device pass (task 5.3).
+  test.skip(browserName === "webkit", "pre-existing: headless WebKit does not scroll the site's injected anchor at all");
+  await installProbe(page);
+  await page.goto("/philosophy");
+  await page.waitForLoadState("load");
+  // The site has no in-page links today, so one is added the way a later page would add it.
+  await page.evaluate(() => {
+    const target = document.querySelector(".statement--values") ?? document.querySelector("footer")!;
+    target.id ||= "glide-target";
+    const a = Object.assign(document.createElement("a"), { href: `#${target.id}`, textContent: "jump" });
+    a.id = "glide-link";
+    document.body.prepend(a);
+  });
+  await resetProbe(page);
+  await page.locator("#glide-link").evaluate((a) => (a as HTMLElement).click());
+  await page.waitForTimeout(1500);
+  const ys = new Set((await probeData(page)).frames.map((f) => Math.round(f.scrollY)));
+  expect(ys.size, "distinct scroll positions shown on the way to the target").toBeGreaterThan(3);
+});
+
 test("D-01 a navigation shows the new page at once, with no glide @motion", async ({ page }) => {
-  brokenToday("D-01");
   await installProbe(page);
   await page.goto("/philosophy");
   await page.waitForLoadState("load");
@@ -96,7 +118,6 @@ test("D-01 a navigation shows the new page at once, with no glide @motion", asyn
 });
 
 test("D-02 browsing back and forth does not pile up frame loops or listeners @motion", async ({ page }) => {
-  brokenToday("D-02");
   test.setTimeout(90_000);
   await installProbe(page);
   await page.goto("/");
@@ -118,7 +139,6 @@ test("D-02 browsing back and forth does not pile up frame loops or listeners @mo
 });
 
 test("D-03 a page at rest repaints nothing @motion", async ({ page, browser }, testInfo) => {
-  brokenToday("D-03");
   test.skip(!isChromium(browser), "paint counts come from Chromium's trace");
   test.setTimeout(60_000);
   await page.goto("/philosophy");
@@ -169,8 +189,9 @@ test("D-08 a reload part-way down, and Back, never blink the photographs on scre
 test("D-09 a close-up opening never shows the disc and the spreading photograph at once @motion", async ({ page }, testInfo) => {
   // Headless WebKit here falls behind enough that the field holds still after at most one opening, so
   // today's ~150 ms overlap is not reliably caught there (checkpoint 0: 2/2 missed on desktop-webkit,
-  // 1/2 on phone-webkit). Task 3.3 removes this skip: after the fix no engine may show the overlap.
-  const unreliable = ["desktop-webkit", "phone-webkit"].includes(testInfo.project.name);
+  // 1/2 on phone-webkit; checkpoint 1's gate: missed once on tablet-webkit after 3/3 caught). Task 3.3
+  // removes this skip: after the fix no engine may show the overlap.
+  const unreliable = ["desktop-webkit", "phone-webkit", "tablet-webkit"].includes(testInfo.project.name);
   test.skip(unreliable, "D-09 not reliably observable in headless WebKit on this machine until its fix (task 3.3)");
   brokenToday("D-09");
   test.setTimeout(60_000);

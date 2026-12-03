@@ -1,3 +1,7 @@
+/* CCG PATCH (motion-stability D-02): this vendored copy is patched so mount()
+   can be undone. See SCROLLCRAFT_PATCHES.md next to this file; every patched
+   line carries a "CCG PATCH" marker, and tests/unit/scrollcraft-patch.test.ts
+   fails if a re-vendored copy loses them. */
 /* ============================================================================
    scrollcraft: a scroll-driven interaction runtime
    ----------------------------------------------------------------------------
@@ -287,6 +291,14 @@
     var playheads = [];
     var scrollEls = [];
     var vh = innerHeight, vw = innerWidth;
+    // CCG PATCH: every window listener goes through listen() so destroy() can
+    // remove it, and every frame loop checks `alive` before asking for another.
+    var alive = true;
+    var unlisten = [];
+    function listen(type, fn, options) {
+      addEventListener(type, fn, options);
+      unlisten.push(function () { removeEventListener(type, fn, options); });
+    }
     var y = 0, needsLayout = true;
     var progressBar = root.querySelector('[data-sc-progress]');
     var docEl = document.documentElement;
@@ -929,6 +941,7 @@
     // the decoder, while read() must stay cheap enough to run on every scroll
     // event. The lerp here is also what turns a jittery wheel into a glide.
     function tick() {
+      if (!alive) return; // CCG PATCH
       // Deadband. A phone decoder cannot service a seek every frame, so asking
       // for one costs more than it shows; 20ms of clip is under a frame of
       // footage anyway.
@@ -964,8 +977,8 @@
         } catch (e) {}
       });
     }
-    addEventListener('touchstart', prime, { passive: true, once: true });
-    addEventListener('pointerdown', prime, { passive: true, once: true });
+    listen('touchstart', prime, { passive: true, once: true }); // CCG PATCH
+    listen('pointerdown', prime, { passive: true, once: true }); // CCG PATCH
 
     // ---- pointer devices --------------------------------------------------
     var tilts = [], magnets = [], spots = [];
@@ -982,7 +995,7 @@
       });
       if (!tilts.length && !magnets.length && !spots.length) return;
 
-      addEventListener('pointermove', function (e) {
+      listen('pointermove', function (e) { // CCG PATCH
         if (e.pointerType !== 'mouse') return;
         for (var i = 0; i < tilts.length; i++) {
           var T = tilts[i], r = T.el.getBoundingClientRect();
@@ -1009,6 +1022,7 @@
       }, { passive: true });
 
       (function pointerTick() {
+        if (!alive) return; // CCG PATCH
         // Interpolate toward the target rather than tracking the pointer
         // directly. Direct tracking reads as artificial because it carries no
         // momentum; the lerp gives it weight.
@@ -1030,8 +1044,8 @@
 
     // ---- wiring -----------------------------------------------------------
     var ticking = false;
-    addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(function () { read(); ticking = false; }); }
+    listen('scroll', function () { // CCG PATCH
+      if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; if (alive) read(); }); } // CCG PATCH
     }, { passive: true });
 
     // Keyboard focus on a pinned or panning act. The browser's own
@@ -1042,7 +1056,7 @@
     // definition. behavior:'instant' on purpose: scrollcraft.css sets
     // scroll-behavior:smooth, so the default animates the jump and focus sits
     // off screen for the whole of a multi-screen glide.
-    addEventListener('focusin', function (e) {
+    listen('focusin', function (e) { // CCG PATCH
       var el = e.target;
       if (!el || !el.closest) return;
       var act = el.closest('[data-sc-act]');
@@ -1054,7 +1068,7 @@
     });
 
     var lastW = innerWidth;
-    addEventListener('resize', function () {
+    listen('resize', function () { // CCG PATCH
       // Ignore URL-bar-only height changes on phones. Relaying out on those
       // makes the page jump under the reader's thumb for no reason.
       if (innerWidth === lastW && isMobile()) { vh = innerHeight; return; }
@@ -1065,6 +1079,7 @@
     if (document.fonts && document.fonts.ready) {
       // Line splitting measures line boxes, so it has to wait for the real face.
       document.fonts.ready.then(function () {
+        if (!alive) return; // CCG PATCH
         acts.forEach(function (a) { a.cues.forEach(function (q) { if (q.kinetic && q.units) { q.el.__scSplit = null; q.units = null; } }); });
         layout();
       });
@@ -1072,10 +1087,26 @@
 
     layout();
     initPointer();
-    requestAnimationFrame(tick);
+    // CCG PATCH: the seek loop only has work when the page has clips. Playheads
+    // are all created above, so a page without video never needs it.
+    if (playheads.length) requestAnimationFrame(tick);
     document.documentElement.classList.add('sc-ready');
 
     var api = { layout: layout, read: read, acts: acts, worlds: worlds, clips: playheads, lerp: LERP };
+    // CCG PATCH: undo the mount. The host calls this when the page that holds
+    // `root` goes away (a client-side navigation), so returning to the page
+    // never stacks a second set of listeners and frame loops on the first.
+    api.destroy = function () {
+      if (!alive) return;
+      alive = false;
+      unlisten.forEach(function (off) { off(); });
+      unlisten = [];
+      if (io) io.disconnect();
+      var list = global.ScrollCraft.instances;
+      var at = list.indexOf(api);
+      if (at >= 0) list.splice(at, 1);
+      if (!list.length) document.documentElement.classList.remove('sc-ready');
+    };
     global.ScrollCraft.instances.push(api);
     return api;
   }
