@@ -249,6 +249,22 @@ Baselines measured 3 Dec 2026 on `a9a7d57` (task 1.8; Chromium figures are headl
 | Emblem strength during the hand-off | all | 0.75–0.93 | ≥ 0.95 | spec "Hand-offs never dim or double" (D-12) |
 | `--p` writes per scrolled frame on `/c-suite` | all | 3 | ≤ 1.2 | D-22 |
 
+#### Final run (4 Dec 2026, `1544cde`, same profile and machine)
+
+| Metric | Before | After | Budget |
+|---|---|---|---|
+| Worst frame during a living-photo turn | 17 ms | 17 ms | met |
+| Frames over 50 ms, steady scroll of `/philosophy`, `/c-suite` | 0, 0 | 0, 0 | met |
+| Layouts per scrolled frame on `/c-suite` | 0.41 | 0 | (recorded) |
+| Frames over 50 ms, steady scroll of `/` with the hero film on screen | all, ~117 ms each | all, ~117 ms each | **not met** |
+| Layouts per scrolled frame on `/` | 1.2 to 1.7 | 0.17 | (recorded) |
+| First film frame after the hand-off (D-19) | 517 to 650 ms | 150 to 200 ms | (recorded) |
+| Style recalcs per 10 s at rest | 601 | 2 | met |
+| Paints per 5 s at rest | 602 | 0 | met |
+| Grain layer on the tablet profile | 1424x2276 css px | no layer of that size; at most the viewport | (recorded) |
+
+Home's frame time did not fall: here the 3D scene is drawn by a software renderer, which costs more than everything this change removed. Whether Home scrolls more smoothly while the film plays can only be seen on real devices (task 5.3). The pass or fail rows (loops and listeners, doors, opacity, hand-off strength, `--p` writes, plate area) are asserted by the e2e suite on every project and pass.
+
 Budgets are tracked as trends first (FULL_STACK_TESTING `RULE-002`). If a calibrated baseline differs, record the measured value and run date here and enforce that.
 
 ### File changes

@@ -199,8 +199,10 @@ Working rules for every task below:
 
 ## 5. Checkpoint 4 · Verify and sign off
 
-- [ ] 5.1 Full gate on the NTFS copy: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm test:e2e` on all projects (no `test.fail()` left in `motion-stability.spec.ts`), and a `GITHUB_PAGES=1` build. Verify each result is written in this task's notes.
+- [x] 5.1 Full gate on the NTFS copy: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm test:e2e` on all projects (no `test.fail()` left in `motion-stability.spec.ts`), and a `GITHUB_PAGES=1` build. Verify each result is written in this task's notes.
+  - *Notes (4 Dec 2026, `1544cde`):* `pnpm test` on the copy: 553 passed, 2 skipped, and the known copy-only `lab-bridge` failure (no sibling `lab/` there); in place on `G:` all 397 unit tests pass. Typecheck clean. `pnpm build` exit 0. `pnpm test:e2e`: 283 passed, 7 skipped, 0 failed; no `test.fail()` left. `GITHUB_PAGES=1` build with the workflow's pruned routes: exit 0, 14 pages.
 - [ ] 5.2 Confirm every D-row is closed: fixed with a passing test, or dropped in checkpoint 0 with evidence. Verify the budgets table in design.md holds on the final run, and record the final numbers next to the baselines.
+  - *Open:* the final numbers are in design.md ("Final run"). One row is not met: Home's scroll while the film plays still takes ~117 ms a frame on the software renderer, as before. Decide it from the device recordings (5.3): accept it, or lower the film's drawing resolution on slow devices. D-04, D-06 and D-18 were dropped with evidence; D-24 was changed as planned, without a measured gain.
 - [ ] 5.3 Real-device pass with recorded video on the owner's Samsung tablet, an iPhone in Safari, an iPad or Mac in Safari, and Firefox desktop (per the owner's answer to Q7). Cover:
   - Home: load, the hero film, living fields, scroll;
   - `/philosophy`, `/why` and one inner page: load, reload mid-page, Back;
@@ -208,11 +210,14 @@ Working rules for every task below:
   - the C-Suite button from CCG's `/programs`.
 
   Verify no blink, double image, stuck doors, glide or stutter in any video. Store the videos outside git and list their names and devices in this task's notes.
-- [ ] 5.4 Update `web/DESIGN.md` and `C_SUITE_DESIGN.md` "Motion" with:
+  - *Open:* needs the owner's devices. Besides the list above, check that an in-page link glides in Safari, that the C-Suite header's blur costs nothing on the tablet (D-04), and that the photo light and the C-Suite scenes run smoothly in Safari, none of which could be measured here.
+- [x] 5.4 Update `web/DESIGN.md` and `C_SUITE_DESIGN.md` "Motion" with:
   - the rendering rules (compositor-only properties, moving content under fixed shapes, no per-frame layout);
   - the lint and its allow-list;
   - the vendor patch;
   - the touch-screen holds.
 
   Verify both documents name the lint test file and the patch note.
+  - *Notes:* `C_SUITE_DESIGN.md` does not exist and never has; it is only named in a comment in the C-Suite layout. `web/DESIGN.md` has a new section, "How motion is drawn (the CCG site and the C-Suite section)", with the rules, the lint and its allow-list, the vendor patch note and the test file, and it says the ground holds still on touch screens.
 - [ ] 5.5 Commit checkpoint 4 on `main-clean`. Verify `git status` is clean for product files, `CRIMSUN_POOL/` is still untracked, and `git log` shows the five checkpoint commits.
+  - *Open:* the documents are committed. This closes with 5.2 and 5.3.

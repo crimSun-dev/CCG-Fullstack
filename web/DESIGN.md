@@ -57,7 +57,7 @@ No second CCG logo in the footer, on buttons, or as a pattern. The two partners'
 
 ## The living ground and the bar (18 Oct)
 
-- Behind every dark page (`src/components/Ambient.tsx`): a faint 72px drafting grid that drifts and fades toward the bottom, two slow-moving blue lights, and a third light that follows the pointer (fine pointers only).
+- Behind every dark page (`src/components/Ambient.tsx`): a faint 72px drafting grid that drifts and fades toward the bottom, two slow-moving blue lights, and a third light that follows the pointer (fine pointers only). On touch screens the grid and the two lights hold still.
 - The top bar is translucent black with a background blur, deepens and drops a soft shadow once the page scrolls, and the logo tightens slightly. Its lower edge carries a reading-progress line in the three blues (CSS scroll timeline) and a small light that runs along it every nine seconds. A pointer light follows the cursor inside the bar.
 - Nav: a pale bar slides under whichever link is hovered or focused and rests on the current page. Sign in fills with blue from the left on hover. The logo turns through its 45 degree opening on hover and the three words step out in the three blues.
 - Hero: rings ripple outward from the emblem's center while the assembly plays.
@@ -80,6 +80,19 @@ All inside the mark's range (black, #0a5fbf, #1088f8, #3e9ff8, #70b8f8). Dark sc
 - Hover transitions 160ms to 300ms ease-out on `transform`, `opacity`, `clip-path` and colour. The light uses `filter` and `background-position`.
 - Reduced motion or no JavaScript: every photograph is simply lit, and every close-up stands in its place. A browser without scroll-driven animation also shows them lit. With reduced motion the light never crosses a logo, and the button still answers with its border; without JavaScript it answers hover and focus only.
 - `prefers-reduced-motion`, no JavaScript, or no WebGL: `html[data-motion]` is not `on`, and the hero renders as the still emblem, the wordmark, and the deck's sentences.
+- If the 3D model fails or has not come after 8s, the hero keeps the film's layout and shows the still emblem with the last lines. If the browser takes the graphics context away, the still emblem is back on the next frame.
+
+### How motion is drawn (the CCG site and the C-Suite section)
+
+Stutter and flashes came from effects that made the browser redraw or lay out the page on every frame, which a desktop hides and a tablet does not. These rules keep them out:
+
+- **Animate only `transform` (with `translate`, `scale`, `rotate`) and `opacity`.** Never `clip-path`, `filter`, `background-position`, a mask, or a size or position property. A value that changes every frame (the C-Suite's scroll progress `--p`, the hero's `--field-*`) never feeds a layout property. `tests/unit/motion-lint.test.ts` fails the build otherwise. Its allow-list names each exception and why: small hover effects, and the photo light, which was measured.
+- **A wipe is two opposite slides.** A clipping frame moves in and its contents move the other way by the same amount, so the contents stand still and only the edge moves (`.cs-wipe`, the C-Suite phone menu). A flat panel may instead be narrowed by scale (the C-Suite photographs that open from their centre).
+- **Darkening is a shade that fades**, not `brightness()` (the C-Suite doors).
+- **Nothing shown is hidden again by a script.** What the server drew on screen is the first frame.
+- **One picture replaces another on top of it**, fully lit beneath until the new one is fully in. Never cross-fade both.
+- **Every loop and listener ends with its page.** `public/vendor/scrollcraft.js` carries a small patch for this; see `SCROLLCRAFT_PATCHES.md` beside it.
+- `tests/e2e/motion-stability.spec.ts` checks these in Chromium, WebKit and Firefox, and on phone and tablet profiles.
 
 ## Photography (Dec 2026)
 
