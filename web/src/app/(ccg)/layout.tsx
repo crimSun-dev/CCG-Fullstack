@@ -14,8 +14,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#030507" };
 
 // Decided before first paint so the home hero never flashes between its still and film states.
-// Motion runs only when the visitor has not asked for reduced motion and WebGL exists.
-const MOTION_GATE = `(function(){try{var d=document.documentElement;var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var c=document.createElement('canvas');var g=!!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));d.dataset.motion=(!r&&g)?'on':'off';}catch(e){}})();`;
+// Motion runs only when the visitor has not asked for reduced motion and the browser has WebGL. It
+// checks for the API only: creating a test context here cost every CCG page a graphics context before
+// its first paint (motion-stability, D-16). A browser that has the API but cannot make a context keeps
+// the film's layout with the still emblem (AssemblyHero, D-17), so nothing jumps.
+const MOTION_GATE = `(function(){try{var d=document.documentElement;var r=matchMedia('(prefers-reduced-motion: reduce)').matches;var g=!!(window.WebGL2RenderingContext||window.WebGLRenderingContext);d.dataset.motion=(!r&&g)?'on':'off';}catch(e){}})();`;
 
 // Direction contract (impeccable new-work section 5). Kept in the emitted HTML on purpose.
 const CONTRACT = `<!--

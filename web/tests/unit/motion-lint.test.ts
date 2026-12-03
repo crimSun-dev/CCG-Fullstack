@@ -13,9 +13,9 @@ const dir = path.resolve(__dirname, "../../src/styles");
 
 /** Repaint- or layout-bound when animated. */
 const BANNED = /^(-webkit-)?(clip-path|filter|backdrop-filter|background-position|mask(-[a-z-]+)?|width|height|min-width|min-height|max-width|max-height|top|right|bottom|left|inset(-[a-z-]+)?|margin(-[a-z-]+)?|padding(-[a-z-]+)?)$/;
-const LAYOUT = /^(width|height|min-width|min-height|max-width|max-height|top|right|bottom|left|inset(-[a-z-]+)?|margin(-[a-z-]+)?|padding(-[a-z-]+)?)$/;
-/** Custom properties a script writes every frame. */
-const PER_FRAME = ["--p", "--field-size", "--hero-p"];
+const LAYOUT = /^(width|height|min-width|min-height|max-width|max-height|top|right|bottom|left|inset(-[a-z-]+)?|margin(-[a-z-]+)?|padding(-[a-z-]+)?|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?)$/;
+/** Custom properties a script writes every frame (the C-Suite's scroll progress, the hero film's frame). */
+const PER_FRAME = ["--p", "--field-size", "--hero-p", "--field-x", "--field-y", "--field-k"];
 
 /**
  * Small exceptions, each with its reason. Key: `file | where | property`, where `where` is the
@@ -41,12 +41,6 @@ const ALLOWED: Record<string, string> = {
 
 /** Today's violations, removed one by one as each checkpoint fixes them (tasks.md 2.8, 3.12, 4.6). */
 const EXPECTED_FAILURES: string[] = [
-  // D-13: the hero's construction drawing, ripples and dial take their size from the film every frame.
-  "site.css | .hero__field | height <- per-frame value",
-  "site.css | .hero__field | width <- per-frame value",
-  "site.css | .hero__ripples | height <- per-frame value",
-  "site.css | .hero__ripples | width <- per-frame value",
-  "site.css | .hero__stage::before | width <- per-frame value",
   // D-21: the C-Suite doorway widens by changing its layout.
   "c-suite.css | .cs-hero__opening | left <- per-frame value",
   "c-suite.css | .cs-hero__opening | right <- per-frame value",

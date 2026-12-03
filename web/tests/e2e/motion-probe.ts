@@ -170,8 +170,9 @@ function probe(config: ProbeConfig) {
             opacity: Math.round(opacityOf(el) * 1000) / 1000,
             seen: r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth,
             taken: !!stage && (stage.classList.contains("is-taken") || !!stage.querySelector(":scope > .living__backdrop")),
-            w: (el as HTMLElement).offsetWidth ?? r.width,
-            h: (el as HTMLElement).offsetHeight ?? r.height,
+            // Layout size, not the transformed box: offsetWidth for HTML, clientWidth for an <svg>.
+            w: el instanceof HTMLElement ? el.offsetWidth : el.clientWidth,
+            h: el instanceof HTMLElement ? el.offsetHeight : el.clientHeight,
             transform: cs(el).transform,
           };
         });

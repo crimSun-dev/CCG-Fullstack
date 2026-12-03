@@ -155,7 +155,6 @@ test("D-03 a page at rest repaints nothing @motion", async ({ page, browser }, t
 
 for (const path of ["/philosophy", "/contact"]) {
   test(`D-07 photographs on screen when ${path} opens never blink @motion`, async ({ page }) => {
-    brokenToday("D-07");
     await installProbe(page, [".living__item"]);
     await page.goto(path);
     await page.waitForTimeout(2500);
@@ -164,7 +163,6 @@ for (const path of ["/philosophy", "/contact"]) {
 }
 
 test("D-08 a reload part-way down, and Back, never blink the photographs on screen @motion", async ({ page }) => {
-  brokenToday("D-08");
   test.setTimeout(60_000);
   await installProbe(page, [".living__item"]);
   await page.goto("/philosophy");
@@ -186,14 +184,7 @@ test("D-08 a reload part-way down, and Back, never blink the photographs on scre
   expect(blinks(await probeData(page)), "after Back").toEqual([]);
 });
 
-test("D-09 a close-up opening never shows the disc and the spreading photograph at once @motion", async ({ page }, testInfo) => {
-  // Headless WebKit here falls behind enough that the field holds still after at most one opening, so
-  // today's ~150 ms overlap is not reliably caught there (checkpoint 0: 2/2 missed on desktop-webkit,
-  // 1/2 on phone-webkit; checkpoint 1's gate: missed once on tablet-webkit after 3/3 caught). Task 3.3
-  // removes this skip: after the fix no engine may show the overlap.
-  const unreliable = ["desktop-webkit", "phone-webkit", "tablet-webkit"].includes(testInfo.project.name);
-  test.skip(unreliable, "D-09 not reliably observable in headless WebKit on this machine until its fix (task 3.3)");
-  brokenToday("D-09");
+test("D-09 a close-up opening never shows the disc and the spreading photograph at once @motion", async ({ page }) => {
   test.setTimeout(60_000);
   await installProbe(page, [".living__disc", ".living__iris > .living__plate:not(.living__plate--disc)"]);
   await page.goto("/");
@@ -214,14 +205,16 @@ test("D-09 a close-up opening never shows the disc and the spreading photograph 
   test.skip(seen === 0, "the field held still (slow frames in this engine), so no opening could be watched");
   const data = await probeData(page);
   const m = (t: string) => (t.startsWith("matrix(") ? t.slice(7, -1).split(",").map(Number) : [1, 0, 0, 1, 0, 0]);
-  let held: number[] | null = null;
+  // Each opening has its own plate, held at its own zoomed place, so the held transform is per plate.
+  const heldBy = new Map<string, number[]>();
   const both: number[] = [];
   for (const f of data.frames) {
     const disc = f.els[".living__disc"]?.[0];
     const plate = f.els[".living__iris > .living__plate:not(.living__plate--disc)"]?.[0];
     if (!disc || !plate) continue;
     const pm = m(plate.transform);
-    if (plate.opacity > 0.05 && !held) held = pm;
+    if (plate.opacity > 0.05 && !heldBy.has(plate.key)) heldBy.set(plate.key, pm);
+    const held = heldBy.get(plate.key);
     // Any movement at all: the spread starts with an ease-in, so its first frames move by fractions of a pixel.
     const moving = held && (Math.abs(pm[0] - held[0]) > 0.0002 || Math.abs(pm[4] - held[4]) > 0.1 || Math.abs(pm[5] - held[5]) > 0.1);
     if (disc.opacity > 0.05 && plate.opacity > 0.05 && moving) both.push(Math.round(f.t));
@@ -230,7 +223,6 @@ test("D-09 a close-up opening never shows the disc and the spreading photograph 
 });
 
 test("D-10 photographs off screen hold no layer hints @motion", async ({ page }) => {
-  brokenToday("D-10");
   await page.goto("/philosophy");
   await page.waitForTimeout(1200);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
@@ -250,7 +242,6 @@ test("D-10 photographs off screen hold no layer hints @motion", async ({ page })
 // ---- CCG hero -----------------------------------------------------------------------------------
 
 test("D-11 the still emblem returns at once when the 3D emblem's graphics context is lost @motion", async ({ page }) => {
-  brokenToday("D-11");
   test.setTimeout(60_000);
   await page.goto("/");
   test.skip(!(await hasWebGL(page)), "no WebGL in this engine: the hero is the still emblem already");
@@ -272,7 +263,6 @@ test("D-11 the still emblem returns at once when the 3D emblem's graphics contex
 });
 
 test("D-12 the emblem never dims while the 3D emblem takes over from the still one @motion", async ({ page }) => {
-  brokenToday("D-12");
   await installProbe(page, [".hero__poster", ".hero__canvas"]);
   await page.goto("/");
   test.skip(!(await hasWebGL(page)), "no WebGL in this engine");
@@ -290,7 +280,6 @@ test("D-12 the emblem never dims while the 3D emblem takes over from the still o
 });
 
 test("D-13 the hero film never resizes or re-reads styles frame by frame @motion", async ({ page, browser }, testInfo) => {
-  brokenToday("D-13");
   test.setTimeout(60_000);
   await installProbe(page, [".hero__field", ".hero__ripples"]);
   await page.goto("/");
@@ -300,8 +289,8 @@ test("D-13 the hero film never resizes or re-reads styles frame by frame @motion
   await resetProbe(page);
   await page.waitForTimeout(2000);
   const data = await probeData(page);
-  expect(sizesOf(data, ".hero__field").size, "laid-out sizes of the construction drawing over 2 s").toBe(1);
-  expect(sizesOf(data, ".hero__ripples").size, "laid-out sizes of the ripples over 2 s").toBe(1);
+  expect([...sizesOf(data, ".hero__field")], "laid-out sizes of the construction drawing over 2 s (one fixed box at every width)").toEqual(["1000x1000"]);
+  expect([...sizesOf(data, ".hero__ripples")], "laid-out sizes of the ripples over 2 s (one fixed box at every width)").toEqual(["1000x1000"]);
   expect(data.computedStyleCalls.length, "style reads forced from page code over 2 s").toBeLessThanOrEqual(4);
   if (isChromium(browser)) {
     await throttle(page, testInfo);
@@ -312,7 +301,6 @@ test("D-13 the hero film never resizes or re-reads styles frame by frame @motion
 });
 
 test("D-14 the words and the 3D emblem move in the same frame @motion", async ({ page }) => {
-  brokenToday("D-14");
   await page.goto("/");
   test.skip(!(await hasWebGL(page)), "no WebGL in this engine");
   await heroLive(page);
@@ -338,7 +326,6 @@ test("D-14 the words and the 3D emblem move in the same frame @motion", async ({
 });
 
 test("D-15 a resize that changes nothing never reallocates the hero's drawing buffer @motion", async ({ page }) => {
-  brokenToday("D-15");
   await installProbe(page);
   await page.goto("/");
   test.skip(!(await hasWebGL(page)), "no WebGL in this engine");
@@ -353,7 +340,6 @@ test("D-15 a resize that changes nothing never reallocates the hero's drawing bu
 });
 
 test("D-16 a page without the hero creates no WebGL context @motion", async ({ page }) => {
-  brokenToday("D-16");
   await installProbe(page);
   await page.goto("/privacy");
   await page.waitForLoadState("load");
@@ -361,7 +347,6 @@ test("D-16 a page without the hero creates no WebGL context @motion", async ({ p
 });
 
 test("D-17 the hero keeps its layout when the 3D model cannot load @motion", async ({ page }) => {
-  brokenToday("D-17");
   test.setTimeout(60_000);
   await page.route("**/brand/ccg-emblem.glb", (route) => route.fulfill({ status: 404, body: "" }));
   await installProbe(page, [".hero"]);

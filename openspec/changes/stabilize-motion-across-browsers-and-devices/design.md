@@ -222,6 +222,10 @@ A `popstate` while the job is closing or shut cancels it and opens at once. The 
 ### 13. Photo light (`ccg-lights-up`)
 Checkpoint 0 measures whether the scroll-driven `filter` animation repaints per frame in Chromium and WebKit. If it does not, it stays unchanged. If it does, the default for open question 4 applies: a dark overlay whose opacity lifts with the same timeline replaces brightness. The motion count stays two.
 
+### Changes to these decisions made while implementing checkpoint 2
+- **Decision 7:** `arrives` is still decided at mount (D-08 had D-07's cause), and a close-up's scroll depth eases in from rest. The hero's custom properties stay on the stage, because the glow is the stage's `::before`.
+- **Decision 9:** the head script checks that the WebGL API exists and creates no context on any page, instead of a probe on Home that is released. A restored context is redrawn by three.js, not rebuilt. Preparing the shader and textures is not enough for D-19: the film also waits on a GPU fence, because drawing only queues the work. `powerPreference` is unchanged (D-18 was dropped).
+
 ### Budgets (calibrated in checkpoint 0, then enforced)
 
 Baselines measured 3 Dec 2026 on `a9a7d57` (task 1.8; Chromium figures are headless with a software GPU, tablet-chromium = Galaxy Tab S4 profile at 4× CPU).

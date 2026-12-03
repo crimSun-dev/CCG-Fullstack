@@ -124,12 +124,37 @@ export type FilmFrame = {
   center: { x: number; y: number };
 };
 
-export type Film = { setProgress(p: number): void; resize(): void; dispose(): void };
+export type Film = {
+  /** Draws the sequence at `p` (0 to 1) now, in the caller's frame, and reports the frame to onFrame. */
+  renderAt(p: number): void;
+  /** Re-measures the stage; does nothing when its size and pixel ratio have not changed. */
+  resize(): void;
+  /** Whether the browser has taken the graphics context away (the page shows the still emblem then). */
+  isLost(): boolean;
+  dispose(): void;
+};
 
 const CAMERA_Z = 6;
 const FOV = 30;
 const HALF_H = Math.tan(((FOV / 2) * Math.PI) / 180) * CAMERA_Z; // 1.6077
 const FRONT = 1.035; // the front face sits ahead of z=0; matches the poster's 64.3% height
+
+/** Resolves when the GPU has finished everything asked of it so far (or after GPU_WAIT, or a lost context). */
+const GPU_WAIT = 2000; // ms
+function gpuDone(gl: WebGL2RenderingContext): Promise<void> {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  const until = performance.now() + GPU_WAIT;
+  return new Promise((done) => {
+    const check = () => {
+      const waiting = fence && !gl.isContextLost() && performance.now() < until && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED;
+      if (waiting) return void setTimeout(check, 16);
+      gl.deleteSync(fence);
+      done();
+    };
+    check();
+  });
+}
 
 export async function createFilm(opts: {
   canvas: HTMLCanvasElement;
@@ -215,18 +240,23 @@ export async function createFilm(opts: {
   let fit = 1;
   let width = 1;
   let height = 1;
-  let target = 0;
   let current = 0;
-  let raf = 0;
-  let last = 0;
-  let running = false;
+  let pixelRatio = 0;
+  let ready = false; // nothing is drawn until the shader and textures are in place
   const v = new THREE.Vector3();
 
   function resize() {
     const r = stage.getBoundingClientRect();
-    width = Math.max(1, Math.round(r.width));
-    height = Math.max(1, Math.round(r.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.75 : 2);
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, w < 700 ? 1.75 : 2);
+    // Setting the canvas size, even to the same value, throws its drawing buffer away and allocates a
+    // new one. A phone's URL bar fires resize on every scroll turn without changing the stage, so an
+    // unchanged size is left alone (motion-stability, D-15).
+    if (w === width && h === height && dpr === pixelRatio) return;
+    width = w;
+    height = h;
+    pixelRatio = dpr;
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -238,7 +268,7 @@ export async function createFilm(opts: {
     }
     // Same rule as the poster's CSS: height-limited at 64.3%, width-limited at 86vw (leaves a gutter).
     fit = Math.min(1, (1.336 * width) / height);
-    draw();
+    if (ready) draw();
   }
 
   function project(x: number, y: number) {
@@ -290,33 +320,35 @@ export async function createFilm(opts: {
     });
   }
 
-  function tick(now: number) {
-    raf = 0;
-    const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
-    last = now;
-    const d = target - current;
-    // Scroll writes a target; the playhead walks toward it at a frame-rate independent rate, so
-    // uneven wheel events glide and a slow device still lands where the reader stopped.
-    current = Math.abs(d) < 0.0004 ? target : current + d * (1 - Math.exp(-dt * 10));
-    if (current === target) last = 0;
+  // The hero's own frame calls renderAt with its clock's progress, so the 3D emblem and the words it
+  // places are drawn from the same value in the same frame. (A second frame loop here used to ease
+  // toward that value a frame later, so the words trailed the emblem: motion-stability, D-14.)
+  function renderAt(p: number) {
+    current = clamp01(p);
     draw();
-    if (current !== target && running) raf = requestAnimationFrame(tick);
   }
 
-  function setProgress(p: number) {
-    target = clamp01(p);
-    running = true;
-    if (!raf) raf = requestAnimationFrame(tick);
-  }
-
+  // Everything the first visible frame needs is made while the still emblem is showing: the shader is
+  // compiled off the main thread, the textures are uploaded, one frame is drawn, and the GPU is given
+  // time to finish it. Drawing only queues that work, so a film shown as soon as the calls returned
+  // stalled its first frame while the GPU caught up (motion-stability, D-19).
+  // compileAsync skips hidden meshes, so every part is shown for it; draw() then sets each one's state.
   resize();
+  for (const m of Object.values(meshes)) m.visible = true;
+  await renderer.compileAsync(scene, camera);
+  for (const m of Object.values(meshes)) {
+    const mat = m.material as THREE.MeshStandardMaterial;
+    for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap]) if (t) renderer.initTexture(t);
+  }
+  ready = true;
+  draw();
+  await gpuDone(renderer.getContext() as WebGL2RenderingContext);
 
   return {
-    setProgress,
+    renderAt,
     resize,
+    isLost: () => renderer.getContext().isContextLost(),
     dispose() {
-      running = false;
-      if (raf) cancelAnimationFrame(raf);
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.isMesh) {

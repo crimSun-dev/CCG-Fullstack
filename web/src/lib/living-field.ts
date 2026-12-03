@@ -101,6 +101,15 @@ export function createField(root: HTMLElement) {
   const arrives = box0.top > window.innerHeight || box0.bottom < 0;
   root.classList.add("is-live");
   if (arrives) for (const p of bodies) p.el.style.opacity = "0";
+  // A field already on screen starts exactly as the server drew it: fully lit and full size, so the
+  // first frame changes nothing. (Starting at alpha 0 and easing up blinked every on-screen close-up
+  // out and back on load, reload and Back: motion-stability, D-07 and D-08.) Its scroll depth still
+  // eases in from rest, a few pixels, rather than jumping there on the first frame.
+  else
+    for (const p of bodies) {
+      p.alpha = 1;
+      p.size = 1;
+    }
   // The slow drift is a CSS animation (site.css, living-drift), run by the compositor off the main
   // thread; each photograph gets its own length and phase so they never move in step.
   bodies.forEach((p, i) => {
@@ -314,13 +323,16 @@ export function createField(root: HTMLElement) {
       inner.append(img2);
       disc.append(inner);
       iris.append(disc);
+      // From POP + 0.1 the plate beneath is fully lit and laid exactly as the disc shows it, so the disc
+      // is no longer needed: it leaves in 1% of the opening, before the plate starts to spread. (It used
+      // to fade for 14% while the plate was already spreading, showing two copies: motion-stability, D-09.)
       disc.animate(
         [
           { transform: `scale(${(radius / pop).toFixed(4)})`, opacity: 0, easing: POP_EASE },
           { opacity: 1, offset: 0.06 },
           { transform: "scale(1)", opacity: 1, offset: POP },
           { transform: "scale(1)", opacity: 1, offset: POP + 0.1 },
-          { transform: "scale(1)", opacity: 0, offset: POP + 0.24 },
+          { transform: "scale(1)", opacity: 0, offset: POP + 0.11 },
           { transform: "scale(1)", opacity: 0 },
         ],
         { duration: OPEN, fill: "both" },
@@ -335,7 +347,8 @@ export function createField(root: HTMLElement) {
         [
           { transform: zoomed, opacity: 0 },
           { transform: zoomed, opacity: 0, offset: POP },
-          { transform: zoomed, opacity: 1, offset: POP + 0.1, easing: SPREAD_EASE },
+          { transform: zoomed, opacity: 1, offset: POP + 0.1 },
+          { transform: zoomed, opacity: 1, offset: POP + 0.11, easing: SPREAD_EASE },
           { transform: FULL, opacity: 1 },
         ],
         { duration: OPEN, fill: "both" },
@@ -613,6 +626,11 @@ export function createField(root: HTMLElement) {
     { threshold: 0.12 },
   );
   seen.observe(box);
+  // The close-ups ask for their own GPU layers (site.css, .is-near) only within a screen's height of the
+  // viewport: far off screen, a page of fields pinned layers it was not showing (motion-stability, D-10).
+  // The margin lets the layers be ready before the field scrolls into view.
+  const near = new IntersectionObserver(([e]) => root.classList.toggle("is-near", e.isIntersecting), { rootMargin: "100% 0px" });
+  near.observe(box);
   const sized = new ResizeObserver(() => started && measure());
   sized.observe(stage);
   on(document, "visibilitychange", sync);
@@ -637,12 +655,13 @@ export function createField(root: HTMLElement) {
     destroy() {
       abort.abort();
       seen.disconnect();
+      near.disconnect();
       sized.disconnect();
       cancelAnimationFrame(raf);
       clearTimeout(alarm);
       stage.querySelectorAll(":scope > .living__backdrop").forEach((e) => e.remove());
       stage.classList.remove("is-taken");
-      root.classList.remove("is-paused", "is-live", "is-still");
+      root.classList.remove("is-paused", "is-live", "is-still", "is-near");
       for (const p of bodies) {
         p.el.style.transform = p.el.style.opacity = "";
         p.el.style.removeProperty("--drift");

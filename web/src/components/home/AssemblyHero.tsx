@@ -17,6 +17,7 @@ import type { Film, FilmFrame } from "./emblem-film";
 const DURATION = 26; // seconds for the whole sequence. The lock owns the largest share of it.
 const END = 0.965; // the sequence rests on its last picture: the Group line and the people icon.
 const START_DELAY = 1.2; // seconds of stillness on the whole mark before it comes apart.
+const MODEL_WAIT = 8000; // ms: a model that has not arrived by then is treated as unavailable (D-17).
 
 type Cue = { el: HTMLElement; from: number; to: number | null; rIn: number; rOut: number; rise: boolean };
 
@@ -79,14 +80,27 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
     let last = 0;
     let raf = 0;
 
+    // Each cue is written only when its rounded value changes: most cues hold still for most of the
+    // sequence, and rewriting them every frame restyled the hero for nothing (motion-stability, D-13).
+    const cueDrawn = new Map<HTMLElement, string>();
     const applyCues = (p: number) => {
       for (const c of cues) {
         const o = smooth(clamp01(cueOpacity(c, p)));
-        c.el.style.opacity = o.toFixed(3);
+        const opacity = o.toFixed(3);
+        if (cueDrawn.get(c.el) === opacity) continue;
+        cueDrawn.set(c.el, opacity);
+        c.el.style.opacity = opacity;
         c.el.style.transform = c.rise ? `translate3d(0, ${((1 - o) * 14).toFixed(1)}px, 0)` : "";
         c.el.style.visibility = o < 0.01 ? "hidden" : "visible";
       }
     };
+    // The stage's left padding, read when the stage is measured rather than inside the frame, where
+    // reading a style after the frame's writes forced the browser to restyle the page (D-13).
+    let padLeft = 20;
+    const measurePad = () => {
+      padLeft = parseFloat(getComputedStyle(stg).paddingLeft) || 20;
+    };
+    measurePad();
 
     const setButton = () => {
       if (!button) return;
@@ -104,7 +118,8 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
       last = now;
       if (playing && visible) elapsed += dt;
       const p = Math.min(END, Math.max(0, elapsed / DURATION));
-      film?.setProgress(p);
+      shown = p;
+      if (film && !lost) film.renderAt(p);
       applyCues(p);
       button?.style.setProperty("--played", (p / END).toFixed(4));
       if (p >= END && playing) {
@@ -132,28 +147,45 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
 
     const onFrame = (f: FilmFrame) => {
       placeWords(f);
-      // The construction field rides behind the emblem: same centre, a dial around its rim.
+      // The construction field rides behind the emblem: same centre, a dial around its rim. Its size is
+      // a scale of a fixed 1000 px box (site.css), so following the emblem never relays out the page.
       stg.style.setProperty("--field-x", `${f.center.x.toFixed(1)}px`);
       stg.style.setProperty("--field-y", `${f.center.y.toFixed(1)}px`);
-      stg.style.setProperty("--field-size", `${(Math.max(f.emblemHeight, 40) * 1.24).toFixed(1)}px`);
+      stg.style.setProperty("--field-k", ((Math.max(f.emblemHeight, 40) * 1.24) / 1000).toFixed(4));
       stg.style.setProperty("--hero-p", f.p.toFixed(4));
     };
 
+    let lockPlaced = true;
+    let lockSong = "";
+    let lockSize = -1;
     const placeWords = (f: FilmFrame) => {
       const h = words.current;
       const svg = leaders.current;
       if (!h || !svg) return;
+      // The words and leaders exist only in the lock window (their cue is 0.705 to 0.885). Outside it
+      // nothing is placed: the word size is a font size and the leaders are SVG geometry, so placing them
+      // every frame of the film laid the hero out again every frame (motion-stability, D-13).
+      if (f.p < 0.69 || f.p > 0.9) {
+        if (lockPlaced) {
+          lockPlaced = false;
+          svg.querySelectorAll<SVGElement>("polyline, circle").forEach((e) => (e.style.opacity = "0"));
+        }
+        return;
+      }
+      lockPlaced = true;
       // Lock window: words and leaders arrive as the parts close, the founder's name collapses
       // into the wordmark, then all of it gives way to the deck's two lines.
       const lockIn = clamp01((f.p - 0.715) / 0.05);
       const lockOut = 1 - clamp01((f.p - 0.865) / 0.025);
       const draw = lockIn * lockOut;
       const song = 1 - clamp01((f.p - 0.8) / 0.035); // "CK Song" -> "CK"
-      h.style.setProperty("--song", song.toFixed(3));
+      const songText = song.toFixed(3);
+      if (songText !== lockSong) h.style.setProperty("--song", (lockSong = songText));
       const size = f.portrait ? Math.min(46, f.emblemHeight * 0.2) : Math.max(30, f.emblemHeight * 0.165);
       // Desktop rows: the three words stacked as the wordmark, centred on the ring centre.
       const centreY = (f.emblemTop + f.emblemBottom) / 2;
-      h.style.setProperty("--lock-size", `${size.toFixed(1)}px`);
+      // Half a pixel of type size is below what the eye reads; skipping smaller changes spares a layout.
+      if (Math.abs(size - lockSize) >= 0.5) h.style.setProperty("--lock-size", `${(lockSize = size).toFixed(1)}px`);
       const order = ["outer", "inner", "disc"] as const;
       const wordX = f.portrait ? 0 : f.emblemRight + Math.max(36, f.emblemHeight * 0.16);
       order.forEach((part, i) => {
@@ -163,8 +195,7 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
         if (!el || !line || !dot) return;
         const a = f.anchors[part];
         if (f.portrait) {
-          const x = parseFloat(getComputedStyle(stg).paddingLeft) || 20;
-          el.style.setProperty("--lx", `${x}px`);
+          el.style.setProperty("--lx", `${padLeft}px`);
           el.style.setProperty("--ly", `${(f.emblemBottom + size * (1.1 + i * 1.02)).toFixed(1)}px`);
           line.style.opacity = "0";
           dot.style.opacity = "0";
@@ -202,9 +233,54 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
       });
     };
 
+    // The stage, not the window: a phone's URL bar resizes the window on every scroll turn without
+    // changing the stage, and the film then has nothing to redo (motion-stability, D-15).
     const onResize = () => {
+      measurePad();
       film?.resize();
+      redraw();
+    };
+    const sized = new ResizeObserver(onResize);
+
+    // The graphics context can be taken away (GPU memory pressure, a backgrounded tab, a page restored
+    // from the back-forward cache). The still emblem then comes straight back (.is-lost shows it with no
+    // fade), and the film resumes when the context does (motion-stability, D-11).
+    let lost = false;
+    let shown = 0;
+    const redraw = () => {
+      if (film && !lost) film.renderAt(shown);
       run();
+    };
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      lost = true;
+      sec.classList.add("is-lost");
+    };
+    const onRestored = () => {
+      lost = false;
+      sec.classList.remove("is-lost");
+      redraw();
+    };
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || !film) return;
+      if (film.isLost()) onLost(e);
+      else redraw();
+    };
+    cv.addEventListener("webglcontextlost", onLost);
+    cv.addEventListener("webglcontextrestored", onRestored);
+    addEventListener("pageshow", onShow);
+
+    // Without a model (it failed, or has not arrived within MODEL_WAIT) the hero keeps its film layout
+    // and shows the still emblem with the sequence's last lines, instead of switching to the still page's
+    // layout after it has painted, which made the whole hero jump (motion-stability, D-17).
+    let stillShown = false;
+    const showStill = (why: unknown) => {
+      if (stillShown || disposed) return;
+      stillShown = true;
+      console.warn("[ccg] hero film unavailable, showing the still emblem", why);
+      sec.classList.add("is-still");
+      applyCues(END);
+      if (button) button.hidden = true;
     };
 
     const io = new IntersectionObserver(
@@ -215,34 +291,41 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
       { threshold: 0.25 },
     );
 
+    const wait = window.setTimeout(() => showStill(`no model after ${MODEL_WAIT} ms`), MODEL_WAIT);
     (async () => {
       try {
         const { createFilm } = await import("./emblem-film");
-        if (disposed) return;
-        film = await createFilm({ canvas: cv, stage: stg, src: EMBLEM_GLB_SRC, onFrame });
-        if (disposed) {
-          film.dispose();
+        if (disposed || stillShown) return;
+        const made = await createFilm({ canvas: cv, stage: stg, src: EMBLEM_GLB_SRC, onFrame });
+        if (disposed || stillShown) {
+          made.dispose();
           return;
         }
+        window.clearTimeout(wait);
+        film = made;
         sec.classList.add("is-live");
         io.observe(sec);
-        addEventListener("resize", onResize, { passive: true });
+        sized.observe(stg);
         setButton();
         applyCues(0);
         run();
       } catch (err) {
-        // No WebGL context, or the model failed to load: fall back to the still hero.
-        console.warn("[ccg] hero film unavailable, showing the still emblem", err);
-        html.dataset.motion = "off";
+        // No WebGL context, or the model failed to load.
+        window.clearTimeout(wait);
+        showStill(err);
       }
     })();
 
     return () => {
       disposed = true;
+      window.clearTimeout(wait);
       io.disconnect();
+      sized.disconnect();
       if (raf) cancelAnimationFrame(raf);
       button?.removeEventListener("click", onToggle);
-      removeEventListener("resize", onResize);
+      cv.removeEventListener("webglcontextlost", onLost);
+      cv.removeEventListener("webglcontextrestored", onRestored);
+      removeEventListener("pageshow", onShow);
       film?.dispose();
     };
   }, []);

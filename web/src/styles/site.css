@@ -211,6 +211,13 @@ html:not([data-motion="on"]) .hero__toggle { display: none; }
   opacity: 0; transition: opacity 600ms var(--sc-ease-out);
 }
 .hero.is-live .hero__canvas { opacity: 1; }
+/* The 3D emblem lost its graphics context (AssemblyHero): the still emblem is back on the next frame,
+   with no fade (motion-stability, D-11). */
+.hero.is-live.is-lost .hero__canvas { opacity: 0; transition: none; }
+.hero.is-live.is-lost .hero__poster { opacity: 1; transition: none; }
+/* No model (it failed or never came): the hero keeps the film's layout with the still emblem and the
+   sequence's last lines (D-17), so the control that plays it is put away. */
+.hero.is-still .hero__toggle { display: none; }
 
 /* The poster: the flat mark from slide 2, placed exactly where the 3D
    arrival frame puts the emblem, so the swap to WebGL is not a cut. */
@@ -221,7 +228,10 @@ html:not([data-motion="on"]) .hero__toggle { display: none; }
   transition: opacity 600ms var(--sc-ease-out);
   pointer-events: none;
 }
-.hero.is-live .hero__poster { opacity: 0; }
+/* Hand-off: the 3D emblem fades in over the still one, which stays fully lit underneath and goes only
+   once the film is fully in. Cross-fading both at once dimmed the emblem to 75% half-way
+   (motion-stability, D-12). */
+.hero.is-live .hero__poster { opacity: 0; transition: opacity 0s linear 600ms; }
 
 .hero__arrival {
   position: absolute; left: var(--sc-gutter); bottom: clamp(1.5rem, 6vh, 3.5rem);
@@ -804,10 +814,13 @@ html:not([data-motion="on"]) .lock-init { color: inherit; }
 }
 
 /* Hero: the drawing rides behind the emblem, turning slowly with the scroll. */
+/* A fixed 1000 px box, placed and sized by transform: --field-k is the film's size for it, so the drawing
+   follows the emblem without the page being laid out again every frame (motion-stability, D-13). */
 .hero__field {
   position: absolute; z-index: 0; left: 0; top: 0;
-  width: var(--field-size, 64%); height: var(--field-size, 64%);
-  translate: calc(var(--field-x, 50vw) - 50%) calc(var(--field-y, 50%) - 50%);
+  width: 1000px; height: 1000px; max-width: none; max-height: none; /* the base rule caps every svg at its column */
+  translate: calc(var(--field-x, 50vw) - 500px) calc(var(--field-y, 50%) - 500px);
+  scale: var(--field-k, 0.6);
   rotate: calc(var(--hero-p, 0) * -90deg);
   opacity: 0; transition: opacity 900ms var(--sc-ease-out);
   --field-draw: calc(1 - min(1, var(--hero-p, 0) * 1.4));
@@ -1097,10 +1110,13 @@ html[data-pointer="1"] .site-head:hover .site-head__light { opacity: 1; }
 .nav-signin.nav-signin:hover::before { clip-path: inset(0 0 0 0); }
 
 /* ---- Hero: rings ripple out from the emblem's center -------------------------------- */
-.hero__ripples { position: absolute; z-index: 0; left: 0; top: 0; width: var(--field-size, 60%); height: var(--field-size, 60%);
-  translate: calc(var(--field-x, 50vw) - 50%) calc(var(--field-y, 50%) - 50%); pointer-events: none; opacity: 0; transition: opacity 900ms var(--sc-ease-out); }
+.hero__ripples { position: absolute; z-index: 0; left: 0; top: 0; width: 1000px; height: 1000px;
+  translate: calc(var(--field-x, 50vw) - 500px) calc(var(--field-y, 50%) - 500px); scale: var(--field-k, 0.6);
+  pointer-events: none; opacity: 0; transition: opacity 900ms var(--sc-ease-out); }
 .hero.is-live .hero__ripples { opacity: 1; }
-.hero__ripples span { position: absolute; inset: 0; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--ccg-pale) 55%, transparent);
+/* The rings' 1 px line is divided by the box's scale so it stays 1 px on screen. It is an inset shadow,
+   not a border: a border width that changed every frame would lay the rings out again every frame. */
+.hero__ripples span { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 calc(1px / var(--field-k, 0.6)) color-mix(in oklab, var(--ccg-pale) 55%, transparent);
   scale: 0.35; opacity: 0; animation: ccg-ripple 7.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
 .hero__ripples span:nth-child(2) { animation-delay: 2.5s; }
 .hero__ripples span:nth-child(3) { animation-delay: 5s; }
@@ -1147,7 +1163,8 @@ html:not([data-motion="on"]) .hero__ripples { display: none; }
 /* Hero: a deep blue well behind the emblem. */
 .hero__stage::before {
   content: ""; position: absolute; z-index: 0; pointer-events: none;
-  left: var(--field-x, 50%); top: var(--field-y, 50%); width: calc(var(--field-size, 60vh) * 1.7); aspect-ratio: 1; translate: -50% -50%;
+  left: 0; top: 0; width: 1000px; aspect-ratio: 1;
+  translate: calc(var(--field-x, 50%) - 500px) calc(var(--field-y, 50%) - 500px); scale: calc(var(--field-k, 0.6) * 1.7);
   background: radial-gradient(closest-side, color-mix(in oklab, #0a3f80 55%, transparent), color-mix(in oklab, #061a33 40%, transparent) 55%, transparent);
 }
 html:not([data-motion="on"]) .hero__stage::before { display: none; }
@@ -1413,14 +1430,16 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .living.is-paused .living__item { transition: transform 600ms var(--sc-ease-out), opacity 300ms var(--sc-ease-out); }
 /* Each moving photograph keeps its own layer, so its soft-edged mask is drawn once and only moved:
    repainting it every frame is what makes it blink on a tablet that falls behind. */
-.living.is-live .living__item { will-change: transform, opacity; backface-visibility: hidden; }
+/* Only near the screen (.is-near: within a screen's height, living-field.ts): far off screen the layers
+   held GPU memory for photographs nobody could see (motion-stability, D-10). */
+.living.is-live.is-near .living__item { will-change: transform, opacity; backface-visibility: hidden; }
 /* The slow drift: a few pixels over many seconds (living-field.ts sets each photograph's own --drift
    and --drift-at). Only with a mouse: animating a dozen masked photographs restyles them every frame,
    which a laptop absorbs and a tablet or phone does not, so on touch screens they rest between turns
    and the frame loop sleeps (owner, 3 Dec 2026: choppy on a Samsung tablet). Only while the field is
    live; held where it is when paused or on a device that keeps missing frames. */
 @media (hover: hover) and (pointer: fine) {
-  .living.is-live .living__item img { will-change: transform; animation: living-drift var(--drift, 20s) ease-in-out var(--drift-at, 0s) infinite alternate; }
+  .living.is-live.is-near .living__item img { will-change: transform; animation: living-drift var(--drift, 20s) ease-in-out var(--drift-at, 0s) infinite alternate; }
   .living.is-paused .living__item img, .living.is-still .living__item img { animation-play-state: paused; }
 }
 @keyframes living-drift {
