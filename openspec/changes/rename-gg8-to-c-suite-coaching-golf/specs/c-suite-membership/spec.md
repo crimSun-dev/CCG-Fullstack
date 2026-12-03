@@ -7,7 +7,7 @@ Lets a signed-in CCG account sign up for the C-Suite Business Coaching & Golf Me
 ### Requirement: The membership is listed publicly with no price
 `/c-suite/membership` MUST be served to any visitor. It MUST show exactly one membership, "C-Suite Business Coaching & Golf Membership". It MUST show:
 - the membership's inclusions
-- that membership is open only to a CEO, business owner or GM
+- that membership is open only to a CEO, COO, CFO, CIO, CMO or CTO, a business owner or a GM
 - the seat limit per session
 - that every sign-up is reviewed and the applicant is then contacted
 
@@ -17,7 +17,7 @@ It MUST offer a "Sign up" call to action that links to `/c-suite/membership/appl
 - **WHEN** a visitor with no session opens `/c-suite/membership`
 - **THEN** the response is 200
 - **AND** the page shows "C-Suite Business Coaching & Golf Membership"
-- **AND** it states that membership is for a CEO, business owner or GM
+- **AND** it states that membership is for a CEO, COO, CFO, CIO, CMO or CTO, a business owner or a GM
 - **AND** it states that every sign-up is reviewed
 - **AND** it links to `/c-suite/membership/apply`
 
@@ -49,7 +49,7 @@ It MUST offer a "Sign up" call to action that links to `/c-suite/membership/appl
 ### Requirement: A signed-in account can apply for the membership
 An application MUST store:
 - the account's id, current full name and email (any name or email in the submission is ignored)
-- the applicant's position, which MUST be one of CEO, Owner or GM
+- the applicant's position, which MUST be one of CEO, COO, CFO, CIO, CMO, CTO, Owner or GM (widened by the owner on 3 December 2026; the C-Suite database enforces the same list)
 - the company name (1–200 characters)
 - a phone number (1–40 characters)
 - an optional message (up to 2000 characters)

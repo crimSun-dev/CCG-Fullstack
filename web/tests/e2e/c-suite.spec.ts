@@ -158,7 +158,7 @@ test.describe("the content from the two decks", () => {
   test("membership: one membership, no price, and how to sign up", async ({ page }) => {
     await page.goto("/c-suite/membership");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(C_SUITE_NAMES.membership);
-    await expect(page.getByText(/open only to a CEO, a business owner or a general manager/)).toBeVisible();
+    await expect(page.getByText(/open only to a CEO, COO, CFO, CIO, CMO or CTO, a business owner or a general manager/)).toBeVisible();
     await expect(page.getByText(/limited to 48 places/)).toBeVisible();
     await expect(page.getByText("Sign up with your CCG account. We review every application and will be in touch.")).toBeVisible();
     await expect(page.getByRole("link", { name: "Sign up", exact: true }).first()).toHaveAttribute("href", APPLY);

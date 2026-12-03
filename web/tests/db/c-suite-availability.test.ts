@@ -20,7 +20,7 @@ describe("checkCSuiteAvailability", () => {
   });
 
   it("is OPEN on the migrated test database", async () => {
-    expect(C_SUITE_EXPECTED_MIGRATION).toBe("20261203000000_no_price");
+    expect(C_SUITE_EXPECTED_MIGRATION).toBe("20261203040000_executive_positions");
     expect(await checkCSuiteAvailability(cSuite)).toBe("OPEN");
   });
 });

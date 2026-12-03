@@ -6,10 +6,16 @@
 
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 
-// The positions that may apply ("Only for CEO, business owner, or GM"). Values match the
-// C-Suite database CHECK membership_application_position.
+// The positions that may apply: the planning call's "Only for CEO, business owner, or GM", widened
+// by the owner on 3 Dec 2026 to the other C-suite officers. Values match the C-Suite database CHECK
+// membership_application_position (migration 20261203040000_executive_positions).
 export const POSITIONS = [
   { value: "CEO", label: "CEO" },
+  { value: "COO", label: "COO" },
+  { value: "CFO", label: "CFO" },
+  { value: "CIO", label: "CIO" },
+  { value: "CMO", label: "CMO" },
+  { value: "CTO", label: "CTO" },
   { value: "OWNER", label: "Business owner" },
   { value: "GM", label: "General manager (GM)" },
 ] as const;
@@ -30,7 +36,7 @@ export const C_SUITE_MEMBERSHIP = {
     "Networking with fellow CEOs, business owners and GMs, including members presenting their business.", // owner to confirm
   ],
   eligibilityHeading: "Who can join",
-  eligibility: "Membership is open only to a CEO, a business owner or a general manager (GM).", // owner to confirm
+  eligibility: "Membership is open only to a CEO, COO, CFO, CIO, CMO or CTO, a business owner or a general manager (GM).", // owner, 3 Dec 2026
   seats: `Each session is limited to ${SEATS_PER_SESSION} places (12 flights of four).`, // owner to confirm
   joinHeading: "How to join",
   join: "Sign up with your CCG account. We review every application and will be in touch.", // design D7, owner confirmed 3 Dec 2026

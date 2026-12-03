@@ -17,7 +17,7 @@ model MembershipApplication {
   accountId           String          @map("account_id") @db.Uuid
   accountName         String          @map("account_name")
   accountEmail        String          @map("account_email")
-  // CEO, OWNER or GM (CHECK membership_application_position).
+  // CEO, COO, CFO, CIO, CMO, CTO, OWNER or GM (CHECK membership_application_position).
   position            String
   company             String
   // Null only once erased under the retention rule (CHECK membership_application_redacted).

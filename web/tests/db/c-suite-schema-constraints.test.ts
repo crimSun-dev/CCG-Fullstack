@@ -35,10 +35,18 @@ describe("membership_application", () => {
     expect(Object.keys(saved)).not.toEqual(expect.arrayContaining(["priceIdr"]));
   });
 
-  it("rejects a position outside CEO, OWNER and GM", async () => {
-    await expect(cSuite.membershipApplication.create({ data: application({ position: "MANAGER" }) })).rejects.toThrow(
-      /membership_application_position|check constraint/i,
-    );
+  it("accepts every C-suite officer, a business owner and a GM (migration 20261203040000_executive_positions)", async () => {
+    for (const position of ["CEO", "COO", "CFO", "CIO", "CMO", "CTO", "OWNER", "GM"]) {
+      await expect(cSuite.membershipApplication.create({ data: application({ position }) }), position).resolves.toMatchObject({ position });
+    }
+  });
+
+  it("rejects any other position", async () => {
+    for (const position of ["MANAGER", "CHRO", "cfo"]) {
+      await expect(cSuite.membershipApplication.create({ data: application({ position }) }), position).rejects.toThrow(
+        /membership_application_position|check constraint/i,
+      );
+    }
   });
 
   it("allows only the four statuses, and a decision time exactly when decided", async () => {

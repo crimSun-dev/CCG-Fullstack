@@ -5,7 +5,7 @@ const valid = { position: "CEO", company: "PT Contoh", phone: "+62 812 0000 0000
 
 describe("judgeMembershipInput", () => {
   it("accepts each allowed position with consent", () => {
-    for (const position of ["CEO", "OWNER", "GM"]) {
+    for (const position of ["CEO", "COO", "CFO", "CIO", "CMO", "CTO", "OWNER", "GM"]) {
       expect(judgeMembershipInput({ ...valid, position })).toMatchObject({ kind: "ok", application: { position } });
     }
   });
@@ -21,7 +21,7 @@ describe("judgeMembershipInput", () => {
   });
 
   it("rejects any other position, or none", () => {
-    for (const position of ["Manager", "ceo", "STAFF", "", undefined]) {
+    for (const position of ["Manager", "ceo", "cfo", "CHRO", "STAFF", "", undefined]) {
       expect(judgeMembershipInput({ ...valid, position })).toEqual({ kind: "invalid" });
     }
   });

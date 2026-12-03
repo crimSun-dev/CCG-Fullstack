@@ -17,8 +17,11 @@ describe("C-Suite membership copy", () => {
     expect(text).not.toMatch(/\bRp\b|per month|price|payment|\b(year|yearly|annual|tahun|per event|discount|diskon)\b/i);
   });
 
-  it("offers CEO, business owner and GM only", () => {
-    expect(copy.POSITIONS.map((p) => p.value)).toEqual(["CEO", "OWNER", "GM"]);
+  it("offers the C-suite officers, business owner and GM only (owner, 3 Dec 2026)", () => {
+    expect(copy.POSITIONS.map((p) => p.value)).toEqual(["CEO", "COO", "CFO", "CIO", "CMO", "CTO", "OWNER", "GM"]);
+    expect(copy.C_SUITE_MEMBERSHIP.eligibility).toBe(
+      "Membership is open only to a CEO, COO, CFO, CIO, CMO or CTO, a business owner or a general manager (GM).",
+    );
     expect(copy.isPosition("OWNER")).toBe(true);
     expect(copy.isPosition("Manager")).toBe(false);
   });
