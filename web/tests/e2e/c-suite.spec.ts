@@ -13,13 +13,14 @@ const MEMBER = { email: "cs-e2e-member@test.ccg", name: "Rina Wijaya" };
 const STAFF = { email: "cs-e2e-staff@test.ccg", name: "Section Staff" };
 const ADMIN = { email: "cs-e2e-admin@test.ccg", name: "Section Admin" };
 const LIFE = { email: "cs-e2e-life@test.ccg", name: "Budi Santoso" };
+const ENQUIRER = { email: "cs-e2e-enquirer@test.ccg", name: "Sari Kusuma" };
 const REGISTERED = "cs-e2e-new@test.ccg";
 const APPLY = "/c-suite/membership/apply";
 const PUBLIC_PAGES = ["/c-suite", "/c-suite/program", "/c-suite/about", "/c-suite/membership", "/c-suite/sign-in"];
 
 test.beforeAll(async () => {
   const passwordHash = await hashPassword(PASSWORD);
-  for (const [role, a] of [["MEMBER", MEMBER], ["STAFF", STAFF], ["ADMIN", ADMIN], ["MEMBER", LIFE]] as const) {
+  for (const [role, a] of [["MEMBER", MEMBER], ["STAFF", STAFF], ["ADMIN", ADMIN], ["MEMBER", LIFE], ["MEMBER", ENQUIRER]] as const) {
     await prisma.adminUser.upsert({
       where: { email: a.email },
       create: { email: a.email, name: a.name, role, passwordHash },
@@ -86,9 +87,60 @@ test.describe("separate from the CCG site", () => {
     }
   });
 
-  test("the section's retired pages are gone", async ({ request }) => {
-    expect((await request.get("/c-suite/contact")).status()).toBe(404);
-    expect((await request.post("/c-suite/enquiries", { data: {} })).status()).toBe(404);
+  test("the members-only enquiry form: footer link, sign-in, stored as a C-Suite lead, read by staff", async ({ page, browser }) => {
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": freshIp() });
+    await page.goto("/c-suite");
+    await page.locator(".cs-foot").getByRole("link", { name: `Contact ${C_SUITE_NAMES.short}` }).click();
+    // Signed out: the C-Suite sign-in page, which comes back to the form.
+    await expect(page).toHaveURL(/\/c-suite\/sign-in\?next=\/c-suite\/contact$/);
+    await expect(page.getByText("After signing in you'll return to the enquiry form.")).toBeVisible();
+    await page.getByLabel("Email").fill(ENQUIRER.email);
+    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/c-suite\/contact$/);
+    await hasNoCcgChrome(page);
+    await expect(page.locator('main a[href^="/"]:not([href^="/c-suite"])')).toHaveCount(0);
+    await expect(page.getByText(`Sending as ${ENQUIRER.name} (${ENQUIRER.email})`)).toBeVisible();
+    expect(await page.content()).not.toMatch(FORMER.pattern);
+
+    await page.getByLabel("Interested in").selectOption("c-suite-partnership");
+    await page.getByLabel("Organization (optional)").fill("PT Enquiry");
+    await page.getByLabel("Message (optional)").fill("C-Suite e2e enquiry");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await expect(page).toHaveURL(/\/c-suite\/contact\?enquiry=sent$/);
+    await expect(page.getByText("Thank you. Your enquiry is in.")).toBeVisible();
+
+    const account = await prisma.adminUser.findUniqueOrThrow({ where: { email: ENQUIRER.email } });
+    const lead = await prisma.lead.findFirstOrThrow({ where: { message: "C-Suite e2e enquiry" } });
+    expect(lead).toMatchObject({
+      channel: "C_SUITE",
+      accountId: account.id,
+      name: ENQUIRER.name,
+      email: ENQUIRER.email,
+      interest: "c-suite-partnership",
+      organization: "PT Enquiry",
+    });
+
+    const staff = await browser.newContext({ javaScriptEnabled: false });
+    const staffPage = await staff.newPage();
+    await signIn(staffPage, STAFF.email, "http://localhost:3200/c-suite/sign-in");
+    await staffPage.goto("http://localhost:3200/admin?channel=C_SUITE");
+    const row = staffPage.locator("tr", { hasText: "C-Suite e2e enquiry" });
+    for (const cell of ["C-Suite", ENQUIRER.name, ENQUIRER.email, "PT Enquiry", "c-suite-partnership"]) {
+      await expect(row).toContainText(cell);
+    }
+    await staff.close();
+  });
+
+  test("a signed-out post to the enquiry endpoint stores nothing", async ({ request }) => {
+    const before = await prisma.lead.count({ where: { channel: "C_SUITE" } });
+    const res = await request.post("/c-suite/enquiries", {
+      data: { interest: "c-suite-event", consent: true },
+      headers: { origin: "http://localhost:3200" },
+    });
+    expect(res.status()).toBe(401);
+    expect(await prisma.lead.count({ where: { channel: "C_SUITE" } })).toBe(before);
   });
 
   test("the former section address redirects permanently, keeping the query and the method", async ({ request }) => {
@@ -215,7 +267,7 @@ test.describe("signing in with a CCG account, and applying, without JavaScript",
   });
 
   test("a MEMBER signs in on C-Suite, applies, the row is in the C-Suite database, and staff see it", async ({ page, browser }) => {
-    const leadsBefore = await prisma.lead.count();
+    const leadsBefore = await prisma.lead.count({ where: { email: MEMBER.email } });
     await page.setExtraHTTPHeaders({ "x-forwarded-for": freshIp() });
     await signIn(page, MEMBER.email);
     await expect(page).toHaveURL(/\/c-suite\/membership\/apply$/);
@@ -247,7 +299,7 @@ test.describe("signing in with a CCG account, and applying, without JavaScript",
 
     const row = await cSuite.membershipApplication.findFirstOrThrow({ where: { accountEmail: MEMBER.email } });
     expect(row).toMatchObject({ position: "OWNER", company: "PT Contoh", status: "SUBMITTED" });
-    expect(await prisma.lead.count()).toBe(leadsBefore);
+    expect(await prisma.lead.count({ where: { email: MEMBER.email } })).toBe(leadsBefore);
 
     const staff = await browser.newContext({ javaScriptEnabled: false });
     const staffPage = await staff.newPage();

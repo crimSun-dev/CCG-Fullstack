@@ -72,7 +72,7 @@ model Lead {
   consentAt    DateTime @map("consent_at")
   emailStatus  String   @default("PENDING") @map("email_status")
   createdAt    DateTime @default(now()) @map("created_at")
-  // CCG (the public /contact form) or C_SUITE (the section's retired members-only form, kept readable).
+  // CCG (the public /contact form) or C_SUITE (the members-only /c-suite/contact form).
   channel      String   @default("CCG")
   // The signed-in account that sent a C-Suite enquiry. Null for public CCG enquiries.
   accountId    String?    @map("account_id") @db.Uuid

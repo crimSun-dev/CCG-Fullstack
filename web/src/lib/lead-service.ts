@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { LeadChannel, Mailer } from "./mailer";
 import { RATE_LIMITS, type RateLimiter } from "./rate-limit";
-import { isPublicPath, type ProgramCode } from "./publish-gate";
+import { isCSuiteInterest, isPublicPath, type CSuiteInterest, type ProgramCode } from "./publish-gate";
+import type { AdminUser } from "./session-service";
 
 export type LeadInterest = ProgramCode | "general";
 
@@ -18,6 +19,16 @@ export type LeadInput = {
   companyWebsite?: string;
 };
 
+// A C-Suite enquiry carries no name or email: both come from the signed-in account.
+export type CSuiteLeadInput = {
+  phone?: string;
+  organization?: string;
+  interest: CSuiteInterest;
+  message?: string;
+  consent: true;
+  companyWebsite?: string;
+};
+
 export type RequestMeta = { ip: string; userAgent: string | null };
 
 export type LeadReceipt =
@@ -25,9 +36,11 @@ export type LeadReceipt =
   | { ok: false; error: "RATE_LIMITED" | "INVALID" | "NO_CONSENT" };
 
 export interface LeadService {
-  // The public CCG form (/contact, /api/v1/leads). Every lead it stores is channel CCG; C-Suite
-  // rows from before the section moved to its own database stay readable but are never created here.
+  // The public CCG form (/contact, /api/v1/leads). Every lead it stores is channel CCG.
   submit(input: unknown, meta: RequestMeta): Promise<LeadReceipt>;
+  // The members-only C-Suite form (/c-suite/contact, /c-suite/enquiries). `account` is the signed-in
+  // sender. Stored in CCG's lead table with channel C_SUITE, so staff read both on /admin.
+  submitCSuite(input: unknown, meta: RequestMeta, account: AdminUser): Promise<LeadReceipt>;
 }
 
 // The enquiry limit, from the shared limiter's table. The route uses the window for Retry-After.
@@ -61,7 +74,16 @@ const leadSchema = z.object({
   message: optionalText(2000),
 });
 
+// Same field limits, no name or email (unknown keys, including a submitted name/email, are dropped).
+const cSuiteSchema = z.object({
+  phone: optionalText(40),
+  organization: optionalText(200),
+  interest: z.string().refine((v): v is CSuiteInterest => isCSuiteInterest(v)),
+  message: optionalText(2000),
+});
+
 type ParsedLead = z.infer<typeof leadSchema>;
+type ParsedCSuiteLead = z.infer<typeof cSuiteSchema>;
 
 type Verdict<T> =
   | { kind: "honeypot" }
@@ -83,6 +105,10 @@ export function judgeLeadInput(input: unknown): Verdict<ParsedLead> {
   return judge(input, leadSchema);
 }
 
+export function judgeCSuiteInput(input: unknown): Verdict<ParsedCSuiteLead> {
+  return judge(input, cSuiteSchema);
+}
+
 export function hashIp(ip: string, salt: string): string {
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
 }
@@ -102,6 +128,8 @@ type LeadRow = {
 export function createLeadService(deps: { prisma: PrismaClient; mailer: Mailer; limiter: RateLimiter }): LeadService {
   const { prisma, mailer, limiter } = deps;
 
+  // One pipeline for both channels: the same per-address limit (CCG and C-Suite posts count
+  // together), the same transaction, the same notice email.
   async function record<T>(verdict: Verdict<T>, meta: RequestMeta, toRow: (lead: T) => LeadRow): Promise<LeadReceipt> {
     // Every post counts toward the limit (5 per client address per 10 minutes), valid or not,
     // before anything is stored. The count lives in the shared limiter; lead_attempt is no longer
@@ -159,5 +187,18 @@ export function createLeadService(deps: { prisma: PrismaClient; mailer: Mailer; 
       }));
     },
 
+    submitCSuite(input, meta, account) {
+      return record(judgeCSuiteInput(input), meta, (lead) => ({
+        // The account's current name and email, never what the form sent.
+        name: account.name,
+        email: account.email,
+        phone: lead.phone ?? null,
+        organization: lead.organization ?? null,
+        interest: lead.interest,
+        message: lead.message ?? null,
+        channel: "C_SUITE",
+        accountId: account.id,
+      }));
+    },
   };
 }

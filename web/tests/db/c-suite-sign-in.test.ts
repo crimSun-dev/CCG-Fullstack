@@ -44,6 +44,12 @@ describe("POST /c-suite/session (sign in with a CCG account)", () => {
     expect(token(res)).toBeTruthy();
   });
 
+  it("returns to the enquiry form when asked", async () => {
+    const res = await post(signIn, "/c-suite/session", { email: EMAIL, password: PASSWORD, next: "/c-suite/contact" });
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/c-suite/contact`);
+  });
+
   it("lands on the membership listing when no return page was asked for", async () => {
     const res = await post(signIn, "/c-suite/session", { email: EMAIL, password: PASSWORD });
     expect(res.headers.get("location")).toBe(`${ORIGIN}/c-suite/membership`);

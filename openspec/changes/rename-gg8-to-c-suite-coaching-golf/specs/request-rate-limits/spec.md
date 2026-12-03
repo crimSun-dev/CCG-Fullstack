@@ -13,7 +13,7 @@ The system MUST refuse an action once its count within the window exceeds the ma
 | Password-reset code entry | client address | 15 min | 10 | failed attempts |
 | Email-change request | account | 60 min | 5 | every submission |
 | Google sign-in start | client address | 15 min | 30 | every start |
-| CCG enquiry | client address | 10 min | 5 | every submission |
+| Enquiry (CCG `/contact` and C-Suite `/c-suite/contact` together) | client address | 10 min | 5 | every submission |
 | C-Suite membership application | account | 10 min | 5 | every submission, including duplicates and invalid ones |
 | C-Suite application withdrawal | account | 10 min | 5 | every submission |
 

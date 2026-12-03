@@ -53,15 +53,21 @@ describe("password sign-in with a return page", () => {
     expect(sessionToken(res)).toBeTruthy();
   });
 
+  it("lands on /c-suite/contact when next=/c-suite/contact", async () => {
+    const res = await loginPost(form("/login", { email: MEMBER, password: PASSWORD, next: "/c-suite/contact" }));
+    expect(res.status).toBe(303);
+    expect(location(res)).toBe(`${ORIGIN}/c-suite/contact`);
+  });
+
   it("lands a staff account there too", async () => {
     const res = await loginPost(form("/login", { email: STAFF, password: PASSWORD, next: "/c-suite/membership/apply" }));
     expect(location(res)).toBe(`${ORIGIN}/c-suite/membership/apply`);
   });
 
   it.each([
-    // The former C-Suite return pages, public now.
+    // The section's public pages are not return pages.
     "/c-suite",
-    "/c-suite/contact",
+    "/c-suite/contact?enquiry=sent",
     "//evil.example",
     "https://evil.example/c-suite/membership/apply",
     "/\\evil.example",

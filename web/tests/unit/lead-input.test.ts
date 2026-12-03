@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashIp, judgeLeadInput } from "@/lib/lead-service";
+import { hashIp, judgeCSuiteInput, judgeLeadInput } from "@/lib/lead-service";
 import { FORMER } from "../former-names";
 
 const valid = { name: "Budi", email: "budi@example.com", interest: "group-coaching", consent: true };
@@ -50,6 +50,38 @@ describe("judgeLeadInput and the C-Suite interests", () => {
     for (const interest of ["c-suite-event", "c-suite-partnership", "c-suite-general", ...FORMER.interests]) {
       expect(judgeLeadInput({ ...valid, interest })).toEqual({ kind: "invalid" });
     }
+  });
+});
+
+describe("judgeCSuiteInput (the members-only C-Suite form)", () => {
+  const cSuite = { interest: "c-suite-event", consent: true };
+
+  it("accepts each C-Suite interest with no name or email", () => {
+    for (const interest of ["c-suite-event", "c-suite-partnership", "c-suite-general"]) {
+      expect(judgeCSuiteInput({ ...cSuite, interest })).toMatchObject({ kind: "ok", lead: { interest } });
+    }
+  });
+
+  it("rejects CCG interests and the former codes", () => {
+    for (const interest of ["general", "group-coaching", "", ...FORMER.interests]) {
+      expect(judgeCSuiteInput({ ...cSuite, interest })).toEqual({ kind: "invalid" });
+    }
+  });
+
+  it("drops a submitted name and email: the sender is the account", () => {
+    const verdict = judgeCSuiteInput({ ...cSuite, name: "Someone Else", email: "else@example.com" });
+    expect(verdict.kind).toBe("ok");
+    expect(verdict.kind === "ok" && verdict.lead).not.toHaveProperty("name");
+    expect(verdict.kind === "ok" && verdict.lead).not.toHaveProperty("email");
+  });
+
+  it("keeps the CCG form's order and limits: honeypot, consent, then fields", () => {
+    expect(judgeCSuiteInput({ companyWebsite: "http://spam.example" })).toEqual({ kind: "honeypot" });
+    expect(judgeCSuiteInput({ ...cSuite, consent: "true" })).toEqual({ kind: "no_consent" });
+    expect(judgeCSuiteInput({ ...cSuite, phone: "1".repeat(41) })).toEqual({ kind: "invalid" });
+    expect(judgeCSuiteInput({ ...cSuite, organization: "o".repeat(201) })).toEqual({ kind: "invalid" });
+    expect(judgeCSuiteInput({ ...cSuite, message: "m".repeat(2001) })).toEqual({ kind: "invalid" });
+    expect(judgeCSuiteInput(null)).toEqual({ kind: "invalid" });
   });
 });
 

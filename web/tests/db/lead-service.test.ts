@@ -139,6 +139,56 @@ describe("LeadService.submit", () => {
   });
 });
 
+describe("LeadService.submitCSuite (the members-only C-Suite form)", () => {
+  let account: { id: string; email: string; name: string; role: string };
+
+  beforeEach(async () => {
+    await prisma.adminUser.deleteMany({ where: { email: "cs-sender@test.ccg" } });
+    const row = await prisma.adminUser.create({ data: { email: "cs-sender@test.ccg", name: "Rina Wijaya", role: "MEMBER" } });
+    account = { id: row.id, email: row.email, name: row.name, role: row.role };
+  });
+
+  it("stores channel C_SUITE with the account's name, email and id, never the form's", async () => {
+    const mailer = stubMailer({ status: "SENT" });
+    const service = createLeadService({ prisma, mailer, limiter: testLimiter });
+    const receipt = await service.submitCSuite(
+      { interest: "c-suite-partnership", organization: "PT Contoh", message: "Hi", consent: true, name: "Else", email: "else@example.com" },
+      freshMeta(),
+      account,
+    );
+    expect(receipt.ok).toBe(true);
+    expect(await prisma.lead.findFirstOrThrow()).toMatchObject({
+      channel: "C_SUITE",
+      accountId: account.id,
+      name: "Rina Wijaya",
+      email: "cs-sender@test.ccg",
+      interest: "c-suite-partnership",
+      organization: "PT Contoh",
+      emailStatus: "SENT",
+    });
+    expect(mailer.calls).toBe(1);
+  });
+
+  it("refuses CCG interests, missing consent and a filled honeypot, storing nothing", async () => {
+    const mailer = stubMailer({ status: "SENT" });
+    const service = createLeadService({ prisma, mailer, limiter: testLimiter });
+    expect(await service.submitCSuite({ interest: "group-coaching", consent: true }, freshMeta(), account)).toEqual({ ok: false, error: "INVALID" });
+    expect(await service.submitCSuite({ interest: "c-suite-event" }, freshMeta(), account)).toEqual({ ok: false, error: "NO_CONSENT" });
+    expect((await service.submitCSuite({ interest: "c-suite-event", consent: true, companyWebsite: "x" }, freshMeta(), account)).ok).toBe(true);
+    expect(await prisma.lead.count()).toBe(0);
+    expect(mailer.calls).toBe(0);
+  });
+
+  it("shares the per-address limit with the public CCG form", async () => {
+    const service = createLeadService({ prisma, mailer: stubMailer({ status: "SENT" }), limiter: testLimiter });
+    const meta = freshMeta();
+    for (let i = 0; i < 3; i++) expect((await service.submit(valid, meta)).ok).toBe(true);
+    for (let i = 0; i < 2; i++) expect((await service.submitCSuite({ interest: "c-suite-event", consent: true }, meta, account)).ok).toBe(true);
+    expect(await service.submitCSuite({ interest: "c-suite-event", consent: true }, meta, account)).toEqual({ ok: false, error: "RATE_LIMITED" });
+    expect(await prisma.lead.count()).toBe(5);
+  });
+});
+
 describe("LeadService.submit after the C-Suite section moved out", () => {
   it("keeps the public submit() on channel CCG with no account, and closed to C-Suite interests old and new", async () => {
     const service = createLeadService({ prisma, mailer: stubMailer({ status: "SENT" }), limiter: testLimiter });

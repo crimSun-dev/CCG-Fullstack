@@ -21,7 +21,7 @@ function waitFrom(raw: string | undefined): number {
 // The C-Suite section's sign-in page. C-Suite has no accounts of its own: members sign in with their CCG
 // account, and the form posts to /c-suite/session, which uses the CCG session service. Creating an
 // account, resetting a password and Google sign-in are CCG's own pages; each comes back to the
-// membership application afterwards.
+// requested return page (the enquiry form or the membership application), else the application.
 export default async function CSuiteSignInPage({ searchParams }: Props) {
   const params = await searchParams;
   const next = safeNext(params.next);
@@ -42,7 +42,11 @@ export default async function CSuiteSignInPage({ searchParams }: Props) {
           {C_SUITE_NAMES.full} uses your CCG account. There is no separate {C_SUITE_NAMES.short} password: sign in with the
           email and password of your CCG account, or create one.
         </p>
-        {next && <p className="cs-panel__meta">After signing in you&apos;ll return to your application.</p>}
+        {next && (
+          <p className="cs-panel__meta">
+            After signing in you&apos;ll return to {next === "/c-suite/contact" ? "the enquiry form" : "your application"}.
+          </p>
+        )}
         {params.error === "signin" && <p role="alert">Email or password is incorrect.</p>}
         {params.error === "too_many" && <p role="alert">{tooManyAttempts(waitFrom(params.wait))}</p>}
 

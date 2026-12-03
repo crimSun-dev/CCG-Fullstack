@@ -45,9 +45,9 @@ Every page under `/c-suite` MUST be rendered without any of the CCG site's page 
 - **AND** `/c-suite/program` shows the masterclass steps Frame, Explore and Apply
 - **AND** `/c-suite/about` shows how CCG delivers the day and the outcomes it tracks
 
-#### Scenario: Former pages are gone
-- **WHEN** a visitor requests `/c-suite/contact` or posts to `/c-suite/enquiries`
-- **THEN** the response is 404
+#### Scenario: The enquiry form is members-only
+- **WHEN** a visitor with no session requests `/c-suite/contact`
+- **THEN** it is redirected to `/c-suite/sign-in?next=/c-suite/contact` (see `c-suite-enquiry`)
 
 ### Requirement: The section has one name and no logo
 The section MUST use one name set: "C-Suite Business Coaching & Golf" as the site name, page headings, browser titles and formal text; "C-Suite" as the short name in links and labels; and "C-Suite Business Coaching & Golf Membership" as the name of the membership. The names "GG8", "GG8 TC", "GG8 Training Club", "Grand Golf" and the alternate readings "Golden G8 (Gate) Training Club", "Grand Golf 8 Training Club", "Go Go Training Club" and "Golf Group 8 Training Club" MUST NOT appear in any page, page title, image description, email, or address the section serves, other than as the source of the redirect defined below. The section MUST show no logo of its own: no crest, emblem, wordmark, lockup or monogram, no poster that carries one, and no 3D logo scene, in its pages, its browser tab or its emails. The name is set as type. The one mark allowed is CCG's own, on the button that signs in with a CCG account.
@@ -146,14 +146,14 @@ On the live site, `/gg8` and every path under it MUST answer with a permanent re
 - **THEN** it ends in 404
 
 ### Requirement: C-Suite stays out of the static site and private pages stay out of search
-The GitHub Pages static copy MUST NOT contain any C-Suite page or link. The public C-Suite content pages (`/c-suite`, `/c-suite/program`, `/c-suite/about`, `/c-suite/membership`) MAY be indexed by search engines. The sign-in, application and staff pages MUST tell search engines not to index or follow them.
+The GitHub Pages static copy MUST NOT contain any C-Suite page or link. The public C-Suite content pages (`/c-suite`, `/c-suite/program`, `/c-suite/about`, `/c-suite/membership`) MAY be indexed by search engines. The sign-in, application, enquiry and staff pages MUST tell search engines not to index or follow them.
 
 #### Scenario: Static site build
 - **WHEN** the site is built for GitHub Pages
 - **THEN** the output contains no `c-suite` pages and no link to `/c-suite`
 
 #### Scenario: Private pages not indexed
-- **WHEN** a visitor receives `/c-suite/sign-in`, or a signed-in account receives `/c-suite/membership/apply` or `/c-suite/staff`
+- **WHEN** a visitor receives `/c-suite/sign-in`, or a signed-in account receives `/c-suite/membership/apply`, `/c-suite/contact` or `/c-suite/staff`
 - **THEN** the page carries a robots directive of `noindex, nofollow`
 
 ### Requirement: Every C-Suite page carries the C-Suite navigation
@@ -168,11 +168,15 @@ Every C-Suite page MUST carry a navigation with links to Home (`/c-suite`), Prog
 - **THEN** the page names the signed-in account and offers to sign out
 
 ### Requirement: Members sign in with their CCG account inside C-Suite
-`/c-suite/sign-in` MUST sign in an existing CCG account by email and password, using the same session as the CCG site. The section MUST NOT hold accounts or passwords of its own. A failed sign-in MUST return to `/c-suite/sign-in` and say the email or password is incorrect. A successful sign-in MUST land on the allowed return page if one was requested (only `/c-suite/membership/apply`), and otherwise on `/c-suite/membership`. The page MUST link to CCG account creation, Google sign-in and password reset, each returning to `/c-suite/membership/apply`. Signing out from the section MUST end the session and return to `/c-suite`. A signed-in account opening `/c-suite/sign-in` MUST be sent straight on.
+`/c-suite/sign-in` MUST sign in an existing CCG account by email and password, using the same session as the CCG site. The section MUST NOT hold accounts or passwords of its own. A failed sign-in MUST return to `/c-suite/sign-in` and say the email or password is incorrect. A successful sign-in MUST land on the allowed return page if one was requested (only `/c-suite/membership/apply` or `/c-suite/contact`), and otherwise on `/c-suite/membership`. The page MUST link to CCG account creation, Google sign-in and password reset, each returning to the requested return page, else `/c-suite/membership/apply`. Signing out from the section MUST end the session and return to `/c-suite`. A signed-in account opening `/c-suite/sign-in` MUST be sent straight on.
 
 #### Scenario: Sign in and return to the application
 - **WHEN** a CCG account signs in at `/c-suite/sign-in?next=/c-suite/membership/apply` with the right email and password
 - **THEN** the session cookie is set and the response redirects with 303 to `/c-suite/membership/apply`
+
+#### Scenario: Sign in and return to the enquiry form
+- **WHEN** a CCG account signs in at `/c-suite/sign-in?next=/c-suite/contact` with the right email and password
+- **THEN** the response redirects with 303 to `/c-suite/contact`
 
 #### Scenario: Sign in without a return page
 - **WHEN** a CCG account signs in at `/c-suite/sign-in` with no return page, or with a disallowed one such as `//evil.example` or `/admin`

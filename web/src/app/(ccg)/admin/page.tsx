@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 
 const LEADS_PER_PAGE = 50;
 
-// The enquiry list's channel filter. CCG is the public /contact form; C-Suite marks enquiries from
-// the section's retired members-only form, kept readable. Any other value lists every channel.
+// The enquiry list's channel filter. CCG is the public /contact form; C-Suite is the section's
+// members-only /c-suite/contact form. Any other value lists every channel.
 const CHANNELS = ["CCG", "C_SUITE"] as const;
 type Channel = (typeof CHANNELS)[number];
 const CHANNEL_LABEL: Record<string, string> = { CCG: "CCG", C_SUITE: "C-Suite" };

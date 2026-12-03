@@ -25,6 +25,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 const submit = vi.fn();
+const submitCSuite = vi.fn(async () => ({ ok: true, id: "lead-1" }));
 const lifecycle = {
   decide: vi.fn(),
   withdraw: vi.fn(async () => ({ ok: false, error: "NOTHING_TO_WITHDRAW" })),
@@ -34,6 +35,7 @@ const lifecycle = {
 };
 vi.mock("@/lib/services", () => ({
   cSuiteServices: async () => ({ status: "OPEN", membership: { submit }, lifecycle }),
+  leadService: () => ({ submitCSuite }),
   sessionService: () => ({ login: async () => ({ ok: false, reason: "INVALID" }), revoke: async () => {} }),
   rateLimiter: () => ({ hit: async () => ({ allowed: true, retryAfterSeconds: 0 }) }),
 }));
@@ -74,6 +76,7 @@ const PAGES: Record<string, { anonymous: PageOutcome; member: PageOutcome }> = {
   "/c-suite/sign-in": { anonymous: "public", member: "REDIRECT /c-suite/membership" },
   "/c-suite/[...missing]": { anonymous: "not-found", member: "not-found" },
   "/c-suite/membership/apply": { anonymous: "REDIRECT /c-suite/sign-in?next=/c-suite/membership/apply", member: "public" },
+  "/c-suite/contact": { anonymous: "REDIRECT /c-suite/sign-in?next=/c-suite/contact", member: "public" },
   "/c-suite/staff": { anonymous: "REDIRECT /c-suite/sign-in", member: "REDIRECT /c-suite" },
   "/c-suite/staff/members": { anonymous: "REDIRECT /c-suite/sign-in", member: "REDIRECT /c-suite" },
 };
@@ -82,6 +85,7 @@ const PAGES: Record<string, { anonymous: PageOutcome; member: PageOutcome }> = {
 const HANDLERS: Record<string, { anonymous: number; member: number; body?: string; form?: boolean }> = {
   "/c-suite/membership/applications": { anonymous: 401, member: 202 },
   "/c-suite/membership/withdraw": { anonymous: 401, member: 409 },
+  "/c-suite/enquiries": { anonymous: 401, member: 202 },
   "/c-suite/session": { anonymous: 303, member: 303, form: true, body: "email=a%40b.co&password=wrong" },
   "/c-suite/sign-out": { anonymous: 303, member: 303, form: true, body: "" },
   // Staff actions: a MEMBER is refused before anything else happens.
@@ -96,6 +100,7 @@ const member: AdminUser = { id: "m", email: "m@x.co", name: "Member", role: "MEM
 beforeEach(() => {
   submit.mockReset();
   submit.mockResolvedValue({ ok: true, id: "a" });
+  submitCSuite.mockClear();
   Object.values(lifecycle).forEach((f) => f.mockClear());
 });
 
@@ -139,6 +144,7 @@ describe("C-Suite gate coverage", () => {
     current = null;
     expect((await post(file, route)).status).toBe(HANDLERS[route]!.anonymous);
     expect(submit).not.toHaveBeenCalled();
+    expect(submitCSuite).not.toHaveBeenCalled();
     for (const f of Object.values(lifecycle)) expect(f).not.toHaveBeenCalled();
   });
 

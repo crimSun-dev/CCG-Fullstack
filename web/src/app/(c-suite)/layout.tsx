@@ -111,6 +111,10 @@ export default async function CSuiteRootLayout({ children }: { children: React.R
           <p>
             {C_SUITE_NAMES.full} · CCG
           </p>
+          {/* Members only: a signed-out visitor is sent to sign in and comes back to the form. */}
+          <p>
+            <Link href="/c-suite/contact">Contact {C_SUITE_NAMES.short}</Link>
+          </p>
         </footer>
       </body>
     </html>

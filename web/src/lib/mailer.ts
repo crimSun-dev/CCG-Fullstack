@@ -4,8 +4,8 @@ import { C_SUITE_NAMES } from "./c-suite-brand";
 
 export type MailResult = { status: "SENT" } | { status: "FAILED"; reason: string };
 
-// CCG is the public /contact form. C_SUITE marks enquiries from the section's retired CCG-hosted
-// form, kept readable; new ones are never created (the section has its own database).
+// CCG is the public /contact form. C_SUITE is the members-only /c-suite/contact form, whose
+// enquiries are stored in CCG's lead table (only membership applications use the section's database).
 export type LeadChannel = "CCG" | "C_SUITE";
 
 export type LeadNotice = {

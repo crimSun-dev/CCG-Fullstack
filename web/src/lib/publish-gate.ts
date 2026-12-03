@@ -25,9 +25,9 @@ export function assertPublicCode(slug: string): ProgramCode {
   return slug;
 }
 
-// Interests of the C-Suite enquiries stored before the section moved to its own database. Nothing
-// creates them any more; they stay so those rows remain valid and readable. C-Suite is not a
-// program: these never appear in PUBLIC_PROGRAM_CODES or on the public /contact form. The lead
+// Interests of the members-only C-Suite enquiry form (/c-suite/contact), stored in CCG's lead table
+// with channel C_SUITE. C-Suite is not a program: these never appear in PUBLIC_PROGRAM_CODES or on
+// the public /contact form. The lead
 // table's `lead_interest` and `lead_channel_interest` CHECKs list the same strings (migration
 // 20261203030000_c_suite_channel); change both in one commit.
 export const C_SUITE_INTEREST_CODES = ["c-suite-event", "c-suite-partnership", "c-suite-general"] as const;

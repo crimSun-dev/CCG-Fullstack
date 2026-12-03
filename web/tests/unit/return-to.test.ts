@@ -3,20 +3,24 @@ import { landingFor, nextQuery, RETURN_PAGES, safeNext } from "@/lib/return-to";
 import { FORMER } from "../former-names";
 
 const APPLY = "/c-suite/membership/apply";
+const CONTACT = "/c-suite/contact";
 
 describe("safeNext (the sign-in return-page allowlist)", () => {
-  it("lists exactly the membership application", () => {
-    expect(RETURN_PAGES).toEqual([APPLY]);
+  it("lists exactly the membership application and the enquiry form, the application first", () => {
+    expect(RETURN_PAGES).toEqual([APPLY, CONTACT]);
   });
 
-  it("accepts the application page", () => {
+  it("accepts the application page and the enquiry form", () => {
     expect(safeNext(APPLY)).toBe(APPLY);
+    expect(safeNext(CONTACT)).toBe(CONTACT);
   });
 
   it.each([
     // The section's public pages, and every former return page, are not return pages.
     "/c-suite",
-    "/c-suite/contact",
+    "/c-suite/contact/",
+    "/c-suite/contact?enquiry=sent",
+    "/c-suite/enquiries",
     "/c-suite/membership",
     "/c-suite/membership/apply?x=1",
     "/c-suite/membership/apply/",
