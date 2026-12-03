@@ -39,6 +39,9 @@ const POP = 0.36; //   first the close-up opens to POP_SIZE times itself while t
 const POP_SIZE = 1.8; //  near enough to read as the mark, then it spreads to the section's far corner
 const POP_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const SPREAD_EASE = "cubic-bezier(0.55, 0, 0.25, 1)";
+// The plate (the photograph's GPU layer) may reach past the section to show the opening, but never
+// past this many times the section's area: a tall phone section must not ask for a huge layer.
+const PLATE_BUDGET = 2;
 const SVG = "http://www.w3.org/2000/svg";
 const FULL = "scale(1.15)"; // past the edges, so its soft border ends off the section
 const PARALLAX = 22; // px at most
@@ -164,48 +167,79 @@ export function createField(root: HTMLElement) {
     layer.dataset.frame = data.id;
     const iris = document.createElement("div");
     iris.className = "living__iris";
-    iris.append(img);
+    // The plate carries the photograph's movement and soft edge, and is its one GPU layer.
+    const plate = document.createElement("div");
+    plate.className = "living__plate";
+    plate.append(img);
+    iris.append(plate);
     layer.append(iris);
     stage.prepend(layer);
     const s = layer.getBoundingClientRect(); // it may reach past the section's own edges
+    const W = s.width;
+    const H = s.height;
     const cx = r.left + r.width / 2 - s.left;
     const cy = r.top + r.height / 2 - s.top;
-    // The whole photograph, at the size and place `object-fit: cover` would give it, so the opening
-    // can show any part of it (cover would crop it to the section's box); it scales about the
-    // section's centre, and the layer clips it to the section as before.
-    const fit = coverOf(data, s);
-    if (fit) {
-      Object.assign(img.style, {
-        inset: "auto",
-        left: `${fit.ox}px`,
-        top: `${fit.oy}px`,
-        width: `${fit.rw}px`,
-        height: `${fit.rh}px`,
-        maxWidth: "none", // scrollcraft.css caps every img at 100% of its box
-        maxHeight: "none",
-        transformOrigin: `${s.width / 2 - fit.ox}px ${s.height / 2 - fit.oy}px`,
-      });
-    }
+    const radius = Math.min(r.width, r.height) / 2;
+
     // Where the photograph starts: its close-up's own crop laid exactly over the close-up, so the
-    // opening shows the same faces; without a crop, the whole photograph fitted to the close-up.
-    const placed = onCloseup(data, r, s, cx, cy);
-    const crop = placed?.transform ?? null;
-    const from = crop ?? `translate(${cx - s.width / 2}px, ${cy - s.height / 2}px) scale(${Math.max(r.width / s.width, r.height / s.height)})`;
+    // opening shows the same faces. That needs the part of the photograph around the crop, which
+    // `object-fit: cover` would cut away; the plate reaches out to it only while it stays within
+    // twice the section's area, so a tall phone section never asks for a huge layer. Otherwise
+    // (or with no crop) the section's own view of the photograph is fitted to the close-up.
+    const fit = coverOf(data, s);
+    const placed = fit ? onCloseup(data, r, s, cx, cy) : null;
+    let box = { x0: 0, y0: 0, x1: W, y1: H };
+    let crop: string | null = null;
+    let popMost = radius * POP_SIZE;
+    if (fit && placed && !still) {
+      // The full pop first; if that needs too much of the photograph, a smaller one, down to none.
+      for (const grow of [POP_SIZE, 1.4, 1]) {
+        const half = (radius * grow) / placed.k;
+        const want = {
+          x0: Math.max(fit.ox, Math.min(0, placed.cropX - half)),
+          y0: Math.max(fit.oy, Math.min(0, placed.cropY - half)),
+          x1: Math.min(fit.ox + fit.rw, Math.max(W, placed.cropX + half)),
+          y1: Math.min(fit.oy + fit.rh, Math.max(H, placed.cropY + half)),
+        };
+        if ((want.x1 - want.x0) * (want.y1 - want.y0) <= PLATE_BUDGET * W * H) {
+          box = want;
+          crop = placed.transform;
+          popMost = radius * grow;
+          break;
+        }
+      }
+    }
+    layer.dataset.mode = still ? "swell" : crop ? "mark" : "mark-cover"; // read by the motion checks
+    layer.dataset.plate = `${Math.round(box.x1 - box.x0)}x${Math.round(box.y1 - box.y0)}`;
+    Object.assign(plate.style, {
+      left: `${box.x0}px`,
+      top: `${box.y0}px`,
+      width: `${box.x1 - box.x0}px`,
+      height: `${box.y1 - box.y0}px`,
+      transformOrigin: `${W / 2 - box.x0}px ${H / 2 - box.y0}px`, // the section's centre
+    });
+    if (fit) {
+      Object.assign(img.style, { left: `${fit.ox - box.x0}px`, top: `${fit.oy - box.y0}px`, width: `${fit.rw}px`, height: `${fit.rh}px` });
+    }
+    // Without the crop, the section's own view of the photograph is fitted to the close-up.
+    const start = crop && placed
+      ? placed
+      : { k: Math.max(r.width / W, r.height / H), tx: cx - W / 2, ty: cy - H / 2 };
+    const from = crop ?? `translate(${start.tx}px, ${start.ty}px) scale(${start.k})`;
     layer.dataset.from = from;
-    // A device already struggling gets the plain swell: the opening repaints the whole section.
-    if (!still && crop) {
+
+    if (!still) {
       const st = stage.getBoundingClientRect();
       // What can be seen: the section, inside the window, below the sticky site header.
       const bar = document.querySelector(".site-head")?.getBoundingClientRect().bottom ?? 0;
       const seen = {
         x0: Math.max(0, st.left - s.left, -s.left),
         y0: Math.max(0, st.top - s.top, Math.max(0, bar) - s.top),
-        x1: Math.min(s.width, st.right - s.left, window.innerWidth - s.left),
-        y1: Math.min(s.height, st.bottom - s.top, window.innerHeight - s.top),
+        x1: Math.min(W, st.right - s.left, window.innerWidth - s.left),
+        y1: Math.min(H, st.bottom - s.top, window.innerHeight - s.top),
       };
       // The mark opens on the close-up itself. Its pop is as large as it can be, up to POP_SIZE: its
-      // Cs stay inside what can be seen and off the section's words, and the disc inside the photograph.
-      const radius = Math.min(r.width, r.height) / 2;
+      // Cs stay inside what can be seen and off the section's words, and the disc inside the plate.
       const MARGIN = 32;
       const byEdge = (Math.min(cx - seen.x0, seen.x1 - cx, cy - seen.y0, seen.y1 - cy) - MARGIN) / 1.2;
       const words = [...stage.querySelectorAll<HTMLElement>("[data-keep]")].map((e) => {
@@ -213,12 +247,22 @@ export function createField(root: HTMLElement) {
         return Math.hypot(Math.max(b.left - s.left - cx, 0, cx - (b.right - s.left)), Math.max(b.top - s.top - cy, 0, cy - (b.bottom - s.top)));
       });
       const byWords = words.length ? (Math.min(...words) - 12) / 1.2 : Infinity;
-      const ph = placed!.photo;
-      const byPhoto = Math.min(cx - ph.x0, ph.x1 - cx, cy - ph.y0, ph.y1 - cy);
-      const pop = Math.max(radius, Math.min(radius * POP_SIZE, byEdge, byWords, byPhoto));
-      openMark(layer, iris, cx, cy, radius, pop, s.width, s.height);
+      // The plate's edges where they sit at the start, inside its soft edge.
+      const k = start.k;
+      const at = (v: number, mid: number, t: number) => mid + t + k * (v - mid);
+      const soft = 0.065 * k;
+      const pw = (box.x1 - box.x0) * soft;
+      const phh = (box.y1 - box.y0) * soft;
+      const byPhoto = Math.min(
+        cx - (at(box.x0, W / 2, start.tx) + pw),
+        at(box.x1, W / 2, start.tx) - pw - cx,
+        cy - (at(box.y0, H / 2, start.ty) + phh),
+        at(box.y1, H / 2, start.ty) - phh - cy,
+      );
+      const pop = Math.max(radius, Math.min(popMost, byEdge, byWords, byPhoto));
+      openMark(layer, iris, cx, cy, radius, pop, W, H);
       // The photograph holds still inside the disc while the mark turns, then grows with the spread.
-      img.animate(
+      plate.animate(
         [
           { transform: from, opacity: 0 },
           { transform: from, opacity: 1, offset: 0.12 },
@@ -228,7 +272,8 @@ export function createField(root: HTMLElement) {
         { duration: OPEN, fill: "both" },
       );
     } else {
-      img.animate([{ transform: from, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: FULL, opacity: 1 }], {
+      // A struggling device: the plain swell from the close-up, with nothing drawn but the plate.
+      plate.animate([{ transform: from, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: FULL, opacity: 1 }], {
         duration: SWELL,
         easing: "cubic-bezier(0.22, 0.8, 0.2, 1)",
         fill: "both",
@@ -237,10 +282,7 @@ export function createField(root: HTMLElement) {
     stage.classList.add("is-taken");
   }
 
-  /**
-   * The transform that lays a photograph (object-fit: cover over the layer, at its focus) so the
-   * close-up's crop sits exactly over the close-up's box `r`.
-   */
+  /** The size and place `object-fit: cover` gives a photograph over the layer, at its focus. */
   function coverOf(data: Backdrop, s: DOMRect): { rw: number; rh: number; ox: number; oy: number } | null {
     if (!data.ratio) return null;
     const W = s.width;
@@ -249,45 +291,30 @@ export function createField(root: HTMLElement) {
     const [fx, fy] = data.focus.split(" ").map((v) => parseFloat(v) / 100);
     return { rw, rh, ox: (W - rw) * fx, oy: (H - rh) * fy };
   }
-  function onCloseup(
-    data: Backdrop,
-    r: DOMRect,
-    s: DOMRect,
-    cx: number,
-    cy: number,
-  ): { transform: string; photo: { x0: number; y0: number; x1: number; y1: number } } | null {
+  /**
+   * The transform (about the section's centre) that lays the close-up's crop exactly over the
+   * close-up's box `r`, with its scale and the crop's centre in the covered photograph.
+   */
+  function onCloseup(data: Backdrop, r: DOMRect, s: DOMRect, cx: number, cy: number) {
     const fit = coverOf(data, s);
     if (!data.crop || !fit) return null;
     const [kx, ky, kh, kr] = data.crop;
     const W = s.width;
     const H = s.height;
     const { rw, rh, ox, oy } = fit;
-    const cropW = kh * Math.min(rw, rh) * kr;
-    const k = r.width / cropW;
-    const tx = cx - W / 2 - k * (ox + kx * rw - W / 2);
-    const ty = cy - H / 2 - k * (oy + ky * rh - H / 2);
-    // Where the whole photograph lies at that start, inside its soft edge (6.5% of each side).
-    const at = (v: number, half: number, t: number) => half + t + k * (v - half);
-    const softX = 0.065 * rw * k;
-    const softY = 0.065 * rh * k;
-    return {
-      transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`,
-      photo: {
-        x0: at(ox, W / 2, tx) + softX,
-        x1: at(ox + rw, W / 2, tx) - softX,
-        y0: at(oy, H / 2, ty) + softY,
-        y1: at(oy + rh, H / 2, ty) - softY,
-      },
-    };
+    const cropX = ox + kx * rw;
+    const cropY = oy + ky * rh;
+    const k = r.width / (kh * Math.min(rw, rh) * kr);
+    const tx = cx - W / 2 - k * (cropX - W / 2);
+    const ty = cy - H / 2 - k * (cropY - H / 2);
+    return { transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`, k, tx, ty, cropX, cropY };
   }
 
   /**
-   * The opening: a circle from the close-up to the far corner, ringed by the emblem's two Cs. The mark
-   * eases inward if it would cross the edge of what can be seen, so both Cs stay whole.
-   */
-  /**
    * The opening: a circle from the close-up to the far corner, ringed by the emblem's two Cs, centred
-   * on the close-up throughout. `pop` is the first beat's size (take() works it out).
+   * on the close-up throughout. `pop` is the first beat's size (take() works it out). The Cs are drawn
+   * once at the pop's size and only turned, scaled and faded, so no frame repaints them: they turn
+   * into place with the pop, then fade as the opening spreads out through them.
    */
   function openMark(into: HTMLElement, iris: HTMLElement, cx: number, cy: number, from: number, pop: number, w: number, h: number) {
     const to = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) + 2;
@@ -301,32 +328,29 @@ export function createField(root: HTMLElement) {
       { duration: OPEN, fill: "both" },
     );
 
+    const R = Math.ceil(pop * 1.2 + 3);
     const mark = document.createElementNS(SVG, "svg");
     mark.setAttribute("class", "living__mark");
-    mark.setAttribute("viewBox", "-1 -1 2 2");
+    mark.setAttribute("viewBox", `${-R} ${-R} ${2 * R} ${2 * R}`);
     mark.setAttribute("aria-hidden", "true");
-    Object.assign(mark.style, { left: `${cx - to}px`, top: `${cy - to}px`, width: `${to * 2}px`, height: `${to * 2}px` });
+    Object.assign(mark.style, { left: `${cx - R}px`, top: `${cy - R}px`, width: `${2 * R}px`, height: `${2 * R}px` });
     // Outer C (CK Song) and inner C (Coaching), just outside the opening; each leaves a quarter open.
-    // The turn and growth go on an inner group: a constant line width (non-scaling-stroke) holds only
-    // for transforms inside the SVG, not for a CSS transform on the <svg> element itself.
-    const ring = document.createElementNS(SVG, "g");
-    mark.append(ring);
     // Each is a 270 degree arc from 45 to 315 degrees: the open quarter faces right, as in the mark.
-    for (const [cls, radius] of [["living__mark-outer", 1.2], ["living__mark-inner", 1.08]] as const) {
-      const k = (radius * Math.SQRT1_2).toFixed(4);
+    for (const [cls, k] of [["living__mark-outer", 1.2], ["living__mark-inner", 1.08]] as const) {
+      const radius = pop * k;
+      const d = (radius * Math.SQRT1_2).toFixed(2);
       const arc = document.createElementNS(SVG, "path");
       arc.setAttribute("class", cls);
-      arc.setAttribute("d", `M${k} ${k}A${radius} ${radius} 0 1 1 ${k} -${k}`);
-      arc.setAttribute("vector-effect", "non-scaling-stroke"); // a constant line while the mark grows
-      ring.append(arc);
+      arc.setAttribute("d", `M${d} ${d}A${radius.toFixed(2)} ${radius.toFixed(2)} 0 1 1 ${d} -${d}`);
+      mark.append(arc);
     }
     into.append(mark);
-    const turn = ring.animate(
+    const turn = mark.animate(
       [
-        { transform: `rotate(-45deg) scale(${from / to})`, opacity: 0, easing: POP_EASE },
+        { transform: `rotate(-45deg) scale(${(from / pop).toFixed(4)})`, opacity: 0, easing: POP_EASE },
         { opacity: 1, offset: POP * 0.4 },
-        { transform: `rotate(0deg) scale(${pop / to})`, opacity: 1, offset: POP, easing: SPREAD_EASE },
-        { opacity: 0.85, offset: 0.7 },
+        { transform: "rotate(0deg) scale(1)", opacity: 1, offset: POP },
+        { transform: "rotate(0deg) scale(1)", opacity: 0, offset: 0.62 },
         { transform: "rotate(0deg) scale(1)", opacity: 0 },
       ],
       { duration: OPEN, fill: "both" },
@@ -342,8 +366,8 @@ export function createField(root: HTMLElement) {
     layer = null;
     taken = null;
     if (!old) return;
-    const img = old.querySelector("img")!;
-    const out = img.animate(
+    const plate = old.querySelector<HTMLElement>(".living__plate")!;
+    const out = plate.animate(
       shrink
         ? [{ transform: FULL, opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: old.dataset.from!, opacity: 0 }]
         : [{ opacity: 1 }, { opacity: 0 }],
@@ -389,8 +413,10 @@ export function createField(root: HTMLElement) {
   const drawn = new WeakMap<Body, string>();
   function draw() {
     for (const p of bodies) {
-      const transform = `translate(${p.ox.toFixed(1)}px, ${p.oy.toFixed(1)}px) scale(${p.size.toFixed(3)})`;
       const opacity = p.alpha.toFixed(2);
+      // Hidden behind a backdrop: it holds its last place, so nothing is restyled while it cannot be seen.
+      if (opacity === "0.00" && drawn.get(p)?.endsWith("0.00")) continue;
+      const transform = `translate(${p.ox.toFixed(1)}px, ${p.oy.toFixed(1)}px) scale(${p.size.toFixed(3)})`;
       const key = transform + opacity;
       if (drawn.get(p) === key) continue;
       drawn.set(p, key);

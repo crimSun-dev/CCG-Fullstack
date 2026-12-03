@@ -130,3 +130,30 @@ for (const [name, options] of [["reduced motion", { reducedMotion: "reduce" }], 
     await context.close();
   });
 }
+
+// A phone that falls behind must not be asked for a huge layer, nor a repaint on every frame: the
+// photograph's plate stays within twice its section, and the mark is drawn once and only moved.
+test("on a phone, an opening never asks for a huge layer or a per-frame repaint", async ({ browser, baseURL }) => {
+  test.setTimeout(60_000);
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  for (const [path, sel] of [["/", ".why-home__stage"], ["/why", ".why__forces"]] as const) {
+    await page.goto(`${baseURL}${path}`);
+    await page.locator(sel).first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY + Math.max(0, e.getBoundingClientRect().height - innerHeight) / 2));
+    await page.waitForFunction((s) => document.querySelector(`${s} > .living__backdrop .living__mark`), sel, { polling: "raf", timeout: 15_000 });
+    const opened = await page.evaluate((s) => {
+      const layer = document.querySelector(`${s} > .living__backdrop`) as HTMLElement;
+      const [w, h] = layer.dataset.plate!.split("x").map(Number);
+      const box = layer.getBoundingClientRect();
+      return {
+        share: (w * h) / (box.width * box.height),
+        mode: layer.dataset.mode,
+        scalingStroke: [...layer.querySelectorAll(".living__mark path")].some((p) => p.getAttribute("vector-effect") === "non-scaling-stroke"),
+      };
+    }, sel);
+    expect(opened.share, `${path} plate`).toBeLessThanOrEqual(2.001);
+    expect(opened.mode, path).toMatch(/^mark/);
+    expect(opened.scalingStroke, `${path} mark`).toBe(false);
+  }
+  await ctx.close();
+});

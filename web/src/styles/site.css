@@ -1405,26 +1405,29 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .living.is-live .living__item { will-change: transform, opacity; backface-visibility: hidden; }
 /* The photograph that has taken the section, under its veil. */
 .living__backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-/* Soft-edged while it swells and shrinks, like every photograph; at full size the border is off the section. */
-.living__backdrop img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform;
+/* The plate holds the photograph: its one GPU layer, moved and faded but never repainted, and no
+   larger than the section plus what the opening shows (living-field.ts, take). Soft-edged while it
+   swells and shrinks, like every photograph; at full size the border is off the section. */
+.living__plate {
+  position: absolute; inset: 0; overflow: hidden; will-change: transform, opacity;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6.5%, #000 93.5%, transparent), linear-gradient(180deg, transparent, #000 6.5%, #000 93.5%, transparent);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 6.5%, #000 93.5%, transparent), linear-gradient(180deg, transparent, #000 6.5%, #000 93.5%, transparent);
   mask-composite: intersect;
 }
+.living__plate img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
 .living__iris { position: absolute; inset: 0; }
 /* The emblem's two Cs ring the opening as the photograph takes the section (living-field.ts,
    openMark): the outer C in the mark's blue, the inner C a step paler, above the veil. */
-.living__mark { position: absolute; z-index: 1; max-width: none; max-height: none; overflow: visible; pointer-events: none; }
-.living__mark g { transform-origin: 0 0; will-change: transform, opacity; }
+.living__mark { position: absolute; z-index: 1; max-width: none; max-height: none; overflow: visible; pointer-events: none; transform-origin: 50% 50%; will-change: transform, opacity; }
 .living__mark path { fill: none; stroke-linecap: butt; }
 .living__mark-outer { stroke: #1088f8; stroke-width: 3px; }
 .living__mark-inner { stroke: #3e9ff8; stroke-width: 2px; }
-.living__backdrop::after { content: ""; position: absolute; inset: 0; background: var(--veil); opacity: 0; transition: opacity 500ms var(--sc-ease-out); }
 /* The veil waits for the mark's pop (about 0.4s) so the opened disc reads in full colour, then
-   settles over the photograph as it spreads; leaving, it lifts at once. */
-.is-taken > .living__backdrop::after { opacity: 1; transition-delay: 380ms; }
+   settles over the photograph as it spreads. Leaving, it lifts with the photograph's own fade (the
+   last 40% of the 0.6s shrink), never before it: a photograph left bright behind the words flashes. */
+.living__backdrop::after { content: ""; position: absolute; inset: 0; background: var(--veil); opacity: 0; transition: opacity 240ms var(--sc-ease-out) 360ms; will-change: opacity; }
+.is-taken > .living__backdrop::after { opacity: 1; transition: opacity 500ms var(--sc-ease-out) 380ms; }
 .living__pause {
   position: absolute; z-index: 4; right: 0; bottom: 0; min-height: 2.75rem; padding: 0.5rem 0.75rem;
   border: 0; background: none; color: var(--sc-ink-soft); font: inherit; font-size: var(--sc-t-sm);
