@@ -4,15 +4,15 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const PAGES = ["/", "/why", "/programs"];
 const moving = (page: Page) =>
   page.locator("img[data-photo]").evaluateAll((els) =>
-    els.map((e) => ({ id: (e as HTMLElement).dataset.photo, name: getComputedStyle(e).animationName, run: Boolean(e.closest(".frame-run")), loops: getComputedStyle(e).animationIterationCount }))
+    els.map((e) => ({ id: (e as HTMLElement).dataset.photo, name: getComputedStyle(e).animationName, loops: getComputedStyle(e).animationIterationCount }))
       .filter((x) => x.name !== "none"));
 
-test("photographs have two motions at most, both driven by scroll, neither looping", async ({ page }) => {
+test("one photograph has a motion of light, driven by scroll and never looping", async ({ page }) => {
   const kinds = new Set<string>();
   for (const path of PAGES) {
     await page.goto(path);
     for (const m of await moving(page)) {
-      kinds.add(m.run ? "a run lights frame by frame" : `${m.name} on ${m.id}`);
+      kinds.add(`${m.name} on ${m.id}`);
       expect(m.loops, String(m.id)).toBe("1");
     }
     const timed = await page.evaluate(() => document.getAnimations().filter((a) => {
@@ -21,12 +21,12 @@ test("photographs have two motions at most, both driven by scroll, neither loopi
     }).length);
     expect(timed, `${path}: a photograph runs on a clock`).toBe(0);
   }
-  expect([...kinds].sort()).toEqual(["a run lights frame by frame", "ccg-lights-up on c0051"]);
+  expect([...kinds]).toEqual(["ccg-lights-up on c0051"]);
 });
 
 test("a photograph is fully lit once it is wholly on screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const [path, sel] of [["/", ".house-lights"], ["/why", ".frame-run"]] as const) {
+  for (const [path, sel] of [["/", ".house-lights"]] as const) {
     await page.goto(path);
     const target = page.locator(sel);
     // Its bottom edge resting on the bottom of the screen: the first moment it is wholly visible.

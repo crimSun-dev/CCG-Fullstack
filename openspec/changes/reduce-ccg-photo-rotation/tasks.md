@@ -60,4 +60,5 @@ Working rules for every task below:
 - [x] 5.4 Confirm every checkpoint is committed. Verify `git status` is clean for product files and no unrelated file was committed.
 - [x] 5.5 Push to `main-clean` (the owner asked for this on 4 Dec 2026). Verify the Hostinger build succeeds, and that the live Home, `/philosophy`, `/why`, a program page, `/locations` and `/contact` show the new photographs.
   - *Notes:* `302a04a`, then `54af29c`. https://ajarin.org was checked page by page for the frames it names, and the re-cropped files match the repository's.
+- [x] 5.7 Remove the two-photograph strip on `/why` (owner, after the push) with the component, styles, light and tests only it used. Verify the brief and ledger tests, the photo specs, and the live page.
 - [ ] 5.6 The owner looks at the live site on their Samsung tablet. Leave this open until they have; an emulator does not count. Verify their findings are recorded here.

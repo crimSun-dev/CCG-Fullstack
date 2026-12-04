@@ -193,9 +193,9 @@ describe("photo ledger", () => {
     );
   });
 
-  it("leaves every inner page but /why with no still frame of its own (owner, 4 Dec 2026)", () => {
+  it("leaves every inner page with no still frame of its own (owner, 4 Dec 2026)", () => {
     const still = EVENT_FRAMES.filter((p) => INNER_PAGES.includes(p.page)).map((p) => `${p.page} ${p.id}`);
-    expect(still).toEqual(["/why c0040", "/why c0058"]);
+    expect(still).toEqual([]);
   });
 
   it("closes every page on one and the same photograph", () => {

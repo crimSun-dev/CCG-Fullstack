@@ -29,7 +29,7 @@ The CCG site turns through too many photographs: 96 close-ups across 17 living f
 
 ### Not in this change
 - The opening animation and every timing constant.
-- Home's other bands and program rows, the strip of rooms on `/why` (apart from the one that moves into the research section), the team portraits, the C-Suite pages, and any copy.
+- Home's other bands and program rows, the team portraits, the C-Suite pages, and any copy.
 
 ### Owner decisions (4 Dec 2026)
 
@@ -42,7 +42,8 @@ The CCG site turns through too many photographs: 96 close-ups across 17 living f
 7. Push when finished. The owner iterates from the live result.
 8. Three more captures were added on 4 Dec at 22:07: the dinner strip on `/philosophy`, the seminar room on `/why`, and all four event photographs on `/team` (the portraits stay).
 9. `/locations` shows only the Office photographs, and `/contact` only its one.
-10. The fewer the images, the bigger the bubble: two should fill more of the screen, in reasonable proportion.
+10. After the first push: the empty space on the right of the two `/philosophy` opening photographs, and the two-photograph strip on `/why`, go.
+11. The fewer the images, the bigger the bubble: two should fill more of the screen, in reasonable proportion.
 
 **One assumption.** The owner did not say which Vision section the Vision folder is for, so its pair is used in both: Home's and `/philosophy`'s.
 

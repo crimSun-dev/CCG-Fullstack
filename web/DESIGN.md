@@ -69,11 +69,10 @@ All inside the mark's range (black, #0a5fbf, #1088f8, #3e9ff8, #70b8f8). Dark sc
 
 ## Motion
 
-- Authored moments on the site: the assembly, two photographic light moments, and the living photograph fields (below). The assembly (`src/components/home/AssemblyHero.tsx`, `emblem-film.ts`) plays by itself in one viewport, about 26 seconds, once the hero is on screen, and rests on its last picture (the Group line and the people icon). It pauses off screen. A Pause / Play / Replay control sits bottom right. Captions use the same cue contract as the scrollcraft engine, driven by the clock.
+- Authored moments on the site: the assembly, one photographic light moment, and the living photograph fields (below). The assembly (`src/components/home/AssemblyHero.tsx`, `emblem-film.ts`) plays by itself in one viewport, about 26 seconds, once the hero is on screen, and rests on its last picture (the Group line and the people icon). It pauses off screen. A Pause / Play / Replay control sits bottom right. Captions use the same cue contract as the scrollcraft engine, driven by the clock.
 - After the lock the page is quiet: a kinetic vision line, a staggered welcome note, program titles wiped in (the title only: a half-wiped summary or photograph reads as a fault).
-- **Photographs move by light, never by position.** The picture stays still and its lamps come up. Two such moments exist, both tied to the scroll and finished before the photograph is wholly on screen, so nobody stops on a half-lit frame:
-  1. *The room lights up* (`.house-lights`): Home's seminar room, before "Who does a CEO ask for help? A coach."
-  2. *Lamp by lamp* (`.frame-run`): a run of photographs lights from left to right.
+- **Photographs move by light, never by position.** The picture stays still and its lamps come up. One such moment exists, tied to the scroll and finished before the photograph is wholly on screen, so nobody stops on a half-lit frame:
+  *The room lights up* (`.house-lights`): Home's seminar room, before "Who does a CEO ask for help? A coach."
   No carousel. `tests/e2e/photo-motion.spec.ts` counts the light moments.
 - **What a field does follows from how many photographs it has** (owner, 4 Dec 2026). The photographs of each section are the owner's brief, `src/content/photo-brief.json`, and nothing else switches the behaviour.
   - *One:* its close-up opens once through the mark and the photograph stays as the section's background. It never goes back, whatever the visitor does. With reduced motion or no JavaScript it is the background from the first paint. The resting picture is `.living__rest`, drawn by the server and laid out by CSS; the opening hands over to it at the same place, size, file and veil, and then nothing of the field runs. No Pause.
@@ -107,8 +106,8 @@ Stutter and flashes came from effects that made the browser redraw or lay out th
 - A frame dissolves into the ground on all four sides (`.frame`): no box, border, shadow, radius, card, grid or carousel. Fade length and darkening come from the photo's measured light (`src/lib/framing.ts`), over one grade: `saturate(0.92) contrast(1.04)`.
 - The owner's brief (`src/content/photo-brief.json`, 4 Dec 2026) says which photographs a section has and what was taken away. A supplied copy is matched to the original we hold and built from that; an owner's crop (`src/content/frame-crops.json`) applies everywhere the frame is shown. When a published picture changes, raise its number in `src/content/photo-revisions.json`, which renames its files; otherwise browsers keep showing the old one.
 - The "Get in touch" panel shows one photograph, the same on every page (`CLOSING_FRAME`).
-- `/team`, `/coach`, `/locations` and `/contact` show no event photograph outside their opening and the closing panel.
-- One photograph per moment; near-duplicates are held back in `src/content/photos-held-back.json`. A run is two to four different frames in one strip, aspect-true.
+- `/why`, `/team`, `/coach`, `/locations` and `/contact` show no event photograph outside their living fields and the closing panel.
+- One photograph per moment; near-duplicates are held back in `src/content/photos-held-back.json`.
 - Portraits are cropped 4:5 to matching heads with eyes near one line (`src/content/portrait-crops.json`). A new portrait follows the same crop, and a dark or plain background suits the ground best.
 - Type over a photograph sits on the navy scrim and meets WCAG AA.
 - `src/content/photos.ts` says where each photograph goes. Files are built by hand with `scripts/build-photos.py`.

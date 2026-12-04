@@ -554,35 +554,6 @@ html:not([data-motion="on"]) .hero__line { grid-column: 1 / -1; }
 /* A small inset needs a shorter fade to keep its subject. */
 .frame.frame--inset { --_f: calc(var(--feather, 18%) * 0.7); }
 
-/* A run: 2 to 4 frames in one row, each frame's flex-grow its own aspect ratio so heights match and
-   nothing is cropped; neighbours overlap so their feathered ends read as one horizon. */
-.frame-run { display: flex; align-items: center; width: 100%; }
-/* Only the run's outer ends take the full feather; inner edges cross-fade briefly into the
-   overlapping neighbour, so the seams blend instead of darkening into separate vignettes. */
-.frame-run > .frame {
-  --_l: 7%; --_r: 7%;
-  flex-basis: 0; min-width: 0; width: auto;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 var(--_l), #000 calc(100% - var(--_r)), transparent),
-    linear-gradient(180deg, transparent, #000 var(--_f), #000 calc(100% - var(--_f)), transparent);
-  mask-image:
-    linear-gradient(90deg, transparent, #000 var(--_l), #000 calc(100% - var(--_r)), transparent),
-    linear-gradient(180deg, transparent, #000 var(--_f), #000 calc(100% - var(--_f)), transparent);
-}
-.frame-run > .frame:first-child { --_l: var(--_f); }
-.frame-run > .frame:last-child { --_r: var(--_f); }
-.frame-run > .frame + .frame { margin-left: -2.5%; }
-/* A phone shows two frames to a row, with clear ground between rows: overlapped rows read as a collage. */
-@media (max-width: 640px) {
-  .frame-run { flex-wrap: wrap; row-gap: 1.5rem; }
-  .frame-run > .frame { flex: 0 0 calc(var(--pair) * 1.025); }
-  .frame-run > .frame:last-child:nth-child(odd) { flex-basis: 100%; --_r: var(--_f); }
-  .frame-run > .frame:nth-child(odd) { margin-left: 0; --_l: var(--_f); }
-  .frame-run > .frame:nth-child(even) { --_r: var(--_f); }
-  /* A run of four shows its first pair on a phone: the rest would only repeat it, at a phone's cost. */
-  .frame-run--4 > .frame:nth-child(n+3) { display: none; }
-}
-
 /* Where type sits on a photograph: the frame fills the block behind it, under the navy scrim
    (#04101f to #0a2a52, the mark's own range) at the opacity lib/framing.ts checks for AA.
    Markup: <section class="frame-scrim"><img class="frame"><span class="frame-scrim__veil"> ... */
@@ -1383,21 +1354,15 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
   .team li.team__person--photo { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sc-4); }
 }
 
-/* ---- Photographic motion: light, and only twice on the site (DESIGN.md, Motion) --------------
-   The picture never moves; its light does. Both run with the scroll and are finished by the time the
+/* ---- Photographic motion: light, and only once on the site (DESIGN.md, Motion)  --------------
+   The picture never moves; its light does. It runs with the scroll and is finished by the time the
    photograph is wholly on screen, so nobody stops on a half-lit frame. At rest, with reduced motion,
    without JavaScript or without support, every photograph is simply lit. */
 @keyframes ccg-lights-up { from { filter: saturate(0.4) contrast(1.04) brightness(calc(var(--dim, 1) * 0.22)); } }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   @supports (animation-timeline: view()) {
-    /* 1. The room lights up: Home's seminar room, before "Who does a CEO ask for help?" */
+    /* The room lights up: Home's seminar room, before "Who does a CEO ask for help?" */
     .house-lights { animation: ccg-lights-up ease-out both; animation-timeline: view(); animation-range: entry 15% entry 95%; }
-    /* 2. Lamp by lamp: a run of photographs lights from left to right. */
-    .frame-run { view-timeline: --run block; }
-    .frame-run > .frame { animation: ccg-lights-up ease-out both; animation-timeline: --run; animation-range: entry 5% entry 55%; }
-    .frame-run > .frame:nth-child(2) { animation-range: entry 20% entry 70%; }
-    .frame-run > .frame:nth-child(3) { animation-range: entry 35% entry 85%; }
-    .frame-run > .frame:nth-child(4) { animation-range: entry 48% entry 98%; }
   }
 }
 
@@ -1613,8 +1578,6 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
   }
 }
 
-/* Whole photographs further down a page. */
-.page-run { margin-top: clamp(3.5rem, 10vh, 6.5rem); }
 @media (max-width: 1007px) {
   .page-head { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--sc-5); }
   .page-head .living { height: var(--field); margin-right: 0; }

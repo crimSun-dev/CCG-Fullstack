@@ -97,7 +97,6 @@ export type Photo = EventFrame | PortraitPhoto | LogoPhoto;
 /** One label per run: what a screen reader hears for the whole strip. */
 export const RUNS: Record<string, { label: string }> = {
   "home-room": { label: "Leaders in the room: a speaker beneath a full screen, dinners in private rooms, and a group in a bright restaurant" },
-  "why-rooms": { label: "Coaching sessions from the back of the room: rows of participants facing the speaker and the screen" },
 };
 
 const W = { w: 4000, h: 1868 }; // the phone camera's wide frame
@@ -140,10 +139,6 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "c0081", set: "ccg", source: ccg("0081"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.8, 0.3), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
   { id: "c0070", set: "ccg", source: ccg("0070"), ...CROPPED.c0070, focal: f(0.02, 0.42, 0.93, 0.3), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
 
-  // /why
-  { id: "c0040", set: "ccg", source: ccg("0040"), width: W.w, height: W.h, focal: f(0.25, 0.4, 0.5, 0.35), kind: "run", page: "/why", section: "rooms", run: "why-rooms" },
-  { id: "c0058", set: "ccg", source: ccg("0058"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.45, 0.4), kind: "run", page: "/why", section: "rooms", run: "why-rooms" },
-
   { id: "c0027", set: "ccg", source: ccg("0027"), width: W.w, height: W.h, focal: f(0.25, 0.2, 0.55, 0.35), kind: "band", page: "/", section: "room", shown: "until-testimonials", alt: "A small team working through laptops at a conference table" },
 
   // The C-Suite section
@@ -168,10 +163,12 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   // Published only to open behind a section, from its living field (closeups.ts)
   { id: "c0004", set: "ccg", source: ccg("0004"), width: T.w, height: T.h, focal: f(0.45, 0.33, 0.35, 0.2), kind: "panel", page: "fields", section: "fields", alt: "A speaker standing at the head of a long table during a working session, laptops and coffee in front of the group" },
   { id: "c0012", set: "ccg", source: ccg("0012"), width: T.w, height: T.h, focal: f(0.2, 0.28, 0.5, 0.15), kind: "panel", page: "fields", section: "fields", alt: "Two colleagues standing side by side in front of a wall bearing a large letter G" },
+  { id: "c0040", set: "ccg", source: ccg("0040"), width: W.w, height: W.h, focal: f(0.25, 0.4, 0.5, 0.35), kind: "band", page: "fields", section: "fields", alt: "A seminar room from the back, the speaker beside a slide reading “Money is Meaning”" },
   { id: "c0042", set: "ccg", source: ccg("0042"), width: W.w, height: W.h, focal: f(0.3, 0.4, 0.5, 0.35), kind: "band", page: "fields", section: "fields", alt: "A seminar room from the back, the speaker beside a slide reading “Timing beats speed”" },
   { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "inset", page: "fields", section: "fields", alt: "A speaker presenting beside a slide that lists integrity, generosity, competence and fresh ideas" },
   { id: "c0048", set: "ccg", source: ccg("0048"), width: W.w, height: W.h, focal: f(0.4, 0.38, 0.25, 0.4), kind: "band", page: "fields", section: "fields", alt: "A speaker with a microphone in front of a slide titled “Smart Cash Flow”" },
   { id: "c0053", set: "ccg", source: ccg("0053"), width: W.w, height: W.h, focal: f(0.35, 0.3, 0.35, 0.4), kind: "inset", page: "fields", section: "fields", alt: "A large seminar room from the back, every seat facing the presentation screen" },
+  { id: "c0058", set: "ccg", source: ccg("0058"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.45, 0.4), kind: "band", page: "fields", section: "fields", alt: "CK Song before a slide reading “Power Talk 2.0 Leadership Building”, the room seen from the back" },
   { id: "c0078", set: "ccg", source: ccg("0078"), ...CROPPED.c0078, focal: f(0.2, 0.25, 0.7, 0.4), kind: "band", page: "fields", section: "fields", alt: "Eight people on a city street at night, several giving a thumbs up" },
   { id: "s0102", set: "csuite", source: cs("0102"), width: 1024, height: 1600, focal: f(0.35, 0.6, 0.37, 0.3), kind: "panel", page: "fields", section: "fields", alt: "Four men standing together on a city plaza beneath glass towers" },
   { id: "s0103", set: "csuite", source: cs("0103"), width: 1080, height: 1407, focal: f(0.1, 0.05, 0.7, 0.7), kind: "panel", page: "fields", section: "fields", alt: "Glass towers and lit shopfronts around a Seoul plaza at dusk" },

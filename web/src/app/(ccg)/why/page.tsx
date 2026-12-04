@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/ConstructionField";
-import { FrameRun } from "@/components/FrameRun";
 import { LivingPhotos } from "@/components/LivingPhotos";
 import { LivingSection } from "@/components/LivingSection";
 import { PageHead } from "@/components/PageHead";
@@ -28,8 +27,6 @@ export default async function WhyPage() {
         <h2 data-keep>The forces on a CEO</h2>
         <PressureOrbit pressures={pressures} centerLabel="CEO" />
       </section>
-
-      <FrameRun run="why-rooms" className="page-run" />
 
       <LivingSection field="why-research" className="why__block">
         <h2>What the research says</h2>

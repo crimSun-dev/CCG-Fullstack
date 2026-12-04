@@ -17,7 +17,7 @@ export type PhotoReport = {
   cls: number;
   styled: string[];
   eager: number;
-  /** The most event frames on screen at once, at any scroll position; a run counts once, portraits and logos not at all. */
+  /** The most event frames on screen at once, at any scroll position; portraits and logos not at all. */
   maxInViewport: number;
 };
 
@@ -71,21 +71,17 @@ export async function photoReport(
   for (let y = 0; y <= height; y += 150) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
     await page.waitForTimeout(25);
-    // A run is designed to read as one continuous strip (design D5), so it counts once.
     const inView = await page.evaluate(() => {
       const onScreen = (el: Element) => {
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
       };
-      const single = [...document.querySelectorAll("img[data-photo]:not([data-photo^='l-']):not([data-photo^='p-']):not([data-photo='injected'])")]
-        .filter((img) => !img.closest(".frame-run"))
+      return [...document.querySelectorAll("img[data-photo]:not([data-photo^='l-']):not([data-photo^='p-']):not([data-photo='injected'])")]
         .filter(onScreen).length;
-      const runs = [...document.querySelectorAll(".frame-run")].filter(onScreen).length;
-      return single + runs;
     });
     maxInViewport = Math.max(maxInViewport, inView);
   }
-  // Images that are not drawn (a run's second pair on a phone) are never fetched, so they are left out.
+  // Images that are not drawn are never fetched, so they are left out.
   await page.waitForFunction(() => [...document.images].filter((img) => img.getClientRects().length).every((img) => img.complete), null, { timeout: 15_000 });
   await Promise.all(pending);
 
@@ -120,6 +116,6 @@ export function violations(r: PhotoReport, width: Width): string[] {
   if (r.cls >= 0.1) out.push(`layout shift ${r.cls.toFixed(3)}`);
   if (r.styled.length) out.push(`border, shadow or radius on: ${r.styled.join(", ")}`);
   if (r.eager > 1) out.push(`${r.eager} photographs load eagerly`);
-  if (r.maxInViewport > 4) out.push(`${r.maxInViewport} frames or runs on screen at once (at most 4)`);
+  if (r.maxInViewport > 4) out.push(`${r.maxInViewport} frames on screen at once (at most 4)`);
   return out;
 }

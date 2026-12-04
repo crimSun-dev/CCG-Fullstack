@@ -39,7 +39,7 @@ Totals: 15 fields, 28 close-ups (today 17 and 96).
 
 ### What the owner asked to remove
 
-The 18 files in `Removed Parts` show the live site: 15 photographs of a tablet and 3 screenshots.
+The 19 files in `Removed Parts` show the live site: 15 photographs of a tablet and 4 screenshots.
 
 | Captures | Shows | Removed |
 |---|---|---|
@@ -53,6 +53,7 @@ The 18 files in `Removed Parts` show the live site: 15 photographs of a tablet a
 | `142752`, `142754`, `142820` | `c0004` `c0061` | strip on `/coach` |
 | Screenshot `220735` | `c0023` `c0031` | strip in `/philosophy` Benefits |
 | Screenshot `220817` | `c0053` | the photograph between sections on `/why` |
+| Screenshot `234426` (sent after the push) | `c0040` `c0058` | strip on `/why`, between "The forces on a CEO" and the research section |
 | Screenshot `220858` | `c0075` `c0071` `s0121` `s0118` | strip and band on `/team` |
 
 By the owner's answers: also field `ceo` on Home, the `/locations` gallery, and the four photographs beside the `/contact` address. Removed means removed from that place: `c0004`, `c0012`, `c0025`, `c0053` and `c0078` come back where a folder puts them.
@@ -156,8 +157,8 @@ A constant `ENQUIRE_FRAME` (`c0025`) replaces the three-frame pool, `BAND_ROUTES
 
 | Kind | Frames |
 |---|---|
-| Still place (29) | Home `c0051` `c0007` `c0002` `c0021` `c0027` `c0035`, and with testimonials `c0038` `c0057` `c0065` `c0081` `c0070`; `/why` `c0040` `c0058`; closing panel `c0025`; the 15 C-Suite frames |
-| Fields only (15) | `c0004` `c0012` `c0042` `c0045` `c0048` `c0053` `c0078` `s0102` `s0103` `s0168` `s0176` `n0001` to `n0004` |
+| Still place (27) | Home `c0051` `c0007` `c0002` `c0021` `c0027` `c0035`, and with testimonials `c0038` `c0057` `c0065` `c0081` `c0070`; closing panel `c0025`; the 15 C-Suite frames |
+| Fields only (17) | `c0004` `c0012` `c0040` `c0042` `c0045` `c0048` `c0053` `c0058` `c0078` `s0102` `s0103` `s0168` `s0176` `n0001` to `n0004` |
 | Held back (45) | the 14 held today less `c0025` `c0035` `c0048`, plus `c0010` `c0018` `c0023` `c0031` `c0033` `c0061` `c0063` `c0068` `c0071` `c0075` `c0076` `c0086` `c0094` `c0096` `s0101` `s0104` `s0110` `s0113` `s0116` `s0117` `s0118` `s0121` `s0123` `s0134` `s0137` `s0157` `s0159` `s0161` `s0162` `s0164` `s0166` `s0170` `s0172` `s0174` |
 
 Reasons name the owner's 4 Dec instruction, or "near-duplicate of WA0035" for `c0033`. For `c0086` and `c0094` the reason says their faces stay in the close-ups, which the existing test looks for.
@@ -170,12 +171,12 @@ Reasons name the owner's 4 Dec instruction, or "near-duplicate of WA0035" for `c
 | One photograph in several places | Each frame is placed exactly once | At most one still place; fields may reuse it, as they already did |
 | `c0025` in the panel on `/programs` | Removed from `/programs` on 3 Dec | That was a strip below the partner tiles. The panel was always there. |
 | `c0035` twice on Home | No repeats | The owner put the same file in both folders. The vision field and the benefits band are far apart. |
-| `c0042` in research and in the strip above it | No repeats side by side | It leaves the strip, which keeps `c0040` and `c0058`, the minimum of two |
+| `c0042` in research and in the strip above it | No repeats side by side | It left the strip. The owner then removed the strip itself. |
 | Pause on every page with a field | Same | Pause only where something keeps changing |
 
 ### 11. Delete what is orphaned
 
-`FrameScatter` and its styles and drift keyframes, the `ceo` field, `rows: "always"`, the band pool, unused `RUNS`, unused close-up crops and files, `.page-gallery`, `.contact__frames`, `.statement__beside` and any other selector with no user left. A removed feature that leaves its code behind is a mistake already on record from an earlier project.
+`FrameScatter` and its styles and drift keyframes, `FrameRun` with its styles and its light (once the last strip went), the `ceo` field, `rows: "always"`, the band pool, unused `RUNS`, unused close-up crops and files, `.page-gallery`, `.contact__frames`, `.statement__beside` and any other selector with no user left. A removed feature that leaves its code behind is a mistake already on record from an earlier project.
 
 ## Risks / Trade-offs
 
