@@ -16,6 +16,8 @@ writes:
   inside that crop; portraits cropped
   (portrait-crops.json) and published at the crop's own size. Files in photos-held-back.json are
   skipped. A source narrower than the top width is published at its own width instead.
+- public/photos/v-<view>-<width>.webp: crops of golf frames cut for one C-Suite slot each
+  (c-suite-views.json), at quality 82 and 640 / 1280 / up to 1920 px.
 - public/photos/<id>-<width>.webp.json: provenance (origin file, consent, created date, source
   size) and the frame's measured edgeLuma and p95Luma.
 - public/partners/<id>-<width>.webp (+ .json): the two partner logos, re-matted and trimmed.
@@ -47,6 +49,8 @@ CLOSEUPS_OUT = WEB / "public" / "closeups"
 MEASURES = WEB / "src" / "content" / "photo-measures.json"
 
 QUALITY = 74
+VIEW_QUALITY = 82  # grass and leaves go soft at 74 when a view fills its slot on a sharp screen
+VIEW_WIDTHS = (640, 1280)
 WIDE_RATIO = 1.3
 WIDE_WIDTHS = (640, 1280, 1920)
 TALL_WIDTHS = (480, 960)
@@ -69,6 +73,8 @@ CROPS = json.loads((WEB / "src" / "content" / "portrait-crops.json").read_text(e
 # The owner's crops of whole frames, and the brief of 4 December 2026.
 FRAME_CROPS = json.loads((WEB / "src" / "content" / "frame-crops.json").read_text(encoding="utf-8"))
 BRIEF = json.loads((WEB / "src" / "content" / "photo-brief.json").read_text(encoding="utf-8"))
+VIEWS_JSON = json.loads((WEB / "src" / "content" / "c-suite-views.json").read_text(encoding="utf-8"))
+VIEWS = VIEWS_JSON["views"]
 REVISIONS = json.loads((WEB / "src" / "content" / "photo-revisions.json").read_text(encoding="utf-8"))
 BRIEF_ROOT = "Updated Format/CCG"
 CONSENT_NEW = "owner-confirmed 2026-12-04"
@@ -150,6 +156,20 @@ def sources() -> list[tuple[str, str, Path]]:
     return out
 
 
+def check_sources(measures: dict) -> None:
+    """Stop before anything is deleted if a photo the site publishes has no source file any more.
+    Seven golf originals were once moved to another folder: the next run would have removed four
+    photographs from the site and rebuilt none of them."""
+    held = {pid for pid, (source, _) in event_files().items() if source in HELD_BACK}
+    found = set(event_files()) | {pid for pid, _, _ in sources()}
+    published = {pid for pid in measures if not pid.startswith(("l-", "v-"))} - held
+    cropped = {cid[:5] for cid in json.loads((WEB / "src" / "content" / "closeup-crops.json").read_text(encoding="utf-8"))}
+    cropped |= {v["frame"] for v in VIEWS.values()}
+    missing = sorted((published | cropped) - found)
+    if missing:
+        sys.exit(f"Nothing was changed. No source file under {ASSETS} for: {', '.join(missing)}")
+
+
 def open_srgb(file: Path) -> Image.Image:
     """Open, apply EXIF orientation, and convert to plain sRGB with no metadata attached."""
     im = Image.open(file)
@@ -177,7 +197,15 @@ def created_at(file: Path, supplied: str) -> str:
     return supplied
 
 
+def view_widths(width: int) -> list[int]:
+    """The same rule as viewWidths() in src/content/c-suite-views.ts."""
+    top = min(width, TOP_WIDTH)
+    return [w for w in VIEW_WIDTHS if w < top] + [top]
+
+
 def widths_for(pid: str, width: int, height: int) -> list[int]:
+    if pid in VIEWS_JSON["only"]:  # nothing of it is published but its views
+        return []
     if pid.startswith("p-"):  # a crop is already small; publish it at its own size
         return [width]
     tall = width / height < WIDE_RATIO
@@ -251,6 +279,34 @@ def build_photos(measures: dict) -> None:
                 },
             )
         print(f"{pid:8} {im.width}x{im.height} -> {widths} edge {m['edgeLuma']:.3f} p95 {m['p95Luma']:.3f}")
+
+
+def build_views(measures: dict) -> None:
+    """Crops of golf frames, each cut for one slot on a C-Suite page: see src/content/c-suite-views.json."""
+    files = event_files()
+    for vid, view in VIEWS.items():
+        source, file = files[view["frame"]]
+        consent, supplied = provenance(source)
+        im, original = open_frame(view["frame"], file)
+        b = view["box"]
+        assert b["x"] + b["w"] <= im.width and b["y"] + b["h"] <= im.height, f"{vid}: the box leaves the frame"
+        cut = im.crop((b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"]))
+        m = measure(cut)
+        widths = view_widths(cut.width)
+        measures[f"v-{vid}"] = {**m, "source": {"width": cut.width, "height": cut.height}, "widths": widths}
+        sizes = []
+        for w in widths:
+            h = round(cut.height * w / cut.width)
+            out = PHOTOS_OUT / f"v-{stem(vid, 'views')}-{w}.webp"
+            cut.resize((w, h), Image.Resampling.LANCZOS).save(out, "WEBP", quality=VIEW_QUALITY, method=6)
+            sizes.append(f"{w}: {out.stat().st_size // 1024} KB")
+            write_json(Path(f"{out}.json"), {
+                "origin": f"View cropped from the owner-supplied photograph Assets/{source}, resized to {w}w WebP for the C-Suite pages.",
+                "consent": consent, "createdAt": created_at(file, supplied),
+                "source": {"file": source, "width": original[0], "height": original[1]},
+                "width": w, "height": h, "edgeLuma": m["edgeLuma"], "p95Luma": m["p95Luma"],
+            })
+        print(f"{vid:20} {cut.width}x{cut.height} {', '.join(sizes)}")
 
 
 def build_closeups() -> None:
@@ -397,8 +453,11 @@ def main() -> None:
     args = parser.parse_args()
 
     measures = json.loads(MEASURES.read_text(encoding="utf-8")) if MEASURES.exists() else {}
+    if args.only != "logos":
+        check_sources(measures)
     if args.only in (None, "photos"):
         build_photos(measures)
+        build_views(measures)
     if args.only in (None, "closeups"):
         build_closeups()
     if args.only in (None, "logos"):

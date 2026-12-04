@@ -1,0 +1,68 @@
+{
+  "_": "Views: recorded crops of supplied golf frames, each cut for one slot on a C-Suite page (owner, 4 December 2026). `box` is in the original's pixels and has the slot's shape, so the page never crops a view again. `land` is where the golf shot lands when the photograph opens, as shares of the view: on grass, or in the cup. A view without `land` does not open that way. `only` lists frames published as views and nowhere whole. Read by c-suite-views.ts and scripts/build-photos.py. Never add C-Suite/IMG-20261202-WA0157.jpg: it is a street with protest banners.",
+  "only": ["s0143", "s0145", "s0151", "s0155"],
+  "views": {
+    "home-value": {
+      "frame": "s0151",
+      "box": { "x": 250, "y": 0, "w": 2490, "h": 1868 },
+      "page": "/c-suite",
+      "section": "value:lead",
+      "land": [0.5, 0.6],
+      "alt": "A pond with a fountain below a wooded hillside, a fairway running along the far bank"
+    },
+    "home-tee": {
+      "frame": "s0145",
+      "box": { "x": 0, "y": 2300, "w": 1868, "h": 1168 },
+      "page": "/c-suite",
+      "section": "value:row",
+      "land": [0.55, 0.64],
+      "alt": "A mown tee crossed by long tree shadows, pines behind it"
+    },
+    "home-fairway": {
+      "frame": "s0147",
+      "box": { "x": 0, "y": 1400, "w": 1868, "h": 1168 },
+      "page": "/c-suite",
+      "section": "value:row",
+      "land": [0.56, 0.68],
+      "alt": "A fairway between wooded hills, a cart on the path beside it"
+    },
+    "home-cup": {
+      "frame": "s0155",
+      "box": { "x": 0, "y": 2832, "w": 1868, "h": 1168 },
+      "page": "/c-suite",
+      "section": "value:row",
+      "land": [0.475, 0.675],
+      "alt": "The pin standing in the cup, its shadow across the green"
+    },
+    "program-opening": {
+      "frame": "s0153",
+      "box": { "x": 1400, "y": 0, "w": 2490, "h": 1868 },
+      "page": "/c-suite/program",
+      "section": "head",
+      "land": [0.3, 0.66],
+      "alt": "A striped fairway running between pines toward distant hills"
+    },
+    "program-masterclass": {
+      "frame": "s0151",
+      "box": { "x": 1840, "y": 486, "w": 2160, "h": 1350 },
+      "page": "/c-suite/program",
+      "section": "masterclass",
+      "land": [0.6, 0.485],
+      "alt": "A fairway mown in curves around pale bunkers, the end of a pond in front"
+    },
+    "program-course": {
+      "frame": "s0145",
+      "box": { "x": 0, "y": 1416, "w": 1868, "h": 1168 },
+      "page": "/c-suite/program",
+      "section": "course",
+      "alt": "A hotel among wooded hills, seen past a pine at the edge of a tee"
+    },
+    "program-guests": {
+      "frame": "s0143",
+      "box": { "x": 0, "y": 1770, "w": 1868, "h": 1168 },
+      "page": "/c-suite/program",
+      "section": "experience",
+      "alt": "A golf cart loaded with bags on a tree-shaded path"
+    }
+  }
+}

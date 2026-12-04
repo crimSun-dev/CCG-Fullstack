@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { whenDoorsOpen } from "@/lib/c-suite-doors";
 
 // The C-Suite scroll driver. One number per act: --p, 0 when the act's stage first pins and 1 when it
 // releases. Everything that moves reads it in CSS (styles/c-suite.css), so this file never touches
@@ -8,23 +9,6 @@ import { useEffect } from "react";
 // elements once when they enter. With reduced motion the CSS pins every act at its resolved state.
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-
-// While the gate (CSuiteGate) is closing, shut, or only just parting, entrances wait, so they play in
-// the widening gap between the doors.
-function whenGateOpen(run: () => void) {
-  const root = document.documentElement;
-  const shut = () =>
-    root.dataset.gate === "closing" ||
-    root.dataset.gate === "shut" ||
-    (root.dataset.gate === "opening" && root.dataset.gateClear === undefined);
-  if (!shut()) return run();
-  const watch = new MutationObserver(() => {
-    if (shut()) return;
-    watch.disconnect();
-    run();
-  });
-  watch.observe(root, { attributes: true, attributeFilter: ["data-gate", "data-gate-clear"] });
-}
 
 export function CSuiteScroll() {
   useEffect(() => {
@@ -94,7 +78,7 @@ export function CSuiteScroll() {
             // A wipe waits for its pictures, so it never reveals an empty frame.
             const imgs = el.hasAttribute("data-wipe") ? Array.from(el.querySelectorAll("img")) : [];
             Promise.all(imgs.map((img) => img.decode().catch(() => undefined))).then(() =>
-              whenGateOpen(() => el.classList.add("is-in")),
+              whenDoorsOpen(() => el.classList.add("is-in")),
             );
           }
         }

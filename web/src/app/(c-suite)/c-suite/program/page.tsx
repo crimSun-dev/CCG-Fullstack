@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Shot, Tags } from "@/components/c-suite/media";
+import { CourseShots } from "@/components/c-suite/CourseShots";
+import { Tags } from "@/components/c-suite/media";
+import { View } from "@/components/c-suite/View";
 import { C_SUITE_AGENDA, C_SUITE_COURSE, C_SUITE_EXPERIENCE, C_SUITE_MASTERCLASS } from "@/content/c-suite-copy";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 
@@ -9,18 +11,19 @@ export const metadata: Metadata = {
   description: `${C_SUITE_NAMES.full}: the one-day program, from the masterclass to the clubhouse.`,
 };
 
+const FIGURE_SIZES = "(max-width: 960px) 92vw, (max-width: 1440px) 37vw, 517px";
+
 // The day, room by room: the route of eight stops, the masterclass, the course, the guest journey.
 export default function CSuiteProgramPage() {
   return (
     <>
+      <CourseShots />
       <header className="cs-pagehead">
         <div className="cs-sec__intro">
           <h1>The program</h1>
           <p className="cs-pagehead__lead">{C_SUITE_EXPERIENCE.journey}</p>
         </div>
-        <figure className="cs-pagehead__art">
-          <Shot id="s0131" sizes="(max-width: 960px) 92vw, 42vw" priority />
-        </figure>
+        <View id="program-opening" className="cs-pagehead__art" sizes="(max-width: 960px) 92vw, (max-width: 1440px) 41vw, 572px" priority />
         <nav className="cs-index" aria-label="On this page">
           <ul>
             <li>
@@ -76,9 +79,7 @@ export default function CSuiteProgramPage() {
             <p className="cs-aside">{C_SUITE_MASTERCLASS.focus}</p>
             <Tags label={C_SUITE_MASTERCLASS.themesLabel} items={C_SUITE_MASTERCLASS.themes} />
           </div>
-          <figure className="cs-figure">
-            <Shot id="s0115" sizes="(max-width: 960px) 92vw, 40vw" />
-          </figure>
+          <View id="program-masterclass" className="cs-figure" sizes={FIGURE_SIZES} />
         </div>
         <ol className="cs-steps" style={{ marginTop: 48 }}>
           {C_SUITE_MASTERCLASS.steps.map((s) => (
@@ -98,9 +99,7 @@ export default function CSuiteProgramPage() {
           <span className="cs-plate">{C_SUITE_COURSE.heading}</span>
         </div>
         <div className="cs-sec__grid">
-          <figure className="cs-figure">
-            <Shot id="s0145" sizes="(max-width: 960px) 92vw, 40vw" />
-          </figure>
+          <View id="program-course" className="cs-figure" sizes={FIGURE_SIZES} />
           <div className="cs-sec__intro">
             <h2 id="cs-course">{C_SUITE_COURSE.title}</h2>
             <p className="cs-lead">{C_SUITE_COURSE.lead}</p>
@@ -138,9 +137,7 @@ export default function CSuiteProgramPage() {
             <p className="cs-lead">{C_SUITE_EXPERIENCE.lead}</p>
             <Tags label={C_SUITE_EXPERIENCE.touchpointsLabel} items={C_SUITE_EXPERIENCE.touchpoints} />
           </div>
-          <figure className="cs-figure">
-            <Shot id="s0143" sizes="(max-width: 960px) 92vw, 40vw" />
-          </figure>
+          <View id="program-guests" className="cs-figure" sizes={FIGURE_SIZES} />
         </div>
         <ol className="cs-steps" style={{ marginTop: 48, ["--n" as string]: 5 }}>
           {C_SUITE_EXPERIENCE.steps.map((s) => (

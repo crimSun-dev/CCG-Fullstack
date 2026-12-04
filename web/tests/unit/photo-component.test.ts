@@ -59,6 +59,7 @@ describe("<Photo>", () => {
 
   it("is never drawn wider than its largest file, which is never wider than the source", () => {
     for (const photo of PHOTOS) {
+      if ("page" in photo && photo.page === "views") continue; // published only as C-Suite crops, never through <Photo>
       const top = Math.max(...publishedWidths(photo));
       const a = render(photo);
       // .photo in site.css turns this into max-width; an inline max-width would defeat every class cap.

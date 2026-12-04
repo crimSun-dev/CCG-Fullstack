@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { FIELDS } from "@/content/closeups";
+import { VIEW_IDS, VIEWS } from "@/content/c-suite-views";
 import FRAME_CROPS from "@/content/frame-crops.json";
 import {
   CLOSING_FRAME,
@@ -61,6 +62,7 @@ function frameCountByPage(frames: readonly EventFrame[]): Map<string, number> {
   for (const page of ["/", ...INNER_PAGES]) if (page !== "/contact") counts.set(page, (counts.get(page) ?? 0) + 1);
   counts.delete("enquire-band");
   counts.delete("fields");
+  counts.delete("views");
   return counts;
 }
 
@@ -101,7 +103,7 @@ describe("photo ledger", () => {
     expect(people.filter((file) => !accounted.includes(file))).toEqual([]);
   });
 
-  it("gives every frame at most one still place", () => {
+  it("gives every frame at most one still place, crops on the C-Suite pages aside", () => {
     const ids = PHOTOS.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     const sources = EVENT_FRAMES.map((p) => p.source);
@@ -146,6 +148,10 @@ describe("photo ledger", () => {
   it("never publishes a width larger than the source", () => {
     for (const photo of PHOTOS) {
       const widths = publishedWidths(photo);
+      if ("page" in photo && photo.page === "views") {
+        expect(widths, photo.id).toEqual([]);
+        continue;
+      }
       expect(widths.length, photo.id).toBeGreaterThan(0);
       expect(Math.max(...widths), photo.id).toBeLessThanOrEqual(photo.width);
       expect([...widths].sort((a, b) => a - b), photo.id).toEqual(widths);
@@ -165,12 +171,13 @@ describe("photo ledger", () => {
   });
 
   it("shows golf frames only on the C-Suite pages, and only golf frames there", () => {
-    const cSuite = (p: EventFrame) => p.page.startsWith("/c-suite");
+    const cSuite = (p: EventFrame) => p.page.startsWith("/c-suite") || p.page === "views";
     expect(EVENT_FRAMES.filter((p) => p.topic === "golf" && !cSuite(p)).map((p) => p.id)).toEqual([]);
     expect(EVENT_FRAMES.filter((p) => cSuite(p) && (p.topic !== "golf" || p.kind === "run")).map((p) => p.id)).toEqual([]);
   });
 
-  it("fills the C-Suite slots the owner chose (3 Dec 2026), each frame once", () => {
+  // The other eight slots are views: c-suite-views.test.ts.
+  it("keeps whole the C-Suite photographs the owner kept (3 and 4 Dec 2026)", () => {
     const slots = EVENT_FRAMES.filter((p) => p.page.startsWith("/c-suite")).map((p) => `${p.page} ${p.section} ${p.id}`);
     expect(slots.sort()).toEqual(
       [
@@ -178,19 +185,18 @@ describe("photo ledger", () => {
         "/c-suite pillar:learn s0114",
         "/c-suite pillar:connect s0127",
         "/c-suite pillar:play s0139",
-        "/c-suite value:lead s0107",
-        "/c-suite value:strip s0141",
-        "/c-suite value:strip s0151",
-        "/c-suite value:strip s0129",
         "/c-suite listing s0109",
-        "/c-suite/program head s0131",
-        "/c-suite/program masterclass s0115",
-        "/c-suite/program course s0145",
-        "/c-suite/program experience s0143",
         "/c-suite/membership listing s0105",
         "/c-suite/sign-in side s0147",
       ].sort(),
     );
+  });
+
+  it("never publishes the street with the protest banners, or the five photographs the Korean courses replaced", () => {
+    const banned = ["0157", "0107", "0115", "0129", "0131", "0141"].map((n) => `C-Suite/IMG-20261202-WA${n}.jpg`);
+    const published = [...EVENT_FRAMES.map((p) => p.source), ...VIEW_IDS.map((id) => (photoById(VIEWS[id].frame) as EventFrame).source)];
+    expect(published.filter((s) => banned.includes(s))).toEqual([]);
+    for (const file of banned) expect(NOT_PUBLISHED[file], file).toBeTruthy();
   });
 
   it("leaves every inner page with no still frame of its own (owner, 4 Dec 2026)", () => {

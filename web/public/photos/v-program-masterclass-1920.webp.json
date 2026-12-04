@@ -1,0 +1,14 @@
+{
+  "origin": "View cropped from the owner-supplied photograph Assets/C-Suite/IMG-20261202-WA0151.jpg, resized to 1920w WebP for the C-Suite pages.",
+  "consent": "owner-confirmed 2026-12-02",
+  "createdAt": "2026-12-02",
+  "source": {
+    "file": "C-Suite/IMG-20261202-WA0151.jpg",
+    "width": 4000,
+    "height": 1868
+  },
+  "width": 1920,
+  "height": 1200,
+  "edgeLuma": 0.2643,
+  "p95Luma": 0.4847
+}

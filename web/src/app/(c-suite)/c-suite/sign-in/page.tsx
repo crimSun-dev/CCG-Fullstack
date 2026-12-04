@@ -33,7 +33,7 @@ export default async function CSuiteSignInPage({ searchParams }: Props) {
   return (
     <div className="cs-operate cs-signin">
       <div className="cs-signin__gate">
-        <Shot id="s0147" className="cs-signin__photo" sizes="(max-width: 960px) 100vw, 50vw" priority decorative />
+        <Shot id="s0147" className="cs-signin__photo cs-dissolve" sizes="(max-width: 960px) 100vw, 50vw" priority decorative />
       </div>
 
       <div className="cs-panel">

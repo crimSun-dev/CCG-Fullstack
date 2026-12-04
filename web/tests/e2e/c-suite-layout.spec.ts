@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { EVENT_FRAMES } from "../../src/content/photos";
+import { framesOnPage } from "../../src/content/c-suite-views";
 import { lintelOverflow } from "./c-suite-lintel";
 
 // Layout guards for two C-Suite pages that once cut off their content (c-suite-site spec: "A phone
@@ -153,7 +153,7 @@ test.describe("the C-Suite pages show their golf frames", () => {
           }
         });
         const shown = await page.locator("img[data-photo]").evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).dataset.photo!).sort());
-        const own = EVENT_FRAMES.filter((f) => f.page === path).map((f) => f.id).sort();
+        const own = framesOnPage(path).sort();
         expect(shown).toEqual(own);
         const deck = requested.filter((p) => /^\/c-suite\/[\w-]+\.webp$/.test(p) && !/^\/c-suite\/(gate-(800|1600)|ccg-mark)\.webp$/.test(p));
         expect(deck, "a generated image other than the gate").toEqual([]);

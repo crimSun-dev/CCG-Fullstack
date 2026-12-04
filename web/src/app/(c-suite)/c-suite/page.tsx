@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CourseAtlas } from "@/components/c-suite/CourseAtlas";
+import { CourseShots } from "@/components/c-suite/CourseShots";
 import { CSuiteScroll } from "@/components/c-suite/CSuiteScroll";
 import { Lattice } from "@/components/c-suite/Lattice";
 import { KeepWhole, Shot } from "@/components/c-suite/media";
+import { View } from "@/components/c-suite/View";
 import { C_SUITE_MEMBERSHIP, POSITIONS, SEATS_PER_SESSION } from "@/content/c-suite-membership-copy";
 import { C_SUITE_CLOSING, C_SUITE_CLUB, C_SUITE_DESCRIPTION, C_SUITE_HERO, C_SUITE_VALUE } from "@/content/c-suite-copy";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
@@ -59,10 +61,13 @@ function Arrow() {
 
 const FLIGHTS = SEATS_PER_SESSION / 4;
 
+const ROW_SIZES = "(max-width: 960px) 92vw, (max-width: 1440px) 34vw, 480px";
+
 export default function CSuiteHomePage() {
   return (
     <>
       <CSuiteScroll />
+      <CourseShots />
 
       {/* 1. the gate */}
       <section className="cs-act cs-hero" data-act data-sc-act="gate" aria-labelledby="cs-hero">
@@ -160,7 +165,7 @@ export default function CSuiteHomePage() {
             {C_SUITE_CLUB.pillars.map((p) => (
               <article className="cs-pillar" key={p.number}>
                 <div className="cs-pillar__img">
-                  <Shot id={PILLAR_PHOTOS[p.title]} sizes="(max-width: 960px) 92vw, 560px" />
+                  <Shot id={PILLAR_PHOTOS[p.title]} className="cs-dissolve" sizes="(max-width: 960px) 92vw, 560px" />
                 </div>
                 <div className="cs-pillar__body">
                   <h3>
@@ -194,9 +199,7 @@ export default function CSuiteHomePage() {
           <h2 id="cs-value">{C_SUITE_VALUE.title}</h2>
           <p className="cs-lead">{C_SUITE_VALUE.lead}</p>
         </div>
-        <figure className="cs-value__lead-photo" data-in>
-          <Shot id="s0107" sizes="(max-width: 960px) 92vw, 46vw" />
-        </figure>
+        <View id="home-value" className="cs-value__lead-photo" sizes="(max-width: 960px) 92vw, (max-width: 1440px) 45vw, 642px" />
         <ul className="cs-value__items">
           {C_SUITE_VALUE.items.map((v) => (
             <li key={v.title} data-in>
@@ -205,16 +208,11 @@ export default function CSuiteHomePage() {
             </li>
           ))}
         </ul>
-        <div className="cs-value__strip">
-          <figure data-in>
-            <Shot id="s0141" sizes="(max-width: 960px) 46vw, 34vw" />
-          </figure>
-          <figure data-in>
-            <Shot id="s0151" sizes="(max-width: 960px) 46vw, 28vw" />
-          </figure>
-          <figure data-in>
-            <Shot id="s0129" sizes="(max-width: 960px) 92vw, 38vw" />
-          </figure>
+        {/* one hole, played left to right: the tee, the fairway, the cup */}
+        <div className="cs-value__row" data-shot-row>
+          <View id="home-tee" sizes={ROW_SIZES} />
+          <View id="home-fairway" sizes={ROW_SIZES} />
+          <View id="home-cup" sizes={ROW_SIZES} />
         </div>
       </section>
 

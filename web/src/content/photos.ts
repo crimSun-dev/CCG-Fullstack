@@ -1,6 +1,7 @@
 // The photo registry: every published photograph, where it goes, and how it is described.
 // Each of the 89 supplied event frames (40 CCG, 45 C-Suite, 4 supplied on 4 December 2026) has one
-// still place, or is published only to open from a living field (page "fields"), or is held back in
+// still place, or is published only to open from a living field (page "fields") or as C-Suite crops
+// (page "views", c-suite-views.json; a frame with a C-Suite place may lend crops too), or is held back in
 // photos-held-back.json with its reason; tests/unit/photo-ledger.test.ts checks it. The owner's brief
 // for each section is photo-brief.json.
 // Derivatives are built by hand with scripts/build-photos.py, never in `pnpm build`.
@@ -37,7 +38,9 @@ export type PhotoPage =
   // The "Get in touch" panel that closes Home and every inner page but /contact: the same frame on all.
   | "enquire-band"
   // Nowhere still: the frame is published to open behind a section, from its close-up (closeups.ts).
-  | "fields";
+  | "fields"
+  // Nowhere whole: only crops of the frame are published, for slots on the C-Suite pages (c-suite-views.ts).
+  | "views";
 
 export type EventSet = "ccg" | "csuite" | "dec4";
 
@@ -143,19 +146,17 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
 
   // The C-Suite section
   { id: "s0105", set: "csuite", topic: "golf", source: cs("0105"), width: 1080, height: 1438, focal: f(0.15, 0.55, 0.4, 0.2), kind: "inset", page: "/c-suite/membership", section: "listing", alt: "Three golfers on a fairway at dusk, palm trees against the evening sky" },
-  { id: "s0107", set: "csuite", topic: "golf", source: cs("0107"), width: 1079, height: 1428, focal: f(0.1, 0.6, 0.8, 0.2), kind: "inset", page: "/c-suite", section: "value:lead", alt: "Golfers lined up behind a country club sign beneath a broad tree" },
   { id: "s0109", set: "csuite", topic: "golf", source: cs("0109"), width: 1079, height: 1434, focal: f(0.1, 0.5, 0.8, 0.15), kind: "inset", page: "/c-suite", section: "listing", alt: "A group of golfers smiling together on a fairway lined with palm trees" },
-  { id: "s0141", set: "csuite", topic: "golf", source: cs("0141"), width: T.w, height: T.h, focal: f(0, 0.4, 0.7, 0.45), kind: "inset", page: "/c-suite", section: "value:strip", alt: "Golf carts waiting on a shaded path beside the course, forested hills behind" },
-  { id: "s0143", set: "csuite", topic: "golf", source: cs("0143"), width: T.w, height: T.h, focal: f(0, 0.45, 0.8, 0.35), kind: "inset", page: "/c-suite/program", section: "experience", alt: "A golf cart loaded with bags on a tree-shaded path" },
-  { id: "s0145", set: "csuite", topic: "golf", source: cs("0145"), width: T.w, height: T.h, focal: f(0, 0.25, 1, 0.5), kind: "inset", page: "/c-suite/program", section: "course", alt: "A sunlit fairway in a valley, a hotel among the hills beyond" },
   { id: "s0147", set: "csuite", topic: "golf", source: cs("0147"), width: T.w, height: T.h, focal: f(0, 0.4, 1, 0.5), kind: "inset", page: "/c-suite/sign-in", section: "side", alt: "A fairway climbing between trees under a clear blue sky" },
-  { id: "s0151", set: "csuite", topic: "golf", source: cs("0151"), width: W.w, height: W.h, focal: f(0, 0.15, 1, 0.75), kind: "inset", page: "/c-suite", section: "value:strip", alt: "A pond with a fountain beside a striped fairway, wooded hills beyond" },
   { id: "s0153", set: "csuite", topic: "golf", source: cs("0153"), width: W.w, height: W.h, focal: f(0, 0.1, 1, 0.8), kind: "inset", page: "/c-suite", section: "hero:beyond", alt: "A long striped fairway between pine trees, hills and a clubhouse in the distance" },
   { id: "s0114", set: "csuite", topic: "golf", source: cs("0114"), width: 1079, height: 1434, focal: f(0, 0.35, 1, 0.3), kind: "inset", page: "/c-suite", section: "pillar:learn", alt: "Tournament staff and players gathered for a group photograph in a clubhouse, a painted mural behind them" },
-  { id: "s0115", set: "csuite", topic: "golf", source: cs("0115"), width: 1079, height: 1434, focal: f(0.15, 0.5, 0.75, 0.15), kind: "inset", page: "/c-suite/program", section: "masterclass", alt: "Players posing together in a clubhouse lounge, the scores on screens behind them" },
   { id: "s0127", set: "csuite", topic: "golf", source: cs("0127"), width: 4000, height: 3000, focal: f(0, 0.3, 1, 0.3), kind: "inset", page: "/c-suite", section: "pillar:connect", alt: "Players around a lunch table in a busy clubhouse dining hall" },
-  { id: "s0129", set: "csuite", topic: "golf", source: cs("0129"), width: 4000, height: 3000, focal: f(0.2, 0.2, 0.65, 0.2), kind: "inset", page: "/c-suite", section: "value:strip", alt: "Four guests standing together in a busy clubhouse dining hall" },
-  { id: "s0131", set: "csuite", topic: "golf", source: cs("0131"), width: 3000, height: 4000, focal: f(0.05, 0.33, 0.7, 0.15), kind: "inset", page: "/c-suite/program", section: "head", alt: "Three players in matching team shirts standing together in the clubhouse" },
+
+  // Published only as views: crops cut for one slot each (c-suite-views.json)
+  { id: "s0143", set: "csuite", topic: "golf", source: cs("0143"), width: T.w, height: T.h, focal: f(0, 0.45, 0.8, 0.35), kind: "inset", page: "views", section: "views", alt: "A golf cart loaded with bags on a tree-shaded path" },
+  { id: "s0145", set: "csuite", topic: "golf", source: cs("0145"), width: T.w, height: T.h, focal: f(0, 0.25, 1, 0.5), kind: "inset", page: "views", section: "views", alt: "A sunlit fairway in a valley, a hotel among the hills beyond" },
+  { id: "s0151", set: "csuite", topic: "golf", source: cs("0151"), width: W.w, height: W.h, focal: f(0, 0.15, 1, 0.75), kind: "inset", page: "views", section: "views", alt: "A pond with a fountain beside a striped fairway, wooded hills beyond" },
+  { id: "s0155", set: "csuite", topic: "golf", source: cs("0155"), width: T.w, height: T.h, focal: f(0.2, 0.3, 0.6, 0.65), kind: "inset", page: "views", section: "views", alt: "The pin standing in the cup on a green, pines behind" },
 
   // The panel that closes Home and every inner page but /contact
   { id: "c0025", set: "ccg", source: ccg("0025"), width: T.w, height: T.h, focal: f(0.15, 0.35, 0.7, 0.2), kind: "panel", page: "enquire-band", section: "panel", alt: "Four colleagues in dark clothes standing together on a Seoul street" },
@@ -236,6 +237,7 @@ const OPENS = new Set(Object.values(BRIEF.folders).flatMap((f) => ("fields" in f
  * widths_for() in scripts/build-photos.py.
  */
 export function publishedWidths(photo: Photo): number[] {
+  if ("page" in photo && photo.page === "views") return [];
   if (photo.kind === "portrait") return [photo.width];
   if (photo.kind === "logo") return [Math.min(320, photo.width), Math.min(640, photo.width)].filter((w, i, a) => a.indexOf(w) === i);
   const tall = photo.width / photo.height < WIDE_RATIO;
@@ -272,7 +274,12 @@ const MEASURED = MEASURES_JSON as MeasuresFile;
 
 /** The pipeline's measurements for a photo; null for logos. */
 export function measuresOf(photo: Photo): Measures | null {
-  const m = MEASURED[photo.id];
+  return measuresById(photo.id);
+}
+
+/** The same by id, for a photo or for a view ("v-home-tee"). */
+export function measuresById(id: string): Measures | null {
+  const m = MEASURED[id];
   if (!m || m.edgeLuma === undefined || m.p95Luma === undefined || !m.edges) return null;
   return { edgeLuma: m.edgeLuma, edges: m.edges, p95Luma: m.p95Luma };
 }

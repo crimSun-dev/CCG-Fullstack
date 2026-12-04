@@ -621,6 +621,257 @@ body.c-suite {
   font-style: italic;
 }
 
+/* ---------------------------------------------------------------- the dissolving edge
+   A photograph without a frame fades into the ground behind it on all four sides (owner, 4 Dec 2026).
+   Each side has its own length, --fade-*: a view's come from its measured light (c-suite-views.ts), so
+   dark trees end quickly and a bright sky slowly. The ramp is eased, or the eye finds the line where it
+   ends. The mask never moves. Framed photographs (the membership listings, the map's cards) do not take it. */
+.cs-dissolve {
+  filter: saturate(0.94) brightness(0.93);
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 0.06) calc(var(--fade-t) * 0.2), rgb(0 0 0 / 0.28) calc(var(--fade-t) * 0.4), rgb(0 0 0 / 0.62) calc(var(--fade-t) * 0.6), rgb(0 0 0 / 0.9) calc(var(--fade-t) * 0.8), #000 var(--fade-t)),
+    linear-gradient(270deg, transparent, rgb(0 0 0 / 0.06) calc(var(--fade-r) * 0.2), rgb(0 0 0 / 0.28) calc(var(--fade-r) * 0.4), rgb(0 0 0 / 0.62) calc(var(--fade-r) * 0.6), rgb(0 0 0 / 0.9) calc(var(--fade-r) * 0.8), #000 var(--fade-r)),
+    linear-gradient(0deg, transparent, rgb(0 0 0 / 0.06) calc(var(--fade-b) * 0.2), rgb(0 0 0 / 0.28) calc(var(--fade-b) * 0.4), rgb(0 0 0 / 0.62) calc(var(--fade-b) * 0.6), rgb(0 0 0 / 0.9) calc(var(--fade-b) * 0.8), #000 var(--fade-b)),
+    linear-gradient(90deg, transparent, rgb(0 0 0 / 0.06) calc(var(--fade-l) * 0.2), rgb(0 0 0 / 0.28) calc(var(--fade-l) * 0.4), rgb(0 0 0 / 0.62) calc(var(--fade-l) * 0.6), rgb(0 0 0 / 0.9) calc(var(--fade-l) * 0.8), #000 var(--fade-l));
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 0.06) calc(var(--fade-t) * 0.2), rgb(0 0 0 / 0.28) calc(var(--fade-t) * 0.4), rgb(0 0 0 / 0.62) calc(var(--fade-t) * 0.6), rgb(0 0 0 / 0.9) calc(var(--fade-t) * 0.8), #000 var(--fade-t)),
+    linear-gradient(270deg, transparent, rgb(0 0 0 / 0.06) calc(var(--fade-r) * 0.2), rgb(0 0 0 / 0.28) calc(var(--fade-r) * 0.4), rgb(0 0 0 / 0.62) calc(var(--fade-r) * 0.6), rgb(0 0 0 / 0.9) calc(var(--fade-r) * 0.8), #000 var(--fade-r)),
+    linear-gradient(0deg, transparent, rgb(0 0 0 / 0.06) calc(var(--fade-b) * 0.2), rgb(0 0 0 / 0.28) calc(var(--fade-b) * 0.4), rgb(0 0 0 / 0.62) calc(var(--fade-b) * 0.6), rgb(0 0 0 / 0.9) calc(var(--fade-b) * 0.8), #000 var(--fade-b)),
+    linear-gradient(90deg, transparent, rgb(0 0 0 / 0.06) calc(var(--fade-l) * 0.2), rgb(0 0 0 / 0.28) calc(var(--fade-l) * 0.4), rgb(0 0 0 / 0.62) calc(var(--fade-l) * 0.6), rgb(0 0 0 / 0.9) calc(var(--fade-l) * 0.8), #000 var(--fade-l));
+  mask-composite: intersect;
+}
+
+/* A view fills its figure, which has the view's own shape and always the slot's full width: sized by its
+   content, a figure waiting for a lazy image was 0 by 0 and jumped open when it came. */
+.cs-view {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+
+.cs-view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------------------------------------------------------------- the shot
+   Each Korean course photograph opens once, from where a golf ball lands, and stays. The photograph is
+   never moved, masked anew or redrawn: what moves is a ball, a line, a ring, and a sheet of the wall's own
+   green with a soft round hole in it, which grows by scale so that the hole grows. It needs the flat
+   --cs-forest ground every one of them stands on. The states are in lib/course-shots.ts; without them, and
+   with reduced motion, none of this is shown. */
+.cs-view {
+  --flight: 700ms;
+  --opening: 1100ms;
+}
+
+.cs-shot {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--cs-gold);
+  container-type: inline-size;
+}
+
+.cs-shot > *,
+.cs-shot__air * {
+  position: absolute;
+  display: block;
+}
+
+/* Drawn small and scaled up: at full size it was 7.7 times the photograph's area. */
+.cs-shot__sheet {
+  left: calc(var(--land-x) - 40cqw);
+  top: calc(var(--land-y) - 40cqw);
+  width: 80cqw;
+  height: 80cqw;
+  /* 0.73cqw is HOLE_CLEAR in content/c-suite-views.ts, from which --open-to is worked out */
+  background: radial-gradient(circle, transparent 0.73cqw, var(--cs-forest) 1.03cqw);
+}
+
+.cs-shot__cover {
+  inset: 0;
+  background: var(--cs-forest);
+}
+
+.cs-shot__ring {
+  left: calc(var(--land-x) - 3cqw);
+  top: calc(var(--land-y) - 3cqw);
+  width: 6cqw;
+  height: 6cqw;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* The flight's box: from the photograph's left side to the landing point. */
+.cs-shot__air {
+  left: 0;
+  top: 0;
+  width: var(--land-x);
+  height: var(--land-y);
+  opacity: 0;
+}
+
+.cs-shot__wipe {
+  inset: 0;
+  overflow: hidden;
+}
+
+.cs-shot__wipe svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cs-shot__across,
+.cs-shot__up {
+  inset: 0;
+}
+
+.cs-shot__up i {
+  right: -4px;
+  bottom: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cs-ivory);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-shot="armed"] .cs-shot,
+  [data-shot="ready"] .cs-shot,
+  [data-shot="flying"] .cs-shot,
+  html.cs-live [data-opens="arrival"]:not([data-shot="done"]) .cs-shot {
+    display: block;
+  }
+
+  :is([data-shot="flying"], html.cs-live [data-opens="arrival"]) {
+    & .cs-shot {
+      animation: cs-shot-over 1ms linear calc(var(--wait, 0ms) + var(--flight) + var(--opening)) forwards;
+    }
+    & .cs-shot__cover {
+      animation: cs-shot-lift 1ms linear calc(var(--wait, 0ms) + var(--flight)) forwards;
+    }
+    /* The share of the picture uncovered grows as the square of the hole and is thin in the faded sides, so
+       this curve, odd as it looks, uncovers it evenly: a fifth by a tenth of the way, all of it by four fifths
+       (worked out against the masks; motion review, 5 Dec 2026). */
+    & .cs-shot__sheet {
+      animation: cs-shot-open var(--opening) cubic-bezier(0, 0.3, 0.7, 0.5) calc(var(--wait, 0ms) + var(--flight)) both;
+    }
+    & .cs-shot__ring {
+      animation: cs-shot-ring 900ms cubic-bezier(0.2, 0.6, 0.3, 1) calc(var(--wait, 0ms) + var(--flight) - 20ms) both;
+    }
+    & .cs-shot__air {
+      animation: cs-shot-air calc(var(--flight) + 420ms) linear var(--wait, 0ms) both;
+    }
+    /* The line is uncovered by two opposite slides at the ball's own speed, so it always ends at the ball. */
+    & .cs-shot__wipe,
+    & .cs-shot__across {
+      animation: cs-shot-across var(--flight) linear var(--wait, 0ms) both;
+    }
+    & .cs-shot__wipe svg {
+      animation: cs-shot-across-back var(--flight) linear var(--wait, 0ms) both;
+    }
+    /* Up and down on exact quadratics: with the steady crossing they make the drawn curve itself. */
+    & .cs-shot__up {
+      animation: cs-shot-up var(--flight) var(--wait, 0ms) both;
+    }
+  }
+}
+
+@media print {
+  .cs-shot {
+    display: none !important;
+  }
+}
+
+/* One value at both ends, filled forwards only: a finished animation can report progress 0.9999999, and
+   visibility, being discrete, would then stay visible (it did, in every engine). */
+@keyframes cs-shot-over {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes cs-shot-lift {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cs-shot-open {
+  from {
+    transform: scale(3);
+  }
+  to {
+    transform: scale(var(--open-to, 180));
+  }
+}
+
+@keyframes cs-shot-ring {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
+
+/* 700 ms of flight in 1120 ms: there at once, gone after the landing */
+@keyframes cs-shot-air {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  64% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cs-shot-across {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes cs-shot-across-back {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes cs-shot-up {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1);
+  }
+  50% {
+    transform: translateY(-86%);
+    animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
 /* acts: a tall section with a sticky stage; --p is written by the driver */
 .cs-act {
   position: relative;
@@ -1116,7 +1367,12 @@ body.c-suite {
   min-height: 0;
 }
 
+/* People stand at both sides of these, so the sides barely fade; the floor runs into the card. */
 .cs-pillar__img img {
+  --fade-t: 7%;
+  --fade-r: 4%;
+  --fade-b: 20%;
+  --fade-l: 4%;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1672,18 +1928,6 @@ body.c-suite {
   grid-column: 7 / span 6;
   grid-row: 2 / span 2;
   align-self: start;
-  aspect-ratio: 4 / 3;
-  position: relative;
-  border: 1px solid var(--cs-line-faint);
-  padding: 10px;
-}
-
-.cs-value__lead-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 0% 50%;
-  display: block;
 }
 
 .cs-value__items {
@@ -1713,30 +1957,34 @@ body.c-suite {
   font-size: 15px;
 }
 
-.cs-value__strip {
+/* One hole, played left to right. The three overlap by 13% of a photograph, so their soft sides blend
+   into one stretch of course; each stands above the next (design, decision 4). */
+.cs-value__row {
+  --lap: 0.13;
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 1.4fr;
-  gap: 28px;
+  display: flex;
   margin-top: 40px;
 }
 
-.cs-value__strip figure {
-  margin: 0;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--cs-line-faint);
+.cs-value__row .cs-view {
+  flex: 0 0 calc(100% / (3 - 2 * var(--lap)));
+  z-index: 3;
 }
 
-.cs-value__strip figure:nth-child(2) {
-  margin-top: 56px;
+.cs-value__row .cs-view + .cs-view {
+  margin-left: calc(-100% * var(--lap) / (3 - 2 * var(--lap)));
+  z-index: 2;
 }
 
-.cs-value__strip img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.cs-value__row .cs-view + .cs-view + .cs-view {
+  z-index: 1;
+}
+
+/* A later ball is struck from just past the overlap: in it, the one before still lies above, still opening,
+   and hid the first part of the line (motion review, 5 Dec 2026). */
+.cs-value__row .cs-view + .cs-view .cs-shot__air {
+  left: calc(100% * var(--lap) + 1%);
+  width: calc(var(--land-x) - 100% * var(--lap) - 1%);
 }
 
 /* ---------------------------------------------------------------- act 5: the offer (listing) */
@@ -2199,24 +2447,25 @@ body.c-suite {
     padding: 96px var(--cs-gutter) 80px;
     gap: 24px;
   }
-  .cs-value__lead-photo {
-    min-height: 260px;
-  }
   .cs-value__items li {
     grid-template-columns: 1fr;
   }
   .cs-value__items h3 {
     grid-row: auto;
   }
-  .cs-value__strip {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  .cs-value__strip figure:nth-child(2) {
+  .cs-value__row {
+    flex-direction: column;
     margin-top: 0;
   }
-  .cs-value__strip figure:nth-child(3) {
-    grid-column: 1 / -1;
+  .cs-value__row .cs-view {
+    flex: none;
+  }
+  .cs-value__row .cs-view + .cs-view {
+    margin-left: 0;
+  }
+  .cs-value__row .cs-view + .cs-view .cs-shot__air {
+    left: 0;
+    width: var(--land-x);
   }
 
   .cs-offer {
@@ -2382,20 +2631,6 @@ html:not(.cs-live) .cs-pin {
   max-width: 46ch;
 }
 
-.cs-pagehead__art {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--cs-line-faint);
-  padding: 10px;
-}
-
-.cs-pagehead__art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 /* the in-page index: the rooms of this page, as plates on one rule */
 .cs-index {
   grid-column: 1 / -1;
@@ -2481,20 +2716,6 @@ html:not(.cs-live) .cs-pin {
 .cs-sec__intro .cs-lead {
   font-size: 19px;
   max-width: 44ch;
-}
-
-.cs-figure {
-  margin: 0;
-  border: 1px solid var(--cs-line-faint);
-  padding: 10px;
-}
-
-.cs-figure img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
 }
 
 .cs-note {
@@ -2874,30 +3095,15 @@ html:not(.cs-live) .cs-pin {
 }
 
 .cs-signin__gate img.cs-signin__photo {
+  --fade-t: 26%;
+  --fade-r: 22%;
+  --fade-b: 18%;
+  --fade-l: 22%;
   position: absolute;
-  inset: 20px;
-  width: calc(100% - 40px);
-  height: calc(100% - 40px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: 50% 60%;
-}
-
-.cs-signin__gate::before {
-  content: "";
-  position: absolute;
-  inset: 20px;
-  z-index: 1;
-  border: 1px solid var(--cs-gold);
-  background: linear-gradient(0deg, rgb(2 29 22 / 0.92), rgb(2 29 22 / 0) 55%);
-}
-
-.cs-signin__gate::after {
-  content: "";
-  position: absolute;
-  inset: 32px;
-  z-index: 1;
-  border: 1px solid var(--cs-line);
-  pointer-events: none;
 }
 
 .cs-signin .cs-panel {
@@ -3286,17 +3492,6 @@ html:not(.cs-live) .cs-pin {
     min-height: 260px;
     padding: 24px;
   }
-  .cs-signin__gate img.cs-signin__photo,
-  .cs-signin__gate::before {
-    inset: 12px;
-  }
-  .cs-signin__gate img.cs-signin__photo {
-    width: calc(100% - 24px);
-    height: calc(100% - 24px);
-  }
-  .cs-signin__gate::after {
-    inset: 20px;
-  }
   .cs-panel {
     padding: 40px var(--cs-gutter) 64px;
   }
@@ -3617,15 +3812,11 @@ html[data-gate="opening"] .cs-gate__light {
   .cs-pagehead__lead {
     animation: cs-settle 900ms var(--cs-ease) 180ms both;
   }
-  .cs-pagehead__art {
-    animation: cs-frame-in 700ms var(--cs-ease) 80ms both;
-  }
   /* the picture opens from its centre, like the doors that brought you here */
-  :is(.cs-pagehead__art, .cs-member .cs-listing__photo)::before,
-  :is(.cs-pagehead__art, .cs-member .cs-listing__photo)::after {
+  .cs-member .cs-listing__photo::before,
+  .cs-member .cs-listing__photo::after {
     animation: cs-part 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;
   }
-  .cs-pagehead__art img,
   .cs-member .cs-listing__photo img {
     animation: cs-part-light 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;
   }
@@ -3664,10 +3855,8 @@ html[data-gate="opening"] .cs-gate__light {
   html:is([data-gate="closing"], [data-gate="shut"], [data-gate="opening"]:not([data-gate-clear])) :is(
       .cs-pagehead h1,
       .cs-pagehead__lead,
-      .cs-pagehead__art,
-      .cs-pagehead__art img,
-      .cs-pagehead__art::before,
-      .cs-pagehead__art::after,
+      [data-opens="arrival"] .cs-shot,
+      [data-opens="arrival"] .cs-shot *,
       .cs-member .cs-listing__photo::before,
       .cs-member .cs-listing__photo::after,
       .cs-index,
@@ -3689,46 +3878,29 @@ html[data-gate="opening"] .cs-gate__light {
   }
 }
 
-@keyframes cs-frame-in {
-  from {
-    opacity: 0;
-  }
-}
-
 /* The picture opens from its centre: two panels in the wall's green lie over it and draw back to its
    outer edges, while it comes up to full light. A flat panel can be narrowed by scale with no visible
    difference from being cropped, and nothing is redrawn (motion-stability, D-23). */
-.cs-pagehead__art,
-.cs-figure,
-.cs-member .cs-listing__photo {
-  position: relative;
-  --edge: 10px;
-}
-
-.cs-member .cs-listing__photo {
-  --edge: 0px;
-}
-
-:is(.cs-pagehead__art, .cs-figure, .cs-member .cs-listing__photo)::before,
-:is(.cs-pagehead__art, .cs-figure, .cs-member .cs-listing__photo)::after {
+:is(.cs-figure:not([data-opens]), .cs-member .cs-listing__photo)::before,
+:is(.cs-figure:not([data-opens]), .cs-member .cs-listing__photo)::after {
   content: "";
   position: absolute;
   z-index: 1;
-  top: var(--edge);
-  bottom: var(--edge);
-  width: calc(50% - var(--edge));
+  top: 0;
+  bottom: 0;
+  width: 50%;
   background: var(--cs-forest);
   transform: scaleX(0);
   pointer-events: none;
 }
 
-:is(.cs-pagehead__art, .cs-figure, .cs-member .cs-listing__photo)::before {
-  left: var(--edge);
+:is(.cs-figure:not([data-opens]), .cs-member .cs-listing__photo)::before {
+  left: 0;
   transform-origin: 0 50%;
 }
 
-:is(.cs-pagehead__art, .cs-figure, .cs-member .cs-listing__photo)::after {
-  right: var(--edge);
+:is(.cs-figure:not([data-opens]), .cs-member .cs-listing__photo)::after {
+  right: 0;
   transform-origin: 100% 50%;
 }
 
@@ -3786,16 +3958,16 @@ html[data-gate="opening"] .cs-gate__light {
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
-    .cs-figure {
+    .cs-figure:not([data-opens]) {
       view-timeline: --cs-figure block;
     }
-    .cs-figure::before,
-    .cs-figure::after {
+    .cs-figure:not([data-opens])::before,
+    .cs-figure:not([data-opens])::after {
       animation: cs-part cubic-bezier(0.45, 0, 0.2, 1) both;
       animation-timeline: --cs-figure;
       animation-range: entry 10% cover 42%;
     }
-    .cs-figure img {
+    .cs-figure:not([data-opens]) img {
       animation: cs-part-light cubic-bezier(0.45, 0, 0.2, 1) both;
       animation-timeline: --cs-figure;
       animation-range: entry 10% cover 42%;

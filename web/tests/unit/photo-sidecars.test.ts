@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { VIEW_IDS, VIEWS, viewPath, viewWidths } from "@/content/c-suite-views";
 import { builtOf, measuresOf, PHOTOS, photoPath, publishedWidths } from "@/content/photos";
 
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
@@ -44,11 +45,10 @@ describe("published photo files", () => {
   });
 
   it("has every width the registry publishes, and no stray file", () => {
-    const expected = new Set(
-      PHOTOS.flatMap((p) =>
-        publishedWidths(p).map((w) => photoPath(p, w).slice(1)),
-      ),
-    );
+    const expected = new Set([
+      ...PHOTOS.flatMap((p) => publishedWidths(p).map((w) => photoPath(p, w).slice(1))),
+      ...VIEW_IDS.flatMap((id) => viewWidths(id).map((w) => viewPath(id, w).slice(1))),
+    ]);
     const actual = new Set(webps().map((f) => f.rel));
     expect([...expected].filter((f) => !actual.has(f))).toEqual([]);
     expect([...actual].filter((f) => !expected.has(f))).toEqual([]);
@@ -60,6 +60,20 @@ describe("published photo files", () => {
       expect(built, photo.id).not.toBeNull();
       expect(built!.source, photo.id).toEqual({ width: photo.width, height: photo.height });
       expect(built!.widths, photo.id).toEqual(publishedWidths(photo));
+    }
+  });
+
+  it("agrees with the pipeline on every view's size and widths", () => {
+    for (const id of VIEW_IDS) {
+      const { w, h } = VIEWS[id].box;
+      expect(builtOf(`v-${id}`), id).toEqual({ source: { width: w, height: h }, widths: viewWidths(id) });
+    }
+  });
+
+  it("comes from no file held back from the site", () => {
+    for (const { rel, abs } of webps()) {
+      const file = (sidecar(abs).source as { file: string }).file;
+      expect(/WA(0157|0107|0115|0129|0131|0141)\.jpg$/.test(file), `${rel} comes from ${file}`).toBe(false);
     }
   });
 
