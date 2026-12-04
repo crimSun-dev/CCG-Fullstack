@@ -33,7 +33,8 @@ Folders are under `Assets/Updated Format/CCG/`. All 22 supplied files were match
 
 Totals: 15 fields, 28 close-ups (today 17 and 96).
 
-- **Owner's crops**, measured in the 4000×1868 originals: `c0070` is x 47, y 0, w 3004, h 1868; `c0078` is x 0, y 0, w 2991, h 1868. They cut people off the right side.
+- **Owner's crops**, measured in the 4000×1868 originals: `c0070` is x 47, y 0, w 3004, h 1868; `c0078` is x 0, y 0, w 2991, h 1868. They cut people off the right side. After seeing the live page the owner asked for the empty space on the right to go: `c0078` is now w 2911, so that it ends at the last person once the opening's 1.15 scale has trimmed it. `c0070` already ended there.
+- **Changed pictures get new file names** (`photo-revisions.json`). The first push re-cropped `c0070` and `c0078` under their old names, so a browser that had visited before could keep showing the uncropped ones in the new layout, with a wide empty area on the right.
 - `Home` and the first `Vision` file are the same file. The Group Coaching file equals `WA0054`, the small copy of `c0053`. The second Vision file equals `WA0059`, the small copy of `c0058`.
 
 ### What the owner asked to remove
@@ -133,7 +134,7 @@ A one-photograph field has three states: `waiting`, `opening`, `settled`. They a
 
 ### 6. Layouts by count
 
-- **Size follows the count** (owner, 4 Dec). The layout is chosen by the number of ids. One: a single close-up about two thirds of the free side's width, centred. Two: an offset pair, together filling most of the free side. Four: larger than today's five. Each step down in count makes every close-up larger at every width, and none lies on the words. A cap on height keeps a tall close-up inside its field.
+- **Size follows the count** (owner, 4 Dec). The layout is chosen by the number of ids. One: a single close-up about two thirds of the free side's width, centred. Two: an offset pair, together filling most of the free side. Four: larger than today's five. Each step down in count makes every close-up larger at every width, and none lies on the words. A cap on height keeps a tall close-up inside its field. The soft edge of one or two large close-ups is 5% of their width, not 13%: at that size 13% faded out whoever stood at the side.
 - Larger close-ups need larger files: they are published at 240, 480 and 960 px, or at the crop's own width where it is under 960. None is drawn wider than its largest file at 1440 px.
 - `PageHead` takes an optional `field`. Without one the title uses the full width and the height falls to its content (`/why`).
 - `why-coach` becomes a plain section. The benefits section of `/philosophy` becomes a `LivingSection` with words on the left, alternating with Values on the right.

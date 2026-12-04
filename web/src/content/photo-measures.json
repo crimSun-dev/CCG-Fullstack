@@ -362,16 +362,16 @@
     ]
   },
   "c0078": {
-    "edgeLuma": 0.1955,
+    "edgeLuma": 0.1836,
     "edges": {
-      "top": 0.1135,
-      "right": 0.1566,
-      "bottom": 0.1835,
-      "left": 0.3268
+      "top": 0.104,
+      "right": 0.1208,
+      "bottom": 0.1816,
+      "left": 0.3281
     },
-    "p95Luma": 0.5397,
+    "p95Luma": 0.5405,
     "source": {
-      "width": 2991,
+      "width": 2911,
       "height": 1868
     },
     "widths": [

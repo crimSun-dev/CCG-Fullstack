@@ -10,6 +10,7 @@ import HELD_BACK from "./photos-held-back.json" with { type: "json" };
 import CROPS from "./portrait-crops.json" with { type: "json" };
 import FRAME_CROPS from "./frame-crops.json" with { type: "json" };
 import BRIEF from "./photo-brief.json" with { type: "json" };
+import REVISIONS from "./photo-revisions.json" with { type: "json" };
 
 export type PhotoKind = "band" | "run" | "panel" | "inset" | "portrait" | "logo";
 
@@ -250,12 +251,15 @@ export function publishedWidths(photo: Photo): number[] {
   return fits.length === standard.length || fits.at(-1) === photo.width ? [...fits] : [...fits, photo.width];
 }
 
+/** An id as its file names carry it: "c0070r2" once the picture has changed (photo-revisions.json). */
+export const revised = (id: string, revisions: Readonly<Record<string, number>>): string => (revisions[id] ? `${id}r${revisions[id]}` : id);
+
 /**
  * Root-relative path of one published width. Callers pass it through assetUrl() so the GitHub
  * Pages copy gets its base path.
  */
 export function photoPath(photo: Photo, width: number): string {
-  return `/${photo.kind === "logo" ? "partners" : "photos"}/${photo.id}-${width}.webp`;
+  return `/${photo.kind === "logo" ? "partners" : "photos"}/${revised(photo.id, REVISIONS.photos)}-${width}.webp`;
 }
 
 export type Measures = {

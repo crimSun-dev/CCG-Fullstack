@@ -7,7 +7,8 @@
 
 import CROPS from "./closeup-crops.json" with { type: "json" };
 import BRIEF from "./photo-brief.json" with { type: "json" };
-import { EVENT_FRAMES, photoPath, publishedWidths } from "./photos";
+import REVISIONS from "./photo-revisions.json" with { type: "json" };
+import { EVENT_FRAMES, photoPath, publishedWidths, revised } from "./photos";
 
 export type CloseupId = keyof typeof CROPS;
 
@@ -18,7 +19,7 @@ const KEPT: readonly string[] = BRIEF.kept["why-forces"];
 export const closeupRatio = (id: CloseupId): number => CROPS[id][3];
 /** A close-up's crop in its photograph: centre x and y (shares), height as a share of the short side, width / height. */
 export const closeupCrop = (id: CloseupId): [number, number, number, number] => CROPS[id] as [number, number, number, number];
-export const closeupPath = (id: CloseupId, width: number): string => `/closeups/${id}-${width}.webp`;
+export const closeupPath = (id: CloseupId, width: number): string => `/closeups/${revised(id, REVISIONS.closeups)}-${width}.webp`;
 
 /**
  * The widths a close-up is published at. The fewer a section has, the larger they are drawn, so those
@@ -73,8 +74,8 @@ type Ids = [CloseupId, ...CloseupId[]];
 const HEAD: Record<number, Place[]> = {
   1: [{ at: [50, 50, 90], phone: [50, 50, 96], tall: [94, 98] }],
   2: [
-    { at: [39, 25, 78], phone: [38, 25, 76], tall: [54, 54] },
-    { at: [61, 74, 78], phone: [62, 75, 76], tall: [54, 54] },
+    { at: [50, 26, 96], phone: [50, 26, 98], tall: [53, 53] },
+    { at: [58, 74, 84], phone: [58, 74, 84], tall: [51, 51] },
   ],
   4: [
     { at: [26, 25, 49], phone: [26, 25, 49], tall: [48, 48] },

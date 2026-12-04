@@ -1430,6 +1430,8 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
     linear-gradient(180deg, transparent, #000 var(--_e), #000 calc(100% - var(--_e)), transparent);
   mask-composite: intersect;
 }
+/* The soft edge is a share of the width: on a large close-up 13% would fade out whoever stands at its side. */
+:is(.living--1, .living--2) .living__item img { --_e: 5%; }
 .living.is-paused .living__item { transition: transform 600ms var(--sc-ease-out), opacity 300ms var(--sc-ease-out); }
 /* Each moving photograph keeps its own layer, so its soft-edged mask is drawn once and only moved:
    repainting it every frame is what makes it blink on a tablet that falls behind. */

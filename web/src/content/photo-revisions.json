@@ -1,0 +1,12 @@
+{
+  "_": "A published file whose picture changed under the same id gets a new name, or browsers and the CDN keep showing the old one. Raise the number each time it changes. Read by photos.ts, closeups.ts and scripts/build-photos.py.",
+  "photos": {
+    "c0070": 2,
+    "c0078": 2
+  },
+  "closeups": {
+    "c0012": 2,
+    "c0070": 2,
+    "c0078": 2
+  }
+}

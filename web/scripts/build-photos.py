@@ -69,6 +69,7 @@ CROPS = json.loads((WEB / "src" / "content" / "portrait-crops.json").read_text(e
 # The owner's crops of whole frames, and the brief of 4 December 2026.
 FRAME_CROPS = json.loads((WEB / "src" / "content" / "frame-crops.json").read_text(encoding="utf-8"))
 BRIEF = json.loads((WEB / "src" / "content" / "photo-brief.json").read_text(encoding="utf-8"))
+REVISIONS = json.loads((WEB / "src" / "content" / "photo-revisions.json").read_text(encoding="utf-8"))
 BRIEF_ROOT = "Updated Format/CCG"
 CONSENT_NEW = "owner-confirmed 2026-12-04"
 NEW_ON = "2026-12-04"
@@ -97,6 +98,12 @@ def find_folder(name: str) -> Path:
     if len(found) != 1:
         sys.exit(f"Expected one {DOWNLOADS[name]}/{name} folder under {ASSETS}, found {len(found)}")
     return found[0]
+
+
+def stem(pid: str, kind: str) -> str:
+    """The id as its file names carry it: see photo-revisions.json and revised() in photos.ts."""
+    revision = REVISIONS[kind].get(pid)
+    return f"{pid}r{revision}" if revision else pid
 
 
 def event_files() -> dict[str, tuple[str, Path]]:
@@ -228,7 +235,7 @@ def build_photos(measures: dict) -> None:
         created = created_at(file, supplied)
         for w in widths:
             h = round(im.height * w / im.width)
-            out = PHOTOS_OUT / f"{pid}-{w}.webp"
+            out = PHOTOS_OUT / f"{stem(pid, 'photos')}-{w}.webp"
             im.resize((w, h), Image.Resampling.LANCZOS).save(out, "WEBP", quality=QUALITY, method=6)
             write_json(
                 Path(f"{out}.json"),
@@ -270,7 +277,7 @@ def build_closeups() -> None:
         top = min(CLOSEUP_TOP, int(w))
         for width in CLOSEUP_WIDTHS if cid in kept or top <= 480 else (*CLOSEUP_WIDTHS, top):
             height = round(width / ratio)
-            out = CLOSEUPS_OUT / f"{cid}-{width}.webp"
+            out = CLOSEUPS_OUT / f"{stem(cid, 'closeups')}-{width}.webp"
             cut.resize((width, height), Image.Resampling.LANCZOS).save(out, "WEBP", quality=QUALITY, method=6)
             write_json(Path(f"{out}.json"), {
                 "origin": f"Close-up cropped from the owner-supplied photograph Assets/{source}, resized to {width}w WebP for the CCG public site.",
