@@ -1379,11 +1379,8 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .team__person--photo .team__text { display: grid; gap: var(--sc-2); justify-items: start; }
 .team__person--photo .team__link { margin-top: var(--sc-2); }
 .team__portrait { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-.team__gathering { margin-top: clamp(3rem, 8vh, 5rem); }
-.team__band { margin-block: clamp(2rem, 5vh, 3.5rem) 0; aspect-ratio: 2.6; object-fit: cover; }
 @media (max-width: 860px) {
   .team li.team__person--photo { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sc-4); }
-  .team__band { aspect-ratio: 3 / 2; }
 }
 
 /* ---- Photographic motion: light, and only twice on the site (DESIGN.md, Motion) --------------
@@ -1407,13 +1404,19 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 /* ---- Living photographs (LivingPhotos, LivingField, lib/living-field.ts) -----------------------
    People from CCG's events as loose things with weight, any wide one of which may become the whole
    backdrop of its section and go back to being one among many. The rules here are the resting state:
-   what the server sends, and all there is without JavaScript or with reduced motion. */
+   what the server sends, and all there is without JavaScript or with reduced motion.
+
+   `living--1`, `--2`, `--4` (and `data-photos` on the stage) is how many photographs the section has.
+   The fewer there are, the larger each one is (owner, 4 Dec 2026; the places are in closeups.ts). */
 [data-stage] { position: relative; isolation: isolate; }
 .living__photos { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .living__item {
   position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%);
   aspect-ratio: var(--ratio); translate: -50% -50%;
 }
+/* Few photographs are large, so a field's height limits them as well as its width. */
+:is(.living--1, .living--2, .living--4) .living__photos { container-type: size; }
+:is(.living--1, .living--2, .living--4) .living__item { width: min(calc(var(--w) * 1%), calc(var(--tall) * 1cqh * var(--ratio))); }
 .living__item img {
   --_e: 13%;
   display: block; width: 100%; height: 100%; object-fit: cover; user-select: none;
@@ -1450,6 +1453,19 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 }
 /* The photograph that has taken the section, under its veil. */
 .living__backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+/* A section's single photograph once it has opened: the backdrop's last frame, drawn by the server and
+   laid out by CSS alone (LivingPhotos.tsx). It waits unseen until the opening ends (.is-open,
+   living-field.ts); with reduced motion or without JavaScript it is the background from the first paint
+   and the close-up never shows. No script decides that, so nothing flashes on load. */
+.living__rest { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
+.living__rest img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; scale: 1.15; }
+.living__rest::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
+.living__rest.is-open { visibility: visible; }
+.living.is-settled .living__photos { visibility: hidden; }
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .living__rest { visibility: visible; }
+  .living--1 .living__photos { visibility: hidden; }
+}
 /* The plate holds the photograph: its one GPU layer, moved and faded but never repainted, and no
    larger than the section plus what the opening shows (living-field.ts, take). Soft-edged while it
    swells and shrinks, like every photograph; at full size the border is off the section. */
@@ -1485,41 +1501,35 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .living__pause:hover { color: var(--ccg-pale); }
 .living__pause:focus-visible { outline: 2px solid var(--ccg-pale); outline-offset: -2px; }
 .is-taken .living__pause { color: #fff; background: rgb(3 8 16 / 0.72); }
+/* A pair is large enough to lie under the button. */
+:is(.vision, .living-section) .living--2 .living__pause { color: #fff; background: rgb(3 8 16 / 0.72); }
 
-/* Home, "Our vision": they fill the white field around the line. */
+/* Home, "Our vision": one photograph in the band above the line and one in the band below it. */
 .vision[data-stage] {
   --veil: linear-gradient(90deg, rgb(4 16 31 / 0.72), rgb(4 16 31 / 0.6) 55%, rgb(4 16 31 / 0.3));
-  display: grid; align-items: center; min-height: clamp(46rem, 125vh, 72rem); padding-block: 0;
+  --band: clamp(15rem, 37vh, 24rem);
+  display: grid; align-items: center; padding-block: var(--band);
 }
 .vision .living { position: absolute; inset: 0; }
+.vision .living__item {
+  top: calc(var(--band) / 2 + (100% - var(--band)) * var(--y) / 100);
+  width: min(calc(var(--w) * 1%), calc(var(--band) * var(--tall) / 100 * var(--ratio)));
+}
 .vision .living__item img { --_e: 5%; }
 .vision > .ccg-wrap { position: relative; z-index: 2; }
 .vision .vision__line { width: fit-content; transition: color 450ms var(--sc-ease-out); }
 .vision.is-taken .vision__line { color: #fff; }
 .vision__field { transition: opacity 450ms var(--sc-ease-out); }
 .vision.is-taken .vision__field { opacity: 0; }
-.vision .living__pause { right: var(--sc-gutter); bottom: 0.5rem; color: var(--ccg-paper-soft); }
-.vision .living__pause:hover { color: var(--ccg-blue-deep); }
-.vision .living__pause:focus-visible { outline-color: var(--ccg-blue-deep); }
-.vision.is-taken .living__pause { color: #fff; }
+.vision .living__pause { right: var(--sc-gutter); bottom: 0.5rem; }
 
-/* Home, "The job of a CEO", and /why's forces: a row of people above the content and a row below. */
-.why-home__stage { --veil: linear-gradient(90deg, rgb(4 12 24 / 0.82), rgb(4 12 24 / 0.78) 42%, rgb(4 12 24 / 0.58)); --band: clamp(11rem, 25vh, 15rem); padding-block: var(--band); }
-.why-home { padding-top: 0; }
-.why-home__stage > .why-home__grid { z-index: 2; }
-.why-home__stage > .living__backdrop {
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent);
-}
-.why-home__stage .living, .why__forces .living { position: absolute; inset: 0; }
+/* /why's forces: people either side of the ring, or in a row above it and a row below. */
+.why__forces .living { position: absolute; }
 .why__forces .living { inset: 0 calc(50% - 50vw); }
-.why-home__stage .living__pause, .why__forces .living__pause { right: var(--sc-gutter); bottom: 0.5rem; }
+.why__forces .living__pause { right: var(--sc-gutter); bottom: 0.5rem; }
 .orbit__center, .orbit__list { z-index: 2; }
 .is-taken .orbit__label { color: #fff; }
 /* A band of photographs: each as tall as fits in the band, centred in it. */
-.living--rows-always .living__item {
-  left: calc(var(--rx) * 1%); top: calc(var(--band) / 2 + (100% - var(--band)) * var(--yy));
-  width: min(calc(var(--w) * 1%), calc(var(--band) * 0.86 * var(--ratio)));
-}
 @media (max-width: 1199px) {
   .why__forces.why__forces { padding-block: var(--band); }
   .living--rows-narrow .living__item {
@@ -1528,9 +1538,10 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
   }
 }
 
-/* An inner page's opening: the title on the left, the photographs loose on the right. */
+/* An inner page's opening: the title on the left, the photographs loose on the right. The veils here and
+   below are for words that stand over a photograph for good (tests/unit/framing-contrast.test.ts). */
 .page-head {
-  --veil: linear-gradient(90deg, rgb(3 8 16 / 0.82), rgb(3 8 16 / 0.7) 45%, rgb(3 8 16 / 0.12) 85%);
+  --veil: linear-gradient(90deg, rgb(3 8 16 / 0.84), rgb(3 8 16 / 0.74) 48%, rgb(3 8 16 / 0.12) 85%);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem);
   min-height: clamp(25rem, 62vh, 38rem);
 }
@@ -1541,7 +1552,9 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .page-head .living { position: relative; margin-right: calc(var(--sc-gutter) * -0.6); }
 .page-head .living { margin-bottom: 2.75rem; }
 .page-head .living__pause { bottom: -2.75rem; right: calc(var(--sc-gutter) * 0.6); }
-.page-head > .living__backdrop {
+.page-head--type { display: block; min-height: 0; }
+.page-head[data-photos="1"] .living { margin-bottom: 0; }
+.page-head > :is(.living__backdrop, .living__rest) {
   inset: calc(clamp(2.75rem, 7vh, 4.5rem) * -1) calc(50% - 50vw) -3.5rem;
   -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent);
 }
@@ -1560,64 +1573,79 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .living-section--right .living-section__words { grid-column: 2; justify-self: end; }
 .living-section__words > h2 + * { margin-top: var(--sc-4); }
 .living-section .living__pause { right: var(--sc-gutter); bottom: 0.5rem; }
-.living-section > .living__backdrop, .why__forces > .living__backdrop {
+.living-section > :is(.living__backdrop, .living__rest), .why__forces > .living__backdrop {
   inset: 0 calc(50% - 50vw);
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent); mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
 }
 .why__forces { --veil: rgb(4 12 24 / 0.72); --band: clamp(10rem, 22vh, 13rem); padding-block: 3rem; margin-top: clamp(1rem, 4vh, 3rem); }
 .why__forces > h2, .why__forces > .orbit { z-index: 2; }
 .why__forces > h2 { position: relative; }
-.is-taken .living-section__words :is(h2, p):not(.figure__value), .why__forces.is-taken > h2 { color: #fff; }
-.is-taken.statement--values .living-section__words p { color: transparent; }
+:is(.is-taken, [data-photos="1"]) .living-section__words :is(h2, p, li):not(.figure__value), .why__forces.is-taken > h2 { color: #fff; }
+:is(.is-taken, [data-photos="1"]).statement--values .living-section__words p { color: transparent; }
 .living-section.statement:not(.statement--values) p { font-size: clamp(1.7rem, 1rem + 1.9vw, 2.75rem); line-height: 1.12; max-width: 22ch; }
 .is-taken .figure figcaption { color: #fff; }
 .statements--living { border-top: 0; }
 
-/* Whole photographs further down a page. */
-.page-run { margin-top: clamp(3.5rem, 10vh, 6.5rem); }
-.page-gallery { display: grid; gap: clamp(3rem, 9vh, 6rem); margin-top: clamp(4rem, 11vh, 7rem); }
-.scatter { display: flex; align-items: flex-start; gap: clamp(1rem, 3vw, 3rem); }
-.scatter__item { flex: var(--grow) 1 0; min-width: 0; }
-.scatter__item:nth-child(even) { margin-top: clamp(2rem, 8vh, 5.5rem); }
-.scatter__item:nth-child(3n) { margin-top: clamp(1rem, 3vh, 2rem); }
-.scatter__item:only-child { flex: 0 1 auto; margin-inline: auto; }
-.scatter__item .photo { --cap: 46rem; }
-.scatter__item--tall .photo { --cap: 25rem; }
-.why__room { --cap: 46rem; margin: clamp(3rem, 8vh, 5rem) auto 0; aspect-ratio: 2.1; object-fit: cover; }
-.statement__beside { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
-.statement__run { grid-column: 1 / -1; width: min(100%, 40rem); margin-inline: auto; }
-.contact__frames { flex-wrap: wrap; margin-top: clamp(2.5rem, 7vh, 4rem); }
-.contact__frames .scatter__item { flex-basis: 42%; margin-top: 0; }
-.contact__frames .scatter__item:nth-child(even) { margin-top: 2rem; }
-@media (max-width: 1007px) {
-  .page-head { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--sc-5); }
-  .page-head .living { height: clamp(19rem, 72vw, 32rem); margin-right: 0; }
-  .page-head .living__item { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pw) * 1%); }
-  .page-head { --veil: linear-gradient(180deg, rgb(3 8 16 / 0.8), rgb(3 8 16 / 0.68) 45%, rgb(3 8 16 / 0.15) 75%); }
+/* A photograph too small, or too tall, to stand behind a whole wide section keeps to the side away from
+   the words, and fades into the ground on its inner edge. Where the section is one column it fills it like any other. */
+@media (min-width: 864px) {
+  .living-section > [data-reach="side"] {
+    --veil: linear-gradient(90deg, rgb(3 8 16 / 0.6), rgb(3 8 16 / 0.28) 40%, rgb(3 8 16 / 0.1) 75%);
+    left: calc(50% - 10vw);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent); mask-composite: intersect;
+  }
+  .living-section--right > [data-reach="side"] {
+    --veil: linear-gradient(270deg, rgb(3 8 16 / 0.6), rgb(3 8 16 / 0.28) 40%, rgb(3 8 16 / 0.1) 75%);
+    left: calc(50% - 50vw); right: calc(50% - 10vw);
+    -webkit-mask-image: linear-gradient(270deg, transparent, #000 34%), linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+    mask-image: linear-gradient(270deg, transparent, #000 34%), linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+  }
 }
-@media (max-width: 863px) {
-  .vision[data-stage] { min-height: 62rem; --veil: rgb(4 16 31 / 0.64); }
-  .vision .living__item { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pw) * 1%); }
-  .why-home__stage { --veil: rgb(4 12 24 / 0.8); }
-  .living--rows-always .living__item { width: min(calc(var(--pw) * 1%), calc(var(--band) * 0.86 * var(--ratio))); }
-  .scatter:not(.contact__frames) { flex-wrap: wrap; }
-  .scatter:not(.contact__frames) .scatter__item { flex: 0 0 88%; margin-top: 0; }
-  .scatter:not(.contact__frames) .scatter__item:nth-child(even) { margin-left: auto; }
-  .scatter:not(.contact__frames) .scatter__item--tall { flex: 1 1 42%; max-width: 72%; }
-  .scatter:not(.contact__frames) .scatter__item--tall:nth-child(even) { margin-top: 2.5rem; }
-  .statement__beside { grid-template-columns: minmax(0, 1fr); }
-  .page-gallery { gap: 7rem; }
-  .living-section.living-section { grid-template-columns: minmax(0, 1fr); min-height: 50rem; padding-block: 13.5rem 13rem; --veil: rgb(3 8 16 / 0.74); }
-  .living-section .living__item { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: calc(var(--pw) * 1%); }
-  .living-section .living-section__words { grid-column: 1; max-width: 100%; }
+@media (min-width: 1008px) {
+  .page-head > [data-reach="side"] {
+    --veil: linear-gradient(90deg, rgb(3 8 16 / 0.6), rgb(3 8 16 / 0.28) 40%, rgb(3 8 16 / 0.1) 75%);
+    left: calc(50% - 10vw);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(180deg, #000 78%, transparent); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 34%), linear-gradient(180deg, #000 78%, transparent); mask-composite: intersect;
+  }
 }
 
-/* Drift: scattered photographs part a little as they pass up the screen. */
-@keyframes ccg-drift { from { transform: translateY(var(--drift)); } to { transform: translateY(calc(var(--drift) * -1)); } }
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  @supports (animation-timeline: view()) {
-    .scatter__item { --drift: 1.6rem; animation: ccg-drift linear both; animation-timeline: view(); }
-    .scatter__item:nth-child(even) { --drift: -1.4rem; }
-    .scatter__item:nth-child(3n) { --drift: 0.6rem; }
+/* Whole photographs further down a page. */
+.page-run { margin-top: clamp(3.5rem, 10vh, 6.5rem); }
+@media (max-width: 1007px) {
+  .page-head { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--sc-5); }
+  .page-head .living { height: var(--field); margin-right: 0; }
+  .page-head .living__item { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: min(calc(var(--pw) * 1%), calc(var(--ptall) * 1cqh * var(--ratio))); }
+  /* One column: the photograph opens under the words, where its close-up was, and fades into the ground
+     behind their last lines, so nobody's face is left behind them. */
+  .page-head { --field: clamp(19rem, 72vw, 32rem); --veil: linear-gradient(180deg, rgb(3 8 16 / 0.6), rgb(3 8 16 / 0.1) 38%); }
+  .page-head > :is(.living__backdrop, .living__rest) {
+    top: auto; height: calc(var(--field) + 9.5rem);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 32%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 32%, #000 84%, transparent);
   }
+}
+@media (max-width: 863px) {
+  .vision[data-stage] { --band: clamp(12rem, 56vw, 19rem); --veil: rgb(4 16 31 / 0.64); }
+  .vision .living__item {
+    left: calc(var(--px) * 1%); top: calc(var(--band) / 2 + (100% - var(--band)) * var(--py) / 100);
+    width: min(calc(var(--pw) * 1%), calc(var(--band) * var(--ptall) / 100 * var(--ratio)));
+  }
+  /* One column: the words, with a photograph in the band above them and a second in the band below. */
+  .living-section.living-section { --band: clamp(12.5rem, 58vw, 20rem); grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: calc(var(--band) + 0.75rem); --veil: rgb(3 8 16 / 0.74); }
+  .living-section.living-section[data-photos="1"] {
+    --band: clamp(15rem, 70vw, 25rem); padding-bottom: 3.5rem;
+    --veil: linear-gradient(180deg, rgb(3 8 16 / 0.1) 55%, rgb(3 8 16 / 0.6));
+  }
+  /* A single photograph keeps to the band its close-up was in, above the words, and fades out behind the
+     first of them: opened for good behind a whole column, the people in it would be behind the words. */
+  .living-section[data-photos="1"] > :is(.living__backdrop, .living__rest) {
+    bottom: auto; height: calc(var(--band) + 6rem);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 62%, transparent); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 62%, transparent);
+  }
+  .living-section .living__item {
+    left: calc(var(--px) * 1%); top: calc(var(--band) / 2 + (100% - var(--band)) * var(--py) / 100);
+    width: min(calc(var(--pw) * 1%), calc(var(--band) * var(--ptall) / 100 * var(--ratio)));
+  }
+  .living-section .living-section__words { grid-column: 1; max-width: 100%; }
 }

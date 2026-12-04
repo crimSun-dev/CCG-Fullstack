@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/ConstructionField";
-import { FrameScatter } from "@/components/FrameScatter";
 import { PageHead } from "@/components/PageHead";
-import { framesFor, type PhotoPage } from "@/content/photos";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -77,9 +75,8 @@ export default async function ProgramPage({ params }: Props) {
           <Arrow />
         </Link>
       </p>
-      <FrameScatter frames={framesFor(`/programs/${code}` as PhotoPage)} className="page-run" />
     </PageFrame>
-    <EnquireBand page={`/programs/${code}` as PhotoPage} />
+    <EnquireBand />
     </>
   );
 }

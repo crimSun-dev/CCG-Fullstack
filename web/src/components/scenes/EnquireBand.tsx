@@ -2,15 +2,16 @@ import Link from "next/link";
 import { Arrow } from "@/components/Arrow";
 import { ConstructionField } from "@/components/ConstructionField";
 import { Photo } from "@/components/Photo";
-import { enquireFrameFor, type PhotoPage } from "@/content/photos";
+import { CLOSING_FRAME } from "@/content/photos";
 import { content } from "@/lib/content";
 
-// The close every public inner page ends on: the one action, and where to find CCG.
-export async function EnquireBand({ page }: { page: PhotoPage }) {
+// The close Home and every inner page but /contact end on: the one action, where to find CCG, and the
+// same photograph everywhere (owner, 4 Dec 2026).
+export async function EnquireBand() {
   const offices = await content.listOffices();
   return (
     <section className="close close--band frame-scrim" aria-label="Get in touch">
-      <Photo photo={enquireFrameFor(page)} sizes="(min-width: 54rem) 46rem, 100vw" className="frame frame--dark close__frame" />
+      <Photo photo={CLOSING_FRAME} sizes="(min-width: 54rem) 46rem, 100vw" className="frame frame--dark close__frame" />
       <span className="frame-scrim__veil" aria-hidden="true" />
       <ConstructionField className="close__field" />
       <div className="ccg-wrap close__grid">

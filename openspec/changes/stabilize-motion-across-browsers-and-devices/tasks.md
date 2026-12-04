@@ -203,6 +203,8 @@ Working rules for every task below:
   - *Notes (4 Dec 2026, `1544cde`):* `pnpm test` on the copy: 553 passed, 2 skipped, and the known copy-only `lab-bridge` failure (no sibling `lab/` there); in place on `G:` all 397 unit tests pass. Typecheck clean. `pnpm build` exit 0. `pnpm test:e2e`: 283 passed, 7 skipped, 0 failed; no `test.fail()` left. `GITHUB_PAGES=1` build with the workflow's pruned routes: exit 0, 14 pages.
 - [ ] 5.2 Confirm every D-row is closed: fixed with a passing test, or dropped in checkpoint 0 with evidence. Verify the budgets table in design.md holds on the final run, and record the final numbers next to the baselines.
   - *Open:* the final numbers are in design.md ("Final run"). One row is not met: Home's scroll while the film plays still takes ~117 ms a frame on the software renderer, as before. Decide it from the device recordings (5.3): accept it, or lower the film's drawing resolution on slow devices. D-04, D-06 and D-18 were dropped with evidence; D-24 was changed as planned, without a measured gain.
+> **Note, 4 Dec 2026:** do the device pass in 5.3 on the result of `reduce-ccg-photo-rotation`, which changed what the living photographs show and added the single photograph that opens once and stays.
+
 - [ ] 5.3 Real-device pass with recorded video on the owner's Samsung tablet, an iPhone in Safari, an iPad or Mac in Safari, and Firefox desktop (per the owner's answer to Q7). Cover:
   - Home: load, the hero film, living fields, scroll;
   - `/philosophy`, `/why` and one inner page: load, reload mid-page, Back;

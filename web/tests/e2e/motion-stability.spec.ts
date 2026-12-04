@@ -181,15 +181,15 @@ test("D-08 a reload part-way down, and Back, never blink the photographs on scre
 test("D-09 a close-up opening never shows the disc and the spreading photograph at once @motion", async ({ page }) => {
   test.setTimeout(60_000);
   await installProbe(page, [".living__disc", ".living__iris > .living__plate:not(.living__plate--disc)"]);
-  await page.goto("/");
-  await page.locator(".why-home__stage").first().evaluate((e) => {
+  await page.goto("/why");
+  await page.locator(".why__forces").first().evaluate((e) => {
     const r = e.getBoundingClientRect();
     window.scrollTo({ top: r.top + scrollY + r.height / 2 - innerHeight / 2, behavior: "instant" });
   });
   // Two openings: the overlap lasts ~150 ms of an ease-in, so one opening can fall between samples. A
   // field that has gone still (its own slow-frame fallback) opens no more, so it is watched no further.
-  const opening = () => page.waitForSelector(".why-home__stage > .living__backdrop .living__mark", { state: "attached", timeout: 12_000 }).then(() => true, () => false);
-  const still = () => page.evaluate(() => !!document.querySelector(".why-home__stage .living.is-still"));
+  const opening = () => page.waitForSelector(".why__forces > .living__backdrop .living__mark", { state: "attached", timeout: 12_000 }).then(() => true, () => false);
+  const still = () => page.evaluate(() => !!document.querySelector(".why__forces .living.is-still"));
   let seen = 0;
   for (let i = 0; i < 2 && !(await still()); i++) {
     if (!(await opening())) break;

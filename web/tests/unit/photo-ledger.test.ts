@@ -2,7 +2,10 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { FIELDS } from "@/content/closeups";
+import FRAME_CROPS from "@/content/frame-crops.json";
 import {
+  CLOSING_FRAME,
   EVENT_FRAMES,
   LOGOS,
   NOT_PUBLISHED,
@@ -10,7 +13,9 @@ import {
   PHOTOS,
   PORTRAITS,
   RUNS,
+  builtOf,
   framesShown,
+  photoById,
   publishedWidths,
   runMembers,
   type EventFrame,
@@ -21,10 +26,13 @@ import {
 // ledger is checked against the files themselves; otherwise against the counts the owner supplied.
 const ASSETS = process.env.PHOTO_ASSETS_DIR ?? fileURLToPath(new URL("../../../Assets", import.meta.url));
 
+// The December downloads, by name: Assets/Updated Format also holds a CCG and a C-Suite folder.
+const DOWNLOAD = /^(CCG|C-Suite|PEOPLE) ?-2026/;
+
 function suppliedFiles(folder: string): string[] {
   if (!existsSync(ASSETS)) return [];
   const parent = readdirSync(ASSETS, { withFileTypes: true }).find(
-    (d) => d.isDirectory() && existsSync(join(ASSETS, d.name, folder)),
+    (d) => d.isDirectory() && DOWNLOAD.test(d.name) && existsSync(join(ASSETS, d.name, folder)),
   );
   if (!parent) return [];
   return readdirSync(join(ASSETS, parent.name, folder))
@@ -46,22 +54,30 @@ const INNER_PAGES: PhotoPage[] = [
   "/contact",
 ];
 
-/** Frames a visitor sees on a page: its own, plus one enquiry-band frame on every inner page. */
+/** Frames a visitor sees on a page: its own, plus the closing panel's (on /contact there is none). */
 function frameCountByPage(frames: readonly EventFrame[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const frame of frames) counts.set(frame.page, (counts.get(frame.page) ?? 0) + 1);
-  for (const page of INNER_PAGES) counts.set(page, (counts.get(page) ?? 0) + 1);
+  for (const page of ["/", ...INNER_PAGES]) if (page !== "/contact") counts.set(page, (counts.get(page) ?? 0) + 1);
   counts.delete("enquire-band");
+  counts.delete("fields");
   return counts;
 }
 
 describe("photo ledger", () => {
   const held = Object.keys(NOT_PUBLISHED);
 
-  it("accounts for all 40 CCG and 45 C-Suite frames: placed, or held back with a reason", () => {
+  it("accounts for all 89 frames, 40 CCG, 45 C-Suite and 4 new: published, or held back with a reason", () => {
     expect(EVENT_FRAMES.filter((p) => p.set === "ccg").length + held.filter((f) => f.startsWith("CCG/")).length).toBe(40);
     expect(EVENT_FRAMES.filter((p) => p.set === "csuite").length + held.filter((f) => f.startsWith("C-Suite/")).length).toBe(45);
+    expect(EVENT_FRAMES.filter((p) => p.set === "dec4").map((p) => p.id)).toEqual(["n0001", "n0002", "n0003", "n0004"]);
     for (const [file, reason] of Object.entries(NOT_PUBLISHED)) expect(reason.trim(), file).not.toBe("");
+  });
+
+  it("publishes a frame without a still place only when a living field opens it", () => {
+    const opened = new Set(Object.values(FIELDS).flatMap((f) => f.spots.map((s) => s.id.slice(0, 5))));
+    const idle = EVENT_FRAMES.filter((p) => p.page === "fields" && !opened.has(p.id)).map((p) => p.id);
+    expect(idle).toEqual([]);
   });
 
   it("never both places a frame and holds it back", () => {
@@ -77,7 +93,7 @@ describe("photo ledger", () => {
 
   it.skipIf(suppliedFiles("CCG").length === 0)("accounts for every supplied file, and none that is not supplied", () => {
     const supplied = [...suppliedFiles("CCG"), ...suppliedFiles("C-Suite")];
-    const placed = [...EVENT_FRAMES.map((p) => p.source), ...held.filter((f) => !f.startsWith("PEOPLE/"))].sort();
+    const placed = [...EVENT_FRAMES.filter((p) => p.set !== "dec4").map((p) => p.source), ...held.filter((f) => !f.startsWith("PEOPLE/"))].sort();
     expect(placed).toEqual(supplied.sort());
 
     const people = suppliedFiles("PEOPLE");
@@ -85,7 +101,7 @@ describe("photo ledger", () => {
     expect(people.filter((file) => !accounted.includes(file))).toEqual([]);
   });
 
-  it("places every frame exactly once", () => {
+  it("gives every frame at most one still place", () => {
     const ids = PHOTOS.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     const sources = EVENT_FRAMES.map((p) => p.source);
@@ -177,11 +193,20 @@ describe("photo ledger", () => {
     );
   });
 
-  it("leaves /programs with no frame of its own", () => {
-    expect(EVENT_FRAMES.filter((p) => p.page === "/programs").map((p) => p.id)).toEqual([]);
+  it("leaves every inner page but /why with no still frame of its own (owner, 4 Dec 2026)", () => {
+    const still = EVENT_FRAMES.filter((p) => INNER_PAGES.includes(p.page)).map((p) => `${p.page} ${p.id}`);
+    expect(still).toEqual(["/why c0040", "/why c0058"]);
   });
 
-  it("keeps the enquiry band's pool at three frames", () => {
-    expect(EVENT_FRAMES.filter((p) => p.page === "enquire-band").map((p) => p.id)).toEqual(["s0123", "s0134", "s0137"]);
+  it("closes every page on one and the same photograph", () => {
+    expect(EVENT_FRAMES.filter((p) => p.page === "enquire-band").map((p) => p.id)).toEqual(["c0025"]);
+    expect(CLOSING_FRAME.id).toBe("c0025");
+  });
+
+  it("never publishes more of a cropped frame than the owner left in it", () => {
+    for (const [id, crop] of Object.entries(FRAME_CROPS)) {
+      expect(photoById(id)).toMatchObject({ width: crop.w, height: crop.h });
+      expect(builtOf(id)?.source, id).toEqual({ width: crop.w, height: crop.h });
+    }
   });
 });

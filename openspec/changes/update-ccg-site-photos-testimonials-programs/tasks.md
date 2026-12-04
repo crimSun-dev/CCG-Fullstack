@@ -183,6 +183,8 @@ Working rules for every task below. Work from `web/`; read `web/AGENTS.md` and t
     - Snapshots: `web/.impeccable/critique/2026-12-02T17-*__src-app-ccg-page-tsx.md` and `…__src-app-ccg-team-page-tsx.md`.
     - JS OH's portrait is now `OH3.jpeg`, chosen from seven new photos, after the last critique run.
     - Final gates: `pnpm test:e2e` 82 / 82; `pnpm test` 490 passed (only the copy-specific `lab-bridge` failure).
+> **Note, 4 Dec 2026:** `reduce-ccg-photo-rotation` replaced most of the photographs that 8.4, 9.5 and section 10 review, and cleared several sections. Review the site as that change leaves it. The rule in 9.5 that all 85 frames are placed once is now: each of 89 frames has at most one still place, or opens from a field, or is held back.
+
 - [ ] 8.4 STOP for review. Send the owner and Erry the Home and `/team` screenshots at 390 / 1024 / 1440, with the baseline beside them, and record their decisions: the look, OH's background sign, `S0112` and `C0071`, the tile copy, the K-nity tab, the team heading. Do not start group 9 until they approve. Verify their answers are written in this task's notes and the ledger is updated for any dropped or demoted frame.
   - *Answers so far (the owner, 3 Dec 2026):* near-duplicates dropped; one calm photo in the testimonial place; dark sections only; "Lead Developer" and "The CCG team"; guest photographs stay uncaptioned, for the human touch (so `C0071` stays); Draven's sunglasses stay; JS OH's new portrait replaces the one with the university sign.
   - *Still to answer before group 9:* approval of the look by the owner and Erry; `S0112` on `/programs`; the tile copy. The screenshots are in `web/.impeccable/review/pilot/`, the earlier ones in `baseline/`.

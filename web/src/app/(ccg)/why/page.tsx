@@ -4,8 +4,6 @@ import { FrameRun } from "@/components/FrameRun";
 import { LivingPhotos } from "@/components/LivingPhotos";
 import { LivingSection } from "@/components/LivingSection";
 import { PageHead } from "@/components/PageHead";
-import { Photo } from "@/components/Photo";
-import { framesFor } from "@/content/photos";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
 import { WHY } from "@/content/deck-copy";
 import { content } from "@/lib/content";
@@ -20,7 +18,7 @@ export default async function WhyPage() {
   return (
     <>
     <PageFrame>
-      <PageHead field="why">
+      <PageHead>
         <h1 className="why__open">{WHY.openingLines[0]}</h1>
         <p className="why__second">{WHY.openingLines[1]}</p>
       </PageHead>
@@ -38,15 +36,13 @@ export default async function WhyPage() {
         <StatFigures stats={stats} />
       </LivingSection>
 
-      <Photo photo={framesFor("/why", "insets")[0]} sizes="(min-width: 75rem) 46rem, 100vw" className="frame frame--dark why__room" />
-
-      <LivingSection field="why-coach" words="right" className="why__block why__coach">
+      <section className="why__block why__coach">
         <h2>{WHY.whoHelps}</h2>
         <p>{WHY.coachDefinition}</p>
         <p>{WHY.topPerformers}</p>
-      </LivingSection>
+      </section>
     </PageFrame>
-    <EnquireBand page="/why" />
+    <EnquireBand />
     </>
   );
 }

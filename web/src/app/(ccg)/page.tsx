@@ -4,6 +4,7 @@ import { ScrollStage } from "@/components/home/ScrollStage";
 import { ConstructionField } from "@/components/ConstructionField";
 import { Arrow } from "@/components/Arrow";
 import { LivingPhotos } from "@/components/LivingPhotos";
+import { EnquireBand } from "@/components/scenes/EnquireBand";
 import { PartnerRows } from "@/components/PartnerTiles";
 import { Photo } from "@/components/Photo";
 import { framesFor, photoById } from "@/content/photos";
@@ -23,10 +24,9 @@ import { content } from "@/lib/content";
 //   Act 5  reveal   the three programs, wiped in as full-width bands
 //   Then            benefits, the values line running as a slow band, the team, and the close
 export default async function HomePage() {
-  const [people, programs, offices, pressures, stats] = await Promise.all([
+  const [people, programs, pressures, stats] = await Promise.all([
     content.listPeople(),
     content.listPublicPrograms(),
-    content.listOffices(),
     content.listPressures(),
     content.listPublicStats(),
   ]);
@@ -34,7 +34,6 @@ export default async function HomePage() {
   // The photo ledger's frames for Home (src/content/photos.ts).
   const whyFrame = framesFor("/", "why")[0];
   const benefitsFrame = framesFor("/", "benefits")[0];
-  const closeFrame = framesFor("/", "close")[0];
   const rowFrame = (code: string) => framesFor("/", `programs:${code}`)[0];
   const approved = listApproved();
   const roomFrame = framesFor("/", "room")[0];
@@ -79,16 +78,13 @@ export default async function HomePage() {
       {/* Act 4: why a CEO needs a coach. The deck's seven forces around the rings, the two cited
           figures counting up once, then the answer. */}
       <section className="why-home" data-sc-act="flow" data-sc-spotlight aria-labelledby="why-home-title">
-        <div className="why-home__stage" data-stage>
-        <LivingPhotos field="ceo" />
         <div className="ccg-wrap why-home__grid">
-          <div className="why-home__copy" data-keep data-sc-in data-sc-stagger="70">
+          <div className="why-home__copy" data-sc-in data-sc-stagger="70">
             <h2 id="why-home-title">{WHY.openingLines[0]}</h2>
             <p className="why-home__second">{WHY.openingLines[1]}</p>
             <StatFigures stats={stats} />
           </div>
           <PressureOrbit pressures={pressures} centerLabel="CEO" />
-        </div>
         </div>
         {/* The rooms from behind, quiet under the orbit, before the answer. */}
         <div className="ccg-wrap why-home__run">
@@ -209,27 +205,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={closeFrame ? "close frame-scrim" : "close"}>
-        {closeFrame && <Photo photo={closeFrame} sizes="100vw" className="frame frame--dark close__frame" />}
-        {closeFrame && <span className="frame-scrim__veil" aria-hidden="true" />}
-        <ConstructionField className="close__field" />
-        <div className="ccg-wrap close__grid">
-          <p className="close__action">
-            <Link href="/contact" className="close__link">
-              <span>Get in touch</span>
-              <Arrow />
-            </Link>
-          </p>
-          <ul className="close__offices">
-            {offices.map((o) => (
-              <li key={o.id}>
-                <span className="close__city">{o.city}</span>
-                {o.address && <span className="close__address">{o.address}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <EnquireBand />
     </ScrollStage>
   );
 }

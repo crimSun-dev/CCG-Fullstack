@@ -25,8 +25,10 @@ describe("published photo files", () => {
       expect(existsSync(`${abs}.json`), rel).toBe(true);
       const s = sidecar(abs);
       expect(typeof s.origin === "string" && s.origin.length > 0, rel).toBe(true);
-      // JS OH's portrait was supplied a day after the first set.
-      expect(s.consent, rel).toBe(rel.startsWith("photos/p-oh-") ? "owner-supplied 2026-12-03" : "owner-confirmed 2026-12-02");
+      // JS OH's portrait was supplied a day after the first set, and the n frames on 4 December.
+      expect(s.consent, rel).toBe(
+        rel.startsWith("photos/p-oh-") ? "owner-supplied 2026-12-03" : rel.startsWith("photos/n") ? "owner-confirmed 2026-12-04" : "owner-confirmed 2026-12-02",
+      );
       expect(String(s.createdAt), rel).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       const source = s.source as { file: string; width: number; height: number };
       expect(source.file.length, rel).toBeGreaterThan(0);

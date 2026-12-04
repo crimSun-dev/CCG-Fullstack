@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { createField, type Backdrop } from "@/lib/living-field";
+import { behaviourOf, createField, type Backdrop } from "@/lib/living-field";
 
 /** One Pause for every field on the page. */
 const PAUSE_EVENT = "ccg:photos-paused";
@@ -14,7 +14,7 @@ export type LivingItem = {
   srcSet: string;
   width: number;
   height: number;
-  /** The whole photograph this close-up opens into; null when it is too small or too tall for that. */
+  /** The whole photograph this close-up opens into; null when the ledger does not publish it. */
   backdrop: Backdrop | null;
 };
 
@@ -22,8 +22,9 @@ export type LivingItem = {
  * They rise gently into place one after another, then drift very slowly, with a little depth as the
  * page scrolls (lib/living-field.ts). Any wide one can swell into the photograph behind its section
  * and settle back to being one among many: under the pointer, on a tap, or in turn when nobody touches them.
+ * A field of one photograph opens it once and keeps it, so it has nothing to pause.
  * The server renders every photo at rest, which is all a visitor sees without JavaScript or with
- * reduced motion.
+ * reduced motion (for a single photograph that is the whole of it behind the section: LivingPhotos).
  */
 export function LivingField({ items, label, className }: { items: LivingItem[]; label: string; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
@@ -67,7 +68,7 @@ export function LivingField({ items, label, className }: { items: LivingItem[]; 
           </span>
         ))}
       </div>
-      {live && (
+      {live && behaviourOf(items.length) === "turns" && (
         <button
           type="button"
           className="living__pause"

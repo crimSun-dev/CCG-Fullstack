@@ -34,7 +34,7 @@ describe("<Shot>", () => {
   });
 
   it("refuses a frame that is not one of the golf frames", () => {
-    expect(() => render({ id: "c0033", sizes: "100vw" })).toThrow(/not a golf frame/);
+    expect(() => render({ id: "c0035", sizes: "100vw" })).toThrow(/not a golf frame/);
     expect(() => render({ id: "p-ck-song", sizes: "100vw" })).toThrow(/not a golf frame/);
   });
 });

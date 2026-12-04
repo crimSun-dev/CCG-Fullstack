@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/ConstructionField";
-import { FrameRun } from "@/components/FrameRun";
-import { FrameScatter } from "@/components/FrameScatter";
 import { LivingSection } from "@/components/LivingSection";
 import { PageHead } from "@/components/PageHead";
-import { framesFor } from "@/content/photos";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
 import { BENEFITS, PHILOSOPHY } from "@/content/deck-copy";
 
@@ -34,21 +31,17 @@ export default function PhilosophyPage() {
           <h2>Our values</h2>
           <p>{PHILOSOPHY.values}</p>
         </LivingSection>
-        <section className="statement">
+        <LivingSection field="philosophy-benefits" className="statement statement--benefits">
           <h2>Coaching program benefits</h2>
-          <div className="statement__beside">
-            <ul>
-              {BENEFITS.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-            <FrameScatter frames={framesFor("/philosophy", "purpose")} />
-          </div>
-          <FrameRun run="philosophy-values" className="statement__run" />
-        </section>
+          <ul>
+            {BENEFITS.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </LivingSection>
       </div>
     </PageFrame>
-    <EnquireBand page="/philosophy" />
+    <EnquireBand />
     </>
   );
 }

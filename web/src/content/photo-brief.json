@@ -1,0 +1,369 @@
+{
+  "_": "The owner's photo brief of 4 December 2026, as data. `folders` are under Assets/Updated Format/CCG. A supplied file is matched to the original we already hold (`frame`); only `new` ones are built from the supplied file. Read by closeups.ts, photos.ts, scripts/build-photos.py and tests/unit/photo-brief.test.ts.",
+  "folders": {
+    "Home": {
+      "still": [
+        "/",
+        "benefits"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 13.55.32.jpeg",
+          "frame": "c0035"
+        }
+      ]
+    },
+    "Vision": {
+      "fields": [
+        "vision",
+        "philosophy-vision"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 13.41.23.jpeg",
+          "frame": "c0035"
+        },
+        {
+          "file": "WhatsApp Image 2026-12-04 at 13.42.39.jpeg",
+          "frame": "c0058"
+        }
+      ]
+    },
+    "Philosophy": {
+      "fields": [
+        "philosophy"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 13.53.58.jpeg",
+          "frame": "c0070"
+        },
+        {
+          "file": "WhatsApp Image 2026-12-04 at 13.58.07.jpeg",
+          "frame": "c0078"
+        }
+      ]
+    },
+    "Mission": {
+      "fields": [
+        "philosophy-mission"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.00.56.jpeg",
+          "frame": "c0045"
+        }
+      ]
+    },
+    "Purpose": {
+      "fields": [
+        "philosophy-purpose"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.02.14.jpeg",
+          "frame": "c0004"
+        }
+      ]
+    },
+    "Values": {
+      "fields": [
+        "philosophy-values"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.03.28.jpeg",
+          "frame": "s0102"
+        }
+      ]
+    },
+    "Benefits": {
+      "fields": [
+        "philosophy-benefits"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.06.07.jpeg",
+          "frame": "c0038"
+        },
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.06.57.jpeg",
+          "frame": "c0040"
+        }
+      ]
+    },
+    "Research Says": {
+      "fields": [
+        "why-research"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.14.46.jpeg",
+          "frame": "c0042"
+        },
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.14.46d.jpeg",
+          "frame": "c0048"
+        }
+      ]
+    },
+    "Program": {
+      "fields": [
+        "programs"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.18.28.jpeg",
+          "frame": "c0051"
+        }
+      ]
+    },
+    "Leadership Coaching": {
+      "fields": [
+        "leadership-advisory"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.20.36.jpeg",
+          "frame": "c0021"
+        }
+      ]
+    },
+    "Group Coaching": {
+      "fields": [
+        "group-coaching"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.26.37.jpeg",
+          "frame": "c0053"
+        }
+      ]
+    },
+    "Premium Coaching": {
+      "fields": [
+        "premium-coaching"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.25.07.jpeg",
+          "frame": "c0012"
+        }
+      ]
+    },
+    "Contact Us": {
+      "fields": [
+        "contact"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.41.50.jpeg",
+          "frame": "n0001",
+          "new": true
+        }
+      ]
+    },
+    "Office": {
+      "fields": [
+        "locations"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-02 at 16.23.33.jpeg",
+          "frame": "s0103"
+        },
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.46.04.jpeg",
+          "frame": "n0002",
+          "new": true
+        },
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.46.04d.jpeg",
+          "frame": "n0003",
+          "new": true
+        },
+        {
+          "file": "WhatsApp Image 2026-12-04 at 14.46.04dd.jpeg",
+          "frame": "n0004",
+          "new": true
+        }
+      ]
+    },
+    "Get In Touch": {
+      "still": [
+        "enquire-band",
+        "panel"
+      ],
+      "photos": [
+        {
+          "file": "WhatsApp Image 2026-12-04 at 13.48.19.jpeg",
+          "frame": "c0025"
+        }
+      ]
+    }
+  },
+  "kept": {
+    "why-forces": [
+      "s0176",
+      "c0094b",
+      "s0168",
+      "c0045",
+      "s0127",
+      "c0086"
+    ]
+  },
+  "removed": [
+    {
+      "captures": [
+        "20261204_140958",
+        "20261204_141122",
+        "20261204_141126"
+      ],
+      "field": "why"
+    },
+    {
+      "captures": [
+        "20261204_141248"
+      ],
+      "field": "why-research",
+      "closeups": [
+        "c0078",
+        "c0018",
+        "c0025",
+        "c0065b",
+        "s0115"
+      ]
+    },
+    {
+      "captures": [
+        "20261204_141543",
+        "20261204_141546"
+      ],
+      "field": "why-coach"
+    },
+    {
+      "captures": [
+        "20261204_141921",
+        "20261204_141923"
+      ],
+      "field": "leadership-advisory",
+      "closeups": [
+        "c0007",
+        "c0065b",
+        "c0027",
+        "s0176",
+        "s0121"
+      ]
+    },
+    {
+      "captures": [
+        "20261204_141941",
+        "20261204_142803"
+      ],
+      "page": "/programs/leadership-advisory",
+      "frames": [
+        "c0086",
+        "c0094",
+        "s0168"
+      ]
+    },
+    {
+      "captures": [
+        "20261204_142810"
+      ],
+      "page": "/programs/group-coaching",
+      "frames": [
+        "c0096",
+        "c0076"
+      ]
+    },
+    {
+      "captures": [
+        "20261204_142815"
+      ],
+      "page": "/programs/premium-coaching",
+      "frames": [
+        "c0068",
+        "c0012",
+        "s0176"
+      ]
+    },
+    {
+      "captures": [
+        "20261204_142752",
+        "20261204_142754",
+        "20261204_142820"
+      ],
+      "page": "/coach",
+      "frames": [
+        "c0004",
+        "c0061"
+      ]
+    },
+    {
+      "captures": [
+        "Screenshot 2026-12-04 220735"
+      ],
+      "page": "/philosophy",
+      "frames": [
+        "c0023",
+        "c0031",
+        "c0063"
+      ]
+    },
+    {
+      "captures": [
+        "Screenshot 2026-12-04 220817"
+      ],
+      "page": "/why",
+      "frames": [
+        "c0053"
+      ]
+    },
+    {
+      "captures": [
+        "Screenshot 2026-12-04 220858"
+      ],
+      "page": "/team",
+      "frames": [
+        "c0075",
+        "c0071",
+        "s0121",
+        "s0118"
+      ]
+    },
+    {
+      "captures": [],
+      "field": "ceo"
+    },
+    {
+      "captures": [],
+      "page": "/locations",
+      "frames": [
+        "s0174",
+        "s0101",
+        "s0102",
+        "s0103",
+        "s0104",
+        "s0157",
+        "s0159",
+        "s0164",
+        "s0161",
+        "s0162",
+        "s0166",
+        "s0170",
+        "s0172"
+      ]
+    },
+    {
+      "captures": [],
+      "page": "/contact",
+      "frames": [
+        "s0110",
+        "s0113",
+        "s0116",
+        "s0117"
+      ]
+    }
+  ]
+}

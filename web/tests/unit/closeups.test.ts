@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import CROPS from "@/content/closeup-crops.json";
-import { backdropOf, closeupPath, CLOSEUP_WIDTHS, FIELDS, type CloseupId, type FieldName } from "@/content/closeups";
+import { backdropOf, closeupPath, closeupWidths, FIELDS, frameOfCloseup, type CloseupId, type FieldName } from "@/content/closeups";
+import BRIEF from "@/content/photo-brief.json";
 import { EVENT_FRAMES, NOT_PUBLISHED } from "@/content/photos";
 
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
@@ -12,29 +13,29 @@ const idsOf = (field: FieldName) => FIELDS[field].spots.map((s) => s.id);
 
 /** Every field a visitor meets on one page. */
 const PAGES: Record<string, CloseupId[]> = {
-  "/": [...idsOf("vision"), ...idsOf("ceo")],
-  "/philosophy": (["philosophy", "philosophy-vision", "philosophy-mission", "philosophy-purpose", "philosophy-values"] as const).flatMap(idsOf),
-  "/why": (["why", "why-forces", "why-research", "why-coach"] as const).flatMap(idsOf),
+  "/": idsOf("vision"),
+  "/philosophy": (["philosophy", "philosophy-vision", "philosophy-mission", "philosophy-purpose", "philosophy-values", "philosophy-benefits"] as const).flatMap(idsOf),
+  "/why": (["why-forces", "why-research"] as const).flatMap(idsOf),
 };
 
 describe("close-ups", () => {
   it("are all used, and all built with their provenance", () => {
     const used = new Set<string>(Object.keys(FIELDS).flatMap((f) => idsOf(f as FieldName)));
     expect(IDS.filter((id) => !used.has(id))).toEqual([]);
-    for (const id of IDS) for (const w of CLOSEUP_WIDTHS) {
+    for (const id of IDS) for (const w of closeupWidths(id)) {
       const file = join(PUBLIC, closeupPath(id, w));
       expect(existsSync(file), file).toBe(true);
       const card = JSON.parse(readFileSync(`${file}.json`, "utf8"));
       expect(card.consent, id).toMatch(/^owner-confirmed/);
     }
-    expect(readdirSync(join(PUBLIC, "closeups")).filter((f) => f.endsWith(".webp"))).toHaveLength(IDS.length * CLOSEUP_WIDTHS.length);
+    expect(readdirSync(join(PUBLIC, "closeups")).filter((f) => f.endsWith(".webp"))).toHaveLength(IDS.reduce((n, id) => n + closeupWidths(id).length, 0));
   });
 
   it("are cut only from photographs the ledger publishes, or keeps for its close-ups", () => {
     for (const id of IDS) {
       const number = id.slice(1, 5);
       const folder = id[0] === "c" ? "CCG" : "C-Suite";
-      const file = `${folder}/IMG-20261202-WA${number}.jpg`;
+      const file = EVENT_FRAMES.find((f) => f.id === frameOfCloseup(id))?.source ?? `${folder}/IMG-20261202-WA${number}.jpg`;
       // A frame taken off its page may still lend its faces, when its reason says so.
       const closeupOnly = /close-ups/.test(NOT_PUBLISHED[file] ?? "");
       expect(EVENT_FRAMES.some((f) => f.source === file) || closeupOnly, id).toBe(true);
@@ -43,13 +44,35 @@ describe("close-ups", () => {
 
   for (const [page, ids] of Object.entries(PAGES)) {
     it(`never repeat on ${page}`, () => {
-      expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+      const frames = ids.map(frameOfCloseup);
+      expect(frames.filter((id, i) => frames.indexOf(id) !== i)).toEqual([]);
     });
   }
 
-  it("give every field at least two photographs that can take over its section", () => {
+  it("can all open, in every field the owner's brief fills, tall and small photographs included", () => {
     for (const field of Object.keys(FIELDS) as FieldName[]) {
-      expect(idsOf(field).filter((id) => backdropOf(id)).length, field).toBeGreaterThanOrEqual(2);
+      if (field in BRIEF.kept) continue;
+      expect(idsOf(field).filter((id) => !backdropOf(id)), field).toEqual([]);
     }
+  });
+
+  it("open behind the whole section only when they are wide and large enough for it", () => {
+    const reach = (id: CloseupId) => backdropOf(id)!.reach;
+    expect((["s0102", "s0103", "n0002", "n0003", "n0004", "c0004", "c0012"] as const).map(reach)).toEqual(Array(7).fill("side"));
+    expect((["c0035", "c0070", "c0078", "n0001"] as const).map(reach)).toEqual(Array(4).fill("section"));
+  });
+
+  // Recorded from the build before the owner's brief (119eeb4): this one field was to stay as it was.
+  it("leave \"The forces on a CEO\" as it was: the same six, and the same four of them open", () => {
+    expect(idsOf("why-forces")).toEqual(["s0176", "c0094b", "s0168", "c0045", "s0127", "c0086"]);
+    expect(idsOf("why-forces").filter((id) => backdropOf(id))).toEqual(["s0176", "s0168", "c0045", "s0127"]);
+    for (const id of idsOf("why-forces")) expect(closeupWidths(id), id).toEqual([240, 480]);
+  });
+
+  it("are larger the fewer a field has", () => {
+    const narrowest = (field: FieldName) => Math.min(...FIELDS[field].spots.map((s) => s.at[2]));
+    expect(narrowest("programs")).toBeGreaterThan(narrowest("philosophy"));
+    expect(narrowest("philosophy")).toBeGreaterThan(narrowest("locations"));
+    expect(narrowest("philosophy-mission")).toBeGreaterThan(narrowest("philosophy-vision"));
   });
 });

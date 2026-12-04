@@ -1,13 +1,15 @@
 // The photo registry: every published photograph, where it goes, and how it is described.
-// It is the code form of the photo ledger in
-// openspec/changes/update-ccg-site-photos-testimonials-programs/design.md. Each of the 85 supplied
-// event frames (40 CCG, 45 C-Suite) is either placed exactly once or held back in
-// photos-held-back.json with its reason; tests/unit/photo-ledger.test.ts checks it.
+// Each of the 89 supplied event frames (40 CCG, 45 C-Suite, 4 supplied on 4 December 2026) has one
+// still place, or is published only to open from a living field (page "fields"), or is held back in
+// photos-held-back.json with its reason; tests/unit/photo-ledger.test.ts checks it. The owner's brief
+// for each section is photo-brief.json.
 // Derivatives are built by hand with scripts/build-photos.py, never in `pnpm build`.
 
 import MEASURES_JSON from "./photo-measures.json" with { type: "json" };
 import HELD_BACK from "./photos-held-back.json" with { type: "json" };
 import CROPS from "./portrait-crops.json" with { type: "json" };
+import FRAME_CROPS from "./frame-crops.json" with { type: "json" };
+import BRIEF from "./photo-brief.json" with { type: "json" };
 
 export type PhotoKind = "band" | "run" | "panel" | "inset" | "portrait" | "logo";
 
@@ -31,10 +33,12 @@ export type PhotoPage =
   | "/c-suite/program"
   | "/c-suite/membership"
   | "/c-suite/sign-in"
-  // The shared enquiry band that closes every inner page; one frame of its pool per route.
-  | "enquire-band";
+  // The "Get in touch" panel that closes Home and every inner page but /contact: the same frame on all.
+  | "enquire-band"
+  // Nowhere still: the frame is published to open behind a section, from its close-up (closeups.ts).
+  | "fields";
 
-export type EventSet = "ccg" | "csuite";
+export type EventSet = "ccg" | "csuite" | "dec4";
 
 /** Golf frames belong to the C-Suite section and never appear on a CCG page. */
 export type Topic = "golf";
@@ -43,7 +47,7 @@ type Base = {
   id: string;
   /** Source file, relative to its supplied folder under Assets/ (or the public path for brand files). */
   source: string;
-  /** Source pixel size, after EXIF orientation. */
+  /** Source pixel size, after EXIF orientation and the owner's crop (frame-crops.json). */
   width: number;
   height: number;
   focal: Focal;
@@ -91,13 +95,8 @@ export type Photo = EventFrame | PortraitPhoto | LogoPhoto;
 
 /** One label per run: what a screen reader hears for the whole strip. */
 export const RUNS: Record<string, { label: string }> = {
-  "team-gathering": { label: "The team and guests: around a dinner table, at a celebration in traditional Korean dress, and together on a sofa" },
   "home-room": { label: "Leaders in the room: a speaker beneath a full screen, dinners in private rooms, and a group in a bright restaurant" },
   "why-rooms": { label: "Coaching sessions from the back of the room: rows of participants facing the speaker and the screen" },
-  "philosophy-values": { label: "A long dinner at a Korean restaurant, guests seated along both sides of the table" },
-  "locations-plaza": { label: "Seoul: colleagues in front of glass towers and big screens on a city plaza at dusk" },
-  "locations-towers": { label: "Seoul: glass office towers under a blue sky, and a university banner inside a campus building" },
-  "locations-streets": { label: "Seoul streets: apartment towers along a wide avenue at dusk" },
 };
 
 const W = { w: 4000, h: 1868 }; // the phone camera's wide frame
@@ -109,46 +108,44 @@ function ccg(n: string): string {
 function cs(n: string): string {
   return `C-Suite/IMG-20261202-WA${n}.jpg`;
 }
+/** A file the owner supplied on 4 December that matches no earlier original. */
+function supplied(id: string): string {
+  for (const [folder, { photos }] of Object.entries(BRIEF.folders)) {
+    const photo = photos.find((p) => p.frame === id);
+    if (photo) return `Updated Format/CCG/${folder}/${photo.file}`;
+  }
+  throw new Error(`"${id}" is not in photo-brief.json`);
+}
+/** Frames the owner cropped: only what is inside the crop is ever published. */
+const CROPPED = {
+  c0070: { width: FRAME_CROPS.c0070.w, height: FRAME_CROPS.c0070.h },
+  c0078: { width: FRAME_CROPS.c0078.w, height: FRAME_CROPS.c0078.h },
+};
 function f(x: number, y: number, w: number, h: number): Focal {
   return { x, y, w, h };
 }
 
 export const EVENT_FRAMES: readonly EventFrame[] = [
   // Home
-  { id: "c0033", set: "ccg", source: ccg("0033"), width: W.w, height: W.h, focal: f(0.02, 0.28, 0.95, 0.45), kind: "band", page: "/", section: "benefits", alt: "The Power Talk 2.0 participants gathered for a group photograph beneath the event banner" },
+  { id: "c0035", set: "ccg", source: ccg("0035"), width: W.w, height: W.h, focal: f(0.02, 0.28, 0.85, 0.55), kind: "band", page: "/", section: "benefits", alt: "The Power Talk 2.0 participants gathered beneath the event banner, giving a thumbs up" },
   { id: "c0051", set: "ccg", source: ccg("0051"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.4, 0.4), kind: "band", page: "/", section: "why", alt: "A full seminar room seen from the back, rows of leaders facing the speaker and the screen" },
-  { id: "c0053", set: "ccg", source: ccg("0053"), width: W.w, height: W.h, focal: f(0.35, 0.3, 0.35, 0.4), kind: "inset", page: "/why", section: "insets", alt: "A large seminar room from the back, every seat facing the presentation screen" },
   { id: "c0007", set: "ccg", source: ccg("0007"), width: W.w, height: W.h, focal: f(0.05, 0.3, 0.75, 0.35), kind: "inset", page: "/", section: "programs:leadership-advisory", alt: "A small working session around a long wooden table, notes and phones out" },
   { id: "c0002", set: "ccg", source: ccg("0002"), width: W.w, height: W.h, focal: f(0.05, 0.3, 0.9, 0.45), kind: "inset", page: "/", section: "programs:group-coaching", alt: "A large group gathered behind a banner reading “CCG & GT: Growing Together with CK Song”" },
   { id: "c0021", set: "ccg", source: ccg("0021"), width: W.w, height: W.h, focal: f(0, 0.2, 1, 0.45), kind: "inset", page: "/", section: "programs:premium-coaching", alt: "Participants at a Power Talk 2.0 session, seated along a table with laptops and coffee" },
   { id: "s0139", set: "csuite", topic: "golf", source: cs("0139"), width: W.w, height: W.h, focal: f(0.2, 0.45, 0.6, 0.2), kind: "inset", page: "/c-suite", section: "pillar:play", alt: "A line of golfers posing together on a fairway, wooded hills behind" },
-  { id: "s0161", set: "csuite", source: cs("0161"), width: T.w, height: T.h, focal: f(0, 0.1, 1, 0.6), kind: "inset", page: "/locations", section: "seoul", alt: "Office towers above a line of trees in Seoul, under a clear sky" },
-  { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "inset", page: "/philosophy", section: "values-slide", alt: "A speaker presenting beside a slide that lists integrity, generosity, competence and fresh ideas" },
   { id: "c0038", set: "ccg", source: ccg("0038"), width: W.w, height: W.h, focal: f(0.6, 0.35, 0.3, 0.45), kind: "panel", page: "/", section: "testimonials:lead", shown: "with-testimonials", alt: "A speaker with a microphone presenting in front of a slide titled “Miracle of $1”" },
   { id: "c0057", set: "ccg", source: ccg("0057"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.4, 0.4), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
   { id: "c0065", set: "ccg", source: ccg("0065"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.75, 0.35), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
   { id: "c0081", set: "ccg", source: ccg("0081"), width: W.w, height: W.h, focal: f(0.1, 0.3, 0.8, 0.3), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
-  { id: "c0070", set: "ccg", source: ccg("0070"), width: W.w, height: W.h, focal: f(0.02, 0.3, 0.9, 0.25), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
-  { id: "c0078", set: "ccg", source: ccg("0078"), width: W.w, height: W.h, focal: f(0.05, 0.25, 0.9, 0.2), kind: "band", page: "/", section: "close", alt: "A group gathered on a city street at night, several giving a thumbs up" },
+  { id: "c0070", set: "ccg", source: ccg("0070"), ...CROPPED.c0070, focal: f(0.02, 0.42, 0.93, 0.3), kind: "run", page: "/", section: "testimonials:rows", shown: "with-testimonials", run: "home-room" },
 
   // /why
   { id: "c0040", set: "ccg", source: ccg("0040"), width: W.w, height: W.h, focal: f(0.25, 0.4, 0.5, 0.35), kind: "run", page: "/why", section: "rooms", run: "why-rooms" },
-  { id: "c0042", set: "ccg", source: ccg("0042"), width: W.w, height: W.h, focal: f(0.3, 0.4, 0.5, 0.35), kind: "run", page: "/why", section: "rooms", run: "why-rooms" },
   { id: "c0058", set: "ccg", source: ccg("0058"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.45, 0.4), kind: "run", page: "/why", section: "rooms", run: "why-rooms" },
 
-  // /philosophy
-  { id: "c0010", set: "ccg", source: ccg("0010"), width: W.w, height: W.h, focal: f(0.15, 0.25, 0.75, 0.35), kind: "band", page: "/philosophy", section: "vision", alt: "A team standing together, arms folded, in front of a wall bearing a large letter G" },
-  { id: "c0018", set: "ccg", source: ccg("0018"), width: W.w, height: W.h, focal: f(0.3, 0.25, 0.6, 0.45), kind: "band", page: "/philosophy", section: "mission", alt: "A group posing together behind a long table in a wood-panelled room" },
-  { id: "c0023", set: "ccg", source: ccg("0023"), width: T.w, height: T.h, focal: f(0.05, 0.42, 0.9, 0.2), kind: "run", page: "/philosophy", section: "values", run: "philosophy-values" },
-  { id: "c0031", set: "ccg", source: ccg("0031"), width: T.w, height: T.h, focal: f(0.05, 0.38, 0.9, 0.2), kind: "run", page: "/philosophy", section: "values", run: "philosophy-values" },
-  { id: "c0063", set: "ccg", source: ccg("0063"), width: T.w, height: T.h, focal: f(0, 0.35, 1, 0.15), kind: "panel", page: "/philosophy", section: "purpose", alt: "A dinner party around a white table in a red room under a chandelier" },
-
-  // /coach (the existing portrait is untouched; these three join it)
-  { id: "c0004", set: "ccg", source: ccg("0004"), width: T.w, height: T.h, focal: f(0.45, 0.33, 0.35, 0.2), kind: "panel", page: "/coach", section: "frames", alt: "A speaker standing at the head of a long table during a working session, laptops and coffee in front of the group" },
   { id: "c0027", set: "ccg", source: ccg("0027"), width: W.w, height: W.h, focal: f(0.25, 0.2, 0.55, 0.35), kind: "band", page: "/", section: "room", shown: "until-testimonials", alt: "A small team working through laptops at a conference table" },
-  { id: "c0061", set: "ccg", source: ccg("0061"), width: T.w, height: T.h, focal: f(0.3, 0.4, 0.35, 0.2), kind: "panel", page: "/coach", section: "frames", alt: "Two presenters at the front of a seminar room beneath a screen reading “Power Talk 2.0 Leadership Building”" },
 
-  // /programs
+  // The C-Suite section
   { id: "s0105", set: "csuite", topic: "golf", source: cs("0105"), width: 1080, height: 1438, focal: f(0.15, 0.55, 0.4, 0.2), kind: "inset", page: "/c-suite/membership", section: "listing", alt: "Three golfers on a fairway at dusk, palm trees against the evening sky" },
   { id: "s0107", set: "csuite", topic: "golf", source: cs("0107"), width: 1079, height: 1428, focal: f(0.1, 0.6, 0.8, 0.2), kind: "inset", page: "/c-suite", section: "value:lead", alt: "Golfers lined up behind a country club sign beneath a broad tree" },
   { id: "s0109", set: "csuite", topic: "golf", source: cs("0109"), width: 1079, height: 1434, focal: f(0.1, 0.5, 0.8, 0.15), kind: "inset", page: "/c-suite", section: "listing", alt: "A group of golfers smiling together on a fairway lined with palm trees" },
@@ -164,47 +161,25 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "s0129", set: "csuite", topic: "golf", source: cs("0129"), width: 4000, height: 3000, focal: f(0.2, 0.2, 0.65, 0.2), kind: "inset", page: "/c-suite", section: "value:strip", alt: "Four guests standing together in a busy clubhouse dining hall" },
   { id: "s0131", set: "csuite", topic: "golf", source: cs("0131"), width: 3000, height: 4000, focal: f(0.05, 0.33, 0.7, 0.15), kind: "inset", page: "/c-suite/program", section: "head", alt: "Three players in matching team shirts standing together in the clubhouse" },
 
-  // Program detail pages
-  { id: "c0086", set: "ccg", source: ccg("0086"), width: 1600, height: 1200, focal: f(0.2, 0.38, 0.65, 0.25), kind: "band", page: "/programs/leadership-advisory", section: "frames", alt: "A working lunch around an oval table in a bright private dining room" },
-  { id: "c0094", set: "ccg", source: ccg("0094"), width: 1280, height: 960, focal: f(0.15, 0.3, 0.8, 0.35), kind: "inset", page: "/programs/leadership-advisory", section: "frames", alt: "Four colleagues sharing a meal at a restaurant booth, smiling at the camera" },
-  { id: "s0168", set: "csuite", source: cs("0168"), width: W.w, height: W.h, focal: f(0.2, 0.25, 0.65, 0.3), kind: "band", page: "/programs/leadership-advisory", section: "frames", alt: "Colleagues seated at a café table in a sunlit room with large windows" },
-  { id: "c0096", set: "ccg", source: ccg("0096"), width: 1280, height: 960, focal: f(0, 0.05, 1, 0.65), kind: "inset", page: "/programs/group-coaching", section: "frames", alt: "A group taking a cheerful selfie on a city street in winter coats" },
-  { id: "c0076", set: "ccg", source: ccg("0076"), width: 1600, height: 1168, focal: f(0.02, 0.2, 0.96, 0.3), kind: "band", page: "/programs/group-coaching", section: "frames", alt: "A group posing on a city street at night, several giving a thumbs up" },
-  { id: "c0068", set: "ccg", source: ccg("0068"), width: T.w, height: T.h, focal: f(0, 0.45, 1, 0.2), kind: "panel", page: "/programs/premium-coaching", section: "frames", alt: "A small group at a restaurant table beside tall windows overlooking the water" },
-  { id: "c0012", set: "ccg", source: ccg("0012"), width: T.w, height: T.h, focal: f(0.2, 0.28, 0.5, 0.15), kind: "panel", page: "/programs/premium-coaching", section: "frames", alt: "Two colleagues standing side by side in front of a wall bearing a large letter G" },
-  { id: "s0176", set: "csuite", source: cs("0176"), width: W.w, height: W.h, focal: f(0.1, 0.2, 0.8, 0.3), kind: "band", page: "/programs/premium-coaching", section: "frames", alt: "A working session around a table, a laptop open and notes spread out" },
+  // The panel that closes Home and every inner page but /contact
+  { id: "c0025", set: "ccg", source: ccg("0025"), width: T.w, height: T.h, focal: f(0.15, 0.35, 0.7, 0.2), kind: "panel", page: "enquire-band", section: "panel", alt: "Four colleagues in dark clothes standing together on a Seoul street" },
 
-  // /team
-  { id: "c0075", set: "ccg", source: ccg("0075"), width: 3000, height: 4000, focal: f(0.15, 0.47, 0.7, 0.22), kind: "run", page: "/team", section: "gathering", run: "team-gathering" },
-  // The ceremony (c0071) stays until the owner decides (open question 5).
-  { id: "c0071", set: "ccg", source: ccg("0071"), width: 1600, height: 1248, focal: f(0.05, 0.15, 0.9, 0.3), kind: "run", page: "/team", section: "gathering", run: "team-gathering" },
-  { id: "s0121", set: "csuite", source: cs("0121"), width: 4032, height: 3024, focal: f(0.2, 0.25, 0.65, 0.2), kind: "run", page: "/team", section: "gathering", run: "team-gathering" },
-  { id: "s0118", set: "csuite", source: cs("0118"), width: 4160, height: 3120, focal: f(0, 0.24, 1, 0.44), kind: "band", page: "/team", section: "frames", alt: "A long banquet table, guests applauding a speaker" },
-
-  // /locations (Seoul side; no Jakarta photograph was supplied)
-  { id: "s0101", set: "csuite", source: cs("0101"), width: 1078, height: 1532, focal: f(0.2, 0.55, 0.55, 0.15), kind: "run", page: "/locations", section: "seoul", run: "locations-plaza" },
-  { id: "s0102", set: "csuite", source: cs("0102"), width: 1024, height: 1600, focal: f(0.2, 0.55, 0.55, 0.15), kind: "run", page: "/locations", section: "seoul", run: "locations-plaza" },
-  { id: "s0103", set: "csuite", source: cs("0103"), width: 1080, height: 1407, focal: f(0.1, 0.05, 0.7, 0.7), kind: "run", page: "/locations", section: "seoul", run: "locations-plaza" },
-  { id: "s0104", set: "csuite", source: cs("0104"), width: 1080, height: 1434, focal: f(0, 0.2, 1, 0.6), kind: "run", page: "/locations", section: "seoul", run: "locations-plaza" },
-  { id: "s0157", set: "csuite", source: cs("0157"), width: T.w, height: T.h, focal: f(0, 0, 1, 0.9), kind: "run", page: "/locations", section: "seoul", run: "locations-towers" },
-  { id: "s0159", set: "csuite", source: cs("0159"), width: T.w, height: T.h, focal: f(0, 0, 1, 0.8), kind: "run", page: "/locations", section: "seoul", run: "locations-towers" },
-  { id: "s0164", set: "csuite", source: cs("0164"), width: T.w, height: T.h, focal: f(0.3, 0.25, 0.45, 0.25), kind: "run", page: "/locations", section: "seoul", run: "locations-towers" },
-  { id: "s0170", set: "csuite", source: cs("0170"), width: T.w, height: T.h, focal: f(0, 0.2, 1, 0.6), kind: "run", page: "/locations", section: "seoul", run: "locations-streets" },
-  { id: "s0172", set: "csuite", source: cs("0172"), width: T.w, height: T.h, focal: f(0, 0.25, 1, 0.6), kind: "run", page: "/locations", section: "seoul", run: "locations-streets" },
-  { id: "s0162", set: "csuite", source: cs("0162"), width: 1600, height: 1567, focal: f(0.05, 0.05, 0.9, 0.85), kind: "panel", page: "/locations", section: "seoul", alt: "The angular stone gate of a university campus against a blue sky" },
-  { id: "s0166", set: "csuite", source: cs("0166"), width: W.w, height: W.h, focal: f(0, 0.2, 1, 0.4), kind: "band", page: "/locations", section: "seoul", alt: "Students queuing along a campus walkway beside sculpted pine trees" },
-  { id: "s0174", set: "csuite", source: cs("0174"), width: W.w, height: W.h, focal: f(0.05, 0.35, 0.85, 0.15), kind: "band", page: "/locations", section: "seoul", alt: "A group standing together on a tree-lined Seoul pavement" },
-
-  // /contact (beside the address column, never behind the form)
-  { id: "s0110", set: "csuite", source: cs("0110"), width: 1079, height: 732, focal: f(0.05, 0.1, 0.9, 0.5), kind: "inset", page: "/contact", section: "address", alt: "Guests around a lunch table, several in golf polos, smiling at the camera" },
-  { id: "s0113", set: "csuite", source: cs("0113"), width: 1080, height: 806, focal: f(0.15, 0.3, 0.8, 0.3), kind: "inset", page: "/contact", section: "address", alt: "Dinner on a terrace overlooking city lights at dusk" },
-  { id: "s0116", set: "csuite", source: cs("0116"), width: 1600, height: 1200, focal: f(0.05, 0.3, 0.9, 0.3), kind: "inset", page: "/contact", section: "address", alt: "A long lunch in a clubhouse dining room hung with colourful paintings" },
-  { id: "s0117", set: "csuite", source: cs("0117"), width: 1600, height: 1349, focal: f(0.05, 0.28, 0.85, 0.25), kind: "inset", page: "/contact", section: "address", alt: "Three guests at a clubhouse table, one holding a camera" },
-
-  // The shared enquiry band's pool
-  { id: "s0123", set: "csuite", source: cs("0123"), width: 3000, height: 4000, focal: f(0, 0.3, 1, 0.35), kind: "panel", page: "enquire-band", section: "pool", alt: "Golfers relaxing at a clubhouse terrace table, raising their drinks" },
-  { id: "s0134", set: "csuite", source: cs("0134"), width: W.w, height: W.h, focal: f(0, 0.2, 1, 0.6), kind: "band", page: "enquire-band", section: "pool", alt: "A long, lively table of golfers in a clubhouse looking out over the greens" },
-  { id: "s0137", set: "csuite", source: cs("0137"), width: W.w, height: W.h, focal: f(0, 0.2, 1, 0.6), kind: "band", page: "enquire-band", section: "pool", alt: "Golfers talking over lunch at a long clubhouse table" },
+  // Published only to open behind a section, from its living field (closeups.ts)
+  { id: "c0004", set: "ccg", source: ccg("0004"), width: T.w, height: T.h, focal: f(0.45, 0.33, 0.35, 0.2), kind: "panel", page: "fields", section: "fields", alt: "A speaker standing at the head of a long table during a working session, laptops and coffee in front of the group" },
+  { id: "c0012", set: "ccg", source: ccg("0012"), width: T.w, height: T.h, focal: f(0.2, 0.28, 0.5, 0.15), kind: "panel", page: "fields", section: "fields", alt: "Two colleagues standing side by side in front of a wall bearing a large letter G" },
+  { id: "c0042", set: "ccg", source: ccg("0042"), width: W.w, height: W.h, focal: f(0.3, 0.4, 0.5, 0.35), kind: "band", page: "fields", section: "fields", alt: "A seminar room from the back, the speaker beside a slide reading “Timing beats speed”" },
+  { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "inset", page: "fields", section: "fields", alt: "A speaker presenting beside a slide that lists integrity, generosity, competence and fresh ideas" },
+  { id: "c0048", set: "ccg", source: ccg("0048"), width: W.w, height: W.h, focal: f(0.4, 0.38, 0.25, 0.4), kind: "band", page: "fields", section: "fields", alt: "A speaker with a microphone in front of a slide titled “Smart Cash Flow”" },
+  { id: "c0053", set: "ccg", source: ccg("0053"), width: W.w, height: W.h, focal: f(0.35, 0.3, 0.35, 0.4), kind: "inset", page: "fields", section: "fields", alt: "A large seminar room from the back, every seat facing the presentation screen" },
+  { id: "c0078", set: "ccg", source: ccg("0078"), ...CROPPED.c0078, focal: f(0.2, 0.25, 0.7, 0.4), kind: "band", page: "fields", section: "fields", alt: "Eight people on a city street at night, several giving a thumbs up" },
+  { id: "s0102", set: "csuite", source: cs("0102"), width: 1024, height: 1600, focal: f(0.35, 0.6, 0.37, 0.3), kind: "panel", page: "fields", section: "fields", alt: "Four men standing together on a city plaza beneath glass towers" },
+  { id: "s0103", set: "csuite", source: cs("0103"), width: 1080, height: 1407, focal: f(0.1, 0.05, 0.7, 0.7), kind: "panel", page: "fields", section: "fields", alt: "Glass towers and lit shopfronts around a Seoul plaza at dusk" },
+  { id: "s0168", set: "csuite", source: cs("0168"), width: W.w, height: W.h, focal: f(0.2, 0.25, 0.65, 0.3), kind: "band", page: "fields", section: "fields", alt: "Colleagues seated at a café table in a sunlit room with large windows" },
+  { id: "s0176", set: "csuite", source: cs("0176"), width: W.w, height: W.h, focal: f(0.1, 0.2, 0.8, 0.3), kind: "band", page: "fields", section: "fields", alt: "A working session around a table, a laptop open and notes spread out" },
+  { id: "n0001", set: "dec4", source: supplied("n0001"), width: 4000, height: 3000, focal: f(0.24, 0.48, 0.62, 0.4), kind: "band", page: "fields", section: "fields", alt: "Five colleagues around a restaurant table with a laptop, smiling at the camera" },
+  { id: "n0002", set: "dec4", source: supplied("n0002"), width: 960, height: 1280, focal: f(0.05, 0.2, 0.85, 0.5), kind: "panel", page: "fields", section: "fields", alt: "An office corridor curving past a blue reception desk and a signposted wall" },
+  { id: "n0003", set: "dec4", source: supplied("n0003"), width: 1280, height: 960, focal: f(0.05, 0.35, 0.9, 0.5), kind: "band", page: "fields", section: "fields", alt: "A bright open office with rows of desks under a lit ceiling" },
+  { id: "n0004", set: "dec4", source: supplied("n0004"), width: 1280, height: 960, focal: f(0.05, 0.1, 0.9, 0.6), kind: "band", page: "fields", section: "fields", alt: "CK Hall: tiered seating with blue cushions against red walls" },
 ];
 
 // Cropped so the five read as one team: heads at about the same size, eyes near the same line. The
@@ -240,31 +215,39 @@ export const PHOTOS: readonly Photo[] = [...EVENT_FRAMES, ...PORTRAITS, ...LOGOS
  * tests/unit/framing-contrast.test.ts checks every one.
  */
 export const TEXT_OVER: Readonly<Record<string, "body" | "large">> = {
-  // Home's close: "Get in touch" over the night group.
-  c0078: "large",
-  // The enquiry band that closes every inner page: "Get in touch" over the clubhouse frame.
-  s0123: "large",
-  s0134: "large",
-  s0137: "large",
+  // The closing panel: "Get in touch" over the four colleagues.
+  c0025: "large",
 };
 
-/** The most frames any one page may show, the enquiry band's frame included. */
+/** The most frames any one page may show, the closing panel's frame included. */
 export const PAGE_FRAME_CAP = 24;
 
 const WIDE_RATIO = 1.3;
 const WIDE_WIDTHS = [640, 1280, 1920] as const;
 const TALL_WIDTHS = [480, 960] as const;
+/** A tall frame that opens behind a whole section is also published this wide, and at its own width. */
+const TALL_OPEN_WIDTH = 1440;
+const TOP_WIDTH = 1920;
+
+/** The frames the owner's brief gives to living fields: they open behind a section. */
+const OPENS = new Set(Object.values(BRIEF.folders).flatMap((f) => ("fields" in f ? f.photos.map((p) => p.frame) : [])));
 
 /**
  * The widths a photo is published at. Never wider than the source: when the source is narrower
- * than the largest standard width, the source width itself becomes the top width.
+ * than the largest standard width, the source width itself becomes the top width. The same rule is
+ * widths_for() in scripts/build-photos.py.
  */
 export function publishedWidths(photo: Photo): number[] {
   if (photo.kind === "portrait") return [photo.width];
   if (photo.kind === "logo") return [Math.min(320, photo.width), Math.min(640, photo.width)].filter((w, i, a) => a.indexOf(w) === i);
-  const standard: readonly number[] = photo.width / photo.height >= WIDE_RATIO ? WIDE_WIDTHS : TALL_WIDTHS;
+  const tall = photo.width / photo.height < WIDE_RATIO;
+  if (tall && OPENS.has(photo.id)) {
+    const top = Math.min(photo.width, TOP_WIDTH);
+    return [...[...TALL_WIDTHS, TALL_OPEN_WIDTH].filter((w) => w < top), top];
+  }
+  const standard: readonly number[] = tall ? TALL_WIDTHS : WIDE_WIDTHS;
   const fits = standard.filter((w) => w <= photo.width);
-  return fits.length === standard.length ? [...fits] : [...fits, photo.width];
+  return fits.length === standard.length || fits.at(-1) === photo.width ? [...fits] : [...fits, photo.width];
 }
 
 /**
@@ -316,14 +299,8 @@ export function framesShown(page: PhotoPage, hasTestimonials: boolean): EventFra
   return framesFor(page).filter((p) => p.shown !== hidden);
 }
 
-/** The enquiry band's frame on a page: always the same one, and neighbours in the menu differ. */
-const BAND_ROUTES: readonly PhotoPage[] = [
-  "/philosophy", "/why", "/coach", "/programs", "/programs/leadership-advisory", "/programs/group-coaching", "/programs/premium-coaching", "/team", "/locations",
-];
-export function enquireFrameFor(page: PhotoPage): EventFrame {
-  const pool = framesFor("enquire-band");
-  return pool[Math.max(0, BAND_ROUTES.indexOf(page)) % pool.length];
-}
+/** The photograph in every closing panel (owner, 4 Dec 2026). */
+export const CLOSING_FRAME: EventFrame = framesFor("enquire-band")[0];
 
 /** Members of one run, in order. */
 export function runMembers(run: string): RunFrame[] {

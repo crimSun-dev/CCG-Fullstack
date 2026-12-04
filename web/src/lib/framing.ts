@@ -46,6 +46,20 @@ export function dimForType(p95: number, target: number, scrim: { to: string; alp
   return Math.min(1, maxPhoto / p95);
 }
 
+/**
+ * Luminance of a photograph's brightest part (its p95) under a veil of this colour and strength, as the
+ * browser lays one over the other: in sRGB, channel by channel. For the photographs that open behind a
+ * section's words (site.css, --veil), which carry no --dim.
+ */
+export function veiledLuminance(p95: number, veil: { r: number; g: number; b: number; alpha: number }): number {
+  const grey = p95 <= 0.0031308 ? p95 * 12.92 : 1.055 * p95 ** (1 / 2.4) - 0.055;
+  const [r, g, b] = [veil.r, veil.g, veil.b].map((c) => {
+    const s = grey * (1 - veil.alpha) + (c / 255) * veil.alpha;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 export function framing(photo: Photo): { feather: number; dim: number } {
   const m = measuresOf(photo);
   const edge = m?.edgeLuma ?? 0.2;

@@ -31,7 +31,7 @@ export default async function ProgramsPage() {
         <PartnerSections />
       </div>
     </PageFrame>
-    <EnquireBand page="/programs" />
+    <EnquireBand />
     </>
   );
 }

@@ -2,9 +2,18 @@
 // drifts very slowly, with a little depth as the page scrolls. One may swell into the photograph
 // behind its section and settle back; while it is there, the others step out of its way. No dependency. Nothing runs while the field is off screen, the
 // tab is hidden, or the visitor has paused it.
+//
+// What a field does depends only on how many photographs it has (owner, 4 Dec 2026). Two or more take
+// turns. A single one opens once and stays: see `lone`.
 
-/** `ratio` is the photograph's width / height; `crop` is the close-up's place in it (closeups.ts). */
-export type Backdrop = { focus: string; src: string; srcset: string; id: string; ratio?: number; crop?: [number, number, number, number] };
+/**
+ * `ratio` is the photograph's width / height; `crop` is the close-up's place in it (closeups.ts).
+ * `reach: "side"` keeps a small photograph to the side of the section away from the words (site.css).
+ */
+export type Backdrop = { focus: string; src: string; srcset: string; sizes: string; id: string; reach: "section" | "side"; ratio?: number; crop?: [number, number, number, number] };
+
+/** A field of one photograph opens it once and keeps it; any other number takes turns. */
+export const behaviourOf = (photographs: number): "none" | "stays" | "turns" => (photographs === 0 ? "none" : photographs === 1 ? "stays" : "turns");
 
 type Body = {
   el: HTMLElement;
@@ -96,6 +105,13 @@ export function createField(root: HTMLElement) {
     size: 1,
     alpha: 0,
   }));
+  // A field of one photograph: it waits as a close-up, opens once, and is then the section's background
+  // for good. From `settled` on nothing here runs: the resting photograph the server drew (.living__rest)
+  // is shown in the plate's place, laid out by CSS, so a turned phone or a resized window needs no script.
+  // `null` for a field that takes turns.
+  let lone: "waiting" | "opening" | "settled" | null = behaviourOf(bodies.length) === "stays" ? "waiting" : null;
+  const rest = stage.querySelector<HTMLElement>(":scope > .living__rest");
+
   // A field already on screen when the script arrives stays as it is; only one still below arrives.
   const box0 = box.getBoundingClientRect();
   const arrives = box0.top > window.innerHeight || box0.bottom < 0;
@@ -195,7 +211,7 @@ export function createField(root: HTMLElement) {
     // Two copies: one on the plate, one in the opening disc; both decoded before anything shows.
     const copy = () => {
       const i = new Image();
-      i.sizes = "100vw";
+      i.sizes = data.sizes;
       i.srcset = data.srcset;
       i.src = data.src;
       i.alt = "";
@@ -219,6 +235,7 @@ export function createField(root: HTMLElement) {
     layer = document.createElement("div");
     layer.className = "living__backdrop";
     layer.dataset.frame = data.id;
+    layer.dataset.reach = data.reach;
     const iris = document.createElement("div");
     iris.className = "living__iris";
     // The plate carries the photograph's movement and soft edge, and is its one GPU layer.
@@ -362,7 +379,33 @@ export function createField(root: HTMLElement) {
       });
     }
     stage.classList.add("is-taken");
+    if (lone) {
+      lone = "opening";
+      // Every animation of the opening ends with the plate's.
+      plate.getAnimations()[0].finished.then(settle, () => {});
+    }
     wake();
+  }
+
+  /**
+   * The single photograph has opened: the resting one takes the plate's place. Both show the same file at
+   * the same size, place and veil, so nothing is seen to change; the plate goes two frames later, once the
+   * resting one has certainly been painted. Then the field is done.
+   */
+  function settle() {
+    if (lone !== "opening" || signal.aborted) return;
+    lone = "settled";
+    const old = layer;
+    const done = () => {
+      if (signal.aborted) return;
+      rest?.classList.add("is-open");
+      requestAnimationFrame(() => requestAnimationFrame(() => old?.remove()));
+      root.classList.add("is-settled");
+      stop();
+    };
+    const img = rest?.querySelector("img");
+    if (img) img.loading = "eager";
+    (img ? img.decode() : Promise.resolve()).then(done, done);
   }
 
   /** The size and place `object-fit: cover` gives a photograph over the layer, at its focus. */
@@ -450,6 +493,7 @@ export function createField(root: HTMLElement) {
     );
   }
   function release() {
+    if (lone) return; // it never goes back
     wake();
     wish++;
     if (!taken) return;
@@ -508,9 +552,14 @@ export function createField(root: HTMLElement) {
     return changed;
   }
 
-  /** The section the visitor is looking at: the one across the middle of the screen. */
+  /**
+   * The section the visitor is looking at: the one across the middle of the screen. A single photograph
+   * also opens when its whole section is on screen: in a very tall window a page's opening sits above the
+   * middle, and the photograph would never open at all.
+   */
   function attended(): boolean {
     const r = rect;
+    if (lone && r.top >= 0 && r.bottom <= window.innerHeight) return true;
     const middle = window.innerHeight / 2;
     return r.top < middle && r.bottom > middle;
   }
@@ -521,6 +570,7 @@ export function createField(root: HTMLElement) {
       if (taken) hit = byHand && hits(taken, px, py, 1.15) ? taken : null;
       else hit = bodies.find((p) => clock > p.born + ARRIVE * 0.6 && hits(p, px, py, 0.92)) ?? null;
     }
+    if (lone && taken) return;
     if (hit !== over) {
       wish++; // a photograph still loading for the last place is no longer wanted
       over = hit;
@@ -532,7 +582,8 @@ export function createField(root: HTMLElement) {
     } else if (taken && byHand && finePointer && !over) release();
     else if (taken && !byHand && (clock - takenAt > HOLD || !attended())) release();
     else if (taken && byHand && !finePointer && clock - takenAt > HOLD * 1.6) release();
-    else if (!taken && !over && !still && clock > nextTurn && clock - lastScroll > QUIET_AFTER_SCROLL && attended()) {
+    // A device that cannot keep up takes no turns, but still opens a single photograph, by the plain swell.
+    else if (!taken && !over && (!still || lone) && clock > nextTurn && clock - lastScroll > QUIET_AFTER_SCROLL && attended()) {
       const able = bodies.filter((p) => p.el.dataset.backdrop);
       nextTurn = clock + 1.5; // while it loads
       // The next photograph in the shuffled order, opened from any close-up cut from it.
@@ -568,9 +619,10 @@ export function createField(root: HTMLElement) {
   }
   /** Seconds until something is due without any event: the end of a hold, or the next turn. */
   function due(): number {
+    if (taken && lone) return Infinity; // it stays
     if (taken && !byHand) return takenAt + HOLD - clock;
     if (taken && byHand && !finePointer) return takenAt + HOLD * 1.6 - clock;
-    if (taken || still) return Infinity;
+    if (taken || (still && !lone)) return Infinity;
     return nextTurn - clock;
   }
   function frame(now: number) {
@@ -620,7 +672,11 @@ export function createField(root: HTMLElement) {
   const seen = new IntersectionObserver(
     ([e]) => {
       visible = e.isIntersecting;
-      if (!visible && taken) release();
+      if (!visible && taken) {
+        // Scrolled away while it was opening: it is open when the visitor comes back.
+        if (lone) settle();
+        else release();
+      }
       sync();
     },
     { threshold: 0.12 },
@@ -635,8 +691,28 @@ export function createField(root: HTMLElement) {
   sized.observe(stage);
   on(document, "visibilitychange", sync);
 
+  /** No listener, observer, timer or frame of this field is left. */
+  function stop() {
+    abort.abort();
+    seen.disconnect();
+    near.disconnect();
+    sized.disconnect();
+    cancelAnimationFrame(raf);
+    raf = 0;
+    clearTimeout(alarm);
+    asleep = false;
+  }
+
   return {
     setPaused(value: boolean) {
+      // A single photograph that is open, or opening, stays; one still waiting waits for Play.
+      if (lone) {
+        if (lone !== "waiting") return;
+        wish++;
+        paused = value;
+        sync();
+        return;
+      }
       if (value) {
         // Everything settles in its place and holds still, as it would with reduced motion.
         release();
@@ -653,15 +729,11 @@ export function createField(root: HTMLElement) {
       sync();
     },
     destroy() {
-      abort.abort();
-      seen.disconnect();
-      near.disconnect();
-      sized.disconnect();
-      cancelAnimationFrame(raf);
-      clearTimeout(alarm);
+      stop();
       stage.querySelectorAll(":scope > .living__backdrop").forEach((e) => e.remove());
       stage.classList.remove("is-taken");
-      root.classList.remove("is-paused", "is-live", "is-still", "is-near");
+      rest?.classList.remove("is-open");
+      root.classList.remove("is-paused", "is-live", "is-still", "is-near", "is-settled");
       for (const p of bodies) {
         p.el.style.transform = p.el.style.opacity = "";
         p.el.style.removeProperty("--drift");

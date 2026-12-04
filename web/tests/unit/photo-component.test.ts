@@ -18,15 +18,15 @@ function attrs(html: string): HTMLAttrs {
 }
 
 describe("<Photo>", () => {
-  const band = photoById("c0078");
+  const band = photoById("c0051");
 
   it("renders srcset from the registry's widths and the given sizes", () => {
     const a = render(band);
     expect(a.srcset).toBe(
-      "/photos/c0078-640.webp 640w, /photos/c0078-1280.webp 1280w, /photos/c0078-1920.webp 1920w",
+      "/photos/c0051-640.webp 640w, /photos/c0051-1280.webp 1280w, /photos/c0051-1920.webp 1920w",
     );
     expect(a.sizes).toBe("50vw");
-    expect(a.src).toBe("/photos/c0078-1280.webp");
+    expect(a.src).toBe("/photos/c0051-1280.webp");
   });
 
   it("declares width and height in the frame's aspect", () => {

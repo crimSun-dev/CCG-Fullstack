@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // ccg-public-site: "Photographic motion is limited and respects the visitor".
-const PAGES = ["/", "/team", "/programs"];
+const PAGES = ["/", "/why", "/programs"];
 const moving = (page: Page) =>
   page.locator("img[data-photo]").evaluateAll((els) =>
     els.map((e) => ({ id: (e as HTMLElement).dataset.photo, name: getComputedStyle(e).animationName, run: Boolean(e.closest(".frame-run")), loops: getComputedStyle(e).animationIterationCount }))
@@ -26,7 +26,7 @@ test("photographs have two motions at most, both driven by scroll, neither loopi
 
 test("a photograph is fully lit once it is wholly on screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const [path, sel] of [["/", ".house-lights"], ["/team", ".frame-run"]] as const) {
+  for (const [path, sel] of [["/", ".house-lights"], ["/why", ".frame-run"]] as const) {
     await page.goto(path);
     const target = page.locator(sel);
     // Its bottom edge resting on the bottom of the screen: the first moment it is wholly visible.

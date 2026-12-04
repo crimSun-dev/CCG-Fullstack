@@ -1,14 +1,19 @@
-// Close-ups of people, cut from the supplied event photographs, for the living photo fields
+// Close-ups cut from the supplied event photographs, for the living photo fields
 // (components/LivingPhotos.tsx). They are details of frames the ledger already knows, so they are not
-// event frames themselves and do not count against a page's frame cap. Crops live in
-// closeup-crops.json ([centre x, centre y, height as a share of the short side, width / height]),
-// which scripts/build-photos.py --only closeups reads too.
+// event frames themselves and do not count against a page's frame cap. Which photographs each section
+// has is the owner's brief (photo-brief.json; tests/unit/photo-brief.test.ts holds the two together).
+// Crops live in closeup-crops.json ([centre x, centre y, height as a share of the short side,
+// width / height]), which scripts/build-photos.py --only closeups reads too.
 
 import CROPS from "./closeup-crops.json" with { type: "json" };
+import BRIEF from "./photo-brief.json" with { type: "json" };
 import { EVENT_FRAMES, photoPath, publishedWidths } from "./photos";
 
 export type CloseupId = keyof typeof CROPS;
-export const CLOSEUP_WIDTHS = [240, 480] as const;
+
+/** The frame a close-up is cut from: "c0045b" is a second crop of c0045. */
+export const frameOfCloseup = (id: CloseupId): string => id.slice(0, 5);
+const KEPT: readonly string[] = BRIEF.kept["why-forces"];
 
 export const closeupRatio = (id: CloseupId): number => CROPS[id][3];
 /** A close-up's crop in its photograph: centre x and y (shares), height as a share of the short side, width / height. */
@@ -16,79 +21,107 @@ export const closeupCrop = (id: CloseupId): [number, number, number, number] => 
 export const closeupPath = (id: CloseupId, width: number): string => `/closeups/${id}-${width}.webp`;
 
 /**
- * The whole photograph behind a close-up, when it is wide and large enough to stand behind a section:
- * the close-up opens into the room it was cut from.
+ * The widths a close-up is published at. The fewer a section has, the larger they are drawn, so those
+ * in the owner's brief are also published at up to 960px, never wider than the crop itself.
  */
-export function backdropOf(id: CloseupId): { id: string; paths: { width: number; path: string }[]; focus: string; ratio: number } | null {
-  const frame = EVENT_FRAMES.find((f) => f.id === id.replace(/b$/, ""));
-  if (!frame || frame.width < 1920 || frame.width / frame.height < 1.3) return null;
+export function closeupWidths(id: CloseupId): number[] {
+  const frame = EVENT_FRAMES.find((f) => f.id === frameOfCloseup(id));
+  if (!frame || KEPT.includes(id)) return [240, 480];
+  const [, , share, ratio] = closeupCrop(id);
+  const top = Math.min(960, frame.width, Math.floor(share * Math.min(frame.width, frame.height) * ratio));
+  return top > 480 ? [240, 480, top] : [240, 480];
+}
+
+/** Below this, a photograph is too small to stand behind a whole wide section without going soft. A tall
+ *  one would show only a narrow slice there, with the people behind the words, so it keeps to the side too. */
+const SECTION_WIDTH = 1600;
+
+/**
+ * The whole photograph behind a close-up, when the ledger publishes it: the close-up opens into the
+ * room it was cut from. A small or a tall one reaches only over the side of the section away from the words
+ * (site.css, [data-reach="side"]).
+ */
+export function backdropOf(id: CloseupId): { id: string; paths: { width: number; path: string }[]; focus: string; ratio: number; reach: "section" | "side" } | null {
+  const frame = EVENT_FRAMES.find((f) => f.id === frameOfCloseup(id));
+  if (!frame) return null;
   const { x, y, w, h } = frame.focal;
+  const widths = publishedWidths(frame);
   return {
     id: frame.id,
-    paths: publishedWidths(frame).map((width) => ({ width, path: photoPath(frame, width) })),
+    paths: widths.map((width) => ({ width, path: photoPath(frame, width) })),
     focus: `${((x + w / 2) * 100).toFixed(0)}% ${((y + h / 2) * 100).toFixed(0)}%`,
     ratio: frame.width / frame.height,
+    reach: Math.max(...widths) < SECTION_WIDTH || frame.width < frame.height ? "side" : "section",
   };
 }
 
 /**
  * Where a photo rests: centre x and y and width, in % of the field. `phone` is the narrow layout.
  * `row` places it instead in a band above (0) or below (1) the section's content, at x %: see `rows`.
+ * `tall` is the most of the field's height it may take, in %, on a wide screen and on a phone.
  */
-export type Spot = { id: CloseupId; at: [number, number, number]; phone: [number, number, number]; row?: [number, 0 | 1] };
-/** `rows`: the spots' bands are used always, or only below 1200px (on wider screens their `at`). */
-export type Field = { label: string; spots: Spot[]; rows?: "always" | "narrow" };
+export type Spot = { id: CloseupId; at: [number, number, number]; phone: [number, number, number]; tall?: [number, number]; row?: [number, 0 | 1] };
+/** `rows`: the spots' bands are used below 1200px (on wider screens their `at`). */
+export type Field = { label: string; spots: Spot[]; rows?: "narrow" };
 
-const head = (label: string, ids: [CloseupId, CloseupId, CloseupId, CloseupId, CloseupId]): Field => {
-  const at: Spot["at"][] = [[17, 34, 27], [47, 22, 25], [80, 36, 34], [34, 74, 33], [69, 80, 26]];
-  const phone: Spot["at"][] = [[16, 32, 29], [48, 24, 27], [82, 34, 32], [32, 76, 33], [69, 78, 29]];
-  return { label, spots: ids.map((id, i) => ({ id, at: at[i], phone: phone[i] })) };
+type Place = Pick<Spot, "at" | "phone" | "tall">;
+type Ids = [CloseupId, ...CloseupId[]];
+
+// The layouts by count. The fewer the photographs, the larger each one (owner, 4 Dec 2026).
+
+/** Beside a page title, in half the page. */
+const HEAD: Record<number, Place[]> = {
+  1: [{ at: [50, 50, 90], phone: [50, 50, 96], tall: [94, 98] }],
+  2: [
+    { at: [39, 25, 78], phone: [38, 25, 76], tall: [54, 54] },
+    { at: [61, 74, 78], phone: [62, 75, 76], tall: [54, 54] },
+  ],
+  4: [
+    { at: [26, 25, 49], phone: [26, 25, 49], tall: [48, 48] },
+    { at: [75, 28, 49], phone: [75, 27, 49], tall: [48, 48] },
+    { at: [25, 76, 49], phone: [25, 76, 49], tall: [46, 46] },
+    { at: [75, 78, 49], phone: [75, 77, 49], tall: [42, 42] },
+  ],
 };
 
-/** Behind a whole section, with its words at the left or the right. */
-const behind = (label: string, words: "left" | "right", ids: [CloseupId, CloseupId, CloseupId, CloseupId, CloseupId]): Field => {
-  const at: Spot["at"][] = [[61, 23, 17], [85, 27, 22], [57, 80, 13], [76, 73, 19], [94, 76, 12]];
-  const phone: Spot["at"][] = [[24, 13, 40], [75, 12, 41], [18, 86, 32], [51, 89, 30], [84, 85, 31]];
-  const turn = ([x, y, w]: Spot["at"]): Spot["at"] => (words === "left" ? [x, y, w] : [100 - x, y, w]);
-  return { label, spots: ids.map((id, i) => ({ id, at: turn(at[i]), phone: turn(phone[i]) })) };
+/** Behind a whole section, with its words at the left (mirrored when they stand at the right). On a phone site.css places them above and below the words. */
+const BEHIND: Record<number, Place[]> = {
+  1: [{ at: [75, 50, 45], phone: [50, 0, 92], tall: [84, 92] }],
+  2: [
+    { at: [70, 27, 38], phone: [46, 0, 88], tall: [49, 92] },
+    { at: [80, 74, 38], phone: [54, 100, 88], tall: [49, 92] },
+  ],
 };
 
-/** A row above a section's content and a row below it, framing it (site.css sizes them to the band). */
-const BANDS: Spot["row"][] = [[12, 0], [37, 0], [63, 0], [88, 0], [10, 1], [32, 1], [54, 1], [76, 1]];
-const rows = (label: string, ids: CloseupId[]): Field => ({
+function layout(table: Record<number, Place[]>, ids: Ids): Place[] {
+  const places = table[ids.length];
+  if (!places) throw new Error(`There is no layout for ${ids.length} photographs.`);
+  return places;
+}
+
+const head = (label: string, ...ids: Ids): Field => ({ label, spots: layout(HEAD, ids).map((place, i) => ({ id: ids[i], ...place })) });
+
+const behind = (label: string, words: "left" | "right", ...ids: Ids): Field => ({
   label,
-  rows: "always",
-  spots: ids.map((id, i) => ({ id, at: [BANDS[i]![0], BANDS[i]![1] * 100, 17], phone: [BANDS[i]![0], BANDS[i]![1] * 100, 23], row: BANDS[i] })),
+  spots: layout(BEHIND, ids).map(({ at: [x, y, w], ...rest }, i) => ({ id: ids[i], at: [words === "left" ? x : 100 - x, y, w], ...rest })),
 });
 
 export const FIELDS = {
-  /** Home, "Our vision", around the line on the white field. */
+  /** Home, "Our vision": one above the line and one below it, on the white field. */
   vision: {
-    label: "Leaders, coaches and guests at CCG events in Seoul and Indonesia",
+    label: "The Power Talk 2.0 participants together, and CK Song speaking to a full room",
     spots: [
-      { id: "c0065", at: [10, 14, 15], phone: [18, 7, 30] },
-      { id: "c0012", at: [27, 15, 11], phone: [50, 9, 25] },
-      { id: "s0121", at: [44, 12, 15], phone: [83, 6, 30] },
-      { id: "c0081", at: [63, 15, 14], phone: [19, 21, 31] },
-      { id: "c0010", at: [85, 16, 20], phone: [52, 23, 29] },
-      { id: "c0018", at: [84, 45, 13], phone: [84, 20, 28] },
-      { id: "s0110", at: [93, 63, 10], phone: [17, 78, 29] },
-      { id: "c0096", at: [11, 87, 13], phone: [50, 80, 28] },
-      { id: "s0116", at: [27, 86, 11], phone: [83, 77, 27] },
-      { id: "s0174", at: [45, 88, 15], phone: [19, 92, 31] },
-      { id: "c0070", at: [65, 84, 17], phone: [53, 94, 31] },
-      { id: "c0025", at: [86, 80, 14], phone: [85, 91, 26] },
+      { id: "c0035", at: [31, 0, 52], phone: [47, 0, 92], tall: [90, 90] },
+      { id: "c0058", at: [71, 100, 48], phone: [53, 100, 90], tall: [90, 90] },
     ],
   },
-  /** Home, "The job of a CEO": framing the words, the figures and the ring of pressures. */
-  ceo: rows("Leaders and coaches at CCG sessions and dinners", ["s0176", "c0094b", "s0168", "c0045", "s0127", "c0086", "c0027", "c0081b"]),
-  // On these two pages every section has a field behind it, and no close-up appears twice.
-  philosophy: head("The CCG team and guests together", ["c0065", "c0012", "c0070", "c0081", "s0116b"]),
-  "philosophy-vision": behind("The CCG team, arms folded, and guests at CCG events", "left", ["c0078", "c0010", "c0096", "s0174", "c0025"]),
-  "philosophy-mission": behind("Colleagues laughing together at the table", "right", ["s0168", "c0018", "s0110", "c0081b", "s0123"]),
-  "philosophy-purpose": behind("CK Song in conversation, and leaders working together", "left", ["s0121", "c0027", "c0094b", "s0176", "c0086"]),
-  "philosophy-values": behind("CK Song speaking about values, and guests on the course", "right", ["c0065b", "c0045", "s0131", "s0127", "s0115"]),
-  why: head("CK Song and leaders at work", ["c0007", "c0012", "c0027", "c0081b", "c0094"]),
+  // On /philosophy every section has a field behind it, and no photograph appears twice.
+  philosophy: head("CCG's guests together, at a lunch and on a Seoul street at night", "c0070", "c0078"),
+  "philosophy-vision": behind("The Power Talk 2.0 participants together, and CK Song speaking to a full room", "left", "c0035", "c0058"),
+  "philosophy-mission": behind("CK Song beside a slide that lists integrity, generosity, competence and fresh ideas", "right", "c0045b"),
+  "philosophy-purpose": behind("CK Song at the head of a long table in a working session", "left", "c0004"),
+  "philosophy-values": behind("Four men standing together on a Seoul plaza", "right", "s0102"),
+  "philosophy-benefits": behind("CK Song speaking to a seminar room", "left", "c0038", "c0040"),
   /** /why, "The forces on a CEO": either side of the ring on a wide screen, in bands above and below it on others. */
   "why-forces": {
     label: "Leaders and coaches at CCG sessions and dinners",
@@ -102,13 +135,15 @@ export const FIELDS = {
       { id: "c0086", at: [91, 77, 13], phone: [72, 100, 22], row: [72, 1] },
     ],
   },
-  "why-research": behind("Leaders at coaching sessions", "left", ["c0078", "c0018", "c0025", "c0065b", "s0115"]),
-  "why-coach": behind("CK Song and the leaders he works with", "right", ["c0081", "s0121", "c0096", "c0010", "s0131"]),
-  programs: head("Leaders at coaching sessions and on the course", ["s0110", "c0012", "c0018", "s0168", "c0076"]),
-  "leadership-advisory": head("Small working sessions", ["c0007", "c0065b", "c0027", "s0176", "s0121"]),
-  "group-coaching": head("Groups of leaders together", ["c0081", "c0025", "c0010", "s0174", "c0078"]),
-  "premium-coaching": head("CK Song in conversation with leaders", ["s0121", "c0045", "c0065b", "c0027", "c0081b"]),
-  locations: head("Colleagues in Seoul and Indonesia", ["c0070", "c0096", "c0078", "s0139", "c0025"]),
-  contact: head("Guests at CCG gatherings", ["c0065", "c0012", "c0081", "c0018", "c0081b"]),
+  "why-research": behind("CK Song speaking to a seminar room", "left", "c0042", "c0048"),
+  programs: head("CK Song speaking to a full seminar room", "c0051"),
+  "leadership-advisory": head("A small working session around a table", "c0021"),
+  "group-coaching": head("A seminar room of leaders facing the speaker", "c0053"),
+  "premium-coaching": head("CK Song and a colleague, arms folded, before a wall bearing a large letter G", "c0012"),
+  locations: head("A Seoul plaza at dusk, and the office: its corridor, its desks and CK Hall", "s0103", "n0002", "n0003", "n0004"),
+  contact: head("Five colleagues around a table, smiling", "n0001"),
 } satisfies Record<string, Field>;
 export type FieldName = keyof typeof FIELDS;
+
+/** How many photographs a field has: with one it opens once and stays (lib/living-field.ts). */
+export const photosIn = (field: FieldName): number => FIELDS[field].spots.length;

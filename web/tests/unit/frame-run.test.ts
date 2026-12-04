@@ -33,14 +33,14 @@ describe("<FrameRun>", () => {
   });
 
   it("keeps each frame's aspect: its share of the row is its own ratio", () => {
-    const html = render({ run: "locations-towers" });
+    const html = render({ run: "why-rooms" });
     const grows = [...html.matchAll(/flex-grow:([\d.]+)/g)].map((m) => Number(m[1]));
-    const expected = runMembers("locations-towers").map((m) => m.width / m.height);
+    const expected = runMembers("why-rooms").map((m) => m.width / m.height);
     expect(grows).toHaveLength(expected.length);
     grows.forEach((g, i) => expect(g).toBeCloseTo(expected[i], 5));
   });
 
   it("writes no radius, border or shadow inline", () => {
-    expect(render({ run: "team-gathering" })).not.toMatch(/border|radius|shadow/);
+    expect(render({ run: "why-rooms" })).not.toMatch(/border|radius|shadow/);
   });
 });

@@ -6,11 +6,14 @@ Run by hand on the dev machine; never part of `pnpm build` (no image work on Hos
     python scripts/build-photos.py --only photos
     python scripts/build-photos.py --only logos --composites <dir>
 
-Reads the supplied folders under ../Assets (CCG/, C-Suite/, PEOPLE/ inside their download folders,
-plus the two logo PNGs) and writes:
+Reads the supplied folders under ../Assets (CCG/, C-Suite/, PEOPLE/ inside their December download
+folders, the new files in Updated Format/CCG/ named by photo-brief.json, plus the two logo PNGs) and
+writes:
 
 - public/photos/<id>-<width>.webp: WebP at quality 74, no EXIF, never wider than the source.
-  Wide frames (ratio >= 1.3) at 640 / 1280 / 1920; tall frames at 480 / 960; portraits cropped
+  Wide frames (ratio >= 1.3) at 640 / 1280 / 1920; tall frames at 480 / 960, and those that open
+  behind a section also at 1440 and their own width; frames the owner cropped (frame-crops.json) only
+  inside that crop; portraits cropped
   (portrait-crops.json) and published at the crop's own size. Files in photos-held-back.json are
   skipped. A source narrower than the top width is published at its own width instead.
 - public/photos/<id>-<width>.webp.json: provenance (origin file, consent, created date, source
@@ -47,6 +50,10 @@ QUALITY = 74
 WIDE_RATIO = 1.3
 WIDE_WIDTHS = (640, 1280, 1920)
 TALL_WIDTHS = (480, 960)
+TALL_OPEN_WIDTH = 1440
+TOP_WIDTH = 1920
+CLOSEUP_WIDTHS = (240, 480)
+CLOSEUP_TOP = 960
 LOGO_WIDTHS = (320, 640)
 CONSENT = "owner-confirmed 2026-12-02"
 SUPPLIED_ON = "2026-12-02"
@@ -59,6 +66,19 @@ EDGE = 0.06  # each edge strip is 6% of the frame
 # Shared with src/content/photos.ts: supplied files not published (with reasons), and portrait crops.
 HELD_BACK = json.loads((WEB / "src" / "content" / "photos-held-back.json").read_text(encoding="utf-8"))
 CROPS = json.loads((WEB / "src" / "content" / "portrait-crops.json").read_text(encoding="utf-8"))
+# The owner's crops of whole frames, and the brief of 4 December 2026.
+FRAME_CROPS = json.loads((WEB / "src" / "content" / "frame-crops.json").read_text(encoding="utf-8"))
+BRIEF = json.loads((WEB / "src" / "content" / "photo-brief.json").read_text(encoding="utf-8"))
+BRIEF_ROOT = "Updated Format/CCG"
+CONSENT_NEW = "owner-confirmed 2026-12-04"
+NEW_ON = "2026-12-04"
+OPENS = {p["frame"] for f in BRIEF["folders"].values() if "fields" in f for p in f["photos"]}
+NEW = {
+    p["frame"]: f"{BRIEF_ROOT}/{folder}/{p['file']}"
+    for folder, f in BRIEF["folders"].items()
+    for p in f["photos"]
+    if p.get("new")
+}
 
 LOGOS = {
     "l-c-suite": "C-Suite Coaching & Golf.png",
@@ -68,24 +88,53 @@ LOGOS = {
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
 
 
+# Named outright: Assets/Updated Format also holds a CCG and a C-Suite folder, with different files.
+DOWNLOADS = {"CCG": "CCG -2026*", "C-Suite": "C-Suite-2026*", "PEOPLE": "PEOPLE-2026*"}
+
+
 def find_folder(name: str) -> Path:
-    for parent in sorted(ASSETS.iterdir()):
-        candidate = parent / name
-        if parent.is_dir() and candidate.is_dir():
-            return candidate
-    sys.exit(f"No {name}/ folder under {ASSETS}")
+    found = [p / name for p in sorted(ASSETS.glob(DOWNLOADS[name])) if (p / name).is_dir()]
+    if len(found) != 1:
+        sys.exit(f"Expected one {DOWNLOADS[name]}/{name} folder under {ASSETS}, found {len(found)}")
+    return found[0]
 
 
-def sources() -> list[tuple[str, str, Path]]:
-    """(id, ledger source path, file) for every supplied photo that is published."""
-    out = []
+def event_files() -> dict[str, tuple[str, Path]]:
+    """id -> (ledger source path, file) for every supplied event photo, held back or not."""
+    out = {}
     for folder, prefix in (("CCG", "c"), ("C-Suite", "s")):
         for file in sorted(find_folder(folder).glob("*.jpg")):
             match = re.search(r"WA(\d{4})", file.name)
             if not match:
                 sys.exit(f"Unexpected file name {file}")
-            if f"{folder}/{file.name}" not in HELD_BACK:
-                out.append((f"{prefix}{match.group(1)}", f"{folder}/{file.name}", file))
+            out[f"{prefix}{match.group(1)}"] = (f"{folder}/{file.name}", file)
+    for pid, source in NEW.items():
+        if not (ASSETS / source).is_file():
+            sys.exit(f"Missing {ASSETS / source}")
+        out[pid] = (source, ASSETS / source)
+    return out
+
+
+def provenance(source: str) -> tuple[str, str]:
+    """(consent, the day it was supplied) for a ledger source path."""
+    if source in LATER:
+        return f"owner-supplied {LATER[source]}", LATER[source]
+    return (CONSENT_NEW, NEW_ON) if source.startswith(BRIEF_ROOT) else (CONSENT, SUPPLIED_ON)
+
+
+def open_frame(pid: str, file: Path) -> tuple[Image.Image, tuple[int, int]]:
+    """The photograph inside the owner's crop, when it has one, and the original's size."""
+    im = open_srgb(file)
+    original = im.size
+    if pid in FRAME_CROPS:
+        c = FRAME_CROPS[pid]
+        im = im.crop((c["x"], c["y"], c["x"] + c["w"], c["y"] + c["h"]))
+    return im, original
+
+
+def sources() -> list[tuple[str, str, Path]]:
+    """(id, ledger source path, file) for every supplied photo that is published."""
+    out = [(pid, source, file) for pid, (source, file) in event_files().items() if source not in HELD_BACK]
     for file in sorted(find_folder("PEOPLE").iterdir()):
         if f"PEOPLE/{file.name}" in HELD_BACK or file.suffix.lower() not in (".jpg", ".jpeg"):
             continue
@@ -121,12 +170,16 @@ def created_at(file: Path, supplied: str) -> str:
     return supplied
 
 
-def widths_for(width: int, height: int, portrait: bool) -> list[int]:
-    if portrait:  # a crop is already small; publish it at its own size
+def widths_for(pid: str, width: int, height: int) -> list[int]:
+    if pid.startswith("p-"):  # a crop is already small; publish it at its own size
         return [width]
-    standard = TALL_WIDTHS if width / height < WIDE_RATIO else WIDE_WIDTHS
+    tall = width / height < WIDE_RATIO
+    if tall and pid in OPENS:
+        top = min(width, TOP_WIDTH)
+        return [w for w in (*TALL_WIDTHS, TALL_OPEN_WIDTH) if w < top] + [top]
+    standard = TALL_WIDTHS if tall else WIDE_WIDTHS
     fits = [w for w in standard if w <= width]
-    return fits if len(fits) == len(standard) else fits + [width]
+    return fits if len(fits) == len(standard) or fits[-1:] == [width] else fits + [width]
 
 
 def luminance(rgb: np.ndarray) -> np.ndarray:
@@ -164,17 +217,15 @@ def build_photos(measures: dict) -> None:
     for key in [k for k in measures if not k.startswith("l-")]:
         del measures[key]
     for pid, ledger_source, file in sources():
-        im = open_srgb(file)
-        original = im.size
-        portrait = pid.startswith("p-")
-        if portrait:
+        im, original = open_frame(pid, file)
+        if pid.startswith("p-"):
             c = CROPS[pid]
             im = im.crop((c["x"], c["y"], c["x"] + c["w"], c["y"] + c["h"]))
         m = measure(im)
-        widths = widths_for(im.width, im.height, portrait)
+        widths = widths_for(pid, im.width, im.height)
         measures[pid] = {**m, "source": {"width": im.width, "height": im.height}, "widths": widths}
-        created = created_at(file, LATER.get(ledger_source, SUPPLIED_ON))
-        consent = f"owner-supplied {LATER[ledger_source]}" if ledger_source in LATER else CONSENT
+        consent, supplied = provenance(ledger_source)
+        created = created_at(file, supplied)
         for w in widths:
             h = round(im.height * w / im.width)
             out = PHOTOS_OUT / f"{pid}-{w}.webp"
@@ -201,10 +252,12 @@ def build_closeups() -> None:
     CLOSEUPS_OUT.mkdir(parents=True, exist_ok=True)
     for stale in CLOSEUPS_OUT.glob("*.webp*"):
         stale.unlink()
+    files = event_files()
+    kept = {c for ids in BRIEF["kept"].values() for c in ids}
     for cid, (cx, cy, share, ratio) in crops.items():
-        folder = "CCG" if cid[0] == "c" else "C-Suite"
-        name = f"IMG-20261202-WA{cid[1:5]}.jpg"
-        im = open_srgb(find_folder(folder) / name)
+        source, file = files[cid[:5]]
+        consent, supplied = provenance(source)
+        im, original = open_frame(cid[:5], file)
         h = share * min(im.size)
         w = h * ratio
         if w > im.width:
@@ -213,14 +266,16 @@ def build_closeups() -> None:
         y = min(max(0, cy * im.height - h / 2), im.height - h)
         cut = im.crop((round(x), round(y), round(x + w), round(y + h)))
         assert cut.width >= 480, f"{cid}: the crop is only {cut.width}px wide"
-        for width in (240, 480):
+        # The same widths as closeupWidths() in src/content/closeups.ts.
+        top = min(CLOSEUP_TOP, int(w))
+        for width in CLOSEUP_WIDTHS if cid in kept or top <= 480 else (*CLOSEUP_WIDTHS, top):
             height = round(width / ratio)
             out = CLOSEUPS_OUT / f"{cid}-{width}.webp"
             cut.resize((width, height), Image.Resampling.LANCZOS).save(out, "WEBP", quality=QUALITY, method=6)
             write_json(Path(f"{out}.json"), {
-                "origin": f"Close-up cropped from the owner-supplied photograph Assets/{folder}/{name}, resized to {width}w WebP for the CCG public site.",
-                "consent": CONSENT, "createdAt": created_at(find_folder(folder) / name, SUPPLIED_ON),
-                "source": {"file": f"{folder}/{name}", "width": im.width, "height": im.height}, "width": width, "height": height,
+                "origin": f"Close-up cropped from the owner-supplied photograph Assets/{source}, resized to {width}w WebP for the CCG public site.",
+                "consent": consent, "createdAt": created_at(file, supplied),
+                "source": {"file": source, "width": original[0], "height": original[1]}, "width": width, "height": height,
             })
     print(f"{len(crops)} close-ups")
 
