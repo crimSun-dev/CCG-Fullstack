@@ -327,3 +327,18 @@ export async function paintsDuring(browser: Browser, page: Page, fn: () => Promi
   const count = (name: string) => events.filter((e) => e.name === name && (e.ph === "X" || e.ph === "B")).length;
   return { paints: count("Paint"), layouts: count("Layout") };
 }
+
+/**
+ * What the compositor drew around `fn` (Chromium only): frames drawn, the most offscreen passes in one
+ * frame, and its drawing time. On these machines it draws in software, so the time is a trend, not a
+ * budget; the passes are structural and hold on any machine. The main-thread probes above never saw this
+ * work, which is how the tablet kept stuttering while they passed (motion-stability, D-26 to D-30).
+ */
+export async function compositorDuring(browser: Browser, page: Page, fn: () => Promise<unknown>) {
+  await browser.startTracing(page, { categories: ["viz", "cc", "benchmark"] });
+  await fn();
+  const events = (JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: { name: string; ph: string; dur?: number; args?: Record<string, number> }[] }).traceEvents;
+  const draws = events.filter((e) => e.name === "DirectRenderer::DrawFrame" && e.dur);
+  const passes = events.filter((e) => e.name === "LayerTreeHostImpl::CalculateRenderPasses").map((e) => e.args?.["render_surface_list_size()"] ?? 0);
+  return { frames: draws.length, passesMax: Math.max(0, ...passes), drawMs: draws.reduce((a, e) => a + e.dur! / 1000, 0) };
+}

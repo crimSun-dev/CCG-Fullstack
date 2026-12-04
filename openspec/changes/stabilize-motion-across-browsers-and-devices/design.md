@@ -85,6 +85,30 @@ Measured on the NTFS copy with Playwright 1.64.1: Chromium 1255 headless shell, 
 
 **Environment note:** headless WebKit on this Windows machine falls behind enough that a living field switches to its own still fallback after one opening, so WebKit motion tests that need repeated openings cannot run there. Desktop numbers are from a software GPU; real-device recordings (checkpoint 4) remain the sign-off.
 
+### Checkpoint 5 findings: the owner's tablet still stutters (5 Dec 2026, on `dce3d8a`)
+
+The owner reported the tablet still stutters after checkpoints 1 to 4 and `reduce-ccg-photo-rotation`. Every budget above still held. The cause was in what those budgets measure: the main thread, on a software GPU, where the slowed CPU never reaches the compositor. This time the **compositor** was measured: its drawing time per frame (Chromium's software renderer, a proxy for a tablet GPU's fill and bandwidth) and the offscreen passes it draws each frame. Tablet profile (Galaxy Tab S4, 712×1138 css px at DPR 2.25), median of two rounds.
+
+| ID | Mechanism | Evidence | Fix |
+|---|---|---|---|
+| D-26 | The "touch screen" holds (`2566cae`, decision 10) were gated on the main pointer. The owner's Samsung tablet has a keyboard cover with a touchpad (visible in the owner's photos of the site), and with one attached a tablet can report a fine main pointer. It then got the whole desktop workload: the ground's drift, the close-ups' drift, the pointer light. | Tablet profile reporting a fine pointer: an opening's frames cost 21.6 ms with 7–10 offscreen passes, and only 106 of ~150 frames were drawn; a scroll cost 19.9 ms with 9–11 passes. As a touch-only tablet: 10.4 ms and 4 passes. | One definition for all gates, `src/lib/pointer.ts`: continuous motion only for a mouse and **no touchscreen** (`not (any-pointer: coarse)`); every device with a touchscreen gets the holds. Emulators cannot report a touchscreen with a fine main pointer, so `tests/unit/pointer-gates.test.ts` holds the stylesheet to it. |
+| D-27 | On touch screens the ground held still but stayed in separate GPU layers (`will-change` on the two lights and the grid), and the grid's fade drew an extra pass over the whole screen. | Drawn flat: an opening 10.3 → 6.7 ms a frame, a scroll 9.8 → 4.4 ms, one pass fewer. It looks the same, because it does not move. | `will-change: auto` on touchscreens. |
+| D-28 | The bar's `backdrop-filter` blur over moving content: an extra pass every frame (D-04, reopened: in checkpoint 0 it was measured on the main thread, where it costs nothing). | Without it: an opening 10.3 → 7.2 ms, a scroll 9.8 → 8.5 ms, one pass fewer. | No blur on touchscreens; the bar is 92% opaque (96% once scrolled) instead of 72% (88%), so content does not show through more than it did. This is open question 2's recommended default. |
+| D-29 | The light running along the bar's lower edge (`ccg-comet`, every 9 s) never stops, so the compositor drew every frame on every page, at rest too. | `/programs` with its photograph settled: 179 frames drawn in 3 s with it, 142 without. | Hidden on touchscreens, as with reduced motion. |
+| D-30 | The `/why` orbit turns forever (`ccg-turn`, 140 s) while on screen. | Part of the `/why` scroll's cost below. | Held still on touchscreens. |
+
+**Not changed, measured:** the grain (about 0.5 ms a frame), and the soft top and bottom edge of an opened section (one pass during an opening, about 3 ms). The second is what is left of an opening's cost. Removing it would put a hard edge where a photograph meets the page, so it is kept until the device pass shows it matters.
+
+| Tablet profile, compositor per frame (median) | Before (`dce3d8a`) | After | Desktop with a mouse, before → after |
+|---|---|---|---|
+| A photograph opening on `/philosophy` | 12.4–13.2 ms, 4 passes | 6.2–6.3 ms, 2 passes | 21.2–21.4 → 21.7–21.9 ms, 10 passes both (unchanged) |
+| Scrolling `/philosophy` | 10.6–10.7 ms, 3 passes | 2.7–3.5 ms, 1 pass | |
+| Scrolling `/why` (orbit) | 11.9–12.2 ms, 3 passes | 2.1–2.2 ms, 1 pass | |
+
+An opening also draws fewer frames (about 130 instead of 150 in its 2.5 s) because the bar's running light no longer makes the compositor draw every frame.
+
+These are software-renderer times on this machine, so they are trends; the pass counts hold anywhere and are asserted by `tests/e2e/tablet-calm.spec.ts` (Chromium), with the compositor probe `compositorDuring()` in `motion-probe.ts`.
+
 ## Goals / Non-Goals
 
 **Goals:**

@@ -6,6 +6,8 @@
 // What a field does depends only on how many photographs it has (owner, 4 Dec 2026). Two or more take
 // turns. A single one opens once and stays: see `lone`.
 
+import { isDesktopPointer } from "@/lib/pointer";
+
 /**
  * `ratio` is the photograph's width / height; `crop` is the close-up's place in it (closeups.ts).
  * `reach: "side"` keeps a small photograph to the side of the section away from the words (site.css).
@@ -156,7 +158,9 @@ export function createField(root: HTMLElement) {
   let pointing = false;
   let over: Body | null = null;
   let overSince = 0;
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  // A mouse and no touchscreen: hover opens a photograph and the drift runs (site.css). Any touchscreen,
+  // a tablet with a touchpad included, takes turns by itself and taps (pointer.ts).
+  const finePointer = isDesktopPointer();
   if (finePointer) {
     on(stage, "pointermove", (e) => {
       wake();

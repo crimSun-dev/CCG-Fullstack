@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isDesktopPointer } from "@/lib/pointer";
 
 // The black ground is a lit drafting table, not a void: a faint grid, two slow blue lights, and a
 // third light that follows the pointer. This component only feeds the pointer position and the
 // "scrolled" state to CSS (--mx/--my, html[data-scrolled]); everything else is in site.css.
-// Gated to fine pointers and no reduced-motion preference.
+// Gated to a mouse with no touchscreen (pointer.ts) and no reduced-motion preference.
 //
 // --mx/--my are set on the two elements whose lights read them (the ground and the top bar), not on
 // <html>: a custom property on <html> is inherited by the whole document, so every pointer frame
@@ -17,7 +18,8 @@ export function Ambient() {
     const html = document.documentElement;
     const lit = [ground.current, document.querySelector<HTMLElement>(".site-head")].filter((e): e is HTMLDivElement | HTMLElement => !!e);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    // No light follows the pointer on a device with a touchscreen, a touchpad or not (pointer.ts).
+    const fine = isDesktopPointer();
     let raf = 0;
     let mx = 0.5;
     let my = 0.3;

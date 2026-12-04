@@ -95,6 +95,24 @@ every device, an effect SHALL do no per-frame work while its section is off scre
 - **WHEN** the visitor switches to another tab
 - **THEN** no animation frame work runs for the hidden page
 
+### Requirement: A tablet gets the still decoration whatever is attached to it
+Continuous decorative motion SHALL run only on devices with a mouse or trackpad and no touchscreen. A device
+with a touchscreen SHALL get the held-still decoration even when a keyboard, touchpad or mouse is attached,
+and on it a page at rest SHALL make the screen redraw nothing, and a scroll or a photograph's opening SHALL
+draw no more than the photographs themselves need.
+
+#### Scenario: A tablet with a keyboard cover and touchpad
+- **WHEN** the site is opened on a tablet whose keyboard cover has a touchpad
+- **THEN** the ground, the bar and the close-ups hold still, as on the tablet alone
+
+#### Scenario: Nothing redraws at rest on a tablet
+- **WHEN** a page sits untouched on the tablet profile after its photograph has opened
+- **THEN** the screen is not redrawn in that time
+
+#### Scenario: A desktop is unchanged
+- **WHEN** the site is opened with a mouse and no touchscreen
+- **THEN** every decorative motion runs as before
+
 ### Requirement: Browsing does not accumulate work
 However many pages a visitor moves between inside the site, each page SHALL do no more per-frame work and hold no
 more window-level listeners than on a first visit.

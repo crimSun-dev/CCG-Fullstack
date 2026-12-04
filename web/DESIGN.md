@@ -98,7 +98,9 @@ Stutter and flashes came from effects that made the browser redraw or lay out th
 - **Nothing shown is hidden again by a script.** What the server drew on screen is the first frame.
 - **One picture replaces another on top of it**, fully lit beneath until the new one is fully in. Never cross-fade both.
 - **Every loop and listener ends with its page.** `public/vendor/scrollcraft.js` carries a small patch for this; see `SCROLLCRAFT_PATCHES.md` beside it.
-- `tests/e2e/motion-stability.spec.ts` checks these in Chromium, WebKit and Firefox, and on phone and tablet profiles.
+- **Continuous motion is for a mouse with no touchscreen** (`src/lib/pointer.ts`). Any device with a touchscreen, a tablet with a keyboard cover and touchpad included, gets the still ground drawn flat, an unblurred bar without its running light, no pointer light, still close-ups and a still orbit. Gating on "the main pointer is fine" alone gave the owner's tablet the desktop's workload (motion-stability, D-26).
+- **Count the compositor's work, not only the main thread's.** A layer that is still costs nothing to paint but is drawn again every frame something else moves; a blur, a mask or a fade over a moving layer is a whole extra pass. `compositorDuring()` in `tests/e2e/motion-probe.ts` measures it.
+- `tests/e2e/motion-stability.spec.ts` and `tablet-calm.spec.ts` check these in Chromium, WebKit and Firefox, and on phone and tablet profiles.
 
 ## Photography (Dec 2026)
 
