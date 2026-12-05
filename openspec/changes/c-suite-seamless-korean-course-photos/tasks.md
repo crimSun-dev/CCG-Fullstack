@@ -144,4 +144,7 @@ Working rules for every task below:
       4. The photograph didn't show behind the words.
     - **Round 2: fix.** Findings 1, 3 and 4 are resolved, with no regressions. Finding 2 is resolved on desktop but partial on tablet, where one column puts the text over the whole photograph.
     - **After round 2,** as the reviewer's option (b): under 960 px a backdrop drops its line and ring and keeps the ball and the opening. Checked in my own capture (cap5, tablet): only the ball crosses, and no line or ring is over the words. This last fix was not reviewed again, because the two-round limit had been reached.
-- [ ] 6.5 Run the C-Suite, motion and layout specs in every project, show the owner, and push with their go-ahead. Verify the live pages.
+- [x] 6.5 Run the C-Suite, motion and layout specs in every project, show the owner, and push with their go-ahead. Verify the live pages.
+  - *Notes:* The owner saw the screenshots and said to push. `a7d007e` was pushed at about 07:39Z (`b87f55b..a7d007e`), and https://ajarin.org served the backdrops at 07:41:35Z.
+    - `/`, `/c-suite`, `/c-suite/program`, `/c-suite/membership`, `/c-suite/sign-in`, `/contact` and `/team` all return 200, so the full build succeeded.
+    - Live at 1440 and 390: Home has 1 backdrop, and all four of its shots ran to `done`. Program has 4 backdrops, and the masterclass ran to `done`; the opening plays in CSS on arrival, and the course and guests have no shot. No image is broken and nothing scrolls sideways.
