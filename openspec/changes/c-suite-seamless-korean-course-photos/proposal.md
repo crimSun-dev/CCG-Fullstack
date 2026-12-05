@@ -44,6 +44,8 @@ The C-Suite photographs sit in thin boxes while CCG's dissolve into the page, an
 3. **The sign-in photograph dissolves** and loses its two gold outlines, because only membership was named as the exception.
 4. **The owner approves before the push.** The standing "push when finished" was given for the CCG photographs.
 
+**Answered on 5 Dec 2026, all as assumed:** WA0149 stays off; the softened pillar photographs and the dissolving sign-in photograph are both right; and the owner approved the push to `main-clean`.
+
 `WA0157` is not used under any assumption: it is a Seoul street with protest banners against a named company and its chief executive.
 
 ## Capabilities
