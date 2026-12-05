@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CourseShots } from "@/components/c-suite/CourseShots";
 import { Tags } from "@/components/c-suite/media";
 import { View } from "@/components/c-suite/View";
-import { C_SUITE_AGENDA, C_SUITE_COURSE, C_SUITE_EXPERIENCE, C_SUITE_MASTERCLASS } from "@/content/c-suite-copy";
+import { C_SUITE_AGENDA, C_SUITE_COURSE, C_SUITE_EXPERIENCE, C_SUITE_MASTERCLASS, C_SUITE_VIEWS_NOTE } from "@/content/c-suite-copy";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 
 export const metadata: Metadata = {
@@ -23,7 +23,13 @@ export default function CSuiteProgramPage() {
           <h1>The program</h1>
           <p className="cs-pagehead__lead">{C_SUITE_EXPERIENCE.journey}</p>
         </div>
-        <View id="program-opening" className="cs-pagehead__art" sizes="(max-width: 960px) 92vw, (max-width: 1440px) 41vw, 572px" priority />
+        <View
+          id="program-opening"
+          className="cs-pagehead__art"
+          sizes="(max-width: 960px) 92vw, (max-width: 1440px) 41vw, 572px"
+          priority
+          caption={{ text: C_SUITE_VIEWS_NOTE, kind: "note" }}
+        />
         <nav className="cs-index" aria-label="On this page">
           <ul>
             <li>

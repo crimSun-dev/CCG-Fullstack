@@ -33,6 +33,11 @@ The C-Suite photographs sit in thin boxes while CCG's dissolve into the page, an
 3. Keep Learn / Connect / Play and the membership images the same.
 4. An animation similar to CCG's without the C logo, suited to the motif. Use impeccable critique, animate and polish.
 
+### Owner decisions after the critique (5 Dec 2026)
+- The row of three is captioned with the closing's own words, Concept · Discussion · Co-creation.
+- One line under the first course photograph on Home and on Program: "Course photographs: Korea. Venue to be confirmed."
+- Polish covers fixes that add no new words. Program is not rebuilt around the route.
+
 ### Assumptions (asked on 4 Dec, not answered; each is small to reverse)
 1. **The site shows no club name.** `WA0149`, a hole marker that reads "Oak Valley", stays out. If the owner allows it, it takes the masterclass slot: one entry in the view record.
 2. **Learn / Connect / Play keep their photographs, cards and pan**, and only the photograph's own edge softens, inside the card.

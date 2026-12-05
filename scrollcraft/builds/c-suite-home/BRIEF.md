@@ -11,7 +11,7 @@
 5. **The thing no site does:** from the user, "heavily taking inspiration from Dynasty 8 in gta online … a cool jakarta interactive map that shows all the major Golf locations … each location opens a cool image of each".
 6. **Distance from premium-minimal:** premium-editorial and photographic; the map is the one game-flavoured moment.
 7. **One world or scenes:** distinct scenes inside one place (the pavilion), each entered through a threshold. Not a continuous flight.
-8. **Assets:** at the build, 11 deck images (AI mockups) and a crest; since 3 Dec 2026, fifteen real golf and clubhouse frames from the supplied event set (`web/src/content/photos.ts`), the one kept deck image (the gate), and 5 CC-licensed course photos from Wikimedia Commons. No logo, no footage, no generation.
+8. **Assets:** at the build, 11 deck images (AI mockups) and a crest; since 3 Dec 2026, real golf and clubhouse frames from the supplied event set (`web/src/content/photos.ts`); since 4 Dec 2026 the value section's photographs are the owner's Korean courses, dissolving into the wall and opening from a golf shot (`web/src/content/c-suite-views.json`, `web/DESIGN.md`), the one kept deck image (the gate), and 5 CC-licensed course photos from Wikimedia Commons. No logo, no footage, no generation.
 
 ## Grammar: Procession (new)
 

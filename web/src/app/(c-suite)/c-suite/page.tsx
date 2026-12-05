@@ -7,7 +7,7 @@ import { Lattice } from "@/components/c-suite/Lattice";
 import { KeepWhole, Shot } from "@/components/c-suite/media";
 import { View } from "@/components/c-suite/View";
 import { C_SUITE_MEMBERSHIP, POSITIONS, SEATS_PER_SESSION } from "@/content/c-suite-membership-copy";
-import { C_SUITE_CLOSING, C_SUITE_CLUB, C_SUITE_DESCRIPTION, C_SUITE_HERO, C_SUITE_VALUE } from "@/content/c-suite-copy";
+import { C_SUITE_CLOSING, C_SUITE_CLUB, C_SUITE_DESCRIPTION, C_SUITE_HERO, C_SUITE_VALUE, C_SUITE_VIEWS_NOTE } from "@/content/c-suite-copy";
 import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 
 // Home. The root layout's default title is the site name, so none is set here.
@@ -199,7 +199,12 @@ export default function CSuiteHomePage() {
           <h2 id="cs-value">{C_SUITE_VALUE.title}</h2>
           <p className="cs-lead">{C_SUITE_VALUE.lead}</p>
         </div>
-        <View id="home-value" className="cs-value__lead-photo" sizes="(max-width: 960px) 92vw, (max-width: 1440px) 45vw, 642px" />
+        <View
+          id="home-value"
+          className="cs-value__lead-photo"
+          sizes="(max-width: 960px) 92vw, (max-width: 1440px) 45vw, 642px"
+          caption={{ text: C_SUITE_VIEWS_NOTE, kind: "note" }}
+        />
         <ul className="cs-value__items">
           {C_SUITE_VALUE.items.map((v) => (
             <li key={v.title} data-in>
@@ -210,9 +215,9 @@ export default function CSuiteHomePage() {
         </ul>
         {/* one hole, played left to right: the tee, the fairway, the cup */}
         <div className="cs-value__row" data-shot-row>
-          <View id="home-tee" sizes={ROW_SIZES} />
-          <View id="home-fairway" sizes={ROW_SIZES} />
-          <View id="home-cup" sizes={ROW_SIZES} />
+          {(["home-tee", "home-fairway", "home-cup"] as const).map((id, i) => (
+            <View key={id} id={id} sizes={ROW_SIZES} caption={{ text: C_SUITE_CLOSING.stages[i], kind: "stage" }} />
+          ))}
         </div>
       </section>
 
@@ -258,8 +263,10 @@ export default function CSuiteHomePage() {
                 </div>
                 <div className="cs-listing__acts">
                   <Link className="cs-plaque" href="/c-suite/membership">
-                    <small>{C_SUITE_MEMBERSHIP.applyLabel.toUpperCase()}</small>
-                    <span>{C_SUITE_MEMBERSHIP.signUpWith}</span>
+                    {/* the action in the large face, as on the hero's plaque (critique, 5 Dec 2026) */}
+                    <span>
+                      {C_SUITE_MEMBERSHIP.applyLabel} <em>{C_SUITE_MEMBERSHIP.signUpWith}</em>
+                    </span>
                   </Link>
                   <Link className="cs-textlink" href="/c-suite/program">
                     See the program

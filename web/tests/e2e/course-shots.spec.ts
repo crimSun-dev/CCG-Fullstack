@@ -60,7 +60,7 @@ test.describe("the golf shot @motion", () => {
     await page.waitForTimeout(400);
     expect((await states(page)).filter((s) => s.view === "home-value" && s.state === "flying").length).toBe(1);
     expect(await plain(page, "home-value")).toBe(true);
-    const fills = await page.locator(view("home-value")).evaluate((f) => {
+    const fills = await page.locator(`${view("home-value")} .cs-view__frame`).evaluate((f) => {
       const a = f.getBoundingClientRect();
       const b = f.querySelector("img")!.getBoundingClientRect();
       return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1;
@@ -219,7 +219,8 @@ test.describe("the golf shot @motion", () => {
         const y = ((1 - t) ** 2 * 100 + 2 * t * (1 - t) * -72 + t ** 2 * 100) / 100;
         off = Math.max(off, Math.hypot(b.x + b.width / 2 - (air.x + t * air.width), b.y + b.height / 2 - (air.y + y * air.height)));
       }
-      const area = (figure as HTMLElement).offsetWidth * (figure as HTMLElement).offsetHeight;
+      const frame = figure.querySelector<HTMLElement>(".cs-view__frame")!;
+      const area = frame.offsetWidth * frame.offsetHeight;
       const worst = Math.max(...Array.from(figure.querySelectorAll<HTMLElement>(".cs-shot i, .cs-shot span")).map((e) => (e.offsetWidth * e.offsetHeight) / area));
       const marks = figure.querySelectorAll(".cs-shot img, .cs-shot circle").length;
       return { off, worst, svg: marks };
@@ -313,6 +314,19 @@ test.describe("photographs without a frame have no edge", () => {
       }
     });
   }
+  test("the row names its stages and the course photographs say what they are", async ({ page }) => {
+    await page.goto("/c-suite");
+    const stages = await page.locator(".cs-value__row figcaption").allTextContents();
+    expect(stages).toEqual(["Concept", "Discussion", "Co-creation"]);
+    for (const [path, id] of [["/c-suite", "home-value"], ["/c-suite/program", "program-opening"]] as const) {
+      await page.goto(path);
+      const note = page.locator(`${view(id)} figcaption`);
+      await expect(note).toHaveText("Course photographs: Korea. Venue to be confirmed.");
+      // beneath the photograph, never under the shot's cover
+      expect(await note.evaluate((c) => c.closest(".cs-view__frame"))).toBeNull();
+    }
+  });
+
   test("the course-map cards and the gate keep their edges", async ({ page }) => {
     await page.goto("/c-suite");
     const masked = (sel: string) =>

@@ -81,11 +81,27 @@ Working rules for every task below:
 
 ## 5. Checkpoint 4 · Polish, verify, hand over
 
-- [ ] 5.1 Re-run `/impeccable critique` on Home and Program, fix every P0 and P1, then run `/impeccable polish` on both and on sign-in. Verify the score is no lower than in 1.6, with no P0 or P1 left, and that nothing frozen changed.
-- [ ] 5.2 Delete the orphans of decision 9. Verify a search finds no use of the removed files, classes or keyframes, and that `pnpm typecheck` and `pnpm test` pass.
-- [ ] 5.3 Take "after" screenshots at the widths of 1.5 and compare them with "before": cropped or faded faces, blurred boxes around sky, empty gaps. Verify what was found and fixed is in this task's notes.
-- [ ] 5.4 Update DESIGN.md (the C-Suite edge, the shot, and that the edge is not CCG's recipe), PRODUCT.md (the C-Suite photographs and the ledger rule) and `scrollcraft/builds/c-suite-home/BRIEF.md`. Verify none still describes fifteen whole frames, one place per frame, or the replaced photographs.
-- [ ] 5.5 Note in `rename-gg8-to-c-suite-coaching-golf` that 4.4's question about `s0107` is settled, and that 5.3 to 5.5 should review this result. Verify the notes exist and no checkbox there was ticked.
+- [x] 5.1 Re-run `/impeccable critique` on Home and Program, fix every P0 and P1, then run `/impeccable polish` on both and on sign-in. Verify the score is no lower than in 1.6, with no P0 or P1 left, and that nothing frozen changed.
+  - *Notes (5 Dec 2026):* Dual-agent critique. Home scores 23/32 (72%) against the baseline 19/28 (68%), and Program 21/32 (66%) against 18/28 (64%). Items 7 and 10 are n/a; snapshots are in `web/.impeccable/critique/`.
+    - **P1, the plaques at 1.93:1:** fixed. The link and paragraph resets are now `:where(.c-suite)`, so the plaques read forest on gold at 7.1:1. This also brings back seven zeroed margins, and the header's sign-in link shows its gold.
+    - **P1, the row has no words:** fixed with the owner's choice of Concept · Discussion · Co-creation, the closing's own words, as figcaptions under the row.
+    - **P2, uncaptioned Korean views:** the owner's line, "Course photographs: Korea. Venue to be confirmed.", sits under Home's large photograph and Program's opening.
+    - **Polish,** scope "fixes with no new words", as the owner chose:
+      - the index links' border is now stronger than the tags';
+      - one step-number style (course 01–03 → 1–3);
+      - the step rules finish once the list is on screen;
+      - 44 px targets for "See the program", the footer contact link and the map filters (on touch);
+      - the listing button now puts "Sign up" in the large face, as the hero's does.
+    - **Not changed:** the tags stay boxed. Their separators are hidden on purpose by a later rule, so the critique's reading of the CSS comment was wrong. Sign-in changed only through the shared link fix.
+    - **Checks:** no P0 or P1 is left. Membership photographs are unchanged. 436 unit tests pass, and 96 browser tests pass on desktop and narrow (3 skipped). A fresh re-score was not run.
+- [x] 5.2 Delete the orphans of decision 9. Verify a search finds no use of the removed files, classes or keyframes, and that `pnpm typecheck` and `pnpm test` pass.
+  - *Notes:* The removed frames' whole files were deleted in `4eed357`, and their hairline, padding, `object-position`, `--edge`, `cs-value__strip` and `cs-frame-in` rules went with them. A search of `src` and `tests` finds no use of s0107, s0115, s0129, s0131, s0141 or those names; the one s0115 in `photo-brief.json` is the brief's `removed` list, which a test keeps empty of it. Every keyframe in `c-suite.css` is still used. Four classes (`cs-panel__price`, `cs-price`, `cs-swatches`, `cs-ticket--silver`) were already unused before this change and are left alone. `pnpm typecheck` shows no `src` errors, and `pnpm test` passes 436 of 436.
+- [x] 5.3 Take "after" screenshots at the widths of 1.5 and compare them with "before": cropped or faded faces, blurred boxes around sky, empty gaps. Verify what was found and fixed is in this task's notes.
+  - *Notes:* Full pages at 390, 768, 1024 and 1440 compared with "before": no faces cropped or faded (the pillars are unchanged), no blurred box around any sky, and no empty gaps. The fade per side holds on the pond, the striped fairway and the cup. One thing found and fixed, which was already there before this change: Home was 8 px wider than the screen at 390 and 768 (`.cs-wipe`'s 20 px reach against a 12 px gutter). `.cs-offer` now clips sideways, and Home measures 390 and 768.
+- [x] 5.4 Update DESIGN.md (the C-Suite edge, the shot, and that the edge is not CCG's recipe), PRODUCT.md (the C-Suite photographs and the ledger rule) and `scrollcraft/builds/c-suite-home/BRIEF.md`. Verify none still describes fifteen whole frames, one place per frame, or the replaced photographs.
+  - *Notes:* DESIGN.md has a new section, "C-Suite photographs": the per-side edge and why it isn't CCG's `.frame` recipe, what stays framed, the views, and the shot. PRODUCT.md's ledger line now gives a frame one still place on the CCG pages, with no golf frame on them, and lets a C-Suite frame stand in more than one place, never twice on a page. Its C-Suite photograph line now says eleven frames, plus the Korean course views. The scrollcraft BRIEF names the Korean courses. A search of the three for "fifteen", "89 frames" and "one place per frame" finds nothing.
+- [x] 5.5 Note in `rename-gg8-to-c-suite-coaching-golf` that 4.4's question about `s0107` is settled, and that 5.3 to 5.5 should review this result. Verify the notes exist and no checkbox there was ticked.
+  - *Notes:* added a 5 Dec note under that change's 4.4 (s0107 is settled) and a note, not a tick, under its 5.5 saying 5.3–5.5 should review this result. No checkbox there changed.
 - [ ] 5.6 Run the full gate on the NTFS copy: `pnpm test`, `pnpm typecheck`, `pnpm build`, every Playwright project, the `GITHUB_PAGES=1` build, the byte budgets at DPR 1 (1.2 MB at 390 px, 3.5 MB at 1440 px) and layout shift under 0.1. Verify all are green, or that each failure is in the baseline of 1.4.
 - [ ] 5.7 Confirm every checkpoint is committed. Verify `git status` is clean for product files and no unrelated file was committed.
 - [ ] 5.8 Show the owner the "before" and "after" screenshots and the three open assumptions, and ask whether to push. Verify their answers are in proposal.md and any change they ask for is made.

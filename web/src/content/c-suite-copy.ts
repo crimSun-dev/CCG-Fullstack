@@ -69,6 +69,9 @@ export const C_SUITE_VALUE = {
 } as const;
 
 // Home: the closing line. E12.
+/** Under the first Korean course photograph on Home and on Program (owner, 5 Dec 2026): what the photographs are, and that no venue is chosen. */
+export const C_SUITE_VIEWS_NOTE = "Course photographs: Korea. Venue to be confirmed.";
+
 export const C_SUITE_CLOSING = {
   title: "ONE DAY. LONG-TERM VALUE.",
   line: "Learn together. Play together. Grow relationships.",
@@ -114,14 +117,14 @@ export const C_SUITE_COURSE = {
   title: "Golf makes room for conversation", // P8
   lead: "Beyond the classroom — conversations continue on the course.", // E8
   steps: [
-    { number: "01", title: "Pair the teams", text: "Mix participants in small groups and use rotation where practical." },
+    { number: "1", title: "Pair the teams", text: "Mix participants in small groups and use rotation where practical." },
     {
-      number: "02",
+      number: "2",
       title: "Play a shared challenge",
       text: "A team scramble gives the group a common task and opens up conversation.",
     },
     {
-      number: "03",
+      number: "3",
       title: "Reconnect in the clubhouse",
       text: "Continue the discussion, make introductions and recognize teams.",
     },

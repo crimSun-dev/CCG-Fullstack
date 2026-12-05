@@ -8,6 +8,8 @@ type Props = {
   sizes: string;
   className?: string;
   priority?: boolean;
+  /** Words under the photograph: a stage of the day (`stage`), or a plain note about the photographs (`note`). */
+  caption?: { text: string; kind: "stage" | "note" };
 };
 
 /**
@@ -42,13 +44,12 @@ function CourseShot() {
  * is cropped, and the photograph dissolves into the wall on all four sides, each side as far as its own
  * light needs (styles/c-suite.css, "the dissolving edge").
  */
-export function View({ id, sizes, className, priority }: Props) {
+export function View({ id, sizes, className, priority, caption }: Props) {
   const view = VIEWS[id];
   const widths = viewWidths(id);
   const top = widths[widths.length - 1];
   const fade = viewFades(id);
   const style = {
-    aspectRatio: `${view.box.w} / ${view.box.h}`,
     "--fade-t": `${fade.top}%`,
     "--fade-r": `${fade.right}%`,
     "--fade-b": `${fade.bottom}%`,
@@ -64,21 +65,25 @@ export function View({ id, sizes, className, priority }: Props) {
   const opens = view.land ? (priority ? "arrival" : "scroll") : undefined;
   return (
     <figure className={className ? `cs-view ${className}` : "cs-view"} data-view={id} data-opens={opens} style={style}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- pre-built WebP, as on the rest of the site */}
-      <img
-        className="cs-dissolve"
-        src={viewPath(id, widths.find((w) => w >= 960) ?? top)}
-        srcSet={widths.map((w) => `${viewPath(id, w)} ${w}w`).join(", ")}
-        sizes={sizes}
-        width={top}
-        height={Math.round((view.box.h * top) / view.box.w)}
-        alt={view.alt}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : undefined}
-        decoding="async"
-        data-photo={view.frame}
-      />
-      {opens && <CourseShot />}
+      {/* The frame has the view's own shape; a caption sits beneath it, outside the shot. */}
+      <div className="cs-view__frame" style={{ aspectRatio: `${view.box.w} / ${view.box.h}` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- pre-built WebP, as on the rest of the site */}
+        <img
+          className="cs-dissolve"
+          src={viewPath(id, widths.find((w) => w >= 960) ?? top)}
+          srcSet={widths.map((w) => `${viewPath(id, w)} ${w}w`).join(", ")}
+          sizes={sizes}
+          width={top}
+          height={Math.round((view.box.h * top) / view.box.w)}
+          alt={view.alt}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding="async"
+          data-photo={view.frame}
+        />
+        {opens && <CourseShot />}
+      </div>
+      {caption && <figcaption className={`cs-view__caption cs-view__caption--${caption.kind}`}>{caption.text}</figcaption>}
     </figure>
   );
 }

@@ -52,7 +52,10 @@ body.c-suite {
   color: var(--cs-forest);
 }
 
-.c-suite a {
+/* :where() keeps these resets at an element's weight, so a component's own colour and margins win: as
+   .c-suite a and .c-suite p they outranked every single class, and the gold plaques' forest text came out
+   ivory on gold, 1.93:1 (critique, 5 Dec 2026). */
+:where(.c-suite) a {
   color: inherit;
   text-underline-offset: 0.22em;
   text-decoration-thickness: 1px;
@@ -74,7 +77,7 @@ body.c-suite {
   letter-spacing: -0.01em;
 }
 
-.c-suite p {
+:where(.c-suite) p {
   margin: 0;
 }
 
@@ -610,6 +613,17 @@ body.c-suite {
   transition: color 200ms var(--cs-ease), background-size 420ms var(--cs-ease);
 }
 
+/* a 44px target around a 30px line, without moving it */
+.cs-textlink {
+  position: relative;
+}
+
+.cs-textlink::before {
+  content: "";
+  position: absolute;
+  inset: -8px -6px;
+}
+
 .cs-textlink:hover {
   color: var(--cs-gold-soft);
   background-size: 100% 2px, 100% 1px;
@@ -651,10 +665,36 @@ body.c-suite {
   min-width: 0;
 }
 
+.cs-view__frame {
+  position: relative;
+}
+
 .cs-view img {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Words beneath a view. A stage names what that photograph stands for in the day (Home's row: the
+   closing's Concept, Discussion, Co-creation); a note says plainly what the photographs are. */
+.cs-view__caption {
+  margin-top: 6px;
+  text-align: center;
+}
+
+.cs-view__caption--stage {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cs-gold);
+}
+
+.cs-view__caption--note {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--cs-silver);
+  text-align: right;
 }
 
 /* ---------------------------------------------------------------- the shot
@@ -1531,6 +1571,12 @@ body.c-suite {
   transition: color 160ms var(--cs-ease), border-color 160ms var(--cs-ease), background 160ms var(--cs-ease);
 }
 
+@media (pointer: coarse) {
+  .cs-atlas__tabs button {
+    min-height: 44px;
+  }
+}
+
 .cs-atlas__tabs button:hover {
   color: var(--cs-ivory);
   border-color: var(--cs-line);
@@ -1991,6 +2037,9 @@ body.c-suite {
 
 .cs-offer {
   position: relative;
+  /* The wipe's frame reaches 20px past the listing, more than a phone's gutter: it made the page 8px wider
+     than the screen. Clipped here, at the screen's own edge. */
+  overflow-x: clip;
   padding: 40px var(--cs-gutter) 140px;
   background: linear-gradient(180deg, var(--cs-forest), var(--cs-deep));
 }
@@ -2271,6 +2320,17 @@ body.c-suite {
   flex-wrap: wrap;
   font-size: 14px;
   color: var(--cs-silver);
+}
+
+/* The footer's contact link is the one way to enquire: a 44px target around its 18px line. */
+.cs-foot a {
+  position: relative;
+}
+
+.cs-foot a::before {
+  content: "";
+  position: absolute;
+  inset: -13px -8px;
 }
 
 /* ---------------------------------------------------------------- course plate (illustration) */
@@ -2652,7 +2712,8 @@ html:not(.cs-live) .cs-pin {
   align-items: center;
   gap: 10px;
   padding: 9px 14px;
-  border: 1px solid var(--cs-line-faint);
+  /* stronger than the tags' boxes, which are labels, not links (critique, 5 Dec 2026) */
+  border: 1px solid var(--cs-line);
   font-size: 15px;
   text-decoration: none;
   color: var(--cs-ivory);
@@ -2864,7 +2925,7 @@ html:not(.cs-live) .cs-pin {
 }
 
 .cs-tags__item {
-  border: 1px solid var(--cs-line);
+  border: 1px solid var(--cs-line-faint);
   padding: 6px 12px;
 }
 
@@ -3977,11 +4038,13 @@ html[data-gate="opening"] .cs-gate__light {
       animation-timeline: view();
       animation-range: entry 20% cover 45%;
     }
+    /* Drawn while the list comes in and whole once all of it is on screen: ending later, it could rest
+       half-drawn under a reader who had stopped (critique, 5 Dec 2026). */
     .cs-steps,
     .cs-howto {
       animation: cs-rule-x linear both;
       animation-timeline: view();
-      animation-range: entry 10% cover 35%;
+      animation-range: entry 0% entry 100%;
     }
     .cs-steps li,
     .cs-howto li {
