@@ -103,6 +103,13 @@ Working rules for every task below:
 - [x] 5.5 Note in `rename-gg8-to-c-suite-coaching-golf` that 4.4's question about `s0107` is settled, and that 5.3 to 5.5 should review this result. Verify the notes exist and no checkbox there was ticked.
   - *Notes:* added a 5 Dec note under that change's 4.4 (s0107 is settled) and a note, not a tick, under its 5.5 saying 5.3–5.5 should review this result. No checkbox there changed.
 - [ ] 5.6 Run the full gate on the NTFS copy: `pnpm test`, `pnpm typecheck`, `pnpm build`, every Playwright project, the `GITHUB_PAGES=1` build, the byte budgets at DPR 1 (1.2 MB at 390 px, 3.5 MB at 1440 px) and layout shift under 0.1. Verify all are green, or that each failure is in the baseline of 1.4.
+  - *Notes (5 Dec 2026, not ticked):* All green on the NTFS copy at `2e909d2`, except the Pages build:
+    - `pnpm test`: 591 passed, 3 skipped, 1 failed. The failure is `lab-bridge`, already failing in the 1.4 baseline.
+    - `pnpm typecheck`: clean.
+    - `next build --webpack`: passes.
+    - Every Playwright project: 430 passed, 30 skipped, 0 failed (24.6 min).
+    - C-Suite pages at DPR 1: photographs at most 1.13 MB at 1440 and 0.51 MB at 390 (budgets 3.5 and 1.2 MB). Layout shift at most 0.0001, and no sideways scroll on Home, Program, Membership or Sign-in.
+    - **Not run:** the `GITHUB_PAGES=1` build. Run as the workflow runs it (route files, admin, api and `(c-suite)` removed), it stops prerendering `/` because the build reads the database, and the workflow passes the `DATABASE_URL` secret, which this machine does not use. That build leaves out the C-Suite section entirely, this change touches no CCG page, and the workflow runs on pushes to `main`, not `main-clean`.
 - [ ] 5.7 Confirm every checkpoint is committed. Verify `git status` is clean for product files and no unrelated file was committed.
 - [ ] 5.8 Show the owner the "before" and "after" screenshots and the three open assumptions, and ask whether to push. Verify their answers are in proposal.md and any change they ask for is made.
 - [ ] 5.9 With the go-ahead, push to `main-clean`. Verify the Hostinger build succeeds and the four live C-Suite pages show the new photographs and edges.
