@@ -61,7 +61,7 @@ function Arrow() {
 
 const FLIGHTS = SEATS_PER_SESSION / 4;
 
-const ROW_SIZES = "(max-width: 960px) 92vw, (max-width: 1440px) 34vw, 480px";
+const ROW_SIZES = "(max-width: 960px) 100vw, 37vw";
 
 export default function CSuiteHomePage() {
   return (
@@ -192,27 +192,30 @@ export default function CSuiteHomePage() {
 
       {/* 4. the value */}
       <section className="cs-value" data-sc-act="value" aria-labelledby="cs-value">
-        <div className="cs-threshold">
-          <span className="cs-plate">{C_SUITE_VALUE.heading}</span>
+        {/* the pond is the backdrop of the four reasons, behind their words (design, decision 10) */}
+        <div className="cs-value__stage">
+          <View
+            id="home-value"
+            sizes="(max-width: 960px) 160vw, 100vw"
+            caption={{ text: C_SUITE_VIEWS_NOTE, kind: "note" }}
+            backdrop={{ side: "left" }}
+          />
+          <div className="cs-threshold">
+            <span className="cs-plate">{C_SUITE_VALUE.heading}</span>
+          </div>
+          <div className="cs-value__head" data-in>
+            <h2 id="cs-value">{C_SUITE_VALUE.title}</h2>
+            <p className="cs-lead">{C_SUITE_VALUE.lead}</p>
+          </div>
+          <ul className="cs-value__items">
+            {C_SUITE_VALUE.items.map((v) => (
+              <li key={v.title} data-in>
+                <h3>{v.title}</h3>
+                <p>{v.text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="cs-value__head" data-in>
-          <h2 id="cs-value">{C_SUITE_VALUE.title}</h2>
-          <p className="cs-lead">{C_SUITE_VALUE.lead}</p>
-        </div>
-        <View
-          id="home-value"
-          className="cs-value__lead-photo"
-          sizes="(max-width: 960px) 92vw, (max-width: 1440px) 45vw, 642px"
-          caption={{ text: C_SUITE_VIEWS_NOTE, kind: "note" }}
-        />
-        <ul className="cs-value__items">
-          {C_SUITE_VALUE.items.map((v) => (
-            <li key={v.title} data-in>
-              <h3>{v.title}</h3>
-              <p>{v.text}</p>
-            </li>
-          ))}
-        </ul>
         {/* one hole, played left to right: the tee, the fairway, the cup */}
         <div className="cs-value__row" data-shot-row>
           {(["home-tee", "home-fairway", "home-cup"] as const).map((id, i) => (

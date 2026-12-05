@@ -209,7 +209,10 @@ test.describe("the golf shot @motion", () => {
       const own = figure.getAnimations({ subtree: true });
       for (const a of own) a.pause();
       const ball = figure.querySelector(".cs-shot__up i")!;
-      const air = figure.querySelector(".cs-shot__air")!.getBoundingClientRect();
+      const airEl = figure.querySelector<HTMLElement>(".cs-shot__air")!;
+      const air = airEl.getBoundingClientRect();
+      // over a backdrop the box is mirrored, so the ball crosses it from right to left
+      const mirrored = new DOMMatrix(getComputedStyle(airEl).transform === "none" ? undefined : getComputedStyle(airEl).transform).a < 0;
       let off = 0;
       for (let k = 0; k <= 20; k++) {
         const t = k / 20;
@@ -217,7 +220,8 @@ test.describe("the golf shot @motion", () => {
         const b = ball.getBoundingClientRect();
         // The drawn curve: x runs with t, y = (1-t)²·100 + 2t(1-t)·-72 + t²·100, in hundredths of the box.
         const y = ((1 - t) ** 2 * 100 + 2 * t * (1 - t) * -72 + t ** 2 * 100) / 100;
-        off = Math.max(off, Math.hypot(b.x + b.width / 2 - (air.x + t * air.width), b.y + b.height / 2 - (air.y + y * air.height)));
+        const along = mirrored ? 1 - t : t;
+        off = Math.max(off, Math.hypot(b.x + b.width / 2 - (air.x + along * air.width), b.y + b.height / 2 - (air.y + y * air.height)));
       }
       const frame = figure.querySelector<HTMLElement>(".cs-view__frame")!;
       const area = frame.offsetWidth * frame.offsetHeight;
@@ -282,6 +286,47 @@ test.describe("the golf shot @motion", () => {
     expect(paints.filter((e) => e.args?.data?.nodeId === node.backendNodeId).length, "paints of the photograph").toBe(0);
     expect(paints.length, "paints in all, in some sixty frames").toBeLessThanOrEqual(30);
   });
+});
+
+test("every ball comes down on grass, and the last in the cup", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce", baseURL });
+  const page = await context.newPage();
+  for (const path of ["/c-suite", "/c-suite/program"] as const) {
+    await page.goto(path);
+    for (const id of VIEW_IDS.filter((v) => VIEWS[v].page === path && VIEWS[v].land)) {
+      const img = page.locator(`${view(id)} img`);
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+      // The mean colour of a small square around the landing point, and its darkest pixel, read from the
+      // photograph itself.
+      const [r, g, b, low] = await img.evaluate((i: HTMLImageElement, land) => {
+        const c = document.createElement("canvas");
+        c.width = i.naturalWidth;
+        c.height = i.naturalHeight;
+        const x = c.getContext("2d")!;
+        x.drawImage(i, 0, 0);
+        const k = Math.round(c.width * 0.012);
+        const d = x.getImageData(Math.round(land[0] * c.width) - k, Math.round(land[1] * c.height) - k, 2 * k, 2 * k).data;
+        const sum = [0, 0, 0];
+        let darkest = 255;
+        for (let n = 0; n < d.length; n += 4) {
+          for (let j = 0; j < 3; j++) sum[j] += d[n + j];
+          darkest = Math.min(darkest, (d[n] + d[n + 1] + d[n + 2]) / 3);
+        }
+        return [...sum.map((v) => v / (d.length / 4)), darkest];
+      }, VIEWS[id].land!);
+      if (id === "home-cup") {
+        // the hole is near black inside, the green around it light
+        expect(low, `${id}: the hole at the landing point`).toBeLessThan(45);
+        expect((r + g + b) / 3, `${id}: the green around it`).toBeGreaterThan(low + 40);
+      } else {
+        expect(g, `${id}: green over red (${r.toFixed(0)},${g.toFixed(0)},${b.toFixed(0)})`).toBeGreaterThan(r + 8);
+        // as a ratio, so grass in shade passes and water or sky (blue at least equal to green) does not
+        expect(g / b, `${id}: green over blue, so not water or sky`).toBeGreaterThan(1.25);
+      }
+    }
+  }
+  await context.close();
 });
 
 test.describe("photographs without a frame have no edge", () => {

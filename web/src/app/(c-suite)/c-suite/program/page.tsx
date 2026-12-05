@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   description: `${C_SUITE_NAMES.full}: the one-day program, from the masterclass to the clubhouse.`,
 };
 
-const FIGURE_SIZES = "(max-width: 960px) 92vw, (max-width: 1440px) 37vw, 517px";
+/** A backdrop is the screen's width, and wider on a phone, where it covers the section's top part. */
+const BACKDROP_SIZES = "(max-width: 960px) 160vw, 100vw";
 
 // The day, room by room: the route of eight stops, the masterclass, the course, the guest journey.
 export default function CSuiteProgramPage() {
@@ -19,17 +20,17 @@ export default function CSuiteProgramPage() {
     <>
       <CourseShots />
       <header className="cs-pagehead">
+        <View
+          id="program-opening"
+          sizes={BACKDROP_SIZES}
+          priority
+          caption={{ text: C_SUITE_VIEWS_NOTE, kind: "note" }}
+          backdrop={{ side: "left" }}
+        />
         <div className="cs-sec__intro">
           <h1>The program</h1>
           <p className="cs-pagehead__lead">{C_SUITE_EXPERIENCE.journey}</p>
         </div>
-        <View
-          id="program-opening"
-          className="cs-pagehead__art"
-          sizes="(max-width: 960px) 92vw, (max-width: 1440px) 41vw, 572px"
-          priority
-          caption={{ text: C_SUITE_VIEWS_NOTE, kind: "note" }}
-        />
         <nav className="cs-index" aria-label="On this page">
           <ul>
             <li>
@@ -74,18 +75,18 @@ export default function CSuiteProgramPage() {
         </div>
       </section>
 
-      <section className="cs-sec" aria-labelledby="cs-masterclass">
+      <section className="cs-sec cs-sec--backdrop" aria-labelledby="cs-masterclass">
+        <View id="program-masterclass" sizes={BACKDROP_SIZES} backdrop={{ side: "left" }} />
         <div className="cs-threshold">
           <span className="cs-plate">{C_SUITE_MASTERCLASS.heading}</span>
         </div>
-        <div className="cs-sec__grid cs-sec__grid--flip">
+        <div className="cs-sec__grid" data-text="left">
           <div className="cs-sec__intro">
             <h2 id="cs-masterclass">{C_SUITE_MASTERCLASS.title}</h2>
             <p className="cs-lead">{C_SUITE_MASTERCLASS.lead}</p>
             <p className="cs-aside">{C_SUITE_MASTERCLASS.focus}</p>
             <Tags label={C_SUITE_MASTERCLASS.themesLabel} items={C_SUITE_MASTERCLASS.themes} />
           </div>
-          <View id="program-masterclass" className="cs-figure" sizes={FIGURE_SIZES} />
         </div>
         <ol className="cs-steps" style={{ marginTop: 48 }}>
           {C_SUITE_MASTERCLASS.steps.map((s) => (
@@ -100,12 +101,12 @@ export default function CSuiteProgramPage() {
         </ol>
       </section>
 
-      <section className="cs-sec" aria-labelledby="cs-course">
+      <section className="cs-sec cs-sec--backdrop" aria-labelledby="cs-course">
+        <View id="program-course" sizes={BACKDROP_SIZES} backdrop={{ side: "right" }} />
         <div className="cs-threshold">
           <span className="cs-plate">{C_SUITE_COURSE.heading}</span>
         </div>
-        <div className="cs-sec__grid">
-          <View id="program-course" className="cs-figure" sizes={FIGURE_SIZES} />
+        <div className="cs-sec__grid" data-text="right">
           <div className="cs-sec__intro">
             <h2 id="cs-course">{C_SUITE_COURSE.title}</h2>
             <p className="cs-lead">{C_SUITE_COURSE.lead}</p>
@@ -133,17 +134,17 @@ export default function CSuiteProgramPage() {
         </ol>
       </section>
 
-      <section className="cs-sec" aria-labelledby="cs-experience">
+      <section className="cs-sec cs-sec--backdrop" aria-labelledby="cs-experience">
+        <View id="program-guests" sizes={BACKDROP_SIZES} backdrop={{ side: "left" }} />
         <div className="cs-threshold">
           <span className="cs-plate">{C_SUITE_EXPERIENCE.heading}</span>
         </div>
-        <div className="cs-sec__grid cs-sec__grid--flip">
+        <div className="cs-sec__grid" data-text="left">
           <div className="cs-sec__intro">
             <h2 id="cs-experience">{C_SUITE_EXPERIENCE.title}</h2>
             <p className="cs-lead">{C_SUITE_EXPERIENCE.lead}</p>
             <Tags label={C_SUITE_EXPERIENCE.touchpointsLabel} items={C_SUITE_EXPERIENCE.touchpoints} />
           </div>
-          <View id="program-guests" className="cs-figure" sizes={FIGURE_SIZES} />
         </div>
         <ol className="cs-steps" style={{ marginTop: 48, ["--n" as string]: 5 }}>
           {C_SUITE_EXPERIENCE.steps.map((s) => (

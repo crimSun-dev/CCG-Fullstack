@@ -7,7 +7,7 @@
       "box": { "x": 250, "y": 0, "w": 2490, "h": 1868 },
       "page": "/c-suite",
       "section": "value:lead",
-      "land": [0.5, 0.6],
+      "land": [0.66, 0.59],
       "alt": "A pond with a fountain below a wooded hillside, a fairway running along the far bank"
     },
     "home-tee": {
@@ -39,7 +39,7 @@
       "box": { "x": 1400, "y": 0, "w": 2490, "h": 1868 },
       "page": "/c-suite/program",
       "section": "head",
-      "land": [0.3, 0.66],
+      "land": [0.64, 0.72],
       "alt": "A striped fairway running between pines toward distant hills"
     },
     "program-masterclass": {

@@ -912,6 +912,115 @@ body.c-suite {
   }
 }
 
+/* ---------------------------------------------------------------- backdrops
+   A course photograph behind its section's words, the full width of the screen (design, decision 10).
+   The figure is the section's size and a size container. The frame keeps the view's own shape, so the
+   landing point is exact, and covers the figure: as wide as the screen, or as tall as the section allows
+   (on a phone, no taller than 80% of the screen), placed so the landing point stays in view. Its own mask
+   still dissolves its sides. Over it, a still veil in the wall's flat green fades the section's edges and
+   shades the words' side; nothing that moves sits under a mask. */
+.cs-backdrop {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline: calc(50% - 50vw);
+  width: auto;
+  z-index: 0;
+  container-type: size;
+  overflow: clip;
+  pointer-events: none;
+  --cap: 100cqh;
+  --fw: max(100cqw, var(--cap) * var(--ar));
+  --fh: calc(var(--fw) / var(--ar));
+}
+
+.cs-backdrop .cs-view__frame {
+  position: absolute;
+  width: var(--fw);
+  left: clamp(100cqw - var(--fw), 50cqw - var(--lx) * var(--fw), 0px);
+  top: clamp(min(0px, 100cqh - var(--fh)), 50cqh - var(--ly) * var(--fh), 0px);
+}
+
+/* Over a backdrop the ball comes in from the open side, away from the words, on a short arc whose peak
+   stays on screen: --reach across, --rise up (lib/course-shots.ts sets --rise from the room above the
+   landing point when the ball is struck). The box is mirrored, so it flies toward the words' side and
+   lands on the photograph (motion review, 5 Dec 2026). */
+.cs-backdrop .cs-shot__air {
+  --reach: 26%;
+  --up: var(--rise, min(18cqw, 240px));
+  left: var(--land-x);
+  width: var(--reach);
+  top: calc(var(--land-y) - var(--up));
+  height: var(--up);
+  transform: scaleX(-1);
+}
+
+.cs-backdrop[data-side="right"] .cs-shot__air {
+  left: calc(var(--land-x) - var(--reach));
+  transform: none;
+}
+
+/* The landing point, watched by lib/course-shots.ts; nothing to see. */
+.cs-view__mark {
+  position: absolute;
+  left: var(--land-x);
+  top: var(--land-y);
+  width: 1px;
+  height: 1px;
+}
+
+.cs-backdrop__veil {
+  --f: var(--cs-forest);
+  --t: min(22%, 160px);
+  --b: var(--veil-b, 140px);
+  position: absolute;
+  inset: 0;
+  /* eased like the dissolving edge: the eye finds no line where the green ends */
+  background:
+    linear-gradient(to bottom, var(--f), color-mix(in srgb, var(--f) 90%, transparent) calc(var(--t) * 0.2), color-mix(in srgb, var(--f) 62%, transparent) calc(var(--t) * 0.4), color-mix(in srgb, var(--f) 28%, transparent) calc(var(--t) * 0.6), color-mix(in srgb, var(--f) 6%, transparent) calc(var(--t) * 0.8), transparent var(--t)),
+    linear-gradient(to top, var(--f), color-mix(in srgb, var(--f) 92%, transparent) var(--b), color-mix(in srgb, var(--f) 62%, transparent) calc(var(--b) + 90px), color-mix(in srgb, var(--f) 22%, transparent) calc(var(--b) + 180px), transparent calc(var(--b) + 260px)),
+    linear-gradient(to right, var(--f), transparent 5%),
+    linear-gradient(to left, var(--f), transparent 5%),
+    var(--scrim);
+  /* light enough for the photograph to read behind the words, dark enough for AA (measured) */
+  --scrim: linear-gradient(var(--to, to right), color-mix(in srgb, var(--f) 78%, transparent), color-mix(in srgb, var(--f) 72%, transparent) 40%, color-mix(in srgb, var(--f) 46%, transparent) 50%, color-mix(in srgb, var(--f) 16%, transparent) 62%, transparent 74%);
+}
+
+.cs-backdrop[data-side="right"] .cs-backdrop__veil {
+  --to: to left;
+}
+
+/* the note on what the photographs are, in the open corner, over the veil */
+.cs-backdrop .cs-view__caption {
+  position: absolute;
+  z-index: 2;
+  right: max(var(--cs-gutter), 50vw - 720px + var(--cs-gutter));
+  bottom: 22px;
+  margin: 0;
+  color: var(--cs-ivory-soft);
+}
+
+/* the words stand in front of their backdrop */
+:is(.cs-value__stage, .cs-pagehead, .cs-sec--backdrop) > :not(.cs-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 960px) {
+  .cs-backdrop {
+    --cap: min(100cqh, 80svh);
+  }
+  /* One column: the words cross the whole photograph, so the gold line and ring would cross them too.
+     The ball alone flies, and the photograph still opens from where it lands (motion review, 5 Dec 2026). */
+  .cs-backdrop :is(.cs-shot__wipe, .cs-shot__ring) {
+    display: none;
+  }
+  /* one column: the words cross the whole photograph, so it is shaded evenly */
+  .cs-backdrop__veil {
+    --scrim: linear-gradient(color-mix(in srgb, var(--f) 76%, transparent), color-mix(in srgb, var(--f) 76%, transparent));
+  }
+}
+
 /* acts: a tall section with a sticky stage; --p is written by the driver */
 .cs-act {
   position: relative;
@@ -1309,6 +1418,17 @@ body.c-suite {
   grid-row: 1;
   grid-column: 1 / -1;
   margin-bottom: 12px;
+}
+
+/* The pond's stage: the label, the heading and the four reasons, with the pond behind them. */
+.cs-value__stage {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 28px;
+  padding: 140px 0 72px;
+  --veil-b: 120px;
 }
 
 .cs-club__head {
@@ -1942,7 +2062,7 @@ body.c-suite {
 
 .cs-value {
   position: relative;
-  padding: 140px var(--cs-gutter) 120px;
+  padding: 0 var(--cs-gutter) 120px;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 28px;
@@ -1967,13 +2087,6 @@ body.c-suite {
 .cs-value__head .cs-lead {
   font-size: 19px;
   max-width: 40ch;
-}
-
-.cs-value__lead-photo {
-  margin: 0;
-  grid-column: 7 / span 6;
-  grid-row: 2 / span 2;
-  align-self: start;
 }
 
 .cs-value__items {
@@ -2008,6 +2121,8 @@ body.c-suite {
 .cs-value__row {
   --lap: 0.13;
   grid-column: 1 / -1;
+  /* edge to edge: one stretch of course across the screen */
+  margin-inline: calc(50% - 50vw);
   display: flex;
   margin-top: 40px;
 }
@@ -2504,8 +2619,14 @@ body.c-suite {
   .cs-value {
     display: flex;
     flex-direction: column;
-    padding: 96px var(--cs-gutter) 80px;
+    padding: 0 var(--cs-gutter) 80px;
     gap: 24px;
+  }
+  .cs-value__stage {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 96px 0 48px;
   }
   .cs-value__items li {
     grid-template-columns: 1fr;
@@ -2761,6 +2882,30 @@ html:not(.cs-live) .cs-pin {
 
 .cs-sec__grid--flip {
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+/* Over a backdrop the words take five twelfths on their side and leave the rest to the photograph. */
+.cs-sec__grid[data-text="left"] {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.cs-sec__grid[data-text="right"] {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.cs-sec__grid[data-text="right"] > .cs-sec__intro {
+  grid-column: 2;
+}
+
+.cs-sec--backdrop {
+  /* the green under the steps, which run the section's width */
+  --veil-b: 300px;
+}
+
+/* Program's opening: tall enough for its photograph to be seen behind the title */
+.cs-pagehead:has(> .cs-backdrop) {
+  min-height: min(76svh, 680px);
+  --veil-b: 110px;
 }
 
 .cs-sec h2 {
@@ -3509,8 +3654,12 @@ html:not(.cs-live) .cs-pin {
     padding: 64px var(--cs-gutter);
   }
   .cs-sec__grid,
-  .cs-sec__grid--flip {
+  .cs-sec__grid--flip,
+  .cs-sec__grid[data-text] {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-sec__grid[data-text="right"] > .cs-sec__intro {
+    grid-column: auto;
   }
   .cs-steps,
   .cs-howto {
@@ -3942,8 +4091,8 @@ html[data-gate="opening"] .cs-gate__light {
 /* The picture opens from its centre: two panels in the wall's green lie over it and draw back to its
    outer edges, while it comes up to full light. A flat panel can be narrowed by scale with no visible
    difference from being cropped, and nothing is redrawn (motion-stability, D-23). */
-:is(.cs-figure:not([data-opens]), .cs-member .cs-listing__photo)::before,
-:is(.cs-figure:not([data-opens]), .cs-member .cs-listing__photo)::after {
+.cs-member .cs-listing__photo::before,
+.cs-member .cs-listing__photo::after {
   content: "";
   position: absolute;
   z-index: 1;
@@ -3955,12 +4104,12 @@ html[data-gate="opening"] .cs-gate__light {
   pointer-events: none;
 }
 
-:is(.cs-figure:not([data-opens]), .cs-member .cs-listing__photo)::before {
+.cs-member .cs-listing__photo::before {
   left: 0;
   transform-origin: 0 50%;
 }
 
-:is(.cs-figure:not([data-opens]), .cs-member .cs-listing__photo)::after {
+.cs-member .cs-listing__photo::after {
   right: 0;
   transform-origin: 100% 50%;
 }
@@ -4018,20 +4167,6 @@ html[data-gate="opening"] .cs-gate__light {
       animation: cs-settle cubic-bezier(0.2, 0.6, 0.3, 1) both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
-    }
-    .cs-figure:not([data-opens]) {
-      view-timeline: --cs-figure block;
-    }
-    .cs-figure:not([data-opens])::before,
-    .cs-figure:not([data-opens])::after {
-      animation: cs-part cubic-bezier(0.45, 0, 0.2, 1) both;
-      animation-timeline: --cs-figure;
-      animation-range: entry 10% cover 42%;
-    }
-    .cs-figure:not([data-opens]) img {
-      animation: cs-part-light cubic-bezier(0.45, 0, 0.2, 1) both;
-      animation-timeline: --cs-figure;
-      animation-range: entry 10% cover 42%;
     }
     .cs-swatches i {
       animation: cs-fill-up cubic-bezier(0.45, 0, 0.2, 1) both;

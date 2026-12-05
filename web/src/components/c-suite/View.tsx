@@ -10,6 +10,11 @@ type Props = {
   priority?: boolean;
   /** Words under the photograph: a stage of the day (`stage`), or a plain note about the photographs (`note`). */
   caption?: { text: string; kind: "stage" | "note" };
+  /**
+   * The section's backdrop, behind its words and the full width of the screen (design, decision 10). The
+   * parent must be positioned; `side` is where the words stand, which the veil shades.
+   */
+  backdrop?: { side: "left" | "right" };
 };
 
 /**
@@ -44,7 +49,7 @@ function CourseShot() {
  * is cropped, and the photograph dissolves into the wall on all four sides, each side as far as its own
  * light needs (styles/c-suite.css, "the dissolving edge").
  */
-export function View({ id, sizes, className, priority, caption }: Props) {
+export function View({ id, sizes, className, priority, caption, backdrop }: Props) {
   const view = VIEWS[id];
   const widths = viewWidths(id);
   const top = widths[widths.length - 1];
@@ -60,11 +65,17 @@ export function View({ id, sizes, className, priority, caption }: Props) {
       "--open-to": openTo(id),
     }),
     ...(view.land && priority && { "--wait": `${ARRIVAL_WAIT}ms` }),
+    ...(backdrop && {
+      "--ar": +(view.box.w / view.box.h).toFixed(4),
+      "--lx": view.land ? view.land[0] : 0.5,
+      "--ly": view.land ? view.land[1] : 0.5,
+    }),
   } as CSSProperties;
+  const classes = ["cs-view", backdrop && "cs-backdrop", className].filter(Boolean).join(" ");
   // In the first screen the shot is part of the page's arrival, in CSS alone; below it, a script plays it.
   const opens = view.land ? (priority ? "arrival" : "scroll") : undefined;
   return (
-    <figure className={className ? `cs-view ${className}` : "cs-view"} data-view={id} data-opens={opens} style={style}>
+    <figure className={classes} data-view={id} data-opens={opens} data-side={backdrop?.side} style={style}>
       {/* The frame has the view's own shape; a caption sits beneath it, outside the shot. */}
       <div className="cs-view__frame" style={{ aspectRatio: `${view.box.w} / ${view.box.h}` }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- pre-built WebP, as on the rest of the site */}
@@ -82,7 +93,11 @@ export function View({ id, sizes, className, priority, caption }: Props) {
           data-photo={view.frame}
         />
         {opens && <CourseShot />}
+        {/* where the ball comes down: a backdrop plays when this point is well on screen */}
+        {opens && backdrop && <i className="cs-view__mark" aria-hidden="true" />}
       </div>
+      {/* the wall's own green over the backdrop's edges and behind its words; still, never animated */}
+      {backdrop && <i className="cs-backdrop__veil" aria-hidden="true" />}
       {caption && <figcaption className={`cs-view__caption cs-view__caption--${caption.kind}`}>{caption.text}</figcaption>}
     </figure>
   );

@@ -120,3 +120,28 @@ Working rules for every task below:
     - Live in a browser at 1440: Home's four views played to `done`, and the row's captions and the venue line are present. Seven photographs on Home, four on Program and one on Sign-in carry the dissolving mask; Membership has none. No image is broken and nothing scrolls sideways.
     - `/photos/v-home-cup-640.webp` returns 200, and the removed `/photos/s0107-480.webp` returns 404.
 - [ ] 5.10 The owner looks at the live pages on their Samsung tablet. Leave this open until they have; an emulator does not count. Verify their findings are recorded here.
+
+## 6. Checkpoint 5 · Backdrops (owner, 5 Dec 2026)
+
+- [x] 6.1 Make each course view a backdrop behind its section's words (design decision 10): the Home value section, and Program's opening, masterclass, course and guests. Verify at 390, 1024 and 1440 that each fills the screen's width behind the text with no visible edge.
+  - *Notes:* `View` takes `backdrop={{ side }}`: the figure is absolute behind its section's content and runs the full width of the screen. It is a size container, and its frame keeps the view's shape and covers the section, placed with `clamp()` so the landing point stays in view (80 svh cap on phones). Backdrops are Home's value stage (the pond) and Program's opening, masterclass, course and guests; the course and guests have no shot. The old `cs-figure` parting rules and `.cs-value__lead-photo` are gone. Checked at 1440 and 390, plus 1024 in the contrast pass: the photograph fills the width behind the words, no edge shows, and nothing scrolls sideways.
+- [x] 6.2 Shade the words with a still green veil, and verify AA contrast against the pixels behind every text line over a backdrop.
+  - *Notes:* A still veil in flat forest fades the section's edges and shades the words' side: 78% → 72% at 40% → 46% → 16% → 0 at 74% on wide screens, and an even 76% on one column, raised from 72% after "Touchpoints:" measured 4.49:1. Every text line over every backdrop was measured at 1440, 1024 and 390 against the lightest 5% of the pixels behind it, with the text hidden: all meet AA with margin.
+- [x] 6.3 Start a backdrop's shot from its landing point, and run the row edge to edge. Verify the e2e and unit suites, and that the ball lands where it did and the opening shows behind the words.
+  - *Notes:*
+    - A backdrop plays when its landing mark is in the middle 70% of the screen, after `WORDS_FIRST` (450 ms).
+    - Its arc is short, mirrored to come in from the open side, and `riseFor` sets its height when the ball is struck so the peak stays 24 px below the header.
+    - On one column, the backdrop has no line or ring.
+    - Landing points moved to the open side: the pond to 0.66, 0.59 and Program's opening to 0.64, 0.72. A new e2e test reads the photograph's pixels at every landing point: grass for each, and the dark hole for the cup.
+    - The row runs edge to edge.
+    - Checks: unit 438 passed. C-Suite, shot and motion specs in all seven projects: 263 passed, 31 skipped, 1 timed out (D-22 on tablet-chromium, under two workers and 4× CPU throttle). That test passes 3/3 alone. The final build passes 59 on desktop, narrow, tablet-chromium and phone-webkit. Photographs at most 2.08 MB at 1440 and 0.51 MB at 390; layout shift 0.
+- [x] 6.4 Capture normal, reduced and tablet motion and send them to the motion reviewer. Verify its verdict and each fix are in this task's notes.
+  - *Notes:*
+    - **Round 1: fix.** Four findings:
+      1. The arc's peak was hidden under the sticky header.
+      2. The line and ring crossed the words.
+      3. The ball was struck while the words faded in.
+      4. The photograph didn't show behind the words.
+    - **Round 2: fix.** Findings 1, 3 and 4 are resolved, with no regressions. Finding 2 is resolved on desktop but partial on tablet, where one column puts the text over the whole photograph.
+    - **After round 2,** as the reviewer's option (b): under 960 px a backdrop drops its line and ring and keeps the ball and the opening. Checked in my own capture (cap5, tablet): only the ball crosses, and no line or ring is over the words. This last fix was not reviewed again, because the two-round limit had been reached.
+- [ ] 6.5 Run the C-Suite, motion and layout specs in every project, show the owner, and push with their go-ahead. Verify the live pages.

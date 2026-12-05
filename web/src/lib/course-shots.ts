@@ -22,6 +22,26 @@ export const ARRIVAL_WAIT = 900;
 export const PATIENCE = 3000;
 /** The share of a photograph that must be on screen before its ball is struck. */
 const ON_SCREEN = 0.35;
+/**
+ * A backdrop can be taller than the screen, so it plays instead when the point its ball lands on is in the
+ * middle 70% of the screen: the opening then starts in view, behind the words (design, decision 10).
+ */
+const MIDDLE = "-15% 0px -15% 0px";
+/** A backdrop's words fade in as its section arrives; its ball waits for them, so the two never compete. */
+export const WORDS_FIRST = 450;
+/** The ball's peak, as a share of its arc's box (the drawn curve's apex in View.tsx). */
+const APEX = 0.86;
+/** How high a backdrop's arc may rise, in px: enough to read as a shot, short enough to stay near its photograph. */
+export const RISE = { min: 60, max: 240 } as const;
+/**
+ * How high a backdrop's arc can rise so that its peak stays on screen: below the sticky header and the
+ * section's own top, with 24 px to spare (motion review, 5 Dec 2026).
+ */
+export const riseFor = (landingTop: number, ceiling: number): number =>
+  Math.round(Math.max(RISE.min, Math.min(RISE.max, (landingTop - ceiling - 24) / APEX)));
+
+/** The landing mark inside a backdrop, watched in its place. */
+const markOf = (f: HTMLElement): HTMLElement | null => f.querySelector<HTMLElement>(":scope .cs-view__mark");
 
 /** May this figure be covered? Only if all of it is still below the screen, so nothing seen is ever hidden. */
 export const mayArm = (rect: { top: number }, screenHeight: number): boolean => rect.top >= screenHeight;
@@ -41,6 +61,7 @@ export function playCourseShots(root: ParentNode = document): () => void {
   const finish = (f: HTMLElement) => {
     f.dataset.shot = "done";
     f.style.removeProperty("--wait");
+    f.style.removeProperty("--rise");
   };
   if (still.matches || !("IntersectionObserver" in window)) return () => undefined;
 
@@ -59,6 +80,8 @@ export function playCourseShots(root: ParentNode = document): () => void {
     const group = together(f).filter((o) => o.dataset.shot === "armed");
     for (const o of group) {
       seen.unobserve(o);
+      const m = markOf(o);
+      if (m) landing.unobserve(m);
       o.dataset.shot = "ready"; // still covered; taken, so nothing plays it twice
     }
     const ok = await Promise.all(group.map((o) => loaded(o.querySelector("img"))));
@@ -68,7 +91,13 @@ export function playCourseShots(root: ParentNode = document): () => void {
     undo.push(
       whenDoorsOpen(() => {
         const at = strikes(flying.length);
+        const header = document.querySelector(".cs-lintel")?.getBoundingClientRect().bottom ?? 0;
         flying.forEach((o, i) => {
+          const m = markOf(o);
+          if (m) {
+            at[i] += WORDS_FIRST;
+            o.style.setProperty("--rise", `${riseFor(m.getBoundingClientRect().top, Math.max(header, o.getBoundingClientRect().top))}px`);
+          }
           o.style.setProperty("--wait", `${at[i]}ms`);
           o.dataset.shot = "flying";
           const end = window.setTimeout(() => finish(o), at[i] + FLIGHT + OPENING + 120);
@@ -84,7 +113,21 @@ export function playCourseShots(root: ParentNode = document): () => void {
     },
     { threshold: ON_SCREEN },
   );
-  for (const f of figures) if (f.dataset.shot === "armed") seen.observe(f);
+  const landing = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        const f = e.target.closest<HTMLElement>("[data-view]");
+        if (e.isIntersecting && f?.dataset.shot === "armed") void play(f);
+      }
+    },
+    { rootMargin: MIDDLE, threshold: 0 },
+  );
+  for (const f of figures) {
+    if (f.dataset.shot !== "armed") continue;
+    const m = markOf(f);
+    if (m) landing.observe(m);
+    else seen.observe(f);
+  }
 
   const onStill = () => {
     if (still.matches) figures.forEach(finish);
@@ -94,6 +137,7 @@ export function playCourseShots(root: ParentNode = document): () => void {
   return () => {
     over = true;
     seen.disconnect();
+    landing.disconnect();
     still.removeEventListener("change", onStill);
     undo.forEach((u) => u());
     // Left part-way (the page is going, or the effect re-runs): never leave a photograph covered.

@@ -59,7 +59,7 @@ Every photograph on a C-Suite page SHALL fade into the ground behind it on all f
 - **THEN** they stand one below another across the width of the section, and the page does not scroll sideways
 
 ### Requirement: A Korean course photograph opens from a golf shot, once
-With motion allowed, each of the six Korean course photographs on `/c-suite` ("Why convene this group?" and the row of three) and `/c-suite/program` (the opening and the masterclass) SHALL open once per page view: a fine line follows a ball to a point in the photograph, and the photograph opens outward from that point until the whole of it stands in the page. It SHALL then stay. The ball SHALL come down on grass, never on water, sand, a tree or a building, and the last of the row SHALL come down in the cup. The opening SHALL start when the photograph has loaded and is well on screen, SHALL run to its end without further scrolling, and SHALL show no CCG mark or logo. Where the row stands side by side it SHALL open from left to right, with one ball in the air at a time.
+With motion allowed, each of the six Korean course photographs on `/c-suite` ("Why convene this group?" and the row of three) and `/c-suite/program` (the opening and the masterclass) SHALL open once per page view: a fine line follows a ball to a point in the photograph, and the photograph opens outward from that point until the whole of it stands in the page. It SHALL then stay. The ball SHALL come down on grass, never on water, sand, a tree or a building, and the last of the row SHALL come down in the cup. The opening SHALL start when the photograph has loaded and the point where the ball lands is well on screen, SHALL run to its end without further scrolling, and SHALL show no CCG mark or logo. Where the row stands side by side it SHALL open from left to right, with one ball in the air at a time.
 
 A photograph already on screen when the page becomes ready SHALL NOT be hidden in order to open it. The Program page's opening photograph SHALL open as the page arrives and, after a passage through the doors, only as they part. With reduced motion, without JavaScript, or if the script that runs the opening fails, every photograph SHALL be fully visible with no opening. If a photograph cannot be loaded, its place SHALL NOT stay covered. No other C-Suite photograph SHALL open this way.
 
@@ -90,6 +90,21 @@ A photograph already on screen when the page becomes ready SHALL NOT be hidden i
 #### Scenario: The script fails
 - **WHEN** the page's scripts fail to load
 - **THEN** every course photograph is fully visible within three seconds of the page painting
+
+### Requirement: Course photographs are the backdrop of their section
+Each Korean course photograph on `/c-suite` ("Why convene this group?") and `/c-suite/program` (the opening, the masterclass, "On the course" and "The guest experience") SHALL stand behind its section's words as the section's backdrop, across the full width of the screen, not as a frame beside them. The backdrop SHALL dissolve into the page at every edge of its section, with no line, box or straight edge. The section's words SHALL be shaded from the photograph so they meet WCAG AA contrast. The row of three on `/c-suite` SHALL run from one edge of the screen to the other as one stretch of course. Where a backdrop opens from a golf shot, the ball SHALL fly across the section and the backdrop SHALL open behind the words. "On the course" and "The guest experience" keep their photographs and open without a shot.
+
+#### Scenario: Behind the words
+- **WHEN** "Why convene this group?" or any of the four Program sections is viewed at 390, 1024 or 1440 px
+- **THEN** its photograph fills the width of the screen behind the heading and text, and no edge of the photograph is visible
+
+#### Scenario: The words stay readable
+- **WHEN** the text over a backdrop is measured against the pixels behind it
+- **THEN** every line meets WCAG AA contrast
+
+#### Scenario: Opening on the backdrop
+- **WHEN** a visitor scrolls until the ball's landing point in a backdrop is well on screen
+- **THEN** the ball flies across the section, and the backdrop opens from where it lands, behind the words, and stays
 
 ### Requirement: Course photographs are sharp and name no venue
 Each of the six Korean course photographs SHALL be drawn from a file at least as wide, in pixels, as the space it fills on a double-density screen, or from the full width of its part of the original where that is smaller. None SHALL be enlarged beyond its original, generated, or altered except for cropping, light grading and its faded edge. None SHALL show a readable club name, club logo, sign or banner.

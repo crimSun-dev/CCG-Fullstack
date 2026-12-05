@@ -146,6 +146,16 @@ The owner asked for all three. Order: critique on today's pages to set a baselin
 ### 9. Delete what is orphaned
 The whole files of the eight frames that no longer publish them, the hairline, padding, offset and `object-position` rules of the changed slots, and any keyframe left without a use. `cs-part` stays: the kept figures and the membership page use it.
 
+### 10. The course photographs are backdrops (owner, 5 Dec 2026)
+The owner asked that the course photographs stop being frames beside the words and take a whole section's backdrop, so that the shot opens the picture behind the text, keeping the seamless edge.
+
+- **Shape.** The figure is absolute behind the section's content and runs the full width of the screen (`inset-inline: calc(50% - 50vw)`). It is a size container. Its frame keeps the view's own shape, so landing points stay exact. It covers the section with `width: max(100cqw, cap × ratio)`, and is placed with `clamp()` so the landing point stays in view. On a screen 960 px wide or less, the cap is 80 svh, so a long phone section shows the photograph behind its top part and not blown up behind all of it.
+- **Edge and words.** The photograph keeps its own mask. A still veil of the wall's flat green, drawn above it and never animated, fades the section's four edges and shades the words' side to AA. Nothing that moves is under a mask (DESIGN, "count the compositor's work").
+- **Start.** A backdrop plays when its landing point is in the middle 70% of the screen, watched through a 1 px mark at the landing point. A section can be taller than 35% of the screen allows.
+- **The row** runs edge to edge (`margin-inline: calc(50% - 50vw)`), as three photographs blending into one stretch of course, with captions beneath.
+- **"On the course" and "The guest experience"** become backdrops without a shot: neither has grass to land on, and their photographs are the owner's. They lose the parting panels.
+- *Rejected:* `object-fit: cover`. It moves the picture under the landing point, so the ball would land on the wrong spot. *Rejected:* a mask on the whole backdrop. It sits over the moving sheet and costs a whole extra compositing pass for every frame of the shot.
+
 ## Risks / Trade-offs
 
 - **[The prototype ran only in Chromium, outside the site]** → every scenario runs in the Playwright projects the motion tests use (Chromium, WebKit, Firefox, phone, tablet). The owner's Samsung tablet is its own task.

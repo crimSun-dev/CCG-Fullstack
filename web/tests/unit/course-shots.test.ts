@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { FLIGHT, mayArm, OPENING, strikes } from "@/lib/course-shots";
+import { FLIGHT, mayArm, OPENING, RISE, riseFor, strikes, WORDS_FIRST } from "@/lib/course-shots";
 
 // The golf shot's rules that need no browser; its scenarios are in tests/e2e/course-shots.spec.ts.
 const CSS = readFileSync(fileURLToPath(new URL("../../src/styles/c-suite.css", import.meta.url)), "utf8");
@@ -38,5 +38,19 @@ describe("the shot", () => {
     expect(shot.length).toBeGreaterThan(1000);
     expect(shot).not.toContain("stroke-dash");
     expect(shot).not.toContain("will-change");
+  });
+
+  it("keeps a backdrop's peak on screen: below the header and the section's top, with room to spare", () => {
+    // landing 500 px down, header bottom at 96: the peak (86% of the rise) ends at least 24 px below it
+    const r = riseFor(500, 96);
+    expect(500 - r * 0.86).toBeGreaterThanOrEqual(96 + 24 - 1);
+    expect(r).toBeLessThanOrEqual(RISE.max);
+    // no room: the shortest arc that still reads as a shot
+    expect(riseFor(130, 96)).toBe(RISE.min);
+    expect(riseFor(2000, 96)).toBe(RISE.max);
+  });
+
+  it("lets a backdrop's words arrive before its ball is struck", () => {
+    expect(WORDS_FIRST).toBeGreaterThanOrEqual(400);
   });
 });
