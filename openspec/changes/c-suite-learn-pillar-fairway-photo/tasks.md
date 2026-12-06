@@ -43,4 +43,5 @@ Working rules for every task below:
 
 ## 4. Checkpoint 3 · Live
 
-- [ ] 4.1 With the owner's go-ahead, push to `main-clean`. Then open https://ajarin.org/c-suite and check two things: the Learn card shows the fairway, and `/photos/s0114-960.webp` answers 404. Record the result and commit it.
+- [x] 4.1 With the owner's go-ahead, push to `main-clean`. Then open https://ajarin.org/c-suite and check two things: the Learn card shows the fairway, and `/photos/s0114-960.webp` answers 404. Record the result and commit it.
+  - *Notes (6 Dec 2026):* the owner said "push". `03e501a` was pushed at 07:01:34Z (`c7b89fb..03e501a`), and https://ajarin.org/c-suite served `n0005` at 07:03:50Z. `/photos/n0005-1280.webp` answers 200 and `/photos/s0114-960.webp` 404. Live screenshots at 390, 768, 1024 and 1440 px (`live-learn-*.png` in the session scratch folder) show the fairway on the Learn card, 4:3 at every width, and the sky dissolving into the card, as in the local build.
