@@ -7,8 +7,8 @@ Run by hand on the dev machine; never part of `pnpm build` (no image work on Hos
     python scripts/build-photos.py --only logos --composites <dir>
 
 Reads the supplied folders under ../Assets (CCG/, C-Suite/, PEOPLE/ inside their December download
-folders, the new files in Updated Format/CCG/ named by photo-brief.json, plus the two logo PNGs) and
-writes:
+folders, the new files in Updated Format/CCG/ named by photo-brief.json, the files supplied loose in
+Updated Format/ later (LATER_FRAMES), plus the two logo PNGs) and writes:
 
 - public/photos/<id>-<width>.webp: WebP at quality 74, no EXIF, never wider than the source.
   Wide frames (ratio >= 1.3) at 640 / 1280 / 1920; tall frames at 480 / 960, and those that open
@@ -62,7 +62,11 @@ LOGO_WIDTHS = (320, 640)
 CONSENT = "owner-confirmed 2026-12-02"
 SUPPLIED_ON = "2026-12-02"
 # Files the owner supplied after the first set, whose consent was confirmed on 2 December.
-LATER = {"PEOPLE/OH3.jpeg": "2026-12-03"}
+# The owner's fairway for the C-Suite Learn card, supplied loose in Updated Format/ on 6 December.
+DEC6_FAIRWAY = "Updated Format/WhatsApp Image 2026-12-06 at 11.55.07.jpeg"
+LATER = {"PEOPLE/OH3.jpeg": "2026-12-03", DEC6_FAIRWAY: "2026-12-06"}
+# Event frames supplied after the brief of 4 December, by id; src/content/photos.ts names the same files.
+LATER_FRAMES = {"n0005": DEC6_FAIRWAY}
 # A portrait whose file is not named after its person.
 PORTRAIT_IDS = {"OH3.jpeg": "p-oh"}
 EDGE = 0.06  # each edge strip is 6% of the frame
@@ -121,7 +125,7 @@ def event_files() -> dict[str, tuple[str, Path]]:
             if not match:
                 sys.exit(f"Unexpected file name {file}")
             out[f"{prefix}{match.group(1)}"] = (f"{folder}/{file.name}", file)
-    for pid, source in NEW.items():
+    for pid, source in {**NEW, **LATER_FRAMES}.items():
         if not (ASSETS / source).is_file():
             sys.exit(f"Missing {ASSETS / source}")
         out[pid] = (source, ASSETS / source)

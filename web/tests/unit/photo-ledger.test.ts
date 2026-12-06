@@ -69,10 +69,11 @@ function frameCountByPage(frames: readonly EventFrame[]): Map<string, number> {
 describe("photo ledger", () => {
   const held = Object.keys(NOT_PUBLISHED);
 
-  it("accounts for all 89 frames, 40 CCG, 45 C-Suite and 4 new: published, or held back with a reason", () => {
+  it("accounts for all 90 frames, 40 CCG, 45 C-Suite, 4 new on 4 Dec and 1 on 6 Dec: published, or held back with a reason", () => {
     expect(EVENT_FRAMES.filter((p) => p.set === "ccg").length + held.filter((f) => f.startsWith("CCG/")).length).toBe(40);
     expect(EVENT_FRAMES.filter((p) => p.set === "csuite").length + held.filter((f) => f.startsWith("C-Suite/")).length).toBe(45);
     expect(EVENT_FRAMES.filter((p) => p.set === "dec4").map((p) => p.id)).toEqual(["n0001", "n0002", "n0003", "n0004"]);
+    expect(EVENT_FRAMES.filter((p) => p.set === "dec6").map((p) => p.id)).toEqual(["n0005"]);
     for (const [file, reason] of Object.entries(NOT_PUBLISHED)) expect(reason.trim(), file).not.toBe("");
   });
 
@@ -95,7 +96,7 @@ describe("photo ledger", () => {
 
   it.skipIf(suppliedFiles("CCG").length === 0)("accounts for every supplied file, and none that is not supplied", () => {
     const supplied = [...suppliedFiles("CCG"), ...suppliedFiles("C-Suite")];
-    const placed = [...EVENT_FRAMES.filter((p) => p.set !== "dec4").map((p) => p.source), ...held.filter((f) => !f.startsWith("PEOPLE/"))].sort();
+    const placed = [...EVENT_FRAMES.filter((p) => p.set === "ccg" || p.set === "csuite").map((p) => p.source), ...held.filter((f) => !f.startsWith("PEOPLE/"))].sort();
     expect(placed).toEqual(supplied.sort());
 
     const people = suppliedFiles("PEOPLE");
@@ -177,12 +178,12 @@ describe("photo ledger", () => {
   });
 
   // The other eight slots are views: c-suite-views.test.ts.
-  it("keeps whole the C-Suite photographs the owner kept (3 and 4 Dec 2026)", () => {
+  it("keeps whole the C-Suite photographs the owner kept or chose (3, 4 and 6 Dec 2026)", () => {
     const slots = EVENT_FRAMES.filter((p) => p.page.startsWith("/c-suite")).map((p) => `${p.page} ${p.section} ${p.id}`);
     expect(slots.sort()).toEqual(
       [
         "/c-suite hero:beyond s0153",
-        "/c-suite pillar:learn s0114",
+        "/c-suite pillar:learn n0005",
         "/c-suite pillar:connect s0127",
         "/c-suite pillar:play s0139",
         "/c-suite listing s0109",

@@ -1540,6 +1540,14 @@ body.c-suite {
   object-fit: cover;
 }
 
+/* Learn's fairway (owner, 6 Dec 2026) has no one at its sides and a bright sky above: longer fades, so
+   the sky does not end in a soft box. Its gazebos sit well inside them. */
+.cs-pillar__img img[data-photo="n0005"] {
+  --fade-t: 24%;
+  --fade-r: 12%;
+  --fade-l: 12%;
+}
+
 .cs-pillar__body {
   padding: 26px 30px 30px;
   display: grid;

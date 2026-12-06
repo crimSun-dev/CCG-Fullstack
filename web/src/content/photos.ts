@@ -1,5 +1,5 @@
 // The photo registry: every published photograph, where it goes, and how it is described.
-// Each of the 89 supplied event frames (40 CCG, 45 C-Suite, 4 supplied on 4 December 2026) has one
+// Each of the 90 supplied event frames (40 CCG, 45 C-Suite, 4 supplied on 4 December 2026, 1 on 6 December) has one
 // still place, or is published only to open from a living field (page "fields") or as C-Suite crops
 // (page "views", c-suite-views.json; a frame with a C-Suite place may lend crops too), or is held back in
 // photos-held-back.json with its reason; tests/unit/photo-ledger.test.ts checks it. The owner's brief
@@ -42,7 +42,7 @@ export type PhotoPage =
   // Nowhere whole: only crops of the frame are published, for slots on the C-Suite pages (c-suite-views.ts).
   | "views";
 
-export type EventSet = "ccg" | "csuite" | "dec4";
+export type EventSet = "ccg" | "csuite" | "dec4" | "dec6";
 
 /** Golf frames belong to the C-Suite section and never appear on a CCG page. */
 export type Topic = "golf";
@@ -149,7 +149,9 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "s0109", set: "csuite", topic: "golf", source: cs("0109"), width: 1079, height: 1434, focal: f(0.1, 0.5, 0.8, 0.15), kind: "inset", page: "/c-suite", section: "listing", alt: "A group of golfers smiling together on a fairway lined with palm trees" },
   { id: "s0147", set: "csuite", topic: "golf", source: cs("0147"), width: T.w, height: T.h, focal: f(0, 0.4, 1, 0.5), kind: "inset", page: "/c-suite/sign-in", section: "side", alt: "A fairway climbing between trees under a clear blue sky" },
   { id: "s0153", set: "csuite", topic: "golf", source: cs("0153"), width: W.w, height: W.h, focal: f(0, 0.1, 1, 0.8), kind: "inset", page: "/c-suite", section: "hero:beyond", alt: "A long striped fairway between pine trees, hills and a clubhouse in the distance" },
-  { id: "s0114", set: "csuite", topic: "golf", source: cs("0114"), width: 1079, height: 1434, focal: f(0, 0.35, 1, 0.3), kind: "inset", page: "/c-suite", section: "pillar:learn", alt: "Tournament staff and players gathered for a group photograph in a clubhouse, a painted mural behind them" },
+  // The owner's fairway of 6 December 2026, in place of the clubhouse group photograph (s0114, held back).
+  // Supplied loose in Assets/Updated Format; scripts/build-photos.py names the same file (LATER_FRAMES).
+  { id: "n0005", set: "dec6", topic: "golf", source: "Updated Format/WhatsApp Image 2026-12-06 at 11.55.07.jpeg", width: 1280, height: 960, focal: f(0.3, 0.5, 0.42, 0.16), kind: "inset", page: "/c-suite", section: "pillar:learn", alt: "A striped fairway and a long bunker below a terraced garden with two thatched gazebos, tall trees and a blue sky behind" },
   { id: "s0127", set: "csuite", topic: "golf", source: cs("0127"), width: 4000, height: 3000, focal: f(0, 0.3, 1, 0.3), kind: "inset", page: "/c-suite", section: "pillar:connect", alt: "Players around a lunch table in a busy clubhouse dining hall" },
 
   // Published only as views: crops cut for one slot each (c-suite-views.json)

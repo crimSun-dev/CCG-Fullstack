@@ -24,7 +24,7 @@ export const metadata: Metadata = { description: C_SUITE_DESCRIPTION };
 
 // Event photographs from the registry (content/photos.ts), by slot. The gate's own image stays the
 // generated one (owner, 3 Dec 2026).
-const PILLAR_PHOTOS: Record<string, string> = { Learn: "s0114", Connect: "s0127", Play: "s0139" };
+const PILLAR_PHOTOS: Record<string, string> = { Learn: "n0005", Connect: "s0127", Play: "s0139" };
 
 function Img({ src, alt, sizes, className, priority }: { src: string; alt: string; sizes: string; className?: string; priority?: boolean }) {
   return (

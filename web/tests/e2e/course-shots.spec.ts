@@ -331,7 +331,7 @@ test("every ball comes down on grass, and the last in the cup", async ({ browser
 
 test.describe("photographs without a frame have no edge", () => {
   const DISSOLVED: Record<string, string[]> = {
-    "/c-suite": ["s0151", "s0145", "s0147", "s0155", "s0114", "s0127", "s0139"],
+    "/c-suite": ["s0151", "s0145", "s0147", "s0155", "n0005", "s0127", "s0139"],
     "/c-suite/program": ["s0153", "s0151", "s0145", "s0143"],
     "/c-suite/sign-in": ["s0147"],
   };

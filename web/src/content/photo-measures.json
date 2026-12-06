@@ -492,6 +492,24 @@
       1280
     ]
   },
+  "n0005": {
+    "edgeLuma": 0.3336,
+    "edges": {
+      "top": 0.4619,
+      "right": 0.3648,
+      "bottom": 0.1577,
+      "left": 0.3496
+    },
+    "p95Luma": 0.6783,
+    "source": {
+      "width": 1280,
+      "height": 960
+    },
+    "widths": [
+      640,
+      1280
+    ]
+  },
   "p-ck-song": {
     "edgeLuma": 0.0283,
     "edges": {
@@ -642,24 +660,6 @@
       "left": 0.2373
     },
     "p95Luma": 0.7216,
-    "source": {
-      "width": 1079,
-      "height": 1434
-    },
-    "widths": [
-      480,
-      960
-    ]
-  },
-  "s0114": {
-    "edgeLuma": 0.1914,
-    "edges": {
-      "top": 0.0596,
-      "right": 0.2312,
-      "bottom": 0.2891,
-      "left": 0.1864
-    },
-    "p95Luma": 0.5661,
     "source": {
       "width": 1079,
       "height": 1434
