@@ -15,7 +15,8 @@ export default function PhilosophyPage() {
         <h1 className="page__title">Philosophy</h1>
       </PageHead>
       <div className="page__body statements statements--living">
-        <LivingSection field="philosophy-vision" className="statement">
+        {/* Words only: the owner took Vision's photographs away on 7 Dec 2026. */}
+        <LivingSection className="statement">
           <h2>Vision</h2>
           <p>{PHILOSOPHY.vision}</p>
         </LivingSection>

@@ -160,7 +160,8 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "s0151", set: "csuite", topic: "golf", source: cs("0151"), width: W.w, height: W.h, focal: f(0, 0.15, 1, 0.75), kind: "inset", page: "views", section: "views", alt: "A pond with a fountain beside a striped fairway, wooded hills beyond" },
   { id: "s0155", set: "csuite", topic: "golf", source: cs("0155"), width: T.w, height: T.h, focal: f(0.2, 0.3, 0.6, 0.65), kind: "inset", page: "views", section: "views", alt: "The pin standing in the cup on a green, pines behind" },
 
-  // The panel that closes Home and every inner page but /contact
+  // The panel that closes Home and every inner page but /contact. Since 7 Dec 2026 it also opens in the
+  // /contact field (closeups.ts), the one page without the panel.
   { id: "c0025", set: "ccg", source: ccg("0025"), width: T.w, height: T.h, focal: f(0.15, 0.35, 0.7, 0.2), kind: "panel", page: "enquire-band", section: "panel", alt: "Four colleagues in dark clothes standing together on a Seoul street" },
 
   // Published only to open behind a section, from its living field (closeups.ts)
@@ -171,13 +172,11 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "inset", page: "fields", section: "fields", alt: "A speaker presenting beside a slide that lists integrity, generosity, competence and fresh ideas" },
   { id: "c0048", set: "ccg", source: ccg("0048"), width: W.w, height: W.h, focal: f(0.4, 0.38, 0.25, 0.4), kind: "band", page: "fields", section: "fields", alt: "A speaker with a microphone in front of a slide titled “Smart Cash Flow”" },
   { id: "c0053", set: "ccg", source: ccg("0053"), width: W.w, height: W.h, focal: f(0.35, 0.3, 0.35, 0.4), kind: "inset", page: "fields", section: "fields", alt: "A large seminar room from the back, every seat facing the presentation screen" },
-  { id: "c0058", set: "ccg", source: ccg("0058"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.45, 0.4), kind: "band", page: "fields", section: "fields", alt: "CK Song before a slide reading “Power Talk 2.0 Leadership Building”, the room seen from the back" },
   { id: "c0078", set: "ccg", source: ccg("0078"), ...CROPPED.c0078, focal: f(0.2, 0.25, 0.7, 0.4), kind: "band", page: "fields", section: "fields", alt: "Eight people on a city street at night, several giving a thumbs up" },
   { id: "s0102", set: "csuite", source: cs("0102"), width: 1024, height: 1600, focal: f(0.35, 0.6, 0.37, 0.3), kind: "panel", page: "fields", section: "fields", alt: "Four men standing together on a city plaza beneath glass towers" },
   { id: "s0103", set: "csuite", source: cs("0103"), width: 1080, height: 1407, focal: f(0.1, 0.05, 0.7, 0.7), kind: "panel", page: "fields", section: "fields", alt: "Glass towers and lit shopfronts around a Seoul plaza at dusk" },
   { id: "s0168", set: "csuite", source: cs("0168"), width: W.w, height: W.h, focal: f(0.2, 0.25, 0.65, 0.3), kind: "band", page: "fields", section: "fields", alt: "Colleagues seated at a café table in a sunlit room with large windows" },
   { id: "s0176", set: "csuite", source: cs("0176"), width: W.w, height: W.h, focal: f(0.1, 0.2, 0.8, 0.3), kind: "band", page: "fields", section: "fields", alt: "A working session around a table, a laptop open and notes spread out" },
-  { id: "n0001", set: "dec4", source: supplied("n0001"), width: 4000, height: 3000, focal: f(0.24, 0.48, 0.62, 0.4), kind: "band", page: "fields", section: "fields", alt: "Five colleagues around a restaurant table with a laptop, smiling at the camera" },
   { id: "n0002", set: "dec4", source: supplied("n0002"), width: 960, height: 1280, focal: f(0.05, 0.2, 0.85, 0.5), kind: "panel", page: "fields", section: "fields", alt: "An office corridor curving past a blue reception desk and a signposted wall" },
   { id: "n0003", set: "dec4", source: supplied("n0003"), width: 1280, height: 960, focal: f(0.05, 0.35, 0.9, 0.5), kind: "band", page: "fields", section: "fields", alt: "A bright open office with rows of desks under a lit ceiling" },
   { id: "n0004", set: "dec4", source: supplied("n0004"), width: 1280, height: 960, focal: f(0.05, 0.1, 0.9, 0.6), kind: "band", page: "fields", section: "fields", alt: "CK Hall: tiered seating with blue cushions against red walls" },

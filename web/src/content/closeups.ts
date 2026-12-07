@@ -108,17 +108,9 @@ const behind = (label: string, words: "left" | "right", ...ids: Ids): Field => (
 });
 
 export const FIELDS = {
-  /** Home, "Our vision": one above the line and one below it, on the white field. */
-  vision: {
-    label: "The Power Talk 2.0 participants together, and CK Song speaking to a full room",
-    spots: [
-      { id: "c0035", at: [31, 0, 52], phone: [47, 0, 92], tall: [90, 90] },
-      { id: "c0058", at: [71, 100, 48], phone: [53, 100, 90], tall: [90, 90] },
-    ],
-  },
-  // On /philosophy every section has a field behind it, and no photograph appears twice.
+  // Vision, on Home and on /philosophy, has no field: the owner took its photographs away on 7 Dec 2026.
+  // On /philosophy every other section has a field behind it, and no photograph appears twice.
   philosophy: head("CCG's guests together, at a lunch and on a Seoul street at night", "c0070", "c0078"),
-  "philosophy-vision": behind("The Power Talk 2.0 participants together, and CK Song speaking to a full room", "left", "c0035", "c0058"),
   "philosophy-mission": behind("CK Song beside a slide that lists integrity, generosity, competence and fresh ideas", "right", "c0045b"),
   "philosophy-purpose": behind("CK Song at the head of a long table in a working session", "left", "c0004"),
   "philosophy-values": behind("Four men standing together on a Seoul plaza", "right", "s0102"),
@@ -142,7 +134,8 @@ export const FIELDS = {
   "group-coaching": head("A seminar room of leaders facing the speaker", "c0053"),
   "premium-coaching": head("CK Song and a colleague, arms folded, before a wall bearing a large letter G", "c0012"),
   locations: head("A Seoul plaza at dusk, and the office: its corridor, its desks and CK Hall", "s0103", "n0002", "n0003", "n0004"),
-  contact: head("Five colleagues around a table, smiling", "n0001"),
+  /** The owner's choice of 7 Dec 2026: the closing panel's photograph, on the one page without that panel. */
+  contact: head("Four colleagues in dark clothes standing together on a Seoul street", "c0025"),
 } satisfies Record<string, Field>;
 export type FieldName = keyof typeof FIELDS;
 

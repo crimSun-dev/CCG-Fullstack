@@ -540,8 +540,7 @@ html:not([data-motion="on"]) .hero__line { grid-column: 1 / -1; }
   filter: saturate(0.92) contrast(1.04) brightness(var(--dim, 1));
 }
 /* .frame--dark is the default above; the class only names the ground at the call site. */
-/* On the white field a long soft edge turns to grey fog, so only Home's living photographs sit there,
-   with a much shorter one (.vision .living__item). */
+/* On the white field a long soft edge turns to grey fog, so no living photograph sits there. */
 /* Tall panel beside copy: it settles longest toward the floor, as the coach portrait does. */
 .frame.frame--panel {
   -webkit-mask-image:
@@ -1486,26 +1485,10 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .living__pause:focus-visible { outline: 2px solid var(--ccg-pale); outline-offset: -2px; }
 .is-taken .living__pause { color: #fff; background: rgb(3 8 16 / 0.72); }
 /* A pair is large enough to lie under the button. */
-:is(.vision, .living-section) .living--2 .living__pause { color: #fff; background: rgb(3 8 16 / 0.72); }
+.living-section .living--2 .living__pause { color: #fff; background: rgb(3 8 16 / 0.72); }
 
-/* Home, "Our vision": one photograph in the band above the line and one in the band below it. */
-.vision[data-stage] {
-  --veil: linear-gradient(90deg, rgb(4 16 31 / 0.72), rgb(4 16 31 / 0.6) 55%, rgb(4 16 31 / 0.3));
-  --band: clamp(15rem, 37vh, 24rem);
-  display: grid; align-items: center; padding-block: var(--band);
-}
-.vision .living { position: absolute; inset: 0; }
-.vision .living__item {
-  top: calc(var(--band) / 2 + (100% - var(--band)) * var(--y) / 100);
-  width: min(calc(var(--w) * 1%), calc(var(--band) * var(--tall) / 100 * var(--ratio)));
-}
-.vision .living__item img { --_e: 5%; }
-.vision > .ccg-wrap { position: relative; z-index: 2; }
-.vision .vision__line { width: fit-content; transition: color 450ms var(--sc-ease-out); }
-.vision.is-taken .vision__line { color: #fff; }
-.vision__field { transition: opacity 450ms var(--sc-ease-out); }
-.vision.is-taken .vision__field { opacity: 0; }
-.vision .living__pause { right: var(--sc-gutter); bottom: 0.5rem; }
+/* Home, "Our vision": words only on the paper field (owner, 7 Dec 2026). */
+.vision .vision__line { width: fit-content; }
 
 /* /why's forces: people either side of the ring, or in a row above it and a row below. */
 .why__forces .living { position: absolute; }
@@ -1569,6 +1552,8 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .living-section.statement:not(.statement--values) p { font-size: clamp(1.7rem, 1rem + 1.9vw, 2.75rem); line-height: 1.12; max-width: 22ch; }
 .is-taken .figure figcaption { color: #fff; }
 .statements--living { border-top: 0; }
+/* A section of /philosophy with no photographs (Vision): its words alone, at the same measure. */
+.living-section--type.living-section { min-height: 0; padding-block: clamp(4rem, 12vh, 7rem); }
 
 /* A photograph too small, or too tall, to stand behind a whole wide section keeps to the side away from
    the words, and fades into the ground on its inner edge. Where the section is one column it fills it like any other. */
@@ -1608,11 +1593,6 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
   }
 }
 @media (max-width: 863px) {
-  .vision[data-stage] { --band: clamp(12rem, 56vw, 19rem); --veil: rgb(4 16 31 / 0.64); }
-  .vision .living__item {
-    left: calc(var(--px) * 1%); top: calc(var(--band) / 2 + (100% - var(--band)) * var(--py) / 100);
-    width: min(calc(var(--pw) * 1%), calc(var(--band) * var(--ptall) / 100 * var(--ratio)));
-  }
   /* One column: the words, with a photograph in the band above them and a second in the band below. */
   .living-section.living-section { --band: clamp(12.5rem, 58vw, 20rem); grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: calc(var(--band) + 0.75rem); --veil: rgb(3 8 16 / 0.74); }
   .living-section.living-section[data-photos="1"] {
@@ -1630,4 +1610,5 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
     width: min(calc(var(--pw) * 1%), calc(var(--band) * var(--ptall) / 100 * var(--ratio)));
   }
   .living-section .living-section__words { grid-column: 1; max-width: 100%; }
+  .living-section--type.living-section { padding-block: 3rem; }
 }

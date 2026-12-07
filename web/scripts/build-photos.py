@@ -67,6 +67,10 @@ DEC6_FAIRWAY = "Updated Format/WhatsApp Image 2026-12-06 at 11.55.07.jpeg"
 LATER = {"PEOPLE/OH3.jpeg": "2026-12-03", DEC6_FAIRWAY: "2026-12-06"}
 # Event frames supplied after the brief of 4 December, by id; src/content/photos.ts names the same files.
 LATER_FRAMES = {"n0005": DEC6_FAIRWAY}
+# Frames the owner later took out of the brief, by id, at the path their file was moved to. They are held
+# back (photos-held-back.json), so they are never built; naming them lets check_sources() tell a frame that
+# was retired from one whose source has gone missing.
+RETIRED_FRAMES = {"n0001": "Updated Format/CCG/Removed Parts/WhatsApp Image 2026-12-04 at 14.41.50.jpeg"}
 # A portrait whose file is not named after its person.
 PORTRAIT_IDS = {"OH3.jpeg": "p-oh"}
 EDGE = 0.06  # each edge strip is 6% of the frame
@@ -125,7 +129,7 @@ def event_files() -> dict[str, tuple[str, Path]]:
             if not match:
                 sys.exit(f"Unexpected file name {file}")
             out[f"{prefix}{match.group(1)}"] = (f"{folder}/{file.name}", file)
-    for pid, source in {**NEW, **LATER_FRAMES}.items():
+    for pid, source in {**NEW, **LATER_FRAMES, **RETIRED_FRAMES}.items():
         if not (ASSETS / source).is_file():
             sys.exit(f"Missing {ASSETS / source}")
         out[pid] = (source, ASSETS / source)

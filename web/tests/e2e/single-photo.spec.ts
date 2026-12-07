@@ -38,8 +38,10 @@ test("it opens through the mark from its close-up, and stays @motion", async ({ 
   await settled(page, ".page-head");
   await page.waitForTimeout(10_000);
   await isOpen(page, ".page-head");
-  expect(await openings(page, "n0001")).toBe(1);
+  expect(await openings(page, "c0025")).toBe(1);
   await expect(page.locator(".living__pause"), "nothing keeps changing, so nothing to pause").toHaveCount(0);
+  // The owner's Seoul street photograph (7 Dec 2026), tall, so it keeps to the side away from the title.
+  await expect(page.locator(`.page-head > ${REST}[data-frame="c0025"][data-reach="side"]`)).toBeVisible();
 });
 
 test("scrolling away and back, touching it or pausing the others changes nothing @motion", async ({ page }) => {
@@ -135,7 +137,7 @@ test("a device that falls behind still opens it once, by the plain swell @motion
   await settled(page, ".page-head");
   await page.waitForTimeout(4000);
   await isOpen(page, ".page-head");
-  expect(await openings(page, "n0001")).toBe(1);
+  expect(await openings(page, "c0025")).toBe(1);
 });
 
 test("the resting photograph takes over at the same place, size and file @motion", async ({ page }) => {

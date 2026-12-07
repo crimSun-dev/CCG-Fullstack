@@ -1,5 +1,5 @@
 {
-  "_": "The owner's photo brief of 4 December 2026, as data. `folders` are under Assets/Updated Format/CCG. A supplied file is matched to the original we already hold (`frame`); only `new` ones are built from the supplied file. Read by closeups.ts, photos.ts, scripts/build-photos.py and tests/unit/photo-brief.test.ts.",
+  "_": "The owner's photo brief of 4 December 2026, as amended by the owner on 7 December 2026 (Vision has no photographs; Contact Us opens on the Get In Touch photograph), as data. `folders` are under Assets/Updated Format/CCG. A supplied file is matched to the original we already hold (`frame`); only `new` ones are built from the supplied file. Read by closeups.ts, photos.ts, scripts/build-photos.py and tests/unit/photo-brief.test.ts.",
   "folders": {
     "Home": {
       "still": [
@@ -10,22 +10,6 @@
         {
           "file": "WhatsApp Image 2026-12-04 at 13.55.32.jpeg",
           "frame": "c0035"
-        }
-      ]
-    },
-    "Vision": {
-      "fields": [
-        "vision",
-        "philosophy-vision"
-      ],
-      "photos": [
-        {
-          "file": "WhatsApp Image 2026-12-04 at 13.41.23.jpeg",
-          "frame": "c0035"
-        },
-        {
-          "file": "WhatsApp Image 2026-12-04 at 13.42.39.jpeg",
-          "frame": "c0058"
         }
       ]
     },
@@ -157,9 +141,8 @@
       ],
       "photos": [
         {
-          "file": "WhatsApp Image 2026-12-04 at 14.41.50.jpeg",
-          "frame": "n0001",
-          "new": true
+          "file": "WhatsApp Image 2026-12-04 at 13.48.19.jpeg",
+          "frame": "c0025"
         }
       ]
     },
@@ -373,6 +356,30 @@
         "s0113",
         "s0116",
         "s0117"
+      ]
+    },
+    {
+      "captures": [
+        "Screenshot 2026-12-07 095031",
+        "WhatsApp Image 2026-12-04 at 13.41.23",
+        "WhatsApp Image 2026-12-04 at 13.42.39"
+      ],
+      "field": "vision"
+    },
+    {
+      "captures": [
+        "Screenshot 2026-12-07 095117"
+      ],
+      "field": "philosophy-vision"
+    },
+    {
+      "captures": [
+        "Screenshot 2026-12-07 095049",
+        "WhatsApp Image 2026-12-04 at 14.41.50"
+      ],
+      "field": "contact",
+      "closeups": [
+        "n0001"
       ]
     }
   ]

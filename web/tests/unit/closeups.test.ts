@@ -11,14 +11,18 @@ const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 const IDS = Object.keys(CROPS) as CloseupId[];
 const idsOf = (field: FieldName) => FIELDS[field].spots.map((s) => s.id);
 
-/** Every field a visitor meets on one page. */
+/** Every field a visitor meets on one page. Home has none since the owner cleared Vision on 7 Dec 2026. */
 const PAGES: Record<string, CloseupId[]> = {
-  "/": idsOf("vision"),
-  "/philosophy": (["philosophy", "philosophy-vision", "philosophy-mission", "philosophy-purpose", "philosophy-values", "philosophy-benefits"] as const).flatMap(idsOf),
+  "/philosophy": (["philosophy", "philosophy-mission", "philosophy-purpose", "philosophy-values", "philosophy-benefits"] as const).flatMap(idsOf),
   "/why": (["why-forces", "why-research"] as const).flatMap(idsOf),
 };
 
 describe("close-ups", () => {
+  it("are nowhere in Vision, on Home or on /philosophy (owner, 7 Dec 2026)", () => {
+    expect(Object.keys(FIELDS).filter((f) => f.includes("vision"))).toEqual([]);
+    expect(IDS.filter((id) => ["c0035", "c0058"].includes(frameOfCloseup(id)))).toEqual([]);
+  });
+
   it("are all used, and all built with their provenance", () => {
     const used = new Set<string>(Object.keys(FIELDS).flatMap((f) => idsOf(f as FieldName)));
     expect(IDS.filter((id) => !used.has(id))).toEqual([]);
@@ -58,8 +62,8 @@ describe("close-ups", () => {
 
   it("open behind the whole section only when they are wide and large enough for it", () => {
     const reach = (id: CloseupId) => backdropOf(id)!.reach;
-    expect((["s0102", "s0103", "n0002", "n0003", "n0004", "c0004", "c0012"] as const).map(reach)).toEqual(Array(7).fill("side"));
-    expect((["c0035", "c0070", "c0078", "n0001"] as const).map(reach)).toEqual(Array(4).fill("section"));
+    expect((["s0102", "s0103", "n0002", "n0003", "n0004", "c0004", "c0012", "c0025"] as const).map(reach)).toEqual(Array(8).fill("side"));
+    expect((["c0070", "c0078"] as const).map(reach)).toEqual(Array(2).fill("section"));
   });
 
   // Recorded from the build before the owner's brief (119eeb4): this one field was to stay as it was.
@@ -73,6 +77,6 @@ describe("close-ups", () => {
     const narrowest = (field: FieldName) => Math.min(...FIELDS[field].spots.map((s) => s.at[2]));
     expect(narrowest("programs")).toBeGreaterThan(narrowest("philosophy"));
     expect(narrowest("philosophy")).toBeGreaterThan(narrowest("locations"));
-    expect(narrowest("philosophy-mission")).toBeGreaterThan(narrowest("philosophy-vision"));
+    expect(narrowest("philosophy-mission")).toBeGreaterThan(narrowest("philosophy-benefits"));
   });
 });

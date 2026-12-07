@@ -104,10 +104,10 @@ Stutter and flashes came from effects that made the browser redraw or lay out th
 
 ## Photography (Dec 2026)
 
-- Real event photographs and five portraits, on the dark ground, plus the close-ups on Home's white vision field (a short 5% edge there: a long soft edge turns to grey fog on white). The welcome note stays type.
+- Real event photographs and five portraits, on the dark ground. Home's white vision field and the welcome note stay type: Vision has no photograph, on Home or on `/philosophy` (owner, 7 Dec 2026), and a long soft edge would turn to grey fog on white.
 - A frame dissolves into the ground on all four sides (`.frame`): no box, border, shadow, radius, card, grid or carousel. Fade length and darkening come from the photo's measured light (`src/lib/framing.ts`), over one grade: `saturate(0.92) contrast(1.04)`.
-- The owner's brief (`src/content/photo-brief.json`, 4 Dec 2026) says which photographs a section has and what was taken away. A supplied copy is matched to the original we hold and built from that; an owner's crop (`src/content/frame-crops.json`) applies everywhere the frame is shown. When a published picture changes, raise its number in `src/content/photo-revisions.json`, which renames its files; otherwise browsers keep showing the old one.
-- The "Get in touch" panel shows one photograph, the same on every page (`CLOSING_FRAME`).
+- The owner's brief (`src/content/photo-brief.json`, 4 Dec 2026, amended 7 Dec) says which photographs a section has and what was taken away. A supplied copy is matched to the original we hold and built from that; an owner's crop (`src/content/frame-crops.json`) applies everywhere the frame is shown. When a published picture changes, raise its number in `src/content/photo-revisions.json`, which renames its files; otherwise browsers keep showing the old one.
+- The "Get in touch" panel shows one photograph, the same on every page (`CLOSING_FRAME`). `/contact`, the one page without the panel, opens on that same photograph instead (owner, 7 Dec 2026); as its only photograph it opens once and stays.
 - `/why`, `/team`, `/coach`, `/locations` and `/contact` show no event photograph outside their living fields and the closing panel.
 - One photograph per moment; near-duplicates are held back in `src/content/photos-held-back.json`.
 - Portraits are cropped 4:5 to matching heads with eyes near one line (`src/content/portrait-crops.json`). A new portrait follows the same crop, and a dark or plain background suits the ground best.

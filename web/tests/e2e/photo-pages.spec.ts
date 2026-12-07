@@ -49,7 +49,7 @@ test("layout size caps apply, and no photograph is drawn wider than its file", a
 
 test("the checks catch an oversized photograph", async ({ browser, baseURL }) => {
   // Eight full-width files (about 1.6 MB, fetched for real) added to Home: the phone budget must fail.
-  const big = ["c0035", "c0021", "c0051", "c0053", "c0045", "c0058", "s0153", "s0151"].map((id) => `${baseURL}/photos/${id}-1920.webp`);
+  const big = ["c0035", "c0021", "c0051", "c0053", "c0045", "c0042", "s0153", "s0151"].map((id) => `${baseURL}/photos/${id}-1920.webp`);
   const report = await photoReport(browser, `${baseURL}/`, 390, big);
   expect(report.photoBytes).toBeGreaterThan(BUDGET[390]);
   expect(violations(report, 390).some((v) => v.startsWith("photo bytes"))).toBe(true);

@@ -69,10 +69,12 @@ function frameCountByPage(frames: readonly EventFrame[]): Map<string, number> {
 describe("photo ledger", () => {
   const held = Object.keys(NOT_PUBLISHED);
 
-  it("accounts for all 90 frames, 40 CCG, 45 C-Suite, 4 new on 4 Dec and 1 on 6 Dec: published, or held back with a reason", () => {
+  it("accounts for all 90 frames, 40 CCG, 45 C-Suite, 4 new on 4 Dec (one replaced on 7 Dec) and 1 on 6 Dec: published, or held back with a reason", () => {
     expect(EVENT_FRAMES.filter((p) => p.set === "ccg").length + held.filter((f) => f.startsWith("CCG/")).length).toBe(40);
     expect(EVENT_FRAMES.filter((p) => p.set === "csuite").length + held.filter((f) => f.startsWith("C-Suite/")).length).toBe(45);
-    expect(EVENT_FRAMES.filter((p) => p.set === "dec4").map((p) => p.id)).toEqual(["n0001", "n0002", "n0003", "n0004"]);
+    expect(EVENT_FRAMES.filter((p) => p.set === "dec4").map((p) => p.id)).toEqual(["n0002", "n0003", "n0004"]);
+    // n0001, the five at the restaurant table, left the /contact opening on 7 Dec 2026; its file moved to Removed Parts.
+    expect(held.filter((f) => f.startsWith("Updated Format/CCG/"))).toEqual(["Updated Format/CCG/Removed Parts/WhatsApp Image 2026-12-04 at 14.41.50.jpeg"]);
     expect(EVENT_FRAMES.filter((p) => p.set === "dec6").map((p) => p.id)).toEqual(["n0005"]);
     for (const [file, reason] of Object.entries(NOT_PUBLISHED)) expect(reason.trim(), file).not.toBe("");
   });
@@ -96,7 +98,7 @@ describe("photo ledger", () => {
 
   it.skipIf(suppliedFiles("CCG").length === 0)("accounts for every supplied file, and none that is not supplied", () => {
     const supplied = [...suppliedFiles("CCG"), ...suppliedFiles("C-Suite")];
-    const placed = [...EVENT_FRAMES.filter((p) => p.set === "ccg" || p.set === "csuite").map((p) => p.source), ...held.filter((f) => !f.startsWith("PEOPLE/"))].sort();
+    const placed = [...EVENT_FRAMES.filter((p) => p.set === "ccg" || p.set === "csuite").map((p) => p.source), ...held.filter((f) => f.startsWith("CCG/") || f.startsWith("C-Suite/"))].sort();
     expect(placed).toEqual(supplied.sort());
 
     const people = suppliedFiles("PEOPLE");

@@ -1,9 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // ccg-public-site: "Living photograph fields". These are the fields of two or more, which take turns;
-// a field of one is single-photo.spec.ts.
+// a field of one is single-photo.spec.ts. Vision, on Home and /philosophy, has none (owner, 7 Dec 2026).
 const FIELDS = [
-  ["/", ".vision"],
   ["/philosophy", ".page-head"],
   ["/philosophy", ".statement--benefits"],
   ["/why", ".why__forces"],
@@ -88,13 +87,33 @@ test("photographs take turns by themselves, and Pause stops every field on the p
   await expect(head).toHaveClass(/is-taken/, { timeout: 12_000 });
   await head.getByRole("button", { name: "Pause photos" }).click();
   await expect(head).not.toHaveClass(/is-taken/);
-  await expect(page.getByRole("button", { name: "Play photos" }), "the opening, Vision and Benefits; the single photographs have nothing to pause").toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Play photos" }), "the opening and Benefits; the single photographs have nothing to pause").toHaveCount(2);
   await page.waitForTimeout(1200);
   const places = () => page.locator(".living__item").evaluateAll((els) => els.map((e) => getComputedStyle(e).transform));
   const before = await places();
   await page.waitForTimeout(5000);
   expect(await places()).toEqual(before);
   await expect(page.locator(".is-taken")).toHaveCount(0);
+});
+
+// Owner, 7 Dec 2026: both photographs of Vision go, on Home and on /philosophy; the words stay.
+test("Vision is words only on Home and on /philosophy, and only /philosophy keeps Pause", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const vision = page.locator("section.vision");
+  await expect(vision.locator(".vision__line")).toContainText("Our vision is to unlock the potential");
+  await expect(vision.locator("img")).toHaveCount(0);
+  await expect(vision).not.toHaveAttribute("data-stage");
+  await expect(page.locator(".living")).toHaveCount(0);
+  await page.waitForTimeout(3000);
+  await expect(page.locator(".living__pause"), "Home has nothing that keeps changing").toHaveCount(0);
+  await page.goto("/philosophy");
+  const statement = page.locator(".statement").first();
+  await expect(statement.locator("h2")).toHaveText("Vision");
+  await expect(statement).toHaveClass(/living-section--type/);
+  await expect(statement.locator("img")).toHaveCount(0);
+  await expect(statement).not.toHaveAttribute("data-stage");
+  await expect(page.getByRole("button", { name: "Pause photos" }).first()).toBeVisible({ timeout: 12_000 });
 });
 
 test("a tap opens a photograph and a tap beside it closes it", async ({ browser, baseURL }) => {
@@ -120,7 +139,9 @@ for (const [name, options] of [["reduced motion", { reducedMotion: "reduce" }], 
     for (const path of PAGES) {
       await page.goto(`${baseURL}${path}`);
       const items = page.locator(".living:not(.living--1) .living__item");
-      expect(await page.locator(".living__item").count(), path).toBeGreaterThan(0);
+      // Home's only field was Vision's, which the owner cleared on 7 Dec 2026.
+      if (path === "/") expect(await page.locator(".living__item").count(), path).toBe(0);
+      else expect(await page.locator(".living__item").count(), path).toBeGreaterThan(0);
       for (const item of await items.all()) {
         await expect(item).toHaveCSS("opacity", "1");
         await expect(item).toHaveCSS("transform", "none");
