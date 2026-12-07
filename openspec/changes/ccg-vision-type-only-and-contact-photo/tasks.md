@@ -115,7 +115,7 @@ odejs"` was dropped for that process, because its stray quote stops cmd finding 
 
 ## 4. Checkpoint 3 · Live
 
-- [ ] 4.1 With the owner's go-ahead, push to `main-clean`. Then check https://ajarin.org:
+- [x] 4.1 With the owner's go-ahead, push to `main-clean`. Then check https://ajarin.org:
   - `/` and `/philosophy` show Vision without photographs, and Home has no Pause control.
   - `/contact` opens once onto the street photograph, stays, and shows no Pause.
   - `/photos/c0058-1920.webp` and `/photos/n0001-1920.webp` answer 404.
@@ -123,6 +123,7 @@ odejs"` was dropped for that process, because its stray quote stops cmd finding 
   - The "Get in touch" panel on other pages still shows `c0025`.
 
   Record the result with live screenshots, and commit the record.
+  - *Notes (7 Dec 2026):* the owner said "PUSH". `2819e6e` was pushed at 03:47:16Z and was live at 03:49:07Z: `/photos/c0025-1868.webp` 200, `c0058-1920` and `n0001-1920` 404, `closeups/c0035-960` 404, `photos/c0035-1920` 200 (the benefits band). The user stopped the page-level check there and asked for the owner's revision (group 5) before going further. The pages were checked after the second push (5.5): `/contact` rests on `c0025` (`data-reach="side"`, open, no Pause, no closing panel), `/philosophy` Vision is words only and the page keeps 2 Pause buttons, and the closing panel on `/`, `/why`, `/team` and `/locations` is `c0025`.
 
 ## 5. Owner revision · Home's Vision keeps CK Song speaking (7 Dec 2026)
 
@@ -136,5 +137,15 @@ odejs"` was dropped for that process, because its stray quote stops cmd finding 
 
   Verify the unit tests pass.
   - *Notes:* done. The unit tests pass on `G:`; the full suite runs in 5.4.
-- [ ] 5.4 On the NTFS copy, run the full vitest suite, `next build --webpack`, and the `single-photo`, `living-photos`, `photo-pages` and `photo-motion` specs in every project. Look at Home's Vision at 390, 1024 and 1440 px, with and without motion.
+- [x] 5.4 On the NTFS copy, run the full vitest suite, `next build --webpack`, and the `single-photo`, `living-photos`, `photo-pages` and `photo-motion` specs in every project. Look at Home's Vision at 390, 1024 and 1440 px, with and without motion.
+  - *Notes:* on the NTFS copy, `tsc` is clean. Vitest: 593 passed, 3 skipped, 1 failed (the known `lab-bridge.test.ts`). `next build --webpack` passes, with only the known `office-bridge.ts` createRequire warning.
+    - First run of the four photo specs: 130 passed, 1 failed. The failure was the new phone test: Home's photograph started about 20 px above the bottom of the line, because its band was 1rem taller than the space kept below the line, and the line's last row reaches just past its box. The live check on ajarin.org (5.5) showed the same.
+    - Fix (`site.css`, phone): `.vision[data-stage]` keeps `padding-bottom: calc(var(--band) + 1.5rem)`, and the rest is exactly `var(--band)` tall.
+    - Rerun of `single-photo` and `living-photos` in every project: **88 passed, 0 failed**.
+    - By eye on the local build: the photograph starts 19 px below the line at 390 px and 17 px at 768 px, with the line in ink (`rgb(8, 11, 16)`), and the open state is the same with motion. At 1024 px and wider it rests behind the whole section, with the line white.
 - [ ] 5.5 Commit by path, with no trailer. Push only with the owner's go-ahead, then check ajarin.org: Home's Vision opens on CK Song and stays; `/photos/c0058-1920.webp` answers 200 and `/closeups/c0035-960.webp` 404; `/philosophy` and `/contact` are as in 4.1.
+  - *Notes:* the user said "push now". `ce48a4b` was pushed with `ddf1d13` at 04:23:41Z, and ajarin.org served it at 04:25:49Z. Live:
+    - `/photos/c0058-1920.webp` and `/closeups/c0058-960.webp` answer 200, `/closeups/c0035-960.webp` 404.
+    - At 1440 px with motion, Home's Vision opened once (`c0058` only), stayed open with the line white, and showed no Pause.
+    - `/philosophy` and `/contact` are as recorded in 4.1.
+    - At 390 px the line kept its ink, but the photograph overlapped the line's last row by about 20 px. Fixed in 5.4; the fix follows in its own commit and push.
