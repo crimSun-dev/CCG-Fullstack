@@ -540,7 +540,8 @@ html:not([data-motion="on"]) .hero__line { grid-column: 1 / -1; }
   filter: saturate(0.92) contrast(1.04) brightness(var(--dim, 1));
 }
 /* .frame--dark is the default above; the class only names the ground at the call site. */
-/* On the white field a long soft edge turns to grey fog, so no living photograph sits there. */
+/* On the white field a long soft edge turns to grey fog, so only Home's living photograph sits there,
+   with a much shorter one (.vision .living__item). */
 /* Tall panel beside copy: it settles longest toward the floor, as the coach portrait does. */
 .frame.frame--panel {
   -webkit-mask-image:
@@ -1485,10 +1486,33 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
 .living__pause:focus-visible { outline: 2px solid var(--ccg-pale); outline-offset: -2px; }
 .is-taken .living__pause { color: #fff; background: rgb(3 8 16 / 0.72); }
 /* A pair is large enough to lie under the button. */
-.living-section .living--2 .living__pause { color: #fff; background: rgb(3 8 16 / 0.72); }
+:is(.vision, .living-section) .living--2 .living__pause { color: #fff; background: rgb(3 8 16 / 0.72); }
 
-/* Home, "Our vision": words only on the paper field (owner, 7 Dec 2026). */
-.vision .vision__line { width: fit-content; }
+/* Home, "Our vision": one photograph (owner, 7 Dec 2026), its close-up in the band below the line. On a
+   wide screen it opens once behind the whole section, under the veil, and stays; the line turns white and
+   the emblem steps back. With reduced motion or without JavaScript that is how the section starts. */
+.vision[data-stage] {
+  --veil: linear-gradient(90deg, rgb(4 16 31 / 0.72), rgb(4 16 31 / 0.6) 55%, rgb(4 16 31 / 0.3));
+  --band: clamp(15rem, 37vh, 24rem);
+  display: grid; align-items: center; padding-bottom: var(--band);
+}
+.vision .living { position: absolute; inset: 0; }
+.vision .living__item {
+  top: calc(var(--band) / 2 + (100% - var(--band)) * var(--y) / 100);
+  width: min(calc(var(--w) * 1%), calc(var(--band) * var(--tall) / 100 * var(--ratio)));
+}
+.vision .living__item img { --_e: 5%; }
+.vision > .ccg-wrap { position: relative; z-index: 2; }
+.vision .vision__line { width: fit-content; transition: color 450ms var(--sc-ease-out); }
+.vision__field { transition: opacity 450ms var(--sc-ease-out); }
+@media (min-width: 864px) {
+  .vision.is-taken .vision__line { color: #fff; }
+  .vision.is-taken .vision__field { opacity: 0; }
+}
+@media (min-width: 864px) and (prefers-reduced-motion: reduce), (min-width: 864px) and (scripting: none) {
+  .vision[data-photos="1"] .vision__line { color: #fff; }
+  .vision[data-photos="1"] .vision__field { opacity: 0; }
+}
 
 /* /why's forces: people either side of the ring, or in a row above it and a row below. */
 .why__forces .living { position: absolute; }
@@ -1611,4 +1635,15 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
   }
   .living-section .living-section__words { grid-column: 1; max-width: 100%; }
   .living-section--type.living-section { padding-block: 3rem; }
+  /* Home's vision on a phone: the photograph keeps to the band below the line, across the screen, with
+     short edges on the white field, so the line stays on the paper and nobody's face is behind it. */
+  .vision[data-stage] { --band: clamp(12rem, 56vw, 19rem); --veil: rgb(4 16 31 / 0.16); }
+  .vision .living__item {
+    left: calc(var(--px) * 1%); top: calc(var(--band) / 2 + (100% - var(--band)) * var(--py) / 100);
+    width: min(calc(var(--pw) * 1%), calc(var(--band) * var(--ptall) / 100 * var(--ratio)));
+  }
+  .vision[data-photos="1"] > :is(.living__backdrop, .living__rest) {
+    top: auto; height: calc(var(--band) + 1rem);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 92%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 92%, transparent);
+  }
 }

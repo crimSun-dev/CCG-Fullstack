@@ -108,7 +108,15 @@ const behind = (label: string, words: "left" | "right", ...ids: Ids): Field => (
 });
 
 export const FIELDS = {
-  // Vision, on Home and on /philosophy, has no field: the owner took its photographs away on 7 Dec 2026.
+  /**
+   * Home, "Our vision": one photograph, in the band below the line on the white field (owner, 7 Dec 2026:
+   * the group photograph went, CK Song speaking stays). As a field of one it opens once and stays.
+   */
+  vision: {
+    label: "CK Song speaking to a full room at Power Talk 2.0",
+    spots: [{ id: "c0058", at: [66, 100, 58], phone: [50, 100, 92], tall: [92, 92] }],
+  },
+  // The Vision section of /philosophy has no field: the owner took its photographs away on 7 Dec 2026.
   // On /philosophy every other section has a field behind it, and no photograph appears twice.
   philosophy: head("CCG's guests together, at a lunch and on a Seoul street at night", "c0070", "c0078"),
   "philosophy-mission": behind("CK Song beside a slide that lists integrity, generosity, competence and fresh ideas", "right", "c0045b"),

@@ -84,6 +84,9 @@ describe("words over an opened photograph", () => {
     ["a section's words, on a phone, with two photographs", veil(".living-section.living-section", 1), 100, SECTIONS.filter((n) => FIELDS[n].spots.length === 2), "body"],
     // The words start 0.75rem under the band: about 72% down the layer, which fades out from 62%.
     ["a section's words, on a phone, with one", veil('.living-section.living-section[data-photos="1"]'), 72, SECTIONS.filter((n) => FIELDS[n].spots.length === 1), "body", 1 - (72 - 62) / 38],
+    // On a phone Home's photograph keeps to the band below the line, so no words stand over it there
+    // (single-photo.spec.ts checks the boxes).
+    ["Home's vision line, wide", veil(".vision[data-stage]"), 90, ["vision"], "large"],
   ];
   for (const [where, stops, x, names, size, through = 1] of PLACES) {
     it(`${where}: every photograph leaves ${TARGET[size]}:1`, () => {

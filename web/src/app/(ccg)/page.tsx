@@ -3,7 +3,9 @@ import { AssemblyHero } from "@/components/home/AssemblyHero";
 import { ScrollStage } from "@/components/home/ScrollStage";
 import { ConstructionField } from "@/components/ConstructionField";
 import { Arrow } from "@/components/Arrow";
+import { LivingPhotos } from "@/components/LivingPhotos";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
+import { photosIn } from "@/content/closeups";
 import { PartnerRows } from "@/components/PartnerTiles";
 import { Photo } from "@/components/Photo";
 import { framesFor, photoById } from "@/content/photos";
@@ -42,9 +44,10 @@ export default async function HomePage() {
       <AssemblyHero tagline={BRAND.tagline} />
 
       <div className="scene scene--paper">
-        {/* Words only: the owner took Vision's photographs away on 7 Dec 2026. */}
-        <section className="vision" data-sc-act="flow" aria-label="Vision">
+        {/* One photograph since 7 Dec 2026 (owner): it opens once and stays as the section's background. */}
+        <section className="vision" data-sc-act="flow" data-stage data-photos={photosIn("vision")} aria-label="Vision">
           <ConstructionField className="vision__field" tone="paper" />
+          <LivingPhotos field="vision" />
           <div className="ccg-wrap">
             <p className="vision__line" data-keep data-sc-cue="0.08 1.6 0.12 0.01" data-sc-kinetic="lines">
               {PHILOSOPHY.vision}

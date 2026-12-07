@@ -11,16 +11,20 @@ const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 const IDS = Object.keys(CROPS) as CloseupId[];
 const idsOf = (field: FieldName) => FIELDS[field].spots.map((s) => s.id);
 
-/** Every field a visitor meets on one page. Home has none since the owner cleared Vision on 7 Dec 2026. */
+/** Every field a visitor meets on one page. */
 const PAGES: Record<string, CloseupId[]> = {
+  "/": idsOf("vision"),
   "/philosophy": (["philosophy", "philosophy-mission", "philosophy-purpose", "philosophy-values", "philosophy-benefits"] as const).flatMap(idsOf),
   "/why": (["why-forces", "why-research"] as const).flatMap(idsOf),
 };
 
 describe("close-ups", () => {
-  it("are nowhere in Vision, on Home or on /philosophy (owner, 7 Dec 2026)", () => {
-    expect(Object.keys(FIELDS).filter((f) => f.includes("vision"))).toEqual([]);
-    expect(IDS.filter((id) => ["c0035", "c0058"].includes(frameOfCloseup(id)))).toEqual([]);
+  // Owner, 7 Dec 2026: Home's Vision keeps CK Song speaking (c0058) alone; the group photograph (c0035)
+  // leaves it, and the Vision section of /philosophy has no photograph.
+  it("leave Home's Vision one photograph, and /philosophy's Vision none", () => {
+    expect(idsOf("vision")).toEqual(["c0058"]);
+    expect(Object.keys(FIELDS).filter((f) => f.includes("vision"))).toEqual(["vision"]);
+    expect(IDS.filter((id) => frameOfCloseup(id) === "c0035")).toEqual([]);
   });
 
   it("are all used, and all built with their provenance", () => {
@@ -63,7 +67,7 @@ describe("close-ups", () => {
   it("open behind the whole section only when they are wide and large enough for it", () => {
     const reach = (id: CloseupId) => backdropOf(id)!.reach;
     expect((["s0102", "s0103", "n0002", "n0003", "n0004", "c0004", "c0012", "c0025"] as const).map(reach)).toEqual(Array(8).fill("side"));
-    expect((["c0070", "c0078"] as const).map(reach)).toEqual(Array(2).fill("section"));
+    expect((["c0058", "c0070", "c0078"] as const).map(reach)).toEqual(Array(3).fill("section"));
   });
 
   // Recorded from the build before the owner's brief (119eeb4): this one field was to stay as it was.

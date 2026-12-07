@@ -63,6 +63,12 @@ See proposal.md for the owner's three requests. These facts shape the approach (
 
 6. **Contrast and placement are checked, not assumed.** `c0025`'s `photo-measures.json` edge and p95 luma (street, pale facade) feed the existing title-over-photo contrast test for page heads. The opening gets the same veil as every head. If the title fails 3:1 at any width, raise only the contact head's veil and record the value. The focal region `f(0.15, 0.35, 0.7, 0.2)` (the faces) is already right for side reach.
 
+7. **Owner revision: Home's Vision keeps `c0058` alone.** Decision 1 still holds for `/philosophy`. On Home, the section is a stage again (`data-stage`, `data-photos="1"`), and its `vision` field has one hand-placed spot: `c0058` at `[66, 100, 58]`, phone `[50, 100, 92]`, in the band below the line. The line keeps its paper colours until the photograph opens.
+   - *Wide screens:* the resting photograph fills the section under the old Vision veil. The line turns white and the emblem fades on `.is-taken`, or from the first paint with reduced motion or without JavaScript. This is scoped to `min-width: 864px`, so on a phone the line never turns white on paper.
+   - *Phones:* the rest keeps to the band below the line, with a 12%/8% mask, which is short because a long fade turns to grey fog on white. The veil there is light (0.16), because no words stand on it. This follows the one-photo rule's narrow-screen clause, with the line itself never over the photograph.
+   - `c0058` leaves `photos-held-back.json` and returns to `EVENT_FRAMES` and `closeup-crops.json`, with the same row and crop as before 7 Dec. The rebuild reproduced its six files byte for byte, so `photo-revisions.json` is untouched.
+   - The brief's `Vision` folder is back with `fields: ["vision"]` and `13.42.39` → `c0058`; that file moved back from `Removed Parts`. The `vision` removal entry now names `c0035`'s close-up and the two captures.
+
 ## Risks / Trade-offs
 
 - [`c0025`'s pale facade sits behind the title on a phone and fails contrast] → Decision 6: the contrast test catches it, and only `/contact`'s veil is raised.

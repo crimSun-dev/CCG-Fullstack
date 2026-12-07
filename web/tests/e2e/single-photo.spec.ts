@@ -44,6 +44,38 @@ test("it opens through the mark from its close-up, and stays @motion", async ({ 
   await expect(page.locator(`.page-head > ${REST}[data-frame="c0025"][data-reach="side"]`)).toBeVisible();
 });
 
+// Owner, 7 Dec 2026: Home's Vision keeps one photograph, CK Song speaking (c0058), under the same rule.
+test("Home's vision photograph opens once and stays, with no pause @motion", async ({ page }) => {
+  test.setTimeout(60_000);
+  await countOpenings(page);
+  await page.goto("/");
+  await centre(page, ".vision");
+  await settled(page, ".vision");
+  await page.waitForTimeout(10_000);
+  await isOpen(page, ".vision");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(1500);
+  await centre(page, ".vision");
+  await page.waitForTimeout(1500);
+  await isOpen(page, ".vision");
+  expect(await openings(page, "c0058")).toBe(1);
+  await expect(page.locator(".living__pause"), "nothing keeps changing, so nothing to pause").toHaveCount(0);
+});
+
+test("on a phone, Home's vision photograph stays below the line, which stays on the paper", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(`${baseURL}/`);
+  await centre(page, ".vision");
+  const rest = page.locator(".vision > .living__rest");
+  await expect(rest).toBeVisible();
+  const line = (await page.locator(".vision__line").boundingBox())!;
+  const photo = (await rest.boundingBox())!;
+  expect(photo.y, "the photograph starts below the line").toBeGreaterThanOrEqual(line.y + line.height);
+  expect(await page.locator(".vision__line").evaluate((e) => getComputedStyle(e).color), "the line keeps its ink").not.toBe("rgb(255, 255, 255)");
+  await context.close();
+});
+
 test("scrolling away and back, touching it or pausing the others changes nothing @motion", async ({ page }) => {
   test.setTimeout(90_000);
   await countOpenings(page);
@@ -111,7 +143,7 @@ for (const [name, options] of [["reduced motion", { reducedMotion: "reduce" }], 
   test(`with ${name} it is the background from the start, and its close-up never shows @motion`, async ({ browser, baseURL }) => {
     const context = await browser.newContext(options);
     const page = await context.newPage();
-    for (const path of ["/programs", "/programs/premium-coaching", "/contact", "/philosophy"]) {
+    for (const path of ["/", "/programs", "/programs/premium-coaching", "/contact", "/philosophy"]) {
       await page.goto(`${baseURL}${path}`);
       const rests = page.locator(REST);
       const single = page.locator(".living--1 .living__item");

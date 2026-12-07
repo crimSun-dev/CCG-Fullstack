@@ -123,3 +123,18 @@ odejs"` was dropped for that process, because its stray quote stops cmd finding 
   - The "Get in touch" panel on other pages still shows `c0025`.
 
   Record the result with live screenshots, and commit the record.
+
+## 5. Owner revision · Home's Vision keeps CK Song speaking (7 Dec 2026)
+
+- [x] 5.1 Move `Removed Parts/WhatsApp Image 2026-12-04 at 13.42.39.jpeg` back into a new `Vision/` folder. In `photo-brief.json`, restore `Vision` with `fields: ["vision"]` → `c0058`, and narrow the `vision` removal to `c0035`'s close-up and the two captures. Restore `c0058` in `photos.ts` and `closeup-crops.json`, and take it out of `photos-held-back.json`. Give `closeups.ts` a one-spot `vision` field. Verify `tsc` is clean and that the photo unit tests pass on `G:`.
+  - *Notes:* done. `c0058`'s row and crop are character for character those of `c51af74`. 45 files under `Updated Format/CCG`. `tsc` is clean; on `G:`, 6 photo test files and 55 tests pass, with the `Assets/` checks running.
+- [x] 5.2 Make Home's Vision a stage again (`data-stage`, `data-photos`, `LivingPhotos`), and restore its CSS for one photograph (design decision 7). Rebuild with `build-photos.py --only photos` and `--only closeups`. Verify that only `c0058`'s six files return, and that they are byte-identical to `c51af74`'s.
+  - *Notes:* `c0058 4000x1868 -> [640, 1280, 1920]`, 25 close-ups. `git status` shows only `c0058`'s six files and their sidecars, plus `photo-measures.json`. SHA-256 is the same as `c51af74` for all six `.webp`, so no revision bump is needed.
+- [x] 5.3 Rewrite the tests to the revision, loosening none.
+  - Unit: `closeups.test.ts` (Home's Vision is exactly `[c0058]`, no other Vision field, no `c0035` close-up; `c0058` opens behind the whole section). `framing-contrast.test.ts` (the vision line over `c0058` at 3:1, wide).
+  - e2e: `living-photos.spec.ts` (Home holds one field, `c0058` only, with no Pause; `/philosophy` Vision is words only and keeps Pause). `single-photo.spec.ts` (Home's photograph opens exactly once and stays, with no Pause; reduced motion and no JavaScript include `/`; on a 390 px phone the photograph starts below the line, which keeps its ink).
+
+  Verify the unit tests pass.
+  - *Notes:* done. The unit tests pass on `G:`; the full suite runs in 5.4.
+- [ ] 5.4 On the NTFS copy, run the full vitest suite, `next build --webpack`, and the `single-photo`, `living-photos`, `photo-pages` and `photo-motion` specs in every project. Look at Home's Vision at 390, 1024 and 1440 px, with and without motion.
+- [ ] 5.5 Commit by path, with no trailer. Push only with the owner's go-ahead, then check ajarin.org: Home's Vision opens on CK Song and stays; `/photos/c0058-1920.webp` answers 200 and `/closeups/c0035-960.webp` 404; `/philosophy` and `/contact` are as in 4.1.

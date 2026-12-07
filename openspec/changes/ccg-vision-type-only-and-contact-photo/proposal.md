@@ -30,6 +30,13 @@ On 7 December 2026 the owner sent three WhatsApp requests about the live CCG sit
 - Every other photograph, field, section and still place. The opening animation and its timings. All copy. The C-Suite pages.
 - The WhatsApp HD file of the street photograph is not needed, because the site already holds `c0025` from the original download. If it later turns out to be a different shot, design decision 2 covers it.
 
+## Owner revision (7 Dec 2026, after the first push)
+
+The owner then asked for Home's Vision to keep one photograph: the one not shown in the 06:59 screenshot, which is CK Song before the Power Talk 2.0 slide (`c0058`). So:
+- **Home's Vision holds `c0058` alone.** As a field of one it follows the one-photo rule in full. The close-up stands in the band below the line. It opens once through the CCG mark and stays, and Home shows no "Pause photos". With reduced motion or without JavaScript it is in place from the first paint. On a wide screen it rests behind the whole section, with the line turned white over the veil. On a phone it rests in the band below the line with short edges, so the line keeps its ink on the white field.
+- **`c0058` is no longer held back.** It returns to the ledger, the brief's `Vision` folder (Home only) and its close-up. The rebuilt files are byte-identical to those served before 7 Dec, so they keep their names.
+- **Unchanged from the first push:** the group photograph `c0035` stays out of Home's Vision. The Vision section of `/philosophy` stays words only. `/contact` keeps the Seoul street photograph.
+
 ## Capabilities
 
 ### New Capabilities

@@ -96,17 +96,20 @@ test("photographs take turns by themselves, and Pause stops every field on the p
   await expect(page.locator(".is-taken")).toHaveCount(0);
 });
 
-// Owner, 7 Dec 2026: both photographs of Vision go, on Home and on /philosophy; the words stay.
-test("Vision is words only on Home and on /philosophy, and only /philosophy keeps Pause", async ({ page }) => {
+// Owner, 7 Dec 2026: Home's Vision keeps only CK Song speaking (c0058); /philosophy's Vision is words only.
+test("Home's Vision keeps one photograph and /philosophy's none, and only /philosophy keeps Pause", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const vision = page.locator("section.vision");
   await expect(vision.locator(".vision__line")).toContainText("Our vision is to unlock the potential");
-  await expect(vision.locator("img")).toHaveCount(0);
-  await expect(vision).not.toHaveAttribute("data-stage");
-  await expect(page.locator(".living")).toHaveCount(0);
+  await expect(vision).toHaveAttribute("data-photos", "1");
+  await expect(vision.locator("[data-closeup]")).toHaveCount(1);
+  await expect(vision.locator('[data-closeup="c0058"]')).toHaveCount(1);
+  await expect(vision.locator(".living__rest")).toHaveAttribute("data-frame", "c0058");
+  await expect(vision.locator('[data-closeup="c0035"], [data-frame="c0035"]')).toHaveCount(0);
+  await expect(page.locator(".living")).toHaveCount(1);
   await page.waitForTimeout(3000);
-  await expect(page.locator(".living__pause"), "Home has nothing that keeps changing").toHaveCount(0);
+  await expect(page.locator(".living__pause"), "Home's one photograph has nothing to pause").toHaveCount(0);
   await page.goto("/philosophy");
   const statement = page.locator(".statement").first();
   await expect(statement.locator("h2")).toHaveText("Vision");
@@ -139,9 +142,7 @@ for (const [name, options] of [["reduced motion", { reducedMotion: "reduce" }], 
     for (const path of PAGES) {
       await page.goto(`${baseURL}${path}`);
       const items = page.locator(".living:not(.living--1) .living__item");
-      // Home's only field was Vision's, which the owner cleared on 7 Dec 2026.
-      if (path === "/") expect(await page.locator(".living__item").count(), path).toBe(0);
-      else expect(await page.locator(".living__item").count(), path).toBeGreaterThan(0);
+      expect(await page.locator(".living__item").count(), path).toBeGreaterThan(0);
       for (const item of await items.all()) {
         await expect(item).toHaveCSS("opacity", "1");
         await expect(item).toHaveCSS("transform", "none");
