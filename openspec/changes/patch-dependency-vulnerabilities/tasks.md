@@ -45,3 +45,15 @@
 - [x] 6.2 Repeat 5.2: a clean pnpm 11 frozen hoisted install, then `assert-hoisted`, `check:prisma-pin` and `db:generate`. Then, in `web/`, run pnpm 10 `install --frozen-lockfile`, `pnpm audit`, `typecheck` and `test:unit`.
   - *Notes:* all pass. pnpm 11 and pnpm 10 `audit` both report "No known vulnerabilities found". Unit tests: 31 files, 269 tests.
 - [ ] 6.3 Commit and push to `main-clean` (no trailer). Verify the Hostinger deploy, and that GitHub drops the three advisories.
+  - *Notes:* `940d2e7` was pushed at 11:55Z. https://ajarin.org/gg8 switched from build `KUvP0whA4IgjLwyHRjDZY` to `IdxhCtvUBUTCzW1HPashx` at 11:58:11Z. `/`, `/gg8`, `/gg8/membership`, `/gg8/program`, `/contact` and `/team` all return 200. Still open: the owner confirming in the GitHub UI that the three advisories have cleared.
+
+## 7. cross-spawn 7.1.1 (added 7 Dec 2026)
+
+- [x] 7.1 Raise the `cross-spawn` override to `"cross-spawn@>=7.0.0 <7.1.1": "7.1.1"` for CVE-2026-137197 (High, listed 2026-12-05: command injection on Windows when the command is not a plain program name or path; 7.1.0 is affected, fixed in 7.1.1). Re-resolve with pnpm 11, and verify that the lockfile diff touches only `cross-spawn`.
+  - *Notes:* 7.1.1 was published 2026-11-28T23:09Z, well past pnpm 11's 24-hour minimum release age. Its dependencies (`which ^2.0.1`, `path-key ^3.1.0`, `shebang-command ^2.0.0`) are the same as 7.1.0's. I re-resolved with pnpm 11.29.0 (`install --lockfile-only`) in a scratch copy and removed pnpm 11's 32 `libc:` lines again, as in 5.1. The diff is exactly the `overrides:` line, the `cross-spawn@7.1.1` package entry (integrity `sha512-5C1f…9tyA==`, matching npm) and snapshot, and `foreground-child`'s dependency line. The comment in `pnpm-workspace.yaml` now names both advisories.
+- [x] 7.2 Repeat 6.2: a clean pnpm 11 frozen hoisted install, then `assert-hoisted`, `check:prisma-pin` and `db:generate`; then pnpm 10 `install --frozen-lockfile`, `pnpm audit`, `typecheck` and the unit tests.
+  - *Notes:* all pass.
+    - A clean pnpm 11.29.0 `install --frozen-lockfile --config.node-linker=hoisted` with scripts, on a `git archive` copy of `web/` plus the two changed files, installed `cross-spawn` 7.1.1 as its only copy. `assert-hoisted`, `check:prisma-pin` (7.10.1) and both `prisma generate` runs pass.
+    - On the NTFS copy, pnpm 10.19.0 frozen install passes, and `pnpm audit` reports "No known vulnerabilities found". The install also pruned 83 packages the lockfile no longer listed, which had built up in the copy. `tsc` is clean. vitest (unit and DB): 72 files passed, 1 failed, 591 tests passed, 3 skipped; the one failure is the known `lab-bridge.test.ts` (no sibling `lab/`).
+    - Out of reach, and not reported by Dependabot: `next` 16.4.6 ships its own compiled, unversioned `cross-spawn` in `next/dist/compiled/cross-spawn`. It is used only by Next's command-line helpers (`next info`, `upgrade`, `test`, package install), not by the running server, and an override cannot change it.
+- [ ] 7.3 Commit and push to `main-clean` (no trailer). Verify the Hostinger deploy, and that GitHub drops CVE-2026-137197.
