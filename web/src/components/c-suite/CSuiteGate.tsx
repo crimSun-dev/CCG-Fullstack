@@ -1,19 +1,20 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { startTransition, useCallback, useEffect, useRef } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { ARRIVAL_FALLBACK, GATE_GIVE_UP_MS } from "@/lib/c-suite-arrival";
-import { Lattice } from "./Lattice";
+import { navLabelFor } from "@/lib/c-suite-nav";
 
-// The passage between C-Suite pages: two carved leaves swing shut over the old room while the next
-// page loads behind them, then swing open onto it. The lintel stays above them throughout.
+// The passage between C-Suite pages, drawn as golf: the page closes in on a cup while the next page loads
+// behind a putting green, whose flag names that page, then the next page opens out of the cup. The lintel
+// stays above it throughout (c-suite-site: "The passage between C-Suite pages").
 //
 // It takes over a click only on a link to another C-Suite page (never staff pages, new tabs, modified
 // clicks, downloads or same-page anchors). The page is fetched while the doors close and is shown
-// only once they are shut, so the old room never vanishes behind open doors. html[data-gate] carries the
+// only once the passage is shut, so the old page never vanishes before it is covered. html[data-gate] carries the
 // phase for the CSS (styles/c-suite.css, "the gate"); arrival entrances are held while it is shut.
 // Back and forward, and every visit without JavaScript, are plain navigations. A full-page arrival
-// from CCG's C-Suite button finds the doors already shut (lib/c-suite-arrival.ts) and opens them.
+// from CCG's C-Suite button finds the passage already shut (lib/c-suite-arrival.ts) and opens it onto Home.
 
 type Phase = "idle" | "closing" | "shut" | "opening";
 /** `from` is the page the passage left: arriving anywhere else counts, the named page or not. */
@@ -37,6 +38,8 @@ export function CSuiteGate() {
   const router = useRouter();
   const pathname = usePathname();
   const job = useRef<Job | null>(null);
+  // The page the flag names: Home until a link names another (the arrival from CCG always lands on Home).
+  const [to, setTo] = useState("Home");
 
   const open = useCallback(() => {
     const current = job.current;
@@ -109,6 +112,7 @@ export function CSuiteGate() {
         if (job.current === next) open();
       }, GIVE_UP_MS);
 
+      setTo(navLabelFor(url.pathname) ?? "");
       const href = url.pathname + url.search + url.hash;
       router.prefetch(href);
       setPhase("closing");
@@ -142,15 +146,27 @@ export function CSuiteGate() {
 
   return (
     <div className="cs-gate" aria-hidden="true">
-      <div className="cs-gate__leaf cs-gate__leaf--l">
-        <Lattice id="gate-l" />
-        <i className="cs-gate__shade" />
+      <i className="cs-gate__sheet" />
+      <div className="cs-gate__green">
+        <svg className="cs-gate__chart" viewBox="-440 -220 880 440" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#e2a843" strokeWidth="1">
+          {/* the green's edge, three contours and the break, as a yardage book draws a green */}
+          <ellipse cx="0" cy="0" rx="420" ry="200" opacity="0.35" />
+          <ellipse cx="-30" cy="-8" rx="320" ry="150" opacity="0.2" strokeDasharray="2 6" />
+          <ellipse cx="-55" cy="-14" rx="220" ry="104" opacity="0.2" strokeDasharray="2 6" />
+          <ellipse cx="-70" cy="-18" rx="124" ry="58" opacity="0.18" strokeDasharray="2 6" />
+          <g opacity="0.35">
+            <path d="M-300 70 l 26 -10 m -8 -6 l 8 6 l -9 4" />
+            <path d="M250 -90 l -26 10 m 8 6 l -8 -6 l 9 -4" />
+            <path d="M180 120 l -22 -14 m 2 10 l -2 -10 l 10 0" />
+          </g>
+        </svg>
+        <i className="cs-gate__cup" />
+        <span className="cs-gate__pin">
+          <span className="cs-gate__flag">{to}</span>
+        </span>
       </div>
-      <div className="cs-gate__leaf cs-gate__leaf--r">
-        <Lattice id="gate-r" />
-        <i className="cs-gate__shade" />
-      </div>
-      <i className="cs-gate__light" />
+      <i className="cs-gate__ball" />
+      <i className="cs-gate__ring" />
     </div>
   );
 }

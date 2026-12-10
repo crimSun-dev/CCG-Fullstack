@@ -4,6 +4,7 @@ import { freshIp, cSuite, prisma } from "./fixtures";
 import { C_SUITE_NAMES } from "../../src/lib/c-suite-brand";
 import { FORMER } from "../former-names";
 import { lintelOverflow } from "./c-suite-lintel";
+import { compositorDuring, isChromium } from "./motion-probe";
 
 // The C-Suite section: separate from the CCG site, public pages built from the two decks, its own
 // sign-in page for CCG accounts, and the membership application stored in its own database.
@@ -448,10 +449,11 @@ test.describe("the membership lifecycle, without JavaScript", () => {
   });
 });
 
-// c-suite-site: "Arriving from CCG's C-Suite button opens through the doors". A recorder on every C-Suite
-// document notes html[data-gate] on the first frame and on every change, with the time; a page restored
-// from the back/forward cache marks the restore, so only what follows it counts.
-type GateNote = { kind: "frame" | "change" | "restored"; at: number; gate: string | null; leaf: string | null };
+// c-suite-site: "Arriving from CCG's C-Suite button opens through the passage". A recorder on every C-Suite
+// document notes html[data-gate] on the first frame and on every change, with the time, whether the putting
+// green is drawn, and what its flag says; a page restored from the back/forward cache marks the restore, so
+// only what follows it counts.
+type GateNote = { kind: "frame" | "change" | "restored"; at: number; gate: string | null; green: string | null; flag: string | null };
 
 async function watchGate(page: Page) {
   await page.addInitScript(() => {
@@ -459,12 +461,13 @@ async function watchGate(page: Page) {
     const log: GateNote[] = [];
     (window as unknown as { __gateLog: GateNote[] }).__gateLog = log;
     const note = (kind: GateNote["kind"]) => {
-      const leaf = document.querySelector(".cs-gate__leaf");
+      const green = document.querySelector(".cs-gate__green");
       log.push({
         kind,
         at: performance.now(),
         gate: document.documentElement.getAttribute("data-gate"),
-        leaf: leaf ? getComputedStyle(leaf).display : null,
+        green: green ? getComputedStyle(green).display : null,
+        flag: document.querySelector(".cs-gate__flag")?.textContent ?? null,
       });
     };
     requestAnimationFrame(() => note("frame"));
@@ -494,7 +497,7 @@ async function pressCSuiteTile(page: Page, from: string) {
     const a = document.querySelector('[data-partner-link="c-suite"]');
     return !!a && Object.keys(a).some((k) => k.startsWith("__reactProps"));
   });
-  // CCG keeps its own look: no doors are drawn on the CCG page before it leaves.
+  // CCG keeps its own look: no part of the passage is drawn on the CCG page before it leaves.
   await expect(page.locator(".cs-gate")).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveAttribute("data-gate", /.*/);
   await page.locator('[data-partner-link="c-suite"]').click();
@@ -506,20 +509,79 @@ async function expectOpenAndUsable(page: Page) {
   await expect(page.locator(".cs-gate")).toBeHidden();
   await expect(page.locator(".cs-hero")).toBeVisible();
   const covered = await page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".cs-gate"));
-  expect(covered, "the middle of the page is under the doors").toBe(false);
+  expect(covered, "the middle of the page is under the passage").toBe(false);
 }
 
-async function expectNoDoors(page: Page) {
+async function expectNoPassage(page: Page) {
   await expect(page.locator("html")).toHaveAttribute("data-gate", "idle");
-  // Long enough for a door arrival to have shown itself.
+  // Long enough for an arrival through the passage to have shown itself.
   await page.waitForTimeout(400);
   const log = await gateLog(page);
-  expect(log.filter((n) => n.gate && n.gate !== "idle"), "doors on a plain visit").toEqual([]);
+  expect(log.filter((n) => n.gate && n.gate !== "idle"), "the passage on a plain visit").toEqual([]);
 }
+
+// c-suite-site: "The passage between C-Suite pages". The page closes behind a putting green whose flag names
+// the page being opened, and no part of the old doors is left. On a phone or tablet the link is in the menu.
+test.describe("the passage between C-Suite pages", () => {
+  test("Home to Program closes behind the green, names Program, and opens onto Program @motion", async ({ page }) => {
+    await watchGate(page);
+    await page.goto("/c-suite");
+    await expect(page.locator("html")).toHaveAttribute("data-gate", "idle");
+    if (!(await page.locator(".cs-nav").isVisible())) {
+      await page.locator(".cs-menu summary").click();
+      await page.locator('.cs-menu a[href="/c-suite/program"]').click();
+    } else {
+      await page.locator('.cs-nav a[href="/c-suite/program"]').click();
+    }
+    await page.waitForURL(/\/c-suite\/program$/);
+    await expect(page.locator("html")).toHaveAttribute("data-gate", "idle", { timeout: 3000 });
+
+    const log = await gateLog(page);
+    expect(phases(log).slice(-4)).toEqual(["closing", "shut", "opening", "idle"]);
+    expect(log.find((n) => n.gate === "shut")?.flag, "the flag names the page being opened").toBe("Program");
+    await expect(page.locator(".cs-gate")).toBeHidden();
+    await expect(page.locator(".cs-gate :is(pattern, .cs-gate__leaf, .cs-gate__light, .cs-gate__shade)"), "a part of the old doors").toHaveCount(0);
+    // Nothing is kept on its own layer once the passage is over.
+    const layered = await page.locator(".cs-gate, .cs-gate *").evaluateAll((els) => els.map((e) => getComputedStyle(e).willChange).filter((w) => w !== "auto"));
+    expect(layered).toEqual([]);
+  });
+
+  test("a passage paints each of its parts once and then only moves them @motion", async ({ page, browser }, testInfo) => {
+    test.skip(!isChromium(browser), "measured through a Chromium trace");
+    await page.goto("/c-suite/about");
+    await expect(page.locator("html")).toHaveAttribute("data-gate", "idle");
+    const cdp = await page.context().newCDPSession(page);
+    const { root } = await cdp.send("DOM.getDocument", { depth: -1 });
+    const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: ".cs-gate, .cs-gate *" });
+    const parts = new Set<number>();
+    for (const nodeId of nodeIds) parts.add((await cdp.send("DOM.describeNode", { nodeId })).node.backendNodeId);
+
+    const link = (await page.locator(".cs-nav").isVisible()) ? ".cs-nav a[href=\"/c-suite/program\"]" : null;
+    test.skip(!link, "the desktop nav is needed to start a passage without the menu's own motion in the trace");
+    await browser.startTracing(page, { categories: ["devtools.timeline"] });
+    await page.locator(link!).click();
+    await page.waitForURL(/\/c-suite\/program$/);
+    await expect(page.locator("html")).toHaveAttribute("data-gate", "idle", { timeout: 3000 });
+    const events = (JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: { name: string; ph: string; args?: { data?: { nodeId?: number } } }[] }).traceEvents;
+    const gatePaints = events.filter((e) => e.name === "Paint" && (e.ph === "X" || e.ph === "B") && parts.has(e.args?.data?.nodeId ?? -1));
+    testInfo.annotations.push({ type: "paints of the passage's parts", description: String(gatePaints.length) });
+    // Six parts move (sheet, green, pin, ball, ring, and the gate itself as it shows); each is painted when its
+    // layer is made. A part that repainted every frame would add some forty paints over the 1 s passage.
+    expect(gatePaints.length, "paints of the passage's parts during one passage").toBeLessThanOrEqual(12);
+
+    const back = await compositorDuring(browser, page, async () => {
+      await page.locator(".cs-nav a[href=\"/c-suite/about\"]").click();
+      await page.waitForURL(/\/c-suite\/about$/);
+      await expect(page.locator("html")).toHaveAttribute("data-gate", "idle", { timeout: 3000 });
+    });
+    testInfo.annotations.push({ type: "compositor during a passage", description: JSON.stringify(back) });
+    expect(back.passesMax, "offscreen passes in one frame of the passage").toBeLessThanOrEqual(4);
+  });
+});
 
 test.describe("arriving from CCG's C-Suite button", () => {
   for (const from of ["/programs", "/"]) {
-    test(`from ${from}, the doors are shut on the first frame, then open onto the home page @narrow`, async ({ page }) => {
+    test(`from ${from}, the passage is shut on the first frame, naming Home, then opens onto the home page @narrow`, async ({ page }) => {
       await watchGate(page);
       await pressCSuiteTile(page, from);
       await expectOpenAndUsable(page);
@@ -531,7 +593,8 @@ test.describe("arriving from CCG's C-Suite button", () => {
       const idle = log.find((n) => n.gate === "idle")!;
       expect(idle.at - opening.at).toBeGreaterThanOrEqual(600);
       expect(idle.at - opening.at).toBeLessThan(640 + 400);
-      expect(log.filter((n) => n.leaf !== null).every((n) => n.leaf === "block"), "the leaves are drawn").toBe(true);
+      expect(log.filter((n) => n.green !== null).every((n) => n.green === "block"), "the green is drawn").toBe(true);
+      expect(log.find((n) => n.kind === "frame")?.flag, "the flag names the page being opened").toBe("Home");
       expect(await page.evaluate(() => sessionStorage.getItem("c-suite:enter")), "the mark is used up").toBeNull();
     });
   }
@@ -539,15 +602,15 @@ test.describe("arriving from CCG's C-Suite button", () => {
   test("a direct visit opens plainly", async ({ page }) => {
     await watchGate(page);
     await page.goto("/c-suite");
-    await expectNoDoors(page);
+    await expectNoPassage(page);
   });
 
-  test("a reload after the door arrival opens plainly", async ({ page }) => {
+  test("a reload after the arrival through the passage opens plainly", async ({ page }) => {
     await watchGate(page);
     await pressCSuiteTile(page, "/programs");
     await expectOpenAndUsable(page);
     await page.reload();
-    await expectNoDoors(page);
+    await expectNoPassage(page);
   });
 
   test("Back and Forward open plainly", async ({ page }) => {
@@ -560,15 +623,15 @@ test.describe("arriving from CCG's C-Suite button", () => {
     await expect(page.locator(".cs-gate")).toHaveCount(0);
     await page.goForward();
     await page.waitForURL(/\/c-suite$/);
-    await expectNoDoors(page);
+    await expectNoPassage(page);
 
     await page.goto("/c-suite/about");
     await page.goBack();
     await page.waitForURL(/\/c-suite$/);
-    await expectNoDoors(page);
+    await expectNoPassage(page);
   });
 
-  test("with reduced motion, the arrival is a short dim that lifts, with no swinging leaves", async ({ page }) => {
+  test("with reduced motion, the arrival is a short dim that lifts, with no picture", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await watchGate(page);
     await pressCSuiteTile(page, "/programs");
@@ -577,13 +640,13 @@ test.describe("arriving from CCG's C-Suite button", () => {
     const log = await gateLog(page);
     expect(log.find((n) => n.kind === "frame")?.gate).toBe("shut");
     expect(phases(log)).toEqual(["shut", "opening", "idle"]);
-    expect(log.every((n) => n.leaf === null || n.leaf === "none"), "a leaf was drawn").toBe(true);
+    expect(log.every((n) => n.green === null || n.green === "none"), "the green was drawn").toBe(true);
     const opening = log.find((n) => n.gate === "opening")!;
     const idle = log.find((n) => n.gate === "idle")!;
     expect(idle.at - opening.at).toBeLessThan(220 + 400);
   });
 
-  test("if the gate never mounts, the doors give way on their own within the safety delay", async ({ page }) => {
+  test("if the gate never mounts, the passage gives way on its own within the safety delay", async ({ page }) => {
     test.setTimeout(30_000);
     await watchGate(page);
     await page.goto("/programs");

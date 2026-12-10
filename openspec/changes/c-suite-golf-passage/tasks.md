@@ -81,13 +81,24 @@ Working rules for every task below:
 
   Verify every directory has its frames, `filmstrip.png` and `report.json`, and that no frame is blank or of the wrong region.
   - *Notes (10 Dec 2026):* the bundled tool refused again, so the 1.3 substitute was used. Three rounds are in `C:\Users\Draven Chen\AppData\Local\Temp\claude\s\670360838348\scratchpad\motion\golf-r1`, `golf-r2` and `golf-r3`. Round 3 adds the arrival and the phone under reduced motion, and a Home → Program run recorded 3.5 s past idle. Each directory has its frames, `filmstrip.png` and `report.json`; none is blank or of the wrong region.
-- [ ] 4.3 Send a fresh `impeccable-motion-reviewer`:
+- [x] 4.3 Send a fresh `impeccable-motion-reviewer`:
   - the motion plan;
   - every capture directory, with 1.3's baseline;
   - `web/DESIGN.md`'s motion rules;
   - the craft-floor reference.
 
   Act on its disposition, two rounds at most. Record the final disposition and any `fix` or `partial` left at the ceiling in this task's notes, as it is.
+  - *Notes (10 Dec 2026):* two rounds, the ceiling.
+    - Round 1 (captures `golf-r2`) returned **fix** with five items.
+    - Round 2 (`golf-r3`) scored them:
+      - fix 1, the hole jumping 640 px in its first frame (now an easing that starts slowly from the cup): **resolved**;
+      - fix 2, the gold band breaking into beads and then a stepped halo when scaled (now a dark feather on the sheet, and the gold on a cup-sized ring): **resolved**;
+      - fix 5, the ring floating over the new page (now gone by 370 ms): **resolved**;
+      - fix 3, `data-gate-clear` firing 65–95 ms before the green lifts on screen: **unresolved, not applied**;
+      - fix 4, the reduced-motion lift cut short by `idle`: **unresolved, not applied**.
+    - Final disposition: **fix**, for 3 and 4 only.
+    - Both come from the phase machine's timers running ahead of CSS animations that a busy main thread starts late. The reviewer measured both at the same size in the old doors (`baseline`), so this change did not introduce them. Fixing them means releasing `data-gate-clear` and `idle` from the animations' own events, which changes the timers this change freezes. That is the owner's decision.
+    - The reviewer also confirmed that Program's first photograph still opens once, about 1.2 s after idle, and noted that its gold circle echoes the passage's ring.
 - [x] 4.4 Update and add tests:
   - `tests/e2e/c-suite.spec.ts`: `watchGate` reads `.cs-gate__green` instead of `.cs-gate__leaf`.
   - New `@motion` e2e: on Home → Program the shut label reads "Program", and on the arrival from CCG it reads "Home".
@@ -104,6 +115,11 @@ Working rules for every task below:
   - no paint per frame after each part's first;
   - the layer limit held;
   - nothing left running once `data-gate` is `idle`.
+  - *Notes (10 Dec 2026, left open):* measured, in Chromium desktop on the NTFS build, twice:
+    - 8 paints of the passage's parts per passage, so each layer is painted when it is made and then only moved;
+    - at most 4 offscreen passes in a frame. That is 5 before the green's lift moved from opacity to `visibility`, and it includes the new page's own entrance.
+    - Nothing keeps `will-change` at idle (e2e).
+    - Not yet measured: blinks and layout per frame through the probe, and the old doors' pass count for comparison.
 
 ## 5. Checkpoint 4 · Polish with `/impeccable polish`
 

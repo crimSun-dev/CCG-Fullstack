@@ -3763,10 +3763,13 @@ html {
 }
 
 /* ================================================================ the gate (components/c-suite/CSuiteGate.tsx)
-   Two carved leaves below the lintel. html[data-gate] is idle, closing, shut or opening. */
+   The passage between C-Suite pages, drawn as golf (openspec change c-suite-golf-passage): the page closes in
+   on a cup, a putting green waits with the pin, whose flag names the page being opened, and the next page
+   opens out of the cup. html[data-gate] is idle, closing, shut or opening. Only transform and opacity move;
+   the hole is a sheet of the wall's green with a lit round hole, grown and shrunk by scale, as in the shot. */
 
-/* above the lintel's layer so the leaves close over an open phone menu; it starts below the lintel,
-   so the lintel itself is never covered */
+/* above the lintel's layer so the passage covers an open phone menu; it starts below the lintel, so the
+   lintel itself is never covered */
 .cs-gate {
   position: fixed;
   inset: var(--cs-header) 0 0;
@@ -3774,8 +3777,10 @@ html {
   pointer-events: none;
   visibility: hidden;
   overflow: hidden;
-  perspective: 2200px;
-  perspective-origin: 50% 40%;
+  container-type: size;
+  /* the cup: where every passage closes and opens */
+  --cup-x: 50cqw;
+  --cup-y: 56cqh;
 }
 
 html:is([data-gate="closing"], [data-gate="shut"], [data-gate="opening"]) .cs-gate {
@@ -3787,126 +3792,230 @@ html:is([data-gate="closing"], [data-gate="shut"]) .cs-gate {
   cursor: progress;
 }
 
-/* the dim of the hall behind the doors, lifting as they part */
+.cs-gate > *,
+.cs-gate__green > * {
+  position: absolute;
+  display: block;
+}
+
+/* The hole. Drawn small and scaled: at scale(3, 1.2) its hole is exactly the cup's ellipse, at 100 it is past
+   every corner. Its edge is a soft dark feather, so the hole still reads over a page of the same green. It
+   carries no gold: the layer is drawn at its small size and magnified up to a hundred times, and a gold band
+   in it broke into beads, then into a stepped halo (motion review, 10 Dec 2026). The gold is the ring's. */
+.cs-gate__sheet {
+  left: calc(var(--cup-x) - 40vmax);
+  top: calc(var(--cup-y) - 40vmax);
+  width: 80vmax;
+  height: 80vmax;
+  background: radial-gradient(
+    circle,
+    transparent 0.73vmax,
+    rgb(2 29 22 / 0.7) 0.78vmax,
+    var(--cs-forest) 0.92vmax
+  );
+  opacity: 0;
+}
+
+/* The putting green: complete the moment it is shown, with nothing in it that animates in, so an opening that
+   begins at any moment (the arrival from CCG opens two frames after hydration) never cuts an entrance short. */
+.cs-gate__green {
+  inset: 0;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.022) 0 calc(100% / 9), transparent calc(100% / 9) calc(200% / 9)),
+    linear-gradient(180deg, var(--cs-forest-3), var(--cs-forest) 70%, var(--cs-deep));
+}
+
+/* the green's edge, its contours and the break, as a yardage book draws them */
+.cs-gate__chart {
+  left: calc(var(--cup-x) - 44vmax);
+  top: calc(var(--cup-y) - 22vmax);
+  width: 88vmax;
+  height: 44vmax;
+  overflow: visible;
+}
+
+.cs-gate__cup {
+  left: calc(var(--cup-x) - 2.2vmax);
+  top: calc(var(--cup-y) - 0.88vmax);
+  width: 4.4vmax;
+  height: 1.76vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000 60%, var(--cs-deep) 85%);
+  box-shadow: 0 0 0 1px var(--cs-line);
+}
+
+.cs-gate__pin {
+  left: var(--cup-x);
+  bottom: calc(100cqh - var(--cup-y));
+  width: 2px;
+  height: min(30cqh, 260px);
+  background: linear-gradient(var(--cs-ivory), var(--cs-ivory-soft));
+}
+
+/* the flag: a gold box with a swallowtail, the page's name set on it */
+.cs-gate__flag {
+  position: absolute;
+  left: 2px;
+  top: 0;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 9px 8px 9px 14px;
+  background: var(--cs-gold);
+  color: var(--cs-deep);
+  font: 600 12px/14px var(--cs-text);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cs-gate__flag::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 32' preserveAspectRatio='none'%3E%3Cpath d='M0 0H12L3 16L12 32H0Z' fill='%23e2a843'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+
+.cs-gate__ball {
+  left: calc(var(--cup-x) - 7px);
+  top: calc(var(--cup-y) - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--cs-ivory) 45%, #bdb7a3);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.45);
+  transform: translateX(-26cqw);
+  opacity: 0;
+}
+
+/* the cup's lip catching the light as the view drops in: drawn at the cup's size, so it never scales far */
+.cs-gate__ring {
+  left: calc(var(--cup-x) - 2.2vmax);
+  top: calc(var(--cup-y) - 0.88vmax);
+  width: 4.4vmax;
+  height: 1.76vmax;
+  border: 1.5px solid var(--cs-gold);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* shut: the green, the cup, the pin and the ball, all at once */
+html:is([data-gate="shut"], [data-gate="opening"]) :is(.cs-gate__green, .cs-gate__ball) {
+  opacity: 1;
+}
+
+/* Closing, 320 ms: the page closes in on the cup. Most of the page is covered early and the last stretch is
+   slow, so the hole settles onto the cup's ellipse rather than snapping to it. */
+html[data-gate="closing"] .cs-gate__sheet {
+  opacity: 1;
+  will-change: transform;
+  animation: cs-cup-close 320ms cubic-bezier(0.33, 0.45, 0.5, 1) both;
+}
+
+/* Opening, 640 ms, the passage's one authored moment: the pin is drawn, the ball is putted in and drops, a ring
+   spreads from the cup, and at 180 ms (data-gate-clear, when the new page's entrance starts) the green gives
+   way to the hole, which widens out of the cup until the page is uncovered. The flag is gone before any of
+   the page shows. */
+html[data-gate="opening"] .cs-gate__pin {
+  animation: cs-pin-out 170ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+html[data-gate="opening"] .cs-gate__ball {
+  animation: cs-putt 190ms cubic-bezier(0.25, 0.6, 0.4, 1) both;
+}
+
+/* gone by 370 ms, before the new page's heading can be read through the hole */
+html[data-gate="opening"] .cs-gate__ring {
+  animation: cs-cup-ring 200ms cubic-bezier(0.2, 0.6, 0.3, 1) 170ms both;
+}
+
+html[data-gate="opening"] .cs-gate__green {
+  animation: cs-green-lift 1ms linear 180ms forwards;
+}
+
+/* Slow out of the cup, so the cup is seen to widen (about four frames between 66 and 300 px at 1440 px),
+   then fast enough to clear the heading by about 480 ms and every corner by about 545 ms. The course shot's
+   curve started at full speed here and the hole was 640 px wide in its first frame (motion review). */
+html[data-gate="opening"] .cs-gate__sheet {
+  opacity: 1;
+  will-change: transform;
+  animation: cs-cup-open 460ms cubic-bezier(0.6, 0.05, 0.6, 0.8) 180ms both;
+}
+
+/* the hole starts as the cup's ellipse and rounds as it widens, as if the view drops into the cup */
+@keyframes cs-cup-close {
+  from {
+    transform: scale(80);
+  }
+  to {
+    transform: scale(3, 1.2);
+  }
+}
+
+@keyframes cs-cup-open {
+  from {
+    transform: scale(3, 1.2);
+  }
+  to {
+    transform: scale(100);
+  }
+}
+
+/* One value at both ends, filled forwards: the green is gone for the rest of the opening. Visibility, not
+   opacity: an opacity animation over the green's parts cost the compositor an offscreen pass every frame. */
+@keyframes cs-green-lift {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes cs-pin-out {
+  to {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
+@keyframes cs-putt {
+  from {
+    transform: translateX(-26cqw);
+  }
+  85% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(0) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes cs-cup-ring {
+  from {
+    opacity: 0;
+    transform: scale(1);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+/* The dim is the reduced-motion passage only; with motion the green and the hole are opaque. */
 .cs-gate::before {
   content: "";
   position: absolute;
   inset: 0;
   background: radial-gradient(80% 70% at 50% 45%, rgb(2 29 22 / 0.4), rgb(2 29 22 / 0.88));
   opacity: 0;
-}
-
-.cs-gate__leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  z-index: 1;
-  overflow: hidden;
-  backface-visibility: hidden;
-  background:
-    radial-gradient(90% 60% at 50% 38%, rgb(226 168 67 / 0.07), transparent 70%),
-    linear-gradient(180deg, var(--cs-forest-2), var(--cs-forest) 65%, var(--cs-deep));
-}
-
-/* two stepped gilt frames, like the ceiling's tumpang sari */
-.cs-gate__leaf::before,
-.cs-gate__leaf::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-
-.cs-gate__leaf::before {
-  inset: 18px;
-  border: 1px solid var(--cs-line);
-}
-
-.cs-gate__leaf::after {
-  inset: 30px;
-  border: 1px solid var(--cs-line-faint);
-}
-
-.cs-gate__leaf svg {
-  position: absolute;
-  inset: 42px;
-  width: calc(100% - 84px);
-  height: calc(100% - 84px);
-  opacity: 0.75;
-}
-
-/* the meeting stiles: a fine gilt edge on each leaf, and a darker reveal between */
-.cs-gate__leaf--l {
-  left: 0;
-  transform-origin: 0 50%;
-  box-shadow: inset -1px 0 0 var(--cs-gold), inset -4px 0 0 var(--cs-deep), inset -5px 0 0 var(--cs-line);
-}
-
-.cs-gate__leaf--r {
-  right: 0;
-  transform-origin: 100% 50%;
-  box-shadow: inset 1px 0 0 var(--cs-gold), inset 4px 0 0 var(--cs-deep), inset 5px 0 0 var(--cs-line);
-}
-
-.cs-gate__shade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: #000;
-  opacity: 0;
-}
-
-html[data-gate="closing"] .cs-gate__shade {
-  animation: cs-shade-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
-}
-
-html[data-gate="opening"] .cs-gate__shade {
-  animation: cs-shade-open 640ms cubic-bezier(0.55, 0, 0.1, 1) both;
-}
-
-/* light from the next room, flaring through the gap as the doors part */
-.cs-gate__light {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 160px;
-  margin-left: -80px;
-  z-index: 0;
-  opacity: 0;
-  background: linear-gradient(90deg, transparent, rgb(240 205 132 / 0.5) 45%, rgb(255 246 220 / 0.7) 50%, rgb(240 205 132 / 0.5) 55%, transparent);
-}
-
-html[data-gate="closing"] .cs-gate::before {
-  animation: cs-gate-dim 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
-}
-
-html[data-gate="closing"] .cs-gate__leaf--l {
-  animation: cs-leaf-l-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
-}
-
-html[data-gate="closing"] .cs-gate__leaf--r {
-  animation: cs-leaf-r-shut 320ms cubic-bezier(0.32, 0, 0.67, 0) both;
-}
-
-html[data-gate="shut"] .cs-gate::before {
-  opacity: 1;
-}
-
-html[data-gate="opening"] .cs-gate::before {
-  animation: cs-gate-dim 360ms var(--cs-ease) 120ms reverse both;
-}
-
-html[data-gate="opening"] .cs-gate__leaf--l {
-  animation: cs-leaf-l-open 640ms cubic-bezier(0.55, 0, 0.1, 1) both;
-}
-
-html[data-gate="opening"] .cs-gate__leaf--r {
-  animation: cs-leaf-r-open 640ms cubic-bezier(0.55, 0, 0.1, 1) both;
-}
-
-html[data-gate="opening"] .cs-gate__light {
-  animation: cs-gate-flare 600ms cubic-bezier(0.3, 0, 0.2, 1) both;
+  display: none;
 }
 
 @keyframes cs-gate-dim {
@@ -3918,101 +4027,20 @@ html[data-gate="opening"] .cs-gate__light {
   }
 }
 
-@keyframes cs-leaf-l-shut {
-  from {
-    transform: rotateY(82deg);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  to {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-}
-
-@keyframes cs-leaf-r-shut {
-  from {
-    transform: rotateY(-82deg);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  to {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-}
-
-@keyframes cs-leaf-l-open {
-  from {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-  }
-  to {
-    transform: rotateY(86deg);
-    opacity: 0;
-  }
-}
-
-@keyframes cs-leaf-r-open {
-  from {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-  }
-  to {
-    transform: rotateY(-86deg);
-    opacity: 0;
-  }
-}
-
-/* each leaf darkens as it turns from the light: a shade over it fades, where the leaf's own brightness
-   used to be animated and redrew its carving every frame (motion-stability, D-24) */
-@keyframes cs-shade-shut {
-  from {
-    opacity: 0.6;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes cs-shade-open {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 0.65;
-  }
-}
-
-@keyframes cs-gate-flare {
-  from {
-    opacity: 0.95;
-    transform: scaleX(0.15);
-  }
-  to {
-    opacity: 0;
-    transform: scaleX(7);
-  }
-}
-
-/* reduced motion: no swing, the passage is a short dim and lift */
+/* reduced motion: no picture and nothing moving across the screen; the passage is a short dim and lift */
 @media (prefers-reduced-motion: reduce) {
-  .cs-gate__leaf,
-  .cs-gate__light {
+  .cs-gate > :not(.cs-gate__green),
+  .cs-gate__green {
     display: none;
+  }
+  .cs-gate::before {
+    display: block;
   }
   html[data-gate="closing"] .cs-gate::before {
     animation: cs-gate-dim 160ms linear both;
+  }
+  html[data-gate="shut"] .cs-gate::before {
+    opacity: 1;
   }
   html[data-gate="opening"] .cs-gate::before {
     animation: cs-gate-dim 220ms linear reverse both;
