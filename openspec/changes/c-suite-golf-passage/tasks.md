@@ -177,11 +177,17 @@ Working rules for every task below:
 
 ## 6. Checkpoint 5 · Verify, document, ship
 
-- [ ] 6.1 Run the full gate.
+- [x] 6.1 Run the full gate.
   - On `G:`: `pnpm test`, `pnpm typecheck` and lint (motion-lint included).
   - On the NTFS copy: `next build --webpack`, every Playwright project, and the `GITHUB_PAGES=1` build (which leaves the section out).
 
   Verify all are green, and record any check that could not run, with the reason.
+  - *Notes (10 Dec 2026, at `c6aafec`, NTFS copy synced):*
+    - `next build --webpack`: exit 0.
+    - `tsc --noEmit`: clean. On `G:` it is clean too, apart from the stale generated `.next/types`.
+    - vitest: 599 passed, 3 skipped, 1 failed. The failure is `lab-bridge.test.ts`, "finds this repo's lab from web/", the recorded baseline for this copy, which has no sibling `lab/`. Motion-lint is part of this run and passes.
+    - The full Playwright suite with `playwright.config.ts` and the test databases, all seven projects: 445 passed, 35 skipped, 0 failed, in 28.5 min.
+    - **Not run:** the `GITHUB_PAGES=1` build. As recorded by `c-suite-seamless-korean-course-photos`, the workflow passes a `DATABASE_URL` secret this machine does not use, the Pages build leaves out the whole C-Suite section, and it runs on pushes to `main`, not `main-clean`.
 - [x] 6.2 Update the docs.
   - `web/DESIGN.md`: describe the passage next to the course shot, and reword or drop the "(the C-Suite doors)" example under "Darkening is a shade that fades", which no longer has an instance.
   - `web/PRODUCT.md`: the passage.
