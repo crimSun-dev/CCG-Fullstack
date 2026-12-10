@@ -16,9 +16,9 @@ overrides:
   # (cleartext password plugin) and GHSA-cc6q-ch5m-cffx (RSA public-key retrieval), via prisma.
   # 3.26.4 adds GHSA-v93x-5vhm-8mm2 (nestTables 'constructor' clobbers Object), GHSA-g674-6p6p-289q
   # (SQL injection on a charset mismatch), GHSA-c9h3-m48x-p3gh (readBuffer past the packet) and
-  # GHSA-c9xp-j7v3-465c (server mode before authCallback). GHSA-c6cg-h79r-5wjp (compressed-protocol
-  # buffer) needs 3.26.5, which clears pnpm 11's 24-hour release age at 2026-12-11T00:35Z.
-  "mysql2@<3.26.4": "3.26.4"
+  # GHSA-c9xp-j7v3-465c (server mode before authCallback); 3.26.5 adds GHSA-c6cg-h79r-5wjp
+  # (compressed-protocol buffer). 3.26.5 clears pnpm 11's 24-hour release age at 2026-12-11T00:35Z.
+  "mysql2@<3.26.5": "3.26.5"
   # CVE-2026-137199 / GHSA-ghv9-86vm-4v8m and CVE-2026-137197 (command injection on Windows when
   # the command is not a plain program name or path), via @prisma/dev > foreground-child. The
   # range keeps the pin inside cross-spawn 7.
