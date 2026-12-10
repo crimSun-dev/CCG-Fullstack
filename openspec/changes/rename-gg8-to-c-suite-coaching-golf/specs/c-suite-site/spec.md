@@ -67,10 +67,10 @@ The section MUST use one name set: "C-Suite Business Coaching & Golf" as the sit
 - **AND** the browser tab shows no logo
 - **AND** a request for any of the former logo or poster files answers 404
 
-#### Scenario: The doors carry no logo
-- **WHEN** a visitor moves between C-Suite pages and the page-transition doors close and open
-- **THEN** no crest, emblem or other image is shown across the doors' seam
-- **AND** the doors still close and open as before
+#### Scenario: The passage carries no logo
+- **WHEN** a visitor moves between C-Suite pages and the page passage closes and opens
+- **THEN** no crest, emblem or other logo is shown in the passage
+- **AND** the passage still closes and opens as before
 
 ### Requirement: C-Suite content comes from the programme decks and the owner's sign-up terms
 Page copy MUST be limited to statements in the two programme decks (the proposal deck, and the event deck as approved on 3 December 2026, which names the offer "Business Coaching + Golf") and to the sign-up terms in the `c-suite-membership` capability. Where those decks and the owner's terms use more than one word for the offer, the page MUST use the approved event deck's: "Coaching". The marketing agent named in those decks MUST NOT appear on any C-Suite page: "CCG × <agent>" reads "CCG", and only CCG's delivery role is shown. C-Suite pages MUST NOT show an event date, a faculty, guest, partner or sponsor person's name, a testimonial, or a venue or course name in text, except that the Jakarta course guide MAY list courses in and around Jakarta, and says it is not a list of venues the section uses. C-Suite pages MUST NOT show a price or any currency amount.

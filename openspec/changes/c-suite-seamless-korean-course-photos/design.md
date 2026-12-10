@@ -172,3 +172,5 @@ The owner asked that the course photographs stop being frames beside the words a
 1. Five checkpoints, one commit each on `main-clean`. Nothing is pushed until the owner has seen the screenshots (assumption 4).
 2. Deploying is the push: no schema, environment or dependency change. Smoke test `/c-suite`, `/c-suite/program`, `/c-suite/membership` and `/c-suite/sign-in` on the live site.
 3. Rollback: revert the checkpoint commits. The published files are in git, so they come back with the code. The copied originals do no harm.
+
+**Wording edit (10 Dec 2026, from `c-suite-golf-passage`).** The page-transition doors were replaced by a golf passage, so this change's pending requirement text says "passage" where it said "doors". Behaviour is unchanged.

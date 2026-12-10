@@ -222,3 +222,5 @@ Left alone on purpose, because the approved deck still words them this way: the 
 - **Drafted sign-up wording** (D7) and the 19 alt texts: both are reviewed at the pilot and cost nothing to change.
 - **Whether a stronger favicon is wanted later**: none for now, by Erry's instruction.
 - **Whether the course atlas keeps its illustrated plates** once the owner sees the section without the generated deck images: a follow-up if wanted, not part of this change.
+
+**Wording edit (10 Dec 2026, from `c-suite-golf-passage`).** The page-transition doors were replaced by a golf passage, so this change's pending requirement text says "passage" where it said "doors". Behaviour is unchanged.

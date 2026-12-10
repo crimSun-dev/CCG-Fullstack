@@ -268,7 +268,7 @@ Baselines measured 3 Dec 2026 on `a9a7d57` (task 1.8; Chromium figures are headl
 | Paint events per 5 s idle, photos paused | desktop, tablet-chromium | 602 | ≤ 2 | spec "A page at rest costs nothing" (D-03) |
 | Opening plate area | all | ≤ 2× section (existing guard) | ≤ 2× section and ≤ 5 MP | `332d41c`, `PLATE_BUDGET` |
 | Perpetual frame loops / window listeners on `/team` after 5 Home↔`/team` visits | all | 2→10 / 26→42 | equal to first visit | spec "Browsing does not accumulate work" (D-02) |
-| Doors open after Back during a slow passage | all | > 1 s (stays shut to the 6 s give-up) | ≤ 1,000 ms | spec "The C-Suite doors always open…" (D-20) |
+| Doors open after Back during a slow passage | all | > 1 s (stays shut to the 6 s give-up) | ≤ 1,000 ms | spec "The C-Suite passage always opens…" (D-20) |
 | Lowest opacity of an on-screen photograph before input | all | 0.07 | ≥ 0.95 | spec "Nothing visible at first paint blinks" (D-07, D-08) |
 | Emblem strength during the hand-off | all | 0.75–0.93 | ≥ 0.95 | spec "Hand-offs never dim or double" (D-12) |
 | `--p` writes per scrolled frame on `/c-suite` | all | 3 | ≤ 1.2 | D-22 |
@@ -334,3 +334,5 @@ Budgets are tracked as trends first (FULL_STACK_TESTING `RULE-002`). If a calibr
 Each owner decision is listed in proposal.md (Open questions) with a recommended default, and the decisions above apply that default. None changes the task breakdown, only which branch of a task is built. Questions that can be answered later without changing the plan:
 - The exact WebKit and Firefox versions Playwright 1.64 ships (recorded in checkpoint 0).
 - Which real devices are available for the checkpoint 4 sign-off (open question 7).
+
+**Wording edit (10 Dec 2026, from `c-suite-golf-passage`).** The page-transition doors were replaced by a golf passage, so this change's pending requirement text says "passage" where it said "doors". Behaviour is unchanged.

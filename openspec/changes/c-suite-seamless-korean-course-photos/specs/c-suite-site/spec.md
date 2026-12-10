@@ -61,7 +61,7 @@ Every photograph on a C-Suite page SHALL fade into the ground behind it on all f
 ### Requirement: A Korean course photograph opens from a golf shot, once
 With motion allowed, each of the six Korean course photographs on `/c-suite` ("Why convene this group?" and the row of three) and `/c-suite/program` (the opening and the masterclass) SHALL open once per page view: a fine line follows a ball to a point in the photograph, and the photograph opens outward from that point until the whole of it stands in the page. It SHALL then stay. The ball SHALL come down on grass, never on water, sand, a tree or a building, and the last of the row SHALL come down in the cup. The opening SHALL start when the photograph has loaded and the point where the ball lands is well on screen, SHALL run to its end without further scrolling, and SHALL show no CCG mark or logo. Where the row stands side by side it SHALL open from left to right, with one ball in the air at a time.
 
-A photograph already on screen when the page becomes ready SHALL NOT be hidden in order to open it. The Program page's opening photograph SHALL open as the page arrives and, after a passage through the doors, only as they part. With reduced motion, without JavaScript, or if the script that runs the opening fails, every photograph SHALL be fully visible with no opening. If a photograph cannot be loaded, its place SHALL NOT stay covered. No other C-Suite photograph SHALL open this way.
+A photograph already on screen when the page becomes ready SHALL NOT be hidden in order to open it. The Program page's opening photograph SHALL open as the page arrives and, after a passage between C-Suite pages, only as the passage opens. With reduced motion, without JavaScript, or if the script that runs the opening fails, every photograph SHALL be fully visible with no opening. If a photograph cannot be loaded, its place SHALL NOT stay covered. No other C-Suite photograph SHALL open this way.
 
 #### Scenario: Scrolling to a course photograph
 - **WHEN** a visitor scrolls to "Why convene this group?" and stops
@@ -79,9 +79,9 @@ A photograph already on screen when the page becomes ready SHALL NOT be hidden i
 - **WHEN** a visitor opens or reloads a page at a position where a course photograph is already on screen, other than the Program opening
 - **THEN** that photograph is shown at once and is not hidden
 
-#### Scenario: Through the doors to Program
-- **WHEN** a visitor goes from another C-Suite page to `/c-suite/program` through the doors
-- **THEN** the opening photograph's shot starts only as the doors part
+#### Scenario: Through the passage to Program
+- **WHEN** a visitor goes from another C-Suite page to `/c-suite/program` through the passage
+- **THEN** the opening photograph's shot starts only as the passage opens
 
 #### Scenario: Reduced motion or no JavaScript
 - **WHEN** a visitor who prefers reduced motion, or has JavaScript off, opens either page

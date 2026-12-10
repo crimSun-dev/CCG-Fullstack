@@ -52,23 +52,23 @@ same page MAY still scroll smoothly. Visitors who prefer reduced motion SHALL se
 - **WHEN** a visitor follows a link to a section further down the same page
 - **THEN** the page MAY glide to that section
 
-### Requirement: The C-Suite doors always open onto where the visitor lands
-When a passage between C-Suite pages closes the doors, they SHALL open within one second of the visitor landing
+### Requirement: The C-Suite passage always opens onto where the visitor lands
+When a passage between C-Suite pages covers the page, it SHALL open within one second of the visitor landing
 on any page, including a page other than the one the link named (for example the sign-in page a members-only
 link redirects to). They SHALL also open within one second when the visitor goes Back or Forward during the
 passage. The existing safety delay SHALL remain only as a last resort for a page that never paints.
 
 #### Scenario: A signed-out visitor presses Contact
 - **WHEN** a signed-out visitor on a C-Suite page presses the footer's Contact link
-- **THEN** the doors close, and open onto the C-Suite sign-in page within one second of it arriving
+- **THEN** the passage closes, and opens onto the C-Suite sign-in page within one second of it arriving
 
 #### Scenario: A signed-out visitor presses Apply
 - **WHEN** a signed-out visitor presses Apply or Sign up on the C-Suite membership page
-- **THEN** the doors open onto the sign-in page within one second of it arriving
+- **THEN** the passage opens onto the sign-in page within one second of it arriving
 
 #### Scenario: Back during the passage
-- **WHEN** a visitor presses Back while the doors are closing or shut
-- **THEN** the doors open within one second onto the page the browser shows
+- **WHEN** a visitor presses Back while the passage is closing or shut
+- **THEN** the passage opens within one second onto the page the browser shows
 
 ### Requirement: Scrolling never relayouts photographs
 While a visitor scrolls any CCG or C-Suite page, no photograph or pinned scene SHALL change its layout size from

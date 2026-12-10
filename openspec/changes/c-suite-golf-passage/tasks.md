@@ -1,0 +1,141 @@
+Working rules for every task below:
+
+- **Where to work.** Work from `web/`. Read `web/AGENTS.md` before touching Next code.
+- **Where to verify.** `G:` is exFAT: vitest, `tsc` and lint run in place. `next build`, Playwright and `impeccable motion-capture` run only on the NTFS copy, `C:\Users\Draven Chen\src\ccg-public-web`, synced from `web/`. Build with `next build --webpack`, not `pnpm build`, which migrates and seeds whatever database `.env` names. If a check cannot run, write down why and leave the task unticked.
+- **Frozen.**
+  - The phase machine: `idle → closing → shut → opening → idle`, `data-gate-clear`, CLOSE 320, OPEN 640, CLEAR 180, reduced 160/220, the 6 s give-up, two frames before opening.
+  - `lib/c-suite-arrival.ts`, the head script and `PartnerTiles.tsx`.
+  - The course shots, the hero, the phone menu, the sign-in page, `Lattice.tsx`, every CCG page.
+- **Motion.**
+  - Animate `transform` and `opacity` only, plus the existing discrete `visibility`.
+  - No mask, `clip-path`, filter or `stroke-dashoffset` on any `.cs-gate` part, static or animated.
+  - No new motion-lint allow-list entry.
+- **Tests.** Where a test names an old part (`.cs-gate__leaf`), point it at the new one. Never loosen a test. `tests/unit/c-suite-gate-coverage.test.ts` is about auth gates; leave it alone.
+- **Commits.** One per checkpoint on `main-clean`, in plain descriptive sentences, with **no** AI-attribution trailer. Stage by path, never `git add -A`. `CRIMSUN_POOL/` and `Assets/` stay untracked. Pushing to `main-clean` deploys.
+- **Direction.** These tasks are written for direction A, "Hole out". If ERRY chooses B or C (task 1.2), replace design decision 2 and the motion plan's focal moment with that direction from the prototype; every other task holds.
+
+## 1. Checkpoint 0 · Safe ground
+
+- [x] 1.1 Ask the owner, then commit the pending archive of `c-suite-doors-on-arrival-from-ccg` by path (the deleted `openspec/changes/c-suite-doors-on-arrival-from-ccg/` files, `openspec/changes/archive/2026-12-04-c-suite-doors-on-arrival-from-ccg/` and `openspec/specs/c-suite-site/`). Verify that `git ls-files openspec/specs/c-suite-site/spec.md` lists the file, and that `openspec validate c-suite-golf-passage --strict` passes.
+  - *Notes (10 Dec 2026):* the owner said yes. Committed as `976315d` (five renames into the archive and the new main spec); `git ls-files` lists the spec, and the change validates.
+- [x] 1.2 Record ERRY's answers in proposal.md: the direction (A, B or C), Q-2 (the lattice elsewhere), and Q-3 (a hole number on the flag). Verify that proposal.md names the direction. **Stop here until it does: nothing under `web/` changes before this.**
+  - *Notes (10 Dec 2026):* recorded in proposal.md: direction A; Q-2 only the passage; Q-3 the page's name only.
+- [x] 1.3 On the NTFS copy, synced to this commit, capture today's passage as the baseline with `impeccable motion-capture`:
+  - Home → Program, region `.cs-gate`, normal and `--reduced-motion`;
+  - the arrival from `/programs`'s C-Suite button.
+
+  Keep the captures outside the repo. Verify each directory has its frames, `filmstrip.png` and `report.json`.
+  - *Notes (10 Dec 2026):* the bundled `impeccable motion-capture` refused all three runs ("New animation started after capture readiness"; for the arrival, "Page did not reach rest"): a page navigation starts animations it cannot follow, as `c-suite-seamless-korean-course-photos` also found. Substitute: a CDP screencast of every drawn frame with its time, the page's own `html[data-gate]` log and a filmstrip, in `C:\Users\Draven Chen\AppData\Local\Temp\claude\s\670360838348\scratchpad\motion\baseline\` (normal-1440, reduced-1440, normal-390 through the phone menu, arrival-1440). Each directory has its frames, `filmstrip.png` and `report.json`.
+
+## 2. Checkpoint 1 · Spec wording and the label helper
+
+- [x] 2.1 Reword "doors" to "passage", behaviour unchanged, in the three open changes' pending requirements:
+  - `stabilize-motion-across-browsers-and-devices/specs/motion-stability/spec.md`: "The C-Suite doors always open onto where the visitor lands" and its scenarios;
+  - `rename-gg8-to-c-suite-coaching-golf/specs/c-suite-site/spec.md`: the scenario "The doors carry no logo";
+  - `c-suite-seamless-korean-course-photos/specs/c-suite-site/spec.md`: "only as they part" and "Through the doors to Program".
+
+  Add one line to each change's `design.md` saying the edit came from `c-suite-golf-passage`. Verify `openspec validate --strict` passes for all four changes.
+  - *Notes (10 Dec 2026):* reworded in place in all three changes and noted in each `design.md` (plus the D-20 budget row's requirement name in `stabilize-motion…/design.md`). `openspec validate --strict` passes for all four changes. The two `[INFO]` lines it prints are about other changes' deltas and were there before.
+- [x] 2.2 Move `CSuiteNav`'s "current page" match into one shared helper that returns a nav label for a path, or none. Make `CSuiteNav` use it, with no change to its markup. Unit-test the label for:
+  - every `C_SUITE_NAV` path;
+  - `/c-suite/membership/apply` (Membership);
+  - `/c-suite#courses`;
+  - an unknown path (none).
+
+  Verify vitest passes, and that `tests/unit/site-nav.test.ts` and the C-Suite nav e2e still pass unchanged.
+  - *Notes (10 Dec 2026):* `src/lib/c-suite-nav.ts` holds `C_SUITE_NAV`, `isCurrent` and `navLabelFor`, and `CSuiteNav` uses it. `tests/unit/c-suite-nav.test.ts` passes (6 tests). `site-nav.test.ts` passes, and so does the C-Suite nav e2e ("every public C-Suite page is bare, carries the C-Suite nav…", desktop, NTFS copy).
+
+## 3. Checkpoint 2 · The picture, still
+
+- [x] 3.1 Replace the gate's markup in `CSuiteGate.tsx` with design decision 2: `.cs-gate__sheet`, `.cs-gate__green` (stripes, contour SVG, cup, pin with the SVG pennant and an HTML label defaulting to "Home"), `.cs-gate__ball` and `.cs-gate__ring`.
+  - Keep the `.cs-gate` root and its `aria-hidden`.
+  - Remove the leaves, the shade, the light and the `Lattice` import.
+  - Set the label from the 2.2 helper in the click handler, before `closing`.
+
+  Verify `pnpm typecheck` is clean and the phase-machine code is byte-identical apart from the label line (`git diff` shows no change to the timers or `setPhase`).
+  - *Notes (10 Dec 2026):* done; the label is React state (`useState("Home")`, set in the click handler before `closing`). `tsc` is clean outside the stale `.next` types. `git diff` shows no change to the timers or `setPhase`.
+- [x] 3.2 Replace the "the gate" section of `c-suite.css` with the still picture.
+  - Add `container-type: size` on `.cs-gate`.
+  - Add the sheet's lit-lip gradient (decision 6).
+  - Show the green at once on `shut` (decision 5).
+  - In reduced motion, hide every new part and keep the `::before` dim.
+  - Delete the leaf, shade, light and flare rules and keyframes.
+
+  Verify that motion-lint passes, and that `grep -n "cs-gate__leaf\|cs-gate__light\|cs-gate__shade\|cs-leaf-\|cs-shade-\|cs-gate-flare" web/src` finds nothing.
+  - *Notes (10 Dec 2026):* done; motion-lint passes and the grep finds nothing. `cs-gate-dim` stays, because the phone menu's reduced motion uses it too.
+- [x] 3.3 With `data-gate="shut"` forced, screenshot the passage at 390, 768, 1024 and 1440 px, with Home, Program, About and Membership as destinations. Verify by eye and record in this task's notes:
+  - the label never clips;
+  - the cup and pin clear the header at both header heights (72 and 96 px);
+  - nothing of the page shows through.
+  - *Notes (10 Dec 2026):* forced shut at 390, 768, 1024 and 1440 px for all four names (`C:\Users\Draven Chen\AppData\Local\Temp\claude\s\670360838348\scratchpad\motion\..\still\`). The flag's right edge with its swallowtail is at most 854 px at 1440 and 329 px at 390, inside the screen at every width. The pin's top is 271–345 px, well below both header heights (72 and 96 px). `elementFromPoint` near the foot lands on the passage at every width.
+
+## 4. Checkpoint 3 · Motion with `/impeccable animate`
+
+- [x] 4.1 Run `/impeccable animate` on the passage, giving it design decision 10's motion plan and decisions 4 and 9 as its limits (timings and material). Build the closing, the opening and the arrival from CCG to decision 4's table. Set `will-change: transform` on the sheet only while `closing` or `opening`. Verify motion-lint passes and the timings in CSS match decision 4.
+  - *Notes (10 Dec 2026):* `/impeccable animate` run with decision 10's plan (context loaded, the C-Suite surface brief read, the craft floor read). The motion is in `c-suite.css` per decision 4 as revised after the motion review (decision 4's table and decision 6). Motion-lint passes.
+- [x] 4.2 On the NTFS copy, capture with `impeccable motion-capture`, region `.cs-gate`:
+  - Home → Program, normal;
+  - Home → Program, `--reduced-motion`;
+  - the opening separately (with `--setup` holding the shut state);
+  - the arrival from `/programs`'s C-Suite button.
+
+  Verify every directory has its frames, `filmstrip.png` and `report.json`, and that no frame is blank or of the wrong region.
+  - *Notes (10 Dec 2026):* the bundled tool refused again, so the 1.3 substitute was used. Three rounds are in `C:\Users\Draven Chen\AppData\Local\Temp\claude\s\670360838348\scratchpad\motion\golf-r1`, `golf-r2` and `golf-r3`. Round 3 adds the arrival and the phone under reduced motion, and a Home → Program run recorded 3.5 s past idle. Each directory has its frames, `filmstrip.png` and `report.json`; none is blank or of the wrong region.
+- [ ] 4.3 Send a fresh `impeccable-motion-reviewer`:
+  - the motion plan;
+  - every capture directory, with 1.3's baseline;
+  - `web/DESIGN.md`'s motion rules;
+  - the craft-floor reference.
+
+  Act on its disposition, two rounds at most. Record the final disposition and any `fix` or `partial` left at the ceiling in this task's notes, as it is.
+- [x] 4.4 Update and add tests:
+  - `tests/e2e/c-suite.spec.ts`: `watchGate` reads `.cs-gate__green` instead of `.cs-gate__leaf`.
+  - New `@motion` e2e: on Home → Program the shut label reads "Program", and on the arrival from CCG it reads "Home".
+  - New: no `.cs-gate` part has `will-change` other than `auto` while `data-gate` is `idle`.
+  - The no-mask check in `course-shots.spec.ts` still reports 0.
+
+  Verify the C-Suite, course-shots and motion-stability suites (the D-20 tests unchanged) pass in every Playwright project on the NTFS copy.
+  - *Notes (10 Dec 2026):* done. On the NTFS copy (production build, `pw-golf.config.ts`, a local copy of `pw-local.config.ts` plus the five `@motion` projects):
+    - desktop and narrow: the nav, the new passage test, all seven arrival tests, D-20 ×3 and the gate-mask check, 15 passed;
+    - desktop-webkit, desktop-firefox, phone-webkit, tablet-chromium and tablet-webkit: the new passage test and D-20 ×3, 20 passed.
+- [ ] 4.5 Run the motion probe over a passage. Verify, and record the numbers in this task's notes:
+  - no blink;
+  - no layout during the passage;
+  - no paint per frame after each part's first;
+  - the layer limit held;
+  - nothing left running once `data-gate` is `idle`.
+
+## 5. Checkpoint 4 · Polish with `/impeccable polish`
+
+- [ ] 5.1 Run `/impeccable polish` on the passage between Home, Program, About, Membership and sign-in:
+  - at 390, 768, 1024 and 1440 px;
+  - with a mouse, the keyboard (Enter on a nav link) and touch.
+
+  Read the latest C-Suite critique snapshot if one exists, and close it only if this pass clears it. Polish refines direction A and does not redesign it. If the concept itself looks wrong, stop and say so. Verify every fix is listed in this task's notes.
+- [ ] 5.2 Check each of these cases and record the result in this task's notes:
+  - a slow page (the shut picture held for seconds, still truthful);
+  - the Membership page's Apply link while signed out (opens onto sign-in within 1 s; the name has left before sign-in is uncovered);
+  - Back during closing;
+  - a second click during closing;
+  - a nav link pressed with the phone menu open (the menu is put away behind the green on `cSuite:shut`);
+  - 200% zoom;
+  - print (no passage);
+  - a link to a staff page, a new-tab click and a same-page link (no passage).
+- [ ] 5.3 Remove what polish and the rebuild leave behind: orphaned CSS, unused imports, and any duplication polish made. Leave `Lattice.tsx`, which the hero and the menu use. Verify with `git diff --stat` and a search for unused selectors in the gate section.
+
+## 6. Checkpoint 5 · Verify, document, ship
+
+- [ ] 6.1 Run the full gate.
+  - On `G:`: `pnpm test`, `pnpm typecheck` and lint (motion-lint included).
+  - On the NTFS copy: `next build --webpack`, every Playwright project, and the `GITHUB_PAGES=1` build (which leaves the section out).
+
+  Verify all are green, and record any check that could not run, with the reason.
+- [ ] 6.2 Update the docs.
+  - `web/DESIGN.md`: describe the passage next to the course shot, and reword or drop the "(the C-Suite doors)" example under "Darkening is a shade that fades", which no longer has an instance.
+  - `web/PRODUCT.md`: the passage.
+  - The comment in `web/src/app/(c-suite)/layout.tsx`, which points to a `C_SUITE_DESIGN.md` that does not exist: point it at `web/DESIGN.md`.
+
+  Verify that `grep -rn "C_SUITE_DESIGN" web/src` finds nothing.
+- [ ] 6.3 Confirm every checkpoint commit exists and `git status` is clean for product files. Show ERRY the captures from 4.2 and the 390 and 1440 px screenshots, and ask before pushing. Verify their go-ahead is recorded in proposal.md.
+- [ ] 6.4 Push to `main-clean`. Then watch `https://ajarin.org/c-suite` until it serves the new passage (deploy logs are not reachable; the live page is the proof). Check two passages and the arrival from CCG's button there, at phone width too. Record what you saw in this task's notes.
+- [ ] 6.5 The owner looks at the passage on their Samsung tablet. Leave this task open until they have; an emulator does not count.
