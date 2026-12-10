@@ -45,3 +45,4 @@ Not changing: the home hero (its carved teak doors photograph and lattice side s
   - The "doors" wording is edited inside the three open changes named above, not by deltas here: their requirements are not in a main spec yet, so this change cannot modify them.
 - Workflow: the motion is built with `/impeccable animate` and finished with `/impeccable polish`. The build, Playwright and motion captures run on the NTFS copy, because `G:` is exFAT.
 - Deploy: the usual push to `main-clean`, after ERRY has seen the captures, then a live check on ajarin.org.
+  - *Go-ahead (10 Dec 2026):* the review folder (`CRIMSUN_POOL/c-suite-golf-passage-review/`: the doors and the passage side by side at 1440 px, the phone at 390 px, the arrival from CCG, reduced motion, and the shut green at 1440 and 390 px) was put to the owner with the question whether ERRY had seen and approved it; the owner answered "push".
