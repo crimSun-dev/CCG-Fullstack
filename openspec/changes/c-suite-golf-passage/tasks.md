@@ -140,12 +140,18 @@ Working rules for every task below:
 
 ## 5. Checkpoint 4 · Polish with `/impeccable polish`
 
-- [ ] 5.1 Run `/impeccable polish` on the passage between Home, Program, About, Membership and sign-in:
+- [x] 5.1 Run `/impeccable polish` on the passage between Home, Program, About, Membership and sign-in:
   - at 390, 768, 1024 and 1440 px;
   - with a mouse, the keyboard (Enter on a nav link) and touch.
 
   Read the latest C-Suite critique snapshot if one exists, and close it only if this pass clears it. Polish refines direction A and does not redesign it. If the concept itself looks wrong, stop and say so. Verify every fix is listed in this task's notes.
-- [ ] 5.2 Check each of these cases and record the result in this task's notes:
+  - *Notes (10 Dec 2026):* `/impeccable polish` run. No critique snapshot exists for the C-Suite target, so it was an independent pass.
+    - Coverage: the shut picture at 390, 768, 1024 and 1440 px (3.3), plus 200% zoom (720×450 at DPR 2), a landscape phone (844×390) and a tablet (768×1024), all with the longest name, in `C:\Users\Draven Chen\AppData\Local\Temp\claude\s\670360838348\scratchpad\polish`. The flag ends at most 556 px in on a 844 px screen, and the pin and cup sit below the 72 px header with room to spare.
+    - Fixed: stale comments that still described the passage as doors, in `layout.tsx`, `c-suite-arrival.ts`, `c-suite-doors.ts`, `course-shots.ts`, `CSuiteMenu.tsx`, `CSuiteGate.tsx`, `CSuiteArrivalLink.tsx`, `PartnerTiles.tsx` and `c-suite.css`.
+    - Corrected: `ARRIVAL_WAIT`'s reasoning. The hole clears about 370 ms after the arrival is released, where the doors took 460 ms. The 900 ms wait still makes Program's shot the page's next beat, so the value is unchanged.
+    - Identifiers kept on purpose: `whenDoorsOpen` and `c-suite-doors.ts` (design, decision 8: rename only with every import).
+    - No visual defects found beyond those the motion review already fixed.
+- [x] 5.2 Check each of these cases and record the result in this task's notes:
   - a slow page (the shut picture held for seconds, still truthful);
   - the Membership page's Apply link while signed out (opens onto sign-in within 1 s; the name has left before sign-in is uncovered);
   - Back during closing;
@@ -154,7 +160,20 @@ Working rules for every task below:
   - 200% zoom;
   - print (no passage);
   - a link to a staff page, a new-tab click and a same-page link (no passage).
-- [ ] 5.3 Remove what polish and the rebuild leave behind: orphaned CSS, unused imports, and any duplication polish made. Leave `Lattice.tsx`, which the hero and the menu use. Verify with `git diff --stat` and a search for unused selectors in the gate section.
+  - *Notes (10 Dec 2026), scripted against the production build:*
+    - **Slow page** (Program held 2.5 s): the passage stays shut with the flag on PROGRAM, then opens (`idle > closing > shut > opening > idle`).
+    - **Signed-out Apply:** it closes with MEMBERSHIP and opens onto `/c-suite/sign-in`. The pin has gone before the green lifts (design, decision 4). The D-20 test confirms the opening within 1 s in all seven projects.
+    - **Back during closing:** the D-20 test passes in all seven projects.
+    - **Second click during closing:** the flag switches from Program to About, and the passage lands on `/c-suite/about` and goes idle.
+    - **Phone menu:** it is closed by the time the passage is shut, and stays closed afterwards.
+    - **Keyboard:** Enter on a nav link plays the passage, and focus stays on the link.
+    - **200% zoom:** see 5.1.
+    - **Print:** the passage is `visibility: hidden` at idle, so it never prints.
+    - **Same-page link:** no passage. **Ctrl+click:** a new tab, and no passage.
+    - **Staff link:** none is on screen when signed out; its rule in the click handler is unchanged.
+    - **From the sign-in page to Home:** the passage plays and the flag reads HOME.
+- [x] 5.3 Remove what polish and the rebuild leave behind: orphaned CSS, unused imports, and any duplication polish made. Leave `Lattice.tsx`, which the hero and the menu use. Verify with `git diff --stat` and a search for unused selectors in the gate section.
+  - *Notes (10 Dec 2026):* every class in the gate section (`__sheet`, `__green`, `__chart`, `__cup`, `__pin`, `__flag`, `__ball`, `__ring`) is in the markup, and every keyframe there is used. `cs-gate-dim` is shared with the phone menu's reduced motion. `Lattice.tsx` stays. Nothing temporary is in the repo: the capture and probe scripts live in the session's scratch folder, and `pw-golf.config.ts` only on the NTFS copy.
 
 ## 6. Checkpoint 5 · Verify, document, ship
 

@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 // Marks the page live before first paint so the scroll acts take their pinned layout at once.
 // Without JavaScript the class never lands and every act renders as a plain document.
 const LIVE = "document.documentElement.classList.add('cs-live')";
-// Then, if the visitor has just pressed CCG's C-Suite button, the doors are shut before first paint
+// Then, if the visitor has just pressed CCG's C-Suite button, the passage is shut before first paint
 // and CSuiteGate opens them once the page has painted (lib/c-suite-arrival.ts).
 const HEAD = `${LIVE};${ARRIVAL_SCRIPT}`;
 

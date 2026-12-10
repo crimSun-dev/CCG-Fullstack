@@ -10,7 +10,7 @@ import { navLabelFor } from "@/lib/c-suite-nav";
 // stays above it throughout (c-suite-site: "The passage between C-Suite pages").
 //
 // It takes over a click only on a link to another C-Suite page (never staff pages, new tabs, modified
-// clicks, downloads or same-page anchors). The page is fetched while the doors close and is shown
+// clicks, downloads or same-page anchors). The page is fetched while the passage closes and is shown
 // only once the passage is shut, so the old page never vanishes before it is covered. html[data-gate] carries the
 // phase for the CSS (styles/c-suite.css, "the gate"); arrival entrances are held while it is shut.
 // Back and forward, and every visit without JavaScript, are plain navigations. A full-page arrival
@@ -92,7 +92,7 @@ export function CSuiteGate() {
 
   const openWhenReady = useCallback(() => {
     const current = job.current;
-    // Two frames after arrival, so the new room has painted before the doors part.
+    // Two frames after arrival, so the new page has painted before the passage opens.
     if (current?.closed && current.arrived) requestAnimationFrame(() => requestAnimationFrame(open));
   }, [open]);
 
@@ -154,14 +154,14 @@ export function CSuiteGate() {
         if (job.current !== next) return;
         next.closed = true;
         setPhase("shut");
-        // The phone menu, closed over by the doors, is put away behind them.
+        // The phone menu, closed over by the passage, is put away behind it.
         window.dispatchEvent(new Event("cSuite:shut"));
         startTransition(() => router.push(href));
       }, reduce.matches ? CLOSE_MS_REDUCED : CLOSE_MS);
     };
 
-    // Back or Forward while the doors close or wait: the visitor has chosen another page, so the
-    // passage is called off (its page is not pushed after all) and the doors open onto wherever the
+    // Back or Forward while the passage closes or waits: the visitor has chosen another page, so the
+    // passage is called off (its page is not pushed after all) and it opens onto wherever the
     // browser goes. Without this they stayed shut until the give-up (motion-stability, D-20).
     const onPop = () => {
       const current = job.current;

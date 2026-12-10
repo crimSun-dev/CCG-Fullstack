@@ -14,8 +14,9 @@ export const FLIGHT = 700;
 export const OPENING = 1100;
 /**
  * How long Program's first photograph waits before its ball is struck, from the moment its arrival may
- * play: the doors finish parting 460 ms in and the title and index settle by about 1.2 s, so the shot is
- * the page's next moment, not one of three at once (motion review, 5 Dec 2026).
+ * play: the passage's hole clears the screen some 370 ms after that (the old doors took 460 ms) and the title
+ * and index settle by about 1.2 s, so the shot is the page's next moment, not one of three at once (motion
+ * review, 5 Dec 2026; the golf passage, 10 Dec 2026).
  */
 export const ARRIVAL_WAIT = 900;
 /** How long a photograph on screen may take to load before it is simply shown. */

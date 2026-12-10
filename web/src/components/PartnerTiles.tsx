@@ -27,7 +27,7 @@ function LogoButton({ tile }: { tile: PartnerTile }) {
     </span>
   );
   if (!tile.href) return <span className="logo-button">{face}</span>;
-  // C-Suite's press leaves the mark that opens /c-suite through its doors; K-nity is a plain link out.
+  // C-Suite's press leaves the mark that opens /c-suite through its passage; K-nity is a plain link out.
   const Anchor = tile.id === "c-suite" ? CSuiteArrivalLink : "a";
   return (
     <Anchor

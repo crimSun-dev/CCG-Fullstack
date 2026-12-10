@@ -4049,7 +4049,7 @@ html[data-gate="opening"] .cs-gate__sheet {
 
 /* ================================================================ arrival: inner pages
    Played once when a page arrives (or loads). Held while the gate is shut, so the room settles
-   as the doors part rather than behind them. Already visible without motion. */
+   as the passage opens rather than behind it. Already visible without motion. */
 
 @media (prefers-reduced-motion: no-preference) {
   .cs-pagehead h1 {
@@ -4058,7 +4058,7 @@ html[data-gate="opening"] .cs-gate__sheet {
   .cs-pagehead__lead {
     animation: cs-settle 900ms var(--cs-ease) 180ms both;
   }
-  /* the picture opens from its centre, like the doors that brought you here */
+  /* the picture opens from its centre */
   .cs-member .cs-listing__photo::before,
   .cs-member .cs-listing__photo::after {
     animation: cs-part 760ms cubic-bezier(0.45, 0, 0.15, 1) 100ms both;

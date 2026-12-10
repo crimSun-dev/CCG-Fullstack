@@ -42,7 +42,7 @@ export function CSuiteMenu({ children }: { children: React.ReactNode }) {
     if (!d) return;
     const root = document.documentElement;
     const onToggle = () => root.classList.toggle("cs-menu-open", d.open);
-    // When the doors take over, they close over the open menu; it is put away behind them.
+    // When the passage takes over, it closes over the open menu; the menu is put away behind it.
     const onShut = () => close(false);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && d.open) {
