@@ -3781,6 +3781,8 @@ html {
   /* the cup: where every passage closes and opens */
   --cup-x: 50cqw;
   --cup-y: 56cqh;
+  /* how far short of the cup the ball waits for its putt */
+  --putt: 22cqw;
 }
 
 html:is([data-gate="closing"], [data-gate="shut"], [data-gate="opening"]) .cs-gate {
@@ -3853,6 +3855,65 @@ html:is([data-gate="closing"], [data-gate="shut"]) .cs-gate {
   background: linear-gradient(var(--cs-ivory), var(--cs-ivory-soft));
 }
 
+/* The putter. It hangs from the hands like a pendulum, so it turns about the top of its shaft: at rotate(0) its
+   head rests just behind the ball, and while the green waits it is held at the top of the backstroke, poised, so
+   the shut picture is complete without an entrance (decision 5). The grip is outlined in the yardage book's
+   gold hairline; on the forest a dark grip alone would vanish. */
+.cs-gate__club {
+  --shaft: min(30cqh, 220px);
+  /* The swing's size, in step with the putt's: the putt is a share of the width, the shaft is not, so a
+     fixed swing pushed the ball along at 390 px and fired it off at three times the head's speed at 1440
+     (motion review). Sized here, the ball leaves at about 1.5 to 2.3 times the head's speed at every width. */
+  --back: 15deg;
+  --through: -11deg;
+  left: calc(var(--cup-x) - var(--putt) - 26px);
+  top: calc(var(--cup-y) + 7px - var(--shaft));
+  width: 2px;
+  height: var(--shaft);
+  background: linear-gradient(var(--cs-ivory-soft), #a9a593);
+  transform-origin: 50% 0;
+  transform: rotate(var(--back));
+}
+
+@container (max-width: 559px) {
+  .cs-gate__club {
+    --back: 8deg;
+    --through: -6deg;
+  }
+}
+
+/* wide: a full follow-through, as far through as back, so the head is not left behind by a ball that has
+   far to roll (motion review, round 2) */
+@container (min-width: 1280px) {
+  .cs-gate__club {
+    --back: 19deg;
+    --through: -20deg;
+  }
+}
+
+.cs-gate__club::before {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  top: 0;
+  width: 5px;
+  height: 28%;
+  border-radius: 2.5px 2.5px 1px 1px;
+  background: var(--cs-deep);
+  box-shadow: 0 0 0 1px var(--cs-line);
+}
+
+.cs-gate__head {
+  position: absolute;
+  left: -5px;
+  bottom: 0;
+  width: 22px;
+  height: 9px;
+  border-radius: 2px 4px 4px 2px;
+  background: linear-gradient(var(--cs-ivory), var(--cs-ivory-soft) 45%, #8d8a7c);
+  box-shadow: 0 3px 5px rgb(0 0 0 / 0.45);
+}
+
 /* the flag: a gold box with a swallowtail, the page's name set on it */
 .cs-gate__flag {
   position: absolute;
@@ -3887,7 +3948,7 @@ html:is([data-gate="closing"], [data-gate="shut"]) .cs-gate {
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff, var(--cs-ivory) 45%, #bdb7a3);
   box-shadow: 0 3px 6px rgb(0 0 0 / 0.45);
-  transform: translateX(-26cqw);
+  transform: translateX(calc(-1 * var(--putt)));
   opacity: 0;
 }
 
@@ -3915,34 +3976,43 @@ html[data-gate="closing"] .cs-gate__sheet {
   animation: cs-cup-close 320ms cubic-bezier(0.33, 0.45, 0.5, 1) both;
 }
 
-/* Opening, 640 ms, the passage's one authored moment: the pin is drawn, the ball is putted in and drops, a ring
-   spreads from the cup, and at 180 ms (data-gate-clear, when the new page's entrance starts) the green gives
-   way to the hole, which widens out of the cup until the page is uncovered. The flag is gone before any of
-   the page shows. */
+/* Opening, 720 ms, the passage's one authored moment: the putter swings through and strikes the ball at 100 ms
+   as the pin is drawn, the ball rolls to the cup and drops, a ring spreads from the cup, and at 260 ms
+   (data-gate-clear, when the new page's entrance starts) the green gives way to the hole, which widens out of
+   the cup until the page is uncovered. The flag is gone before any of the page shows. */
 html[data-gate="opening"] .cs-gate__pin {
   animation: cs-pin-out 170ms cubic-bezier(0.5, 0, 0.75, 0) both;
 }
 
-html[data-gate="opening"] .cs-gate__ball {
-  animation: cs-putt 190ms cubic-bezier(0.25, 0.6, 0.4, 1) both;
+/* Down through the ball and on: speeding up to the strike, then slowing, a little slower out of it than into
+   it, as a putter is at impact, then held until the green lifts. */
+html[data-gate="opening"] .cs-gate__club {
+  animation: cs-stroke 200ms both;
 }
 
-/* gone by 370 ms, before the new page's heading can be read through the hole */
+/* Struck at 100 ms, it slows evenly, as a putt does on the green, and drops in at 228 ms, gone by 250 ms,
+   before the green lifts. A sharper ease-out covered the distance in a third of the time and left the ball
+   creeping at the lip until the green lifted over it (filmed at 390 px). */
+html[data-gate="opening"] .cs-gate__ball {
+  animation: cs-putt 150ms 100ms both;
+}
+
+/* gone by 440 ms, before the new page's heading can be read through the hole */
 html[data-gate="opening"] .cs-gate__ring {
-  animation: cs-cup-ring 200ms cubic-bezier(0.2, 0.6, 0.3, 1) 170ms both;
+  animation: cs-cup-ring 200ms cubic-bezier(0.2, 0.6, 0.3, 1) 240ms both;
 }
 
 html[data-gate="opening"] .cs-gate__green {
-  animation: cs-green-lift 1ms linear 180ms forwards;
+  animation: cs-green-lift 1ms linear 260ms forwards;
 }
 
 /* Slow out of the cup, so the cup is seen to widen (about four frames between 66 and 300 px at 1440 px),
-   then fast enough to clear the heading by about 480 ms and every corner by about 545 ms. The course shot's
+   then fast enough to clear the heading by about 560 ms and every corner by about 625 ms. The course shot's
    curve started at full speed here and the hole was 640 px wide in its first frame (motion review). */
 html[data-gate="opening"] .cs-gate__sheet {
   opacity: 1;
   will-change: transform;
-  animation: cs-cup-open 460ms cubic-bezier(0.6, 0.05, 0.6, 0.8) 180ms both;
+  animation: cs-cup-open 460ms cubic-bezier(0.6, 0.05, 0.6, 0.8) 260ms both;
 }
 
 /* the hole starts as the cup's ellipse and rounds as it widens, as if the view drops into the cup */
@@ -3980,13 +4050,29 @@ html[data-gate="opening"] .cs-gate__sheet {
   }
 }
 
+@keyframes cs-stroke {
+  from {
+    transform: rotate(var(--back));
+    animation-timing-function: cubic-bezier(0.45, 0, 0.8, 0.4);
+  }
+  50% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  to {
+    transform: rotate(var(--through));
+  }
+}
+
 @keyframes cs-putt {
   from {
-    transform: translateX(-26cqw);
+    transform: translateX(calc(-1 * var(--putt)));
+    animation-timing-function: cubic-bezier(0.33, 0.66, 0.6, 0.94);
   }
   85% {
     transform: translateX(0);
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 1);
   }
   to {
     transform: translateX(0) scale(0.45);

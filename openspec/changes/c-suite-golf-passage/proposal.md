@@ -11,7 +11,7 @@ On 10 December 2026 the owner's side (ERRY) said the C-Suite page passage looks 
 - **Owner's answers (10 December 2026, task 1.2):** direction **A, "Hole out"**. Q-2: only the passage changes; the hero, the menu and the sign-in page keep the lattice. Q-3: the flag shows the page's name only, with no hole number.
 - The flag on the pin names the page the visitor is going to (Home, Program, About, Membership), from the section's nav. On the arrival from CCG's button it says Home.
 - The doors' leaves, lattice, gilt frames, shade and flare leave the passage. `Lattice.tsx` stays, because the home hero and the phone menu still use it.
-- Nothing else about the passage changes. Its phases (`idle`, `closing`, `shut`, `opening`), timings (close 320 ms, open 640 ms, the arrival entrances released at 180 ms, reduced motion 160 and 220 ms, a 6 s give-up), the arrival mark, the head script, and the rules for redirects, Back and Forward all stay as they are. Reduced motion keeps its short dim and lift.
+- Nothing else about the passage changes (but see the amendment below). Its phases (`idle`, `closing`, `shut`, `opening`), timings (close 320 ms, open 640 ms, the arrival entrances released at 180 ms, reduced motion 160 and 220 ms, a 6 s give-up), the arrival mark, the head script, and the rules for redirects, Back and Forward all stay as they are. Reduced motion keeps its short dim and lift.
 - Wording only: three open changes still say "doors" in pending requirements that are not yet in any main spec. That wording becomes "passage", with their behaviour unchanged:
   - `stabilize-motion-across-browsers-and-devices`: "The C-Suite doors always open onto where the visitor lands" (`motion-stability`);
   - `rename-gg8-to-c-suite-coaching-golf`: the scenario "The doors carry no logo" (`c-suite-site`);
@@ -46,3 +46,5 @@ Not changing: the home hero (its carved teak doors photograph and lattice side s
 - Workflow: the motion is built with `/impeccable animate` and finished with `/impeccable polish`. The build, Playwright and motion captures run on the NTFS copy, because `G:` is exFAT.
 - Deploy: the usual push to `main-clean`, after ERRY has seen the captures, then a live check on ajarin.org.
   - *Go-ahead (10 Dec 2026):* the review folder (`CRIMSUN_POOL/c-suite-golf-passage-review/`: the doors and the passage side by side at 1440 px, the phone at 390 px, the arrival from CCG, reduced motion, and the shut green at 1440 and 390 px) was put to the owner with the question whether ERRY had seen and approved it; the owner answered "push".
+
+**Amendment (10 Dec 2026, after the first push).** The owner asked for a golf club that swings the ball. A putter now waits poised behind the ball and strikes it as the passage opens. To give the stroke room, the opening grows from 640 to 720 ms and the arrival entrances are released at 260 ms instead of 180 ms; everything else above still holds. See design.md, decision 12, and tasks.md, section 7.

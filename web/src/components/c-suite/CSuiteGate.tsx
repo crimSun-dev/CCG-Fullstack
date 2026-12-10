@@ -6,7 +6,8 @@ import { ARRIVAL_FALLBACK, GATE_GIVE_UP_MS } from "@/lib/c-suite-arrival";
 import { navLabelFor } from "@/lib/c-suite-nav";
 
 // The passage between C-Suite pages, drawn as golf: the page closes in on a cup while the next page loads
-// behind a putting green, whose flag names that page, then the next page opens out of the cup. The lintel
+// behind a putting green, whose flag names that page, then a putter strokes the ball in and the next page
+// opens out of the cup. The lintel
 // stays above it throughout (c-suite-site: "The passage between C-Suite pages").
 //
 // It takes over a click only on a link to another C-Suite page (never staff pages, new tabs, modified
@@ -22,9 +23,9 @@ type Job = { path: string; from: string; closed: boolean; arrived: boolean; give
 
 const CLOSE_MS = 320;
 const CLOSE_MS_REDUCED = 160;
-const OPEN_MS = 640;
-// The new room's arrival waits this long into the opening, so it plays in the widening gap.
-const CLEAR_MS = 180;
+const OPEN_MS = 720;
+// The new room's arrival waits this long into the opening (the putt has dropped), so it plays in the widening gap.
+const CLEAR_MS = 260;
 const OPEN_MS_REDUCED = 220;
 // The clear and the end follow the animations' own animationend (a busy main thread can start them some
 // 100 ms after the phase is written). These timers only stand in for an animation that never reports.
@@ -195,6 +196,9 @@ export function CSuiteGate() {
           </g>
         </svg>
         <i className="cs-gate__cup" />
+        <span className="cs-gate__club">
+          <i className="cs-gate__head" />
+        </span>
         <span className="cs-gate__pin">
           <span className="cs-gate__flag">{to}</span>
         </span>

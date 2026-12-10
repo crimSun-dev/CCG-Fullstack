@@ -546,6 +546,22 @@ test.describe("the passage between C-Suite pages", () => {
     expect(layered).toEqual([]);
   });
 
+  // The putter is held at the top of its backstroke while the green waits, its head behind the ball and clear
+  // of it, so the shut picture is complete the moment it shows; it swings through only as the passage opens.
+  test("while the passage is shut, the putter is poised behind the ball @motion", async ({ page }) => {
+    await page.goto("/c-suite/about");
+    await expect(page.locator("html")).toHaveAttribute("data-gate", "idle");
+    const shut = await page.evaluate(() => {
+      document.documentElement.dataset.gate = "shut";
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const m = new DOMMatrix(getComputedStyle(document.querySelector(".cs-gate__club")!).transform);
+      return { angle: (Math.atan2(m.b, m.a) * 180) / Math.PI, head: box(".cs-gate__head"), ball: box(".cs-gate__ball"), vw: innerWidth };
+    });
+    expect(shut.angle, "held back, at the top of the backstroke").toBeGreaterThan(4);
+    expect(shut.head.right, "the head behind the ball").toBeLessThan(shut.ball.left);
+    expect(shut.head.left, "the head on the screen").toBeGreaterThanOrEqual(0);
+  });
+
   test("a passage paints each of its parts once and then only moves them @motion", async ({ page, browser }, testInfo) => {
     test.skip(!isChromium(browser), "measured through a Chromium trace");
     await page.goto("/c-suite/about");
@@ -565,7 +581,7 @@ test.describe("the passage between C-Suite pages", () => {
     const events = (JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: { name: string; ph: string; args?: { data?: { nodeId?: number } } }[] }).traceEvents;
     const gatePaints = events.filter((e) => e.name === "Paint" && (e.ph === "X" || e.ph === "B") && parts.has(e.args?.data?.nodeId ?? -1));
     testInfo.annotations.push({ type: "paints of the passage's parts", description: String(gatePaints.length) });
-    // Six parts move (sheet, green, pin, ball, ring, and the gate itself as it shows); each is painted when its
+    // Seven parts move (sheet, green, putter, pin, ball, ring, and the gate itself as it shows); each is painted when its
     // layer is made. A part that repainted every frame would add some forty paints over the 1 s passage.
     expect(gatePaints.length, "paints of the passage's parts during one passage").toBeLessThanOrEqual(12);
 

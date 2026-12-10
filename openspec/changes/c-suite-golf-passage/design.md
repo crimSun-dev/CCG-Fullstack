@@ -68,10 +68,11 @@ The project's motion law (`web/DESIGN.md`, "How motion is drawn"): animate only 
 | closing | sheet | 0–320 | `scale(80)` → `scale(3, 1.2)`; the hole meets the cup's ellipse exactly | `cubic-bezier(0.33, 0.45, 0.5, 1)` |
 | shut | green | at once | shown complete (decision 5) | — |
 | opening | pin | 0–170 | `translateY(-28px)` and fades out | `cubic-bezier(0.5, 0, 0.75, 0)` |
-| opening | ball | 0–190 | putted to the cup, then `scale(0.45)` and fades | — |
-| opening | ring | 170–370 | `scale(1)` → `scale(3)`, in and out | `cubic-bezier(0.2, 0.6, 0.3, 1)` |
-| opening | green | at 180 | lifts with a 1 ms `visibility` step | — |
-| opening | sheet | 180–640 | `scale(3, 1.2)` → `scale(100)` | `cubic-bezier(0.6, 0.05, 0.6, 0.8)` |
+| opening | putter | 0–200 | `rotate(back)` → `rotate(0)` at 100 (the strike) → `rotate(through)`; held until the green lifts (decision 12) | in `cubic-bezier(0.45, 0, 0.8, 0.4)`, out `cubic-bezier(0.2, 0.6, 0.35, 1)` |
+| opening | ball | 100–250 | rolls to the cup by 228, then `scale(0.45)` and fades | roll `cubic-bezier(0.33, 0.66, 0.6, 0.94)`, drop `cubic-bezier(0.5, 0, 1, 1)` |
+| opening | ring | 240–440 | `scale(1)` → `scale(3)`, in and out | `cubic-bezier(0.2, 0.6, 0.3, 1)` |
+| opening | green | at 260 | lifts with a 1 ms `visibility` step | — |
+| opening | sheet | 260–720 | `scale(3, 1.2)` → `scale(100)` | `cubic-bezier(0.6, 0.05, 0.6, 0.8)` |
 
 - The hole rounds as it widens, as if the view drops into the cup.
 - The sheet's curve starts slowly, so the cup is seen to widen: at 1440 px, about four frames show the hole between 66 and 300 px wide. It then clears the heading by about 480 ms and every corner by about 545 ms. The course shot's curve was tried first. It starts at full speed, and the hole was 640 px wide in its first frame (motion review, round 1).
@@ -120,6 +121,14 @@ The project's motion law (`web/DESIGN.md`, "How motion is drawn"): animate only 
   - `idle` at 640 + 400 ms (reduced: 220 + 300 ms).
 - The phase names, the attributes, the nominal timings, the give-up and the two frames before opening are unchanged. This supersedes "do not change the timers" in tasks.md for these two moments only.
 - *Rejected:* leaving the timers and splitting the fix into its own change. It was the owner's call, and they chose this change.
+
+**12. A putter strikes the ball (added 10 Dec 2026, owner's request after the first push).** The owner asked for a golf club that swings the ball, which the passage did not have.
+- The putter hangs from the hands, so it turns about the top of its shaft: at `rotate(0)` its head rests 2 px behind the ball. While the green waits it is held at the top of its backstroke, so the shut picture is still complete at once (decision 5): it has no entrance.
+- On opening it swings down, speeding up, to strike the ball at 100 ms, follows through, slowing (a little slower out of the strike than into it, as a putter is at impact), and holds until the green lifts. It sits inside the green, so it leaves with the green's visibility step and has no opacity animation of its own.
+- The ball leaves at contact and slows evenly into the cup, as a putt dies at the hole, then drops in, gone by 250 ms. A sharper ease-out covered the putt in a third of the time and left the ball creeping at the lip until the green lifted over it (filmed at 390 px).
+- The swing is sized with the width (container queries: 8°/−6° under 560 px, 15°/−11°, and from 1280 px 19°/−20°, a full follow-through). The putt is a share of the width and the shaft is not, so a fixed swing pushed the ball along at 390 px and fired it off at three times the head's speed at 1440 (motion review, round 1). Sized, the ball leaves at about 1.5 to 2.3 times the head's speed.
+- The opening grows from 640 to 720 ms and the clear moves from 180 to 260 ms, so the stroke and the drop finish before the green lifts. The closing, the hole's 460 ms curve, reduced motion and the give-up are unchanged. Every passage is about 80 ms longer; the motion review accepted that and asked that no more be added.
+- *Rejected:* swinging during `shut`, which has no known length and would be cut off by the arrival's early open; and squeezing the stroke into the old 180 ms, which left three frames for the downswing.
 
 ## Risks / Trade-offs
 
