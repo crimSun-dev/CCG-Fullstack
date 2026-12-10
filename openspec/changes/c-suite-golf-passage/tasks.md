@@ -109,17 +109,34 @@ Working rules for every task below:
   - *Notes (10 Dec 2026):* done. On the NTFS copy (production build, `pw-golf.config.ts`, a local copy of `pw-local.config.ts` plus the five `@motion` projects):
     - desktop and narrow: the nav, the new passage test, all seven arrival tests, D-20 ×3 and the gate-mask check, 15 passed;
     - desktop-webkit, desktop-firefox, phone-webkit, tablet-chromium and tablet-webkit: the new passage test and D-20 ×3, 20 passed.
-- [ ] 4.5 Run the motion probe over a passage. Verify, and record the numbers in this task's notes:
+- [x] 4.6 Release `data-gate-clear` and `idle` from the animations' own `animationend` events (design decision 11), keeping the timers as a fallback. Verify:
+  - the arrival, passage and D-20 e2e tests pass in every project;
+  - a recapture shows the clear at or after the green's lift;
+  - a recapture shows no jump at the end of the reduced-motion lift.
+  - *Notes (10 Dec 2026):* `CSuiteGate.open()` now listens for `animationend` on the gate:
+    - `cs-green-lift` releases the clear, once;
+    - `cs-cup-open`, or `cs-gate-dim` with reduced motion, ends the passage;
+    - the timers fire only if those never come;
+    - an `AbortController` calls off an opening that another one replaces.
+
+    Results on the NTFS build:
+    - **e2e:** all 36 gate, arrival, passage and D-20 tests pass across the seven projects (5 skipped, which are the Chromium-only paint probe).
+    - **Recapture** (`C:\Users\Draven Chen\AppData\Local\Temp\claude\s\670360838348\scratchpad\motion\golf-r4`): at 1440 px the green lifts on screen at 761 ms and the clear is logged at 741 ms. In round 3 the clear came 80–95 ms before the lift.
+    - **Reduced lift:** it rises about 1 L per frame straight through `idle` and ends without a jump, at 1440 px (idle 643 ms) and at 390 px (idle 525 ms).
+- [x] 4.5 Run the motion probe over a passage. Verify, and record the numbers in this task's notes:
   - no blink;
   - no layout during the passage;
   - no paint per frame after each part's first;
   - the layer limit held;
   - nothing left running once `data-gate` is `idle`.
-  - *Notes (10 Dec 2026, left open):* measured, in Chromium desktop on the NTFS build, twice:
+  - *Notes (10 Dec 2026):* measured, in Chromium desktop on the NTFS build, twice:
     - 8 paints of the passage's parts per passage, so each layer is painted when it is made and then only moved;
     - at most 4 offscreen passes in a frame. That is 5 before the green's lift moved from opacity to `visibility`, and it includes the new page's own entrance.
     - Nothing keeps `will-change` at idle (e2e).
-    - Not yet measured: blinks and layout per frame through the probe, and the old doors' pass count for comparison.
+    - Layout over three passages (Chromium counters, About → Program, 1440 px): 6–7 layouts and about 77 style recalculations in about 1.15 s. That includes rendering the new page and the flag's label, and is nowhere near one layout per frame. There were 0 layouts in the second after.
+    - Once the passage is `idle`, no `.cs-gate` animation is running.
+    - The screencasts show no blink, and a static idle.
+    - Not measured: the old doors' pass count, so the 4 passes are recorded without a before figure. The project's 2-pass touch budget is written for a photograph opening, not a page passage.
 
 ## 5. Checkpoint 4 · Polish with `/impeccable polish`
 

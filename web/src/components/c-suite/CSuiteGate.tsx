@@ -26,6 +26,11 @@ const OPEN_MS = 640;
 // The new room's arrival waits this long into the opening, so it plays in the widening gap.
 const CLEAR_MS = 180;
 const OPEN_MS_REDUCED = 220;
+// The clear and the end follow the animations' own animationend (a busy main thread can start them some
+// 100 ms after the phase is written). These timers only stand in for an animation that never reports.
+const CLEAR_SLACK_MS = 250;
+const END_SLACK_MS = 400;
+const END_SLACK_MS_REDUCED = 300;
 const GIVE_UP_MS = GATE_GIVE_UP_MS;
 
 const setPhase = (phase: Phase) => {
@@ -38,6 +43,9 @@ export function CSuiteGate() {
   const router = useRouter();
   const pathname = usePathname();
   const job = useRef<Job | null>(null);
+  const gate = useRef<HTMLDivElement>(null);
+  // Called off when the opening ends, or when another opening replaces it.
+  const opening = useRef<AbortController | null>(null);
   // The page the flag names: Home until a link names another (the arrival from CCG always lands on Home).
   const [to, setTo] = useState("Home");
 
@@ -46,14 +54,40 @@ export function CSuiteGate() {
     if (!current) return;
     window.clearTimeout(current.giveUp);
     job.current = null;
+    opening.current?.abort();
+    const done = new AbortController();
+    opening.current = done;
     setPhase("opening");
+    const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => {
-      if (document.documentElement.dataset.gate === "opening") document.documentElement.dataset.gateClear = "";
-    }, reduced ? 0 : CLEAR_MS);
-    window.setTimeout(() => {
+
+    // The new page's entrance is released when the green has actually lifted, and the passage ends when the
+    // hole has actually finished widening (with reduced motion, when the dim has lifted), so neither the
+    // entrance nor the end of the fade is cut short by a clock running ahead of the animation (design,
+    // decision 11).
+    const clear = () => {
+      if (!done.signal.aborted && root.dataset.gate === "opening" && root.dataset.gateClear === undefined) root.dataset.gateClear = "";
+    };
+    const finish = () => {
+      if (done.signal.aborted) return;
+      done.abort();
       if (!job.current) setPhase("idle");
-    }, reduced ? OPEN_MS_REDUCED : OPEN_MS);
+    };
+    gate.current?.addEventListener(
+      "animationend",
+      (e) => {
+        if (e.animationName === "cs-green-lift") clear();
+        else if (e.animationName === (reduced ? "cs-gate-dim" : "cs-cup-open")) finish();
+      },
+      { signal: done.signal },
+    );
+    if (reduced) clear();
+    const clearLate = window.setTimeout(clear, reduced ? 0 : CLEAR_MS + CLEAR_SLACK_MS);
+    const endLate = window.setTimeout(finish, reduced ? OPEN_MS_REDUCED + END_SLACK_MS_REDUCED : OPEN_MS + END_SLACK_MS);
+    done.signal.addEventListener("abort", () => {
+      window.clearTimeout(clearLate);
+      window.clearTimeout(endLate);
+    });
   }, []);
 
   const openWhenReady = useCallback(() => {
@@ -145,7 +179,7 @@ export function CSuiteGate() {
   }, [router, open, openWhenReady]);
 
   return (
-    <div className="cs-gate" aria-hidden="true">
+    <div className="cs-gate" aria-hidden="true" ref={gate}>
       <i className="cs-gate__sheet" />
       <div className="cs-gate__green">
         <svg className="cs-gate__chart" viewBox="-440 -220 880 440" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#e2a843" strokeWidth="1">

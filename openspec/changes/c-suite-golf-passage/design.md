@@ -109,6 +109,18 @@ The project's motion law (`web/DESIGN.md`, "How motion is drawn"): animate only 
 - Its captures (normal and reduced, the passage and the arrival) go to a fresh `impeccable-motion-reviewer`, for two rounds at most.
 - `/impeccable polish` then refines A without redesigning it. If the concept is wrong, it stops and says so.
 
+**11. The phases follow the animations, not the clock (owner's decision, 10 December 2026, after the motion review).**
+- The motion review found two timing faults, both measured at the same size in the old doors:
+  - `data-gate-clear` fired 65–95 ms before the green lifted on screen, so the first part of the new page's entrance played out of sight;
+  - with reduced motion, `idle` cut the dim's lift short, so its last third went in one frame.
+- The cause: the gate's timers start when the phase is written, while the CSS animations start when a busy main thread first styles the page, up to about 100 ms later.
+- The owner chose to fix it in this change. The gate now releases `data-gate-clear` on the green's `cs-green-lift` `animationend`, and goes `idle` on the hole's `cs-cup-open` `animationend` (with reduced motion, on the dim's `cs-gate-dim` `animationend` from `::before`).
+- The timers stay only as a fallback, for when an animation never reports its end:
+  - the clear at 180 + 250 ms;
+  - `idle` at 640 + 400 ms (reduced: 220 + 300 ms).
+- The phase names, the attributes, the nominal timings, the give-up and the two frames before opening are unchanged. This supersedes "do not change the timers" in tasks.md for these two moments only.
+- *Rejected:* leaving the timers and splitting the fix into its own change. It was the owner's call, and they chose this change.
+
 ## Risks / Trade-offs
 
 - [Two hole-reveals in a second on Program: the passage, then Program's first course shot] → `ARRIVAL_WAIT` (900 ms) already separates them into two beats. If ERRY finds it repetitive, direction B has no hole.
