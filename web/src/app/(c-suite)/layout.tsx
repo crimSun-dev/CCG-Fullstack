@@ -10,7 +10,7 @@ import { C_SUITE_NAMES } from "@/lib/c-suite-brand";
 import "@/styles/c-suite.css";
 
 // The C-Suite section's own root layout, separate from the CCG site's (app/(ccg)/layout.tsx): no CCG
-// navigation, footer, logo, fonts, stylesheet or motion. Its world is the pendopo (C_SUITE_DESIGN.md).
+// navigation, footer, logo, fonts, stylesheet or motion. Its world is the pendopo (DESIGN.md, the C-Suite sections).
 // Moving between this and a CCG page is a full page load, as with any two root layouts.
 // It reads the session to show who is signed in, so every C-Suite page renders on request.
 // The GitHub Pages workflow deletes the (c-suite) group before the static export.

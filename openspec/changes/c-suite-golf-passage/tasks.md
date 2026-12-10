@@ -182,12 +182,13 @@ Working rules for every task below:
   - On the NTFS copy: `next build --webpack`, every Playwright project, and the `GITHUB_PAGES=1` build (which leaves the section out).
 
   Verify all are green, and record any check that could not run, with the reason.
-- [ ] 6.2 Update the docs.
+- [x] 6.2 Update the docs.
   - `web/DESIGN.md`: describe the passage next to the course shot, and reword or drop the "(the C-Suite doors)" example under "Darkening is a shade that fades", which no longer has an instance.
   - `web/PRODUCT.md`: the passage.
   - The comment in `web/src/app/(c-suite)/layout.tsx`, which points to a `C_SUITE_DESIGN.md` that does not exist: point it at `web/DESIGN.md`.
 
   Verify that `grep -rn "C_SUITE_DESIGN" web/src` finds nothing.
+  - *Notes (10 Dec 2026):* `DESIGN.md` has a new "The passage" entry under "C-Suite photographs", the shade example now names the passage's reduced-motion dim, and Program's shot "waits for the passage". `PRODUCT.md` gains "Passage between pages", including the owner's answer that the hero, the menu and the sign-in keep their carved screens. The layout comment now points to `DESIGN.md`'s C-Suite sections. The grep finds nothing.
 - [ ] 6.3 Confirm every checkpoint commit exists and `git status` is clean for product files. Show ERRY the captures from 4.2 and the 390 and 1440 px screenshots, and ask before pushing. Verify their go-ahead is recorded in proposal.md.
 - [ ] 6.4 Push to `main-clean`. Then watch `https://ajarin.org/c-suite` until it serves the new passage (deploy logs are not reachable; the live page is the proof). Check two passages and the arrival from CCG's button there, at phone width too. Record what you saw in this task's notes.
 - [ ] 6.5 The owner looks at the passage on their Samsung tablet. Leave this task open until they have; an emulator does not count.
