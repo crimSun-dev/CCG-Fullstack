@@ -122,7 +122,8 @@ function supplied(id: string): string {
 /** Frames the owner cropped: only what is inside the crop is ever published. */
 const CROPPED = {
   c0070: { width: FRAME_CROPS.c0070.w, height: FRAME_CROPS.c0070.h },
-  c0078: { width: FRAME_CROPS.c0078.w, height: FRAME_CROPS.c0078.h },
+  c0025: { width: FRAME_CROPS.c0025.w, height: FRAME_CROPS.c0025.h },
+  s0102: { width: FRAME_CROPS.s0102.w, height: FRAME_CROPS.s0102.h },
 };
 function f(x: number, y: number, w: number, h: number): Focal {
   return { x, y, w, h };
@@ -162,7 +163,7 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
 
   // The panel that closes Home and every inner page but /contact. Since 7 Dec 2026 it also opens in the
   // /contact field (closeups.ts), the one page without the panel.
-  { id: "c0025", set: "ccg", source: ccg("0025"), width: T.w, height: T.h, focal: f(0.15, 0.35, 0.7, 0.2), kind: "panel", page: "enquire-band", section: "panel", alt: "Four colleagues in dark clothes standing together on a Seoul street" },
+  { id: "c0025", set: "ccg", source: ccg("0025"), ...CROPPED.c0025, focal: f(0.15, 0.03, 0.7, 0.3), kind: "panel", page: "enquire-band", section: "panel", alt: "Four colleagues in dark business clothes standing together outside a glass shopfront" },
 
   // Published only to open behind a section, from its living field (closeups.ts)
   { id: "c0004", set: "ccg", source: ccg("0004"), width: T.w, height: T.h, focal: f(0.45, 0.33, 0.35, 0.2), kind: "panel", page: "fields", section: "fields", alt: "A speaker standing at the head of a long table during a working session, laptops and coffee in front of the group" },
@@ -173,8 +174,8 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "c0048", set: "ccg", source: ccg("0048"), width: W.w, height: W.h, focal: f(0.4, 0.38, 0.25, 0.4), kind: "band", page: "fields", section: "fields", alt: "A speaker with a microphone in front of a slide titled “Smart Cash Flow”" },
   { id: "c0053", set: "ccg", source: ccg("0053"), width: W.w, height: W.h, focal: f(0.35, 0.3, 0.35, 0.4), kind: "inset", page: "fields", section: "fields", alt: "A large seminar room from the back, every seat facing the presentation screen" },
   { id: "c0058", set: "ccg", source: ccg("0058"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.45, 0.4), kind: "band", page: "fields", section: "fields", alt: "CK Song before a slide reading “Power Talk 2.0 Leadership Building”, the room seen from the back" },
-  { id: "c0078", set: "ccg", source: ccg("0078"), ...CROPPED.c0078, focal: f(0.2, 0.25, 0.7, 0.4), kind: "band", page: "fields", section: "fields", alt: "Eight people on a city street at night, several giving a thumbs up" },
-  { id: "s0102", set: "csuite", source: cs("0102"), width: 1024, height: 1600, focal: f(0.35, 0.6, 0.37, 0.3), kind: "panel", page: "fields", section: "fields", alt: "Four men standing together on a city plaza beneath glass towers" },
+  { id: "s0102", set: "csuite", source: cs("0102"), ...CROPPED.s0102, focal: f(0.38, 0.14, 0.6, 0.15), kind: "panel", page: "fields", section: "fields", alt: "Four colleagues standing together on a paved city plaza at dusk" },
+  { id: "s0118", set: "csuite", source: cs("0118"), width: 4160, height: 3120, focal: f(0.2, 0.3, 0.75, 0.35), kind: "band", page: "fields", section: "fields", alt: "Guests in suits along a long dressed banquet table, applauding a speaker with a microphone" },
   { id: "s0103", set: "csuite", source: cs("0103"), width: 1080, height: 1407, focal: f(0.1, 0.05, 0.7, 0.7), kind: "panel", page: "fields", section: "fields", alt: "Glass towers and lit shopfronts around a Seoul plaza at dusk" },
   { id: "s0168", set: "csuite", source: cs("0168"), width: W.w, height: W.h, focal: f(0.2, 0.25, 0.65, 0.3), kind: "band", page: "fields", section: "fields", alt: "Colleagues seated at a café table in a sunlit room with large windows" },
   { id: "s0176", set: "csuite", source: cs("0176"), width: W.w, height: W.h, focal: f(0.1, 0.2, 0.8, 0.3), kind: "band", page: "fields", section: "fields", alt: "A working session around a table, a laptop open and notes spread out" },

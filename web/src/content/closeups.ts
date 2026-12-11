@@ -118,10 +118,10 @@ export const FIELDS = {
   },
   // The Vision section of /philosophy has no field: the owner took its photographs away on 7 Dec 2026.
   // On /philosophy every other section has a field behind it, and no photograph appears twice.
-  philosophy: head("CCG's guests together, at a lunch and on a Seoul street at night", "c0070", "c0078"),
+  philosophy: head("CCG's guests together, at a lunch and at a formal banquet", "c0070", "s0118"),
   "philosophy-mission": behind("CK Song beside a slide that lists integrity, generosity, competence and fresh ideas", "right", "c0045b"),
   "philosophy-purpose": behind("CK Song at the head of a long table in a working session", "left", "c0004"),
-  "philosophy-values": behind("Four men standing together on a Seoul plaza", "right", "s0102"),
+  "philosophy-values": behind("Four colleagues standing together on a city plaza", "right", "s0102"),
   "philosophy-benefits": behind("CK Song speaking to a seminar room", "left", "c0038", "c0040"),
   /** /why, "The forces on a CEO": either side of the ring on a wide screen, in bands above and below it on others. */
   "why-forces": {
@@ -143,7 +143,7 @@ export const FIELDS = {
   "premium-coaching": head("CK Song and a colleague, arms folded, before a wall bearing a large letter G", "c0012"),
   locations: head("A Seoul plaza at dusk, and the office: its corridor, its desks and CK Hall", "s0103", "n0002", "n0003", "n0004"),
   /** The owner's choice of 7 Dec 2026: the closing panel's photograph, on the one page without that panel. */
-  contact: head("Four colleagues in dark clothes standing together on a Seoul street", "c0025"),
+  contact: head("Four colleagues in dark business clothes standing together", "c0025"),
 } satisfies Record<string, Field>;
 export type FieldName = keyof typeof FIELDS;
 

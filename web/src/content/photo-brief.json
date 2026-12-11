@@ -1,5 +1,5 @@
 {
-  "_": "The owner's photo brief of 4 December 2026, as amended by the owner on 7 December 2026 (Vision keeps one photograph, on Home only; Contact Us opens on the Get In Touch photograph), as data. `folders` are under Assets/Updated Format/CCG. A supplied file is matched to the original we already hold (`frame`); only `new` ones are built from the supplied file. Read by closeups.ts, photos.ts, scripts/build-photos.py and tests/unit/photo-brief.test.ts.",
+  "_": "The owner's photo brief of 4 December 2026, as amended by the owner on 7 December 2026 (Vision keeps one photograph, on Home only; Contact Us opens on the Get In Touch photograph), and by the owner on 11 December 2026 (international photographs in place of the Seoul street photographs: the Contact Us and Get In Touch photograph and the Values photograph are cropped clear of their Korean signs, frame-crops.json; Philosophy's second photograph is the banquet, WA0118), as data. `folders` are under Assets/Updated Format/CCG. A supplied file is matched to the original we already hold (`frame`); only `new` ones are built from the supplied file. Read by closeups.ts, photos.ts, scripts/build-photos.py and tests/unit/photo-brief.test.ts.",
   "folders": {
     "Home": {
       "still": [
@@ -34,8 +34,8 @@
           "frame": "c0070"
         },
         {
-          "file": "WhatsApp Image 2026-12-04 at 13.58.07.jpeg",
-          "frame": "c0078"
+          "file": "IMG-20261202-WA0118.jpg",
+          "frame": "s0118"
         }
       ]
     },
@@ -393,6 +393,15 @@
       "field": "contact",
       "closeups": [
         "n0001"
+      ]
+    },
+    {
+      "captures": [
+        "WhatsApp Image 2026-12-04 at 13.58.07"
+      ],
+      "field": "philosophy",
+      "closeups": [
+        "c0078"
       ]
     }
   ]

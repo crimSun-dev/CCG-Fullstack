@@ -193,7 +193,7 @@ test("two photographs alternate, never the same one twice running", async ({ pag
   const opened = () => page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
   await expect.poll(async () => (await opened()).length, { timeout: 30_000 }).toBeGreaterThanOrEqual(5);
   const order = await opened();
-  expect(new Set(order)).toEqual(new Set(["c0070", "c0078"]));
+  expect(new Set(order)).toEqual(new Set(["c0070", "s0118"]));
   expect(order.filter((id, i) => id === order[i - 1])).toEqual([]);
 });
 

@@ -67,7 +67,7 @@ describe("close-ups", () => {
   it("open behind the whole section only when they are wide and large enough for it", () => {
     const reach = (id: CloseupId) => backdropOf(id)!.reach;
     expect((["s0102", "s0103", "n0002", "n0003", "n0004", "c0004", "c0012", "c0025"] as const).map(reach)).toEqual(Array(8).fill("side"));
-    expect((["c0058", "c0070", "c0078"] as const).map(reach)).toEqual(Array(3).fill("section"));
+    expect((["c0058", "c0070", "s0118"] as const).map(reach)).toEqual(Array(3).fill("section"));
   });
 
   // Recorded from the build before the owner's brief (119eeb4): this one field was to stay as it was.
