@@ -164,6 +164,7 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
     - `DESIGN.md`, Photography: "International, not local".
     - `PRODUCT.md`: "International photographs" and "Passage between pages".
     - `grep "Seoul street"` finds only the new PRODUCT line that records their replacement.
-- [ ] 5.3 Show the owner (and ERRY) the captures and the photographs in place. Ask before pushing, and record the go-ahead in proposal.md.
+- [x] 5.3 Show the owner (and ERRY) the captures and the photographs in place. Ask before pushing, and record the go-ahead in proposal.md.
+  - *Notes:* the review folder is `CRIMSUN_POOL/ccg-lock-passage-review/` (README, the waiting picture at 1440 and 390, the mark close up, every frame of a phone passage, into Contact, and the photographs in place). The owner said "push"; the go-ahead is recorded in proposal.md.
 - [ ] 5.4 Push to `main-clean`. Watch ajarin.org until it serves the passage (deploy logs are not reachable). Check there: two passages at 1440 and 390 px, Contact's opening, the closing panel, and Philosophy's photographs. Record the results in this task's notes.
 - [ ] 5.5 The owner looks at the passage on their Samsung tablet. Leave this task open until they have; an emulator does not count.

@@ -65,3 +65,5 @@ On 10 December 2026, after the C-Suite golf passage went live, the owner asked f
   - The motion is built with `/impeccable animate` and reviewed with `impeccable-motion-reviewer`, then finished with `/impeccable polish`.
   - The build, Playwright and motion captures run on the NTFS copy, because `G:` is exFAT.
   - The owner sees the photo candidates before they are built, and the captures before the push. Pushing to `main-clean` deploys.
+
+**Go-ahead (11 Dec 2026):** the owner said "push", with the review folder `CRIMSUN_POOL/ccg-lock-passage-review/` ready. At that moment the full Playwright suite was 278 of 513 tests in, with no failure; its result is recorded in tasks 5.1.
