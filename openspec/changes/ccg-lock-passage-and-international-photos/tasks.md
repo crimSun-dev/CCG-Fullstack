@@ -114,7 +114,7 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
   - *Notes:* in `ccg-passage.spec.ts` (Chromium): 8 paints of the passage's parts, and at most 3 compositor passes in a frame, measured into Privacy. Philosophy's own photograph opening takes 8 passes with no passage at all (design, decision 13).
 ## 4. Checkpoint 4 · `/impeccable polish`
 
-- [ ] 4.1 Run `/impeccable polish` on the passage across Home, Philosophy, Why, Programs, a program page, The coach, Team, Locations, Contact and Privacy, and on the replaced photographs in their places. Check and record each case:
+- [x] 4.1 Run `/impeccable polish` on the passage across Home, Philosophy, Why, Programs, a program page, The coach, Team, Locations, Contact and Privacy, and on the replaced photographs in their places. Check and record each case:
   - a slow page;
   - a second click while closing;
   - the phone menu open when a link is pressed;
@@ -126,8 +126,25 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
   - a tablet (touch, so the still decoration);
   - print, where the passage never prints;
   - into Home with the 3D model slow or missing.
-- [ ] 4.2 Remove what polish leaves behind: unused selectors, orphaned imports, and photo files with no place. Verify with `git diff --stat`, and check that every published file has a place via `photo-brief.test.ts`. Commit ("checkpoint 4").
+  - *Notes (11 Dec 2026, a production build on the NTFS copy, `scratchpad/ccg-polish.cjs`):*
+    - **A slow page** (2.5 s): the passage waits shut, then opens, one passage, 3.8 s in all.
+    - **A second click while closing:** one passage, landing on and naming the second link (Locations).
+    - **Keyboard Enter:** the passage runs and focus stays sensible.
+    - **A same-page anchor:** no passage; it scrolls to the anchor.
+    - **Ctrl+click and middle button:** a new tab opens and the page is untouched.
+    - **The phone menu:** it fades with the closing.
+    - **200% zoom and a landscape phone:** no clipping (2.2).
+    - **A touch tablet** (Galaxy Tab S4, through its menu): it runs and ends clean.
+    - **Print:** the passage is `display: none`, even mid-passage.
+    - **Into Home with the model blocked:** it opens on paint (1.4 s), and the film takes its still fallback.
+    - **The replaced photographs in place:** see 1.6.
+    - Polish found nothing to change beyond the motion review's fixes (3.5).
+    - Known minor residuals:
+      - From the open phone menu, the fading "Philosophy" link crosses the page's own title for about 80 ms.
+      - With reduced motion, the new page's text can show for a frame or two under the held dim before its photograph decodes.
+- [x] 4.2 Remove what polish leaves behind: unused selectors, orphaned imports, and photo files with no place. Verify with `git diff --stat`, and check that every published file has a place via `photo-brief.test.ts`. Commit ("checkpoint 4").
 
+  - *Notes:* `ccg-pass-lift` went with the pass-through, and no selector or import is left unused in the passage or `ccg-pass.ts`. The published photographs all have a place (`photo-files` and `photo-brief` pass, 449 of 449 unit tests). Committed with the polish notes.
 ## 5. Verify, document, ship
 
 - [ ] 5.1 Full gate on the NTFS copy:
@@ -137,11 +154,16 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
   - the full Playwright suite passes in all seven projects.
 
   Record the numbers here.
-- [ ] 5.2 Docs:
+- [x] 5.2 Docs:
   - `web/DESIGN.md`, Motion: the passage and its timings; Photography: the replaced frames;
   - `web/PRODUCT.md`: the passage, and the owner's international-photographs decision of 10 Dec 2026.
 
   Verify `grep -n "Seoul street" web/DESIGN.md web/PRODUCT.md` finds nothing stale.
+  - *Notes:*
+    - `DESIGN.md`, Motion: the lock is listed among the authored moments, with its own entry (phases, timings, release points, reduced motion, measured budget).
+    - `DESIGN.md`, Photography: "International, not local".
+    - `PRODUCT.md`: "International photographs" and "Passage between pages".
+    - `grep "Seoul street"` finds only the new PRODUCT line that records their replacement.
 - [ ] 5.3 Show the owner (and ERRY) the captures and the photographs in place. Ask before pushing, and record the go-ahead in proposal.md.
 - [ ] 5.4 Push to `main-clean`. Watch ajarin.org until it serves the passage (deploy logs are not reachable). Check there: two passages at 1440 and 390 px, Contact's opening, the closing panel, and Philosophy's photographs. Record the results in this task's notes.
 - [ ] 5.5 The owner looks at the passage on their Samsung tablet. Leave this task open until they have; an emulator does not count.
