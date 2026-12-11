@@ -57,7 +57,8 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
 
   Mount it in `web/src/app/(ccg)/layout.tsx`. Verify by forcing `html[data-pass="shut"]` on each page and screenshotting at 390, 768, 1024 and 1440 px, and at 200% zoom. The emblem is centred below the header and complete, the name never wraps or clips ("Why coaching" is the longest), and nothing shows the old page.
   - *Notes:* forced `shut` with "Why coaching" (the longest name) and "Home", at 390×844, 768×1024, 1024×768, 1440×900, 844×390 landscape, and 1440×900 at 200% zoom (`scratchpad/pass-still`). The mark is centred below the header, crisp and complete, and nothing of the old page shows. The name never wraps; in the tightest case, the landscape phone, it ends 12 px above the bottom edge. The real mark's filled parts are used, not strokes (design, decision 13).
-- [ ] 2.3 Commit ("checkpoint 2").
+- [x] 2.3 Commit ("checkpoint 2").
+  - *Notes:* committed together with checkpoint 3 as `cfd71b4`, because the still picture and the motion were built in one file.
 
 ## 3. Checkpoint 3 · Motion with `/impeccable animate`
 
@@ -147,13 +148,18 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
   - *Notes:* `ccg-pass-lift` went with the pass-through, and no selector or import is left unused in the passage or `ccg-pass.ts`. The published photographs all have a place (`photo-files` and `photo-brief` pass, 449 of 449 unit tests). Committed with the polish notes.
 ## 5. Verify, document, ship
 
-- [ ] 5.1 Full gate on the NTFS copy:
+- [x] 5.1 Full gate on the NTFS copy:
   - `next build --webpack` passes;
   - `tsc --noEmit` passes;
   - vitest passes, apart from the known lab-bridge baseline;
   - the full Playwright suite passes in all seven projects.
 
   Record the numbers here.
+  - *Notes (11 Dec 2026, at `90e7a3e`, the code that was pushed):*
+    - `next build --webpack` passes.
+    - `tsc --noEmit` shows nothing outside the stale generated `.next` types.
+    - vitest on `G:`: 56 files, 449 tests passed.
+    - The full Playwright suite with `playwright.config.ts` and the test databases, all seven projects: **473 passed, 40 skipped, 0 failed**, in 29.8 min. The push went out at 278 of 513 with no failure, on the owner's word.
 - [x] 5.2 Docs:
   - `web/DESIGN.md`, Motion: the passage and its timings; Photography: the replaced frames;
   - `web/PRODUCT.md`: the passage, and the owner's international-photographs decision of 10 Dec 2026.
