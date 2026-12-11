@@ -178,3 +178,9 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
     - **On ajarin.org, in Chromium at 1440×900 and 390×844 (touch, through the menu),** Philosophy → Programs and Programs → Contact each go closing, shut, opening, idle. The emblem names "Programs" and "Contact", `scrollY` is 0 at the clear, and at idle nothing of the passage keeps `will-change` or runs.
     - **Photographs:** Philosophy's opening shows `c0070` and the banquet `s0118`. Contact opens on `c0025r2`, the crop with the four colleagues and no Korean signs (screenshot `scratchpad/live3/live-1440-toContact.png`).
 - [ ] 5.5 The owner looks at the passage on their Samsung tablet. Leave this task open until they have; an emulator does not count.
+
+## After the archive (11 Dec 2026, owner: "fix flaws then push")
+
+- **The phone menu.** Its words now fade first (70 ms) over the panel's dark ground, and then the panel fades (90 ms). The fading "Philosophy" link no longer lies over the page's title. Filmed: the words are gone by 137 ms, and the page shows from 153 ms with nothing doubled (`motion/ccg-r4/menu-390`).
+- **Reduced motion.** The shade now fades almost to the ground (94–98%), so the new page's words and photograph arrive together beneath it, and it lifts over the finished page (`motion/ccg-r4/reduced-390`, `reduced-1440`).
+- `motion-lint` passes, and `ccg-passage.spec.ts` passes in all projects: 22 passed, 5 skipped.

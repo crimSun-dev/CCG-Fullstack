@@ -1762,8 +1762,11 @@ html[data-pass="opening"] .ccg-pass__sheet {
 }
 
 /* Pressed in the open phone menu: the panel fades in the first stretch of the closing, so it is the page
-   beneath, not the menu's half-erased rows, that closes onto the disc (motion review, round 1). */
-html[data-pass="closing"] .site-menu[open] .site-menu__panel { animation: ccg-pass-menu 120ms cubic-bezier(0.33, 0, 0.67, 1) both; }
+   beneath, not the menu's half-erased rows, that closes onto the disc (motion review, round 1). Its words go
+   first, over the panel's own dark ground, and only then the panel, so no menu word ever lies over the page's
+   title (they doubled for about 80 ms when both faded together). */
+html[data-pass="closing"] .site-menu[open] .site-menu__panel > * { animation: ccg-pass-menu 70ms cubic-bezier(0.33, 0, 0.67, 1) both; }
+html[data-pass="closing"] .site-menu[open] .site-menu__panel { animation: ccg-pass-menu 90ms cubic-bezier(0.33, 0, 0.67, 1) 70ms both; }
 @keyframes ccg-pass-menu { to { opacity: 0; } }
 @keyframes ccg-pass-close { from { transform: scale(48); } to { transform: scale(1); } }
 /* Ends just past the farthest corner: scale 40 (the hole's radius is 1.74vmax at 1; the farthest corner is 54 to
@@ -1785,10 +1788,12 @@ html[data-pass="closing"] .site-menu[open] .site-menu__panel { animation: ccg-pa
 }
 @keyframes ccg-pass-dim { from { opacity: 0; } to { opacity: 1; } }
 
-/* The dim is the reduced-motion passage only; with motion the stage and the sheet are opaque. */
+/* The shade is the reduced-motion passage only; with motion the stage and the sheet are opaque. It fades
+   almost to the ground, so the page is changed, and its photographs arrive, unseen beneath it: at 40-88% the
+   new page's words showed a frame or two before its photograph. */
 .ccg-pass::before {
   content: ""; position: absolute; inset: 0; display: none; opacity: 0;
-  background: radial-gradient(80% 70% at 50% 45%, rgb(3 5 7 / 0.4), rgb(3 5 7 / 0.88));
+  background: radial-gradient(80% 70% at 50% 45%, rgb(3 5 7 / 0.94), rgb(3 5 7 / 0.98));
 }
 @media (prefers-reduced-motion: reduce) {
   .ccg-pass > :not(.ccg-pass__stage), .ccg-pass__stage { display: none; }
