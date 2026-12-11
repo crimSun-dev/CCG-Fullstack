@@ -166,5 +166,9 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
     - `grep "Seoul street"` finds only the new PRODUCT line that records their replacement.
 - [x] 5.3 Show the owner (and ERRY) the captures and the photographs in place. Ask before pushing, and record the go-ahead in proposal.md.
   - *Notes:* the review folder is `CRIMSUN_POOL/ccg-lock-passage-review/` (README, the waiting picture at 1440 and 390, the mark close up, every frame of a phone passage, into Contact, and the photographs in place). The owner said "push"; the go-ahead is recorded in proposal.md.
-- [ ] 5.4 Push to `main-clean`. Watch ajarin.org until it serves the passage (deploy logs are not reachable). Check there: two passages at 1440 and 390 px, Contact's opening, the closing panel, and Philosophy's photographs. Record the results in this task's notes.
+- [x] 5.4 Push to `main-clean`. Watch ajarin.org until it serves the passage (deploy logs are not reachable). Check there: two passages at 1440 and 390 px, Contact's opening, the closing panel, and Philosophy's photographs. Record the results in this task's notes.
+  - *Notes (11 Dec 2026):*
+    - **Deploy:** pushed `f6f9a67..26aa5eb`. `/philosophy` served the passage (`ccg-pass__mark`) about three minutes later. `/`, `/philosophy`, `/contact`, `/team` and `/c-suite` answer 200.
+    - **On ajarin.org, in Chromium at 1440×900 and 390×844 (touch, through the menu),** Philosophy → Programs and Programs → Contact each go closing, shut, opening, idle. The emblem names "Programs" and "Contact", `scrollY` is 0 at the clear, and at idle nothing of the passage keeps `will-change` or runs.
+    - **Photographs:** Philosophy's opening shows `c0070` and the banquet `s0118`. Contact opens on `c0025r2`, the crop with the four colleagues and no Korean signs (screenshot `scratchpad/live3/live-1440-toContact.png`).
 - [ ] 5.5 The owner looks at the passage on their Samsung tablet. Leave this task open until they have; an emulator does not count.
