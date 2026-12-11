@@ -46,8 +46,9 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
   - *Notes (11 Dec 2026, a production build on the NTFS copy):* Contact, the panel on every page that ends with it, Philosophy's opening and Values were looked at at 390, 1024 and 1440 px. There is no Korean sign, screen or gesture, every face is whole, and the words are readable (see 1.2 for the Values re-crop). `living-photos`, `single-photo`, `photo-pages` and `photo-motion` passed 131 of 131 in all seven projects, and `framing` passed 2 of 2. The unit suite passed 444 of 444.
 ## 2. Checkpoint 2 · Shared nav and the still picture
 
-- [ ] 2.1 Move the CCG nav list and `isCurrent` into `web/src/lib/ccg-nav.ts`, with `passageLabelFor(path)` (Home for `/`, the nav label for a nav page or one under it, nothing otherwise) and `takesPassage(path)` (design, decision 7). `SiteNav.tsx` imports them. Verify with a new `tests/unit/ccg-nav.test.ts`, which covers every nav page, a program page, `/privacy`, and each excluded path (`/login`, `/register`, `/account`, `/admin`, `/c-suite`, `/office`, `/lab`, `/forgot-password`, `/reset-password`), and with an unchanged header at 1440 and 390 px.
-- [ ] 2.2 Read `web/DESIGN.md` ("World", "The mark", "Motion", "How motion is drawn") and the impeccable craft floor. Then build the shut picture in `web/src/components/CcgPassage.tsx` and a "the passage" section of `web/src/styles/site.css` (design, decision 2). Its parts:
+- [x] 2.1 Move the CCG nav list and `isCurrent` into `web/src/lib/ccg-nav.ts`, with `passageLabelFor(path)` (Home for `/`, the nav label for a nav page or one under it, nothing otherwise) and `takesPassage(path)` (design, decision 7). `SiteNav.tsx` imports them. Verify with a new `tests/unit/ccg-nav.test.ts`, which covers every nav page, a program page, `/privacy`, and each excluded path (`/login`, `/register`, `/account`, `/admin`, `/c-suite`, `/office`, `/lab`, `/forgot-password`, `/reset-password`), and with an unchanged header at 1440 and 390 px.
+  - *Notes:* `ccg-nav.test.ts` passes 5 of 5, covering every nav page, a program page, `/privacy` and the twelve excluded paths. The header is unchanged in the 1440 and 390 px shots (Philosophy marked current).
+- [x] 2.2 Read `web/DESIGN.md` ("World", "The mark", "Motion", "How motion is drawn") and the impeccable craft floor. Then build the shut picture in `web/src/components/CcgPassage.tsx` and a "the passage" section of `web/src/styles/site.css` (design, decision 2). Its parts:
   - the ground;
   - construction hairlines at the mark's radii, with the ±45° cuts;
   - the outer and inner Cs turned apart;
@@ -55,11 +56,12 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
   - the page name, with its short blue rule.
 
   Mount it in `web/src/app/(ccg)/layout.tsx`. Verify by forcing `html[data-pass="shut"]` on each page and screenshotting at 390, 768, 1024 and 1440 px, and at 200% zoom. The emblem is centred below the header and complete, the name never wraps or clips ("Why coaching" is the longest), and nothing shows the old page.
+  - *Notes:* forced `shut` with "Why coaching" (the longest name) and "Home", at 390×844, 768×1024, 1024×768, 1440×900, 844×390 landscape, and 1440×900 at 200% zoom (`scratchpad/pass-still`). The mark is centred below the header, crisp and complete, and nothing of the old page shows. The name never wraps; in the tightest case, the landscape phone, it ends 12 px above the bottom edge. The real mark's filled parts are used, not strokes (design, decision 13).
 - [ ] 2.3 Commit ("checkpoint 2").
 
 ## 3. Checkpoint 3 · Motion with `/impeccable animate`
 
-- [ ] 3.1 Implement the phase machine on `html[data-pass]` from the C-Suite pattern (design, decision 1). It covers:
+- [x] 3.1 Implement the phase machine on `html[data-pass]` from the C-Suite pattern (design, decision 1). It covers:
   - click capture for passage links only;
   - prefetch while the passage closes, and push once it is shut;
   - opening two frames after arrival;
@@ -75,12 +77,41 @@ Builds run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public-web`, synced w
   - a redirected link opens onto where it lands;
   - no JavaScript means plain links;
   - at idle no part keeps `will-change` or runs an animation.
-- [ ] 3.2 Run `/impeccable animate` on the passage. Write the motion thesis (focal moment: the lock; continuity: the page closing onto the disc and the next page opening from it; feedback: the name; budget), then implement closing and opening (design, decisions 3 and 4). Implement the reduced-motion dim (decision 8). Verify `vitest run tests/unit/motion-lint.test.ts` passes.
-- [ ] 3.3 Hold the entrances (design, decision 5): `lib/ccg-pass.ts` `whenPassOpen()`, used by the living fields and the home film, and the CSS hold on arrival entrances. Verify by e2e: entering Contact through the passage, its photograph's opening through the mark starts only after `data-pass-clear`; entering Home, the film has not advanced before clear; a direct visit starts both as today.
-- [ ] 3.4 Verify the page is at its top when uncovered (design, decision 6). An e2e test follows a link from far down Philosophy to Programs and checks that `scrollY` is 0 at `data-pass-clear` and on every frame after it.
-- [ ] 3.5 On the NTFS copy, film normal motion at 1440 and 390 px (the phone through the menu), reduced motion at both, and Philosophy → Contact (the lock, then Contact's photograph opening). Send a fresh `impeccable-motion-reviewer` the request, the thesis, the captures, DESIGN.md's motion rules and the craft-floor path. Apply its fixes and get a verdict pass, two rounds at most. Record each round and every fix in this task's notes.
-- [ ] 3.6 Run the motion probe over one passage in Chromium: no more than 12 paints of the passage's parts, and no more than 4 compositor passes in a frame (design, decision 9). Add it to `ccg-passage.spec.ts` as a Chromium-only `@motion` test. Commit ("checkpoint 3").
+  - *Notes:* `ccg-passage.spec.ts` covers phases and names, every page named, the top of the page, Back, a redirect, the excluded links, reduced motion and no JavaScript, plus the probe, the held opening and the film. On a production build of the NTFS copy, in all seven projects: 22 passed, 5 skipped (the Chromium-only probe elsewhere).
+- [x] 3.2 Run `/impeccable animate` on the passage. Write the motion thesis (focal moment: the lock; continuity: the page closing onto the disc and the next page opening from it; feedback: the name; budget), then implement closing and opening (design, decisions 3 and 4). Implement the reduced-motion dim (decision 8). Verify `vitest run tests/unit/motion-lint.test.ts` passes.
+- [x] 3.3 Hold the entrances (design, decision 5): `lib/ccg-pass.ts` `whenPassOpen()`, used by the living fields and the home film, and the CSS hold on arrival entrances. Verify by e2e: entering Contact through the passage, its photograph's opening through the mark starts only after `data-pass-clear`; entering Home, the film has not advanced before clear; a direct visit starts both as today.
+  - *Notes:* `lib/ccg-pass.ts` `whenPassOpen()` now holds `LivingField`'s start and the home film's `io.observe`, and `site.css` pauses the page title's rise and the construction drawing's trace until `data-pass-clear`. Tests: Contact's photograph adds its backdrop only after the clear (or at idle); a direct visit opens at once; the home film's `--played` is 0 at the clear.
+- [x] 3.4 Verify the page is at its top when uncovered (design, decision 6). An e2e test follows a link from far down Philosophy to Programs and checks that `scrollY` is 0 at `data-pass-clear` and on every frame after it.
+  - *Notes:* following the header link from near the foot of Philosophy, `scrollY` is 0 at `data-pass-clear` and in every note after it. The test passes in all projects.
+  - *Notes:* the thesis, as sent to the reviewer: the focal moment is the lock, where the two Cs turn ±45° to rest together and a hairline marks it; continuity runs from the page closing onto the pale disc to the next page opening from under it, with the mark passing through its own centre; the feedback is the name; the budget is transform, opacity and one visibility step. Reduced motion is a 160/220 ms dim. `motion-lint` passes.
+- [x] 3.5 On the NTFS copy, film normal motion at 1440 and 390 px (the phone through the menu), reduced motion at both, and Philosophy → Contact (the lock, then Contact's photograph opening). Send a fresh `impeccable-motion-reviewer` the request, the thesis, the captures, DESIGN.md's motion rules and the craft-floor path. Apply its fixes and get a verdict pass, two rounds at most. Record each round and every fix in this task's notes.
+  - *Notes (11 Dec 2026):*
+    - **Before review, from my own look** (`motion/ccg-r1`, first films):
+      - the sheet left the old page showing at the sides at 1440 px, so it went to 160vmax;
+      - a one-step lift left about 200 ms of near-black, so the mark now passes through the centre;
+      - the pass-through faded too late.
+    - **Round 1** (fresh `impeccable-motion-reviewer`, `motion/ccg-r1`): fix.
+      1. A 15% ghost of the Cs lingered over the new page.
+      2. Two mark gestures came back to back on Contact and Programs, with a held close-up between them.
+      3. With reduced motion, the dim lifted over a page whose photograph had not arrived.
+      4. The phone menu's rows eroded, then black, then the mark popped in.
 
+      The lock, the hairline, the shut picture, the hole's feather and reduced motion's shade were kept.
+    - **Fixes:**
+      1. The pass-through is gone by 45%, with its scale capped at 1.8.
+      2. (a) Fields wait for the passage to end, and a single photograph then opens with no first-turn wait. (b), dropping the field's second 45° turn, was held for the owner.
+      3. With reduced motion, the opening waits for the on-screen resting photographs to decode, at most 400 ms.
+      4. The menu panel fades with the closing.
+    - **Round 2** (`motion/ccg-r2`): 1, 3 and 4 **resolved**. The closing hole was confirmed to end on the pale disc (same centre, within about 2 px). 2a **partial**: the page still held still for 150–230 ms, because the hole kept growing past the corners after the last visible change. Minor: the fading menu's "Philosophy" briefly doubled the page title.
+    - **After the two rounds, applied and measured here, not reviewed** (`motion/ccg-r3`):
+      - the opening ends at scale 40, just past the farthest corner from a landscape phone to a portrait tablet;
+      - the sheet's animation timeline sets `data-pass-ending` at 620 ms, and `whenPassOver` treats that as over;
+      - the menu fade is 120 ms.
+
+      Mean frame change: on the phone the field starts on the next frame after the uncovering's last visible change (1104 → 1120 ms), and on Contact there is a single quiet frame (1421 ms). The menu double text is down to about 80 ms. It remains, as a known minor.
+- [x] 3.6 Run the motion probe over one passage in Chromium: no more than 12 paints of the passage's parts, and no more than 4 compositor passes in a frame (design, decision 9). Add it to `ccg-passage.spec.ts` as a Chromium-only `@motion` test. Commit ("checkpoint 3").
+
+  - *Notes:* in `ccg-passage.spec.ts` (Chromium): 8 paints of the passage's parts, and at most 3 compositor passes in a frame, measured into Privacy. Philosophy's own photograph opening takes 8 passes with no passage at all (design, decision 13).
 ## 4. Checkpoint 4 · `/impeccable polish`
 
 - [ ] 4.1 Run `/impeccable polish` on the passage across Home, Philosophy, Why, Programs, a program page, The coach, Team, Locations, Contact and Privacy, and on the replaced photographs in their places. Check and record each case:

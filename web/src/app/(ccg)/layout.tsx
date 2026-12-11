@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Ambient } from "@/components/Ambient";
+import { CcgPassage } from "@/components/CcgPassage";
 import { SiteNav } from "@/components/SiteNav";
 import { BRAND } from "@/content/deck-copy";
 import "@/styles/scrollcraft.css";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="sc-grain" aria-hidden="true" />
         <SiteNav />
         <main>{children}</main>
+        <CcgPassage />
         <footer className="site-foot">
           <div className="ccg-wrap">
             <p>

@@ -86,7 +86,9 @@ export function createTurns(frames: readonly string[], random: () => number = Ma
   };
 }
 
-export function createField(root: HTMLElement) {
+/** `arrived`: the page was reached through the passage between CCG pages, which has just ended, so a single
+ *  photograph opens at once, as the second beat of that arrival, rather than after FIRST_TURN. */
+export function createField(root: HTMLElement, { arrived = false }: { arrived?: boolean } = {}) {
   const stage = root.closest<HTMLElement>("[data-stage]") ?? root;
   const box = root.querySelector<HTMLElement>(".living__photos")!;
   const abort = new AbortController();
@@ -664,7 +666,7 @@ export function createField(root: HTMLElement) {
     if (run && !raf && !asleep) {
       if (!started) {
         start();
-        nextTurn = clock + FIRST_TURN;
+        nextTurn = clock + (arrived && lone ? 0 : FIRST_TURN);
       }
       last = performance.now();
       raf = requestAnimationFrame(frame);

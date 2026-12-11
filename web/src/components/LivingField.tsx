@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { behaviourOf, createField, type Backdrop } from "@/lib/living-field";
+import { whenPassOver } from "@/lib/ccg-pass";
 
 /** One Pause for every field on the page. */
 const PAUSE_EVENT = "ccg:photos-paused";
@@ -36,14 +37,17 @@ export function LivingField({ items, label, className }: { items: LivingItem[]; 
     const el = root.current;
     if (!el) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => {
+    const apply = (arrived = false) => {
       api.current?.destroy();
-      api.current = reduced.matches ? null : createField(el);
+      api.current = reduced.matches ? null : createField(el, { arrived });
       setLive(!reduced.matches);
       setPaused(false);
     };
-    apply();
-    reduced.addEventListener("change", apply);
+    // A field on a page the passage is still opening onto starts once it is over, and a single photograph
+    // then opens at once, as the second beat of the arrival (lib/ccg-pass.ts; motion review, round 1).
+    const hold = whenPassOver(apply);
+    const onReduced = () => apply();
+    reduced.addEventListener("change", onReduced);
     const onPause = (e: Event) => {
       const value = (e as CustomEvent<boolean>).detail;
       api.current?.setPaused(value);
@@ -51,8 +55,9 @@ export function LivingField({ items, label, className }: { items: LivingItem[]; 
     };
     window.addEventListener(PAUSE_EVENT, onPause);
     return () => {
+      hold();
       window.removeEventListener(PAUSE_EVENT, onPause);
-      reduced.removeEventListener("change", apply);
+      reduced.removeEventListener("change", onReduced);
       api.current?.destroy();
       api.current = null;
     };

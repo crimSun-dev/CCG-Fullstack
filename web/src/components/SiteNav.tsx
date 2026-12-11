@@ -3,24 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { CCG_NAV, isCurrent } from "@/lib/ccg-nav";
 import { LogoMark } from "./LogoMark";
-
-const LINKS = [
-  ["/philosophy", "Philosophy"],
-  ["/why", "Why coaching"],
-  ["/programs", "Programs"],
-  ["/coach", "The coach"],
-  ["/team", "Team"],
-  ["/locations", "Locations"],
-  ["/contact", "Contact"],
-] as const;
 
 // The last nav item: "Sign in", or "Your account" once the session answers. Unknown until then.
 type Session = "unknown" | "signed-in" | "signed-out";
-
-function isCurrent(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export function SiteNav() {
   const pathname = usePathname() ?? "/";
@@ -87,7 +74,7 @@ export function SiteNav() {
 
   const items = (
     <ul>
-      {LINKS.map(([href, label]) => (
+      {CCG_NAV.map(([href, label]) => (
         <li key={href}>
           <Link href={href} aria-current={isCurrent(pathname, href) ? "page" : undefined}>
             {label}

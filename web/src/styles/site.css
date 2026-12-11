@@ -947,6 +947,11 @@ html:not([data-motion="on"]) .hero__field { display: none; }
 .page-shell__field .field__lines circle, .page-shell__field .field__accent { stroke-dasharray: 1; }
 .page-shell__field .field__accent { animation: ccg-trace 2.4s var(--sc-ease-out) 0.2s both; }
 @keyframes ccg-rise { from { opacity: 0; translate: 0 24px; } }
+/* Arriving through the passage between CCG pages, the entrance waits for the mark to lift (data-pass-clear),
+   so it plays as the page is uncovered rather than unseen behind it. */
+html:is([data-pass="closing"], [data-pass="shut"], [data-pass="opening"]:not([data-pass-clear])) :is(.page__title, .why__open, .page .coach__name, .page-shell__field .field__accent) {
+  animation-play-state: paused;
+}
 @keyframes ccg-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @supports (animation-timeline: view()) {
   .statement, .program-list section, .team li, .offices section, .figure, .benefits-home__list li, .team-home__list li, .orbit__item, .spec > div {
@@ -1647,3 +1652,149 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
     -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 92%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 92%, transparent);
   }
 }
+
+/* ================================================================ the passage (components/CcgPassage.tsx)
+   The passage between CCG pages, drawn from the emblem (openspec change ccg-lock-passage-and-international-
+   photos): the page closes onto the mark's pale centre; the mark waits with its two Cs turned apart and the
+   next page's name below it; then the Cs turn and lock, as in the logo deck, and the next page opens out of
+   the centre. html[data-pass] is idle, closing, shut or opening. Only transform and opacity move, with one
+   visibility step; the centre is a sheet of the ground with a round hole, grown and shrunk by scale. */
+
+/* Above the header's layer, so it covers an open phone menu; it starts below the header bar, which stays. */
+.ccg-pass {
+  position: fixed;
+  inset: var(--ccg-head) 0 0;
+  z-index: calc(var(--sc-z-chrome) + 1);
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+  container-type: size;
+  /* The mark's size follows the long side, so the hole that closes onto its centre keeps one ratio to it. */
+  --m: 19vmax;
+  --cx: 50cqw;
+  --cy: 44cqh;
+}
+html:is([data-pass="closing"], [data-pass="shut"], [data-pass="opening"]) .ccg-pass { visibility: visible; }
+html:is([data-pass="closing"], [data-pass="shut"]) .ccg-pass { pointer-events: auto; cursor: progress; }
+.ccg-pass > *, .ccg-pass__stage > *, .ccg-pass__mark > * { position: absolute; display: block; }
+
+/* The ground, with the centre in it. Drawn small and scaled: at scale(1) its hole is the pale disc exactly
+   and the sheet still reaches past every edge (it is 160vmax across, so a wide screen's sides are covered
+   even when it has closed onto the disc), at 40 the hole is past every corner. Its edge is a dark feather
+   with no colour in it: a colour band in a layer magnified this far breaks into beads (the C-Suite passage's
+   motion review). */
+.ccg-pass__sheet {
+  left: calc(var(--cx) - 80vmax);
+  top: calc(var(--cy) - 80vmax);
+  width: 160vmax;
+  height: 160vmax;
+  background: radial-gradient(circle, transparent calc(var(--m) * 0.0916), rgb(3 5 7 / 0.7) calc(var(--m) * 0.099), var(--ccg-black) calc(var(--m) * 0.116));
+  opacity: 0;
+}
+
+/* The shut picture: the mark and the name over the sheet, complete the moment they are shown, with nothing in
+   them that animates in, so an opening that starts at any moment never cuts an entrance short. The sheet is
+   the ground; its hole sits under the pale disc. */
+.ccg-pass__stage { inset: 0; opacity: 0; }
+.ccg-pass__mark {
+  left: calc(var(--cx) - var(--m) / 2);
+  top: calc(var(--cy) - var(--m) / 2);
+  width: var(--m);
+  height: var(--m);
+}
+/* the construction drawing at the mark's own radii: its r 100 is the outer C's */
+.ccg-pass__field { inset: calc(var(--m) * -0.12); width: auto; height: auto; }
+.ccg-pass__c { inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ccg-pass__c--outer { fill: var(--ccg-blue); transform: rotate(-45deg); }
+.ccg-pass__c--inner { fill: var(--ccg-blue-inner); transform: rotate(45deg); }
+.ccg-pass__wedge { fill: var(--ccg-pale); }
+.ccg-pass__disc {
+  left: calc(50% - var(--m) * 0.0916);
+  top: calc(50% - var(--m) * 0.0916);
+  width: calc(var(--m) * 0.1832);
+  height: calc(var(--m) * 0.1832);
+  border-radius: 50%;
+  background: var(--ccg-pale);
+}
+/* the lock's click: one hairline at the outer C's radius, drawn at the mark's size and never scaled far */
+.ccg-pass__ring { inset: 0; border: 1px solid var(--ccg-pale); border-radius: 50%; opacity: 0; }
+.ccg-pass__name {
+  left: 0;
+  right: 0;
+  top: calc(var(--cy) + var(--m) * 0.62 + 1rem);
+  margin: 0;
+  text-align: center;
+  font: 760 clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem) / 1.1 var(--sc-font-display);
+  letter-spacing: -0.02em;
+  color: var(--sc-ink);
+  white-space: nowrap;
+}
+/* the short outer-C blue rule, as under the header's lockup */
+.ccg-pass__name::after { content: ""; display: block; width: 3rem; height: 2px; margin: 0.875rem auto 0; background: var(--ccg-blue); }
+
+html:is([data-pass="shut"], [data-pass="opening"]) .ccg-pass__stage { opacity: 1; }
+html[data-pass="shut"] .ccg-pass__sheet { opacity: 1; }
+
+/* Closing, 360 ms: the page closes onto the mark's centre. Most of it is covered early, and the last stretch
+   is slow, so the hole settles onto the disc rather than snapping to it. */
+html[data-pass="closing"] .ccg-pass__sheet {
+  opacity: 1;
+  will-change: transform;
+  animation: ccg-pass-close 360ms cubic-bezier(0.33, 0.45, 0.5, 1) both;
+}
+
+/* Opening, 760 ms. The name lifts away; the two Cs turn into the mark's own angle together and lock; a
+   hairline marks the lock. At 260 ms, when the lock is complete (data-pass-clear, the new page's entrance
+   starts), the next page opens out from under the pale disc while the mark passes by, growing and fading, as
+   if the view goes through the centre of the logo. No part of the page shows before the lock. */
+html[data-pass="opening"] .ccg-pass__name { animation: ccg-pass-name 180ms cubic-bezier(0.5, 0, 0.75, 0) both; }
+html[data-pass="opening"] .ccg-pass__c--outer { animation: ccg-pass-lock-outer 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+html[data-pass="opening"] .ccg-pass__c--inner { animation: ccg-pass-lock-inner 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+html[data-pass="opening"] .ccg-pass__ring { animation: ccg-pass-ring 200ms cubic-bezier(0.2, 0.6, 0.3, 1) 240ms both; }
+html[data-pass="opening"] .ccg-pass__mark { animation: ccg-pass-through 340ms linear 260ms both; }
+/* Slow out of the centre, so it is seen to widen, then quick enough to clear every corner well before the end. */
+html[data-pass="opening"] .ccg-pass__sheet {
+  opacity: 1;
+  will-change: transform;
+  /* ccg-pass-ending marks the moment the uncovering is all but done (data-pass-ending): the page's own opening
+     starts there, not after the hole's last stretch past the corners, where nothing changes on screen. */
+  animation: ccg-pass-open 500ms cubic-bezier(0.6, 0.05, 0.6, 0.8) 260ms both, ccg-pass-ending 1ms linear 620ms both;
+}
+
+/* Pressed in the open phone menu: the panel fades in the first stretch of the closing, so it is the page
+   beneath, not the menu's half-erased rows, that closes onto the disc (motion review, round 1). */
+html[data-pass="closing"] .site-menu[open] .site-menu__panel { animation: ccg-pass-menu 120ms cubic-bezier(0.33, 0, 0.67, 1) both; }
+@keyframes ccg-pass-menu { to { opacity: 0; } }
+@keyframes ccg-pass-close { from { transform: scale(48); } to { transform: scale(1); } }
+/* Ends just past the farthest corner: scale 40 (the hole's radius is 1.74vmax at 1; the farthest corner is 54 to
+   65vmax away, from a landscape phone to a portrait tablet). At 50 the last ~200 ms grew it where nothing
+   changed, and the page sat still before its own opening (motion review, round 2). */
+@keyframes ccg-pass-open { from { transform: scale(1); } to { transform: scale(40); } }
+@keyframes ccg-pass-ending { from, to { visibility: visible; } }
+@keyframes ccg-pass-name { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes ccg-pass-lock-outer { from { transform: rotate(-45deg); } to { transform: rotate(0deg); } }
+@keyframes ccg-pass-lock-inner { from { transform: rotate(45deg); } to { transform: rotate(0deg); } }
+@keyframes ccg-pass-ring { from { opacity: 0; transform: scale(1); } 20% { opacity: 0.9; } to { opacity: 0; transform: scale(1.3); } }
+/* Gone by 45%, before the hole's edge passes the outer C: a 15% tail left a ghost of the Cs over the new title
+   and photograph (motion review, round 1). It holds its strength at first, so the page is seen through the
+   logo's gaps. */
+@keyframes ccg-pass-through {
+  from { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6); }
+  45% { transform: scale(1.4); opacity: 0; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+@keyframes ccg-pass-dim { from { opacity: 0; } to { opacity: 1; } }
+
+/* The dim is the reduced-motion passage only; with motion the stage and the sheet are opaque. */
+.ccg-pass::before {
+  content: ""; position: absolute; inset: 0; display: none; opacity: 0;
+  background: radial-gradient(80% 70% at 50% 45%, rgb(3 5 7 / 0.4), rgb(3 5 7 / 0.88));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ccg-pass > :not(.ccg-pass__stage), .ccg-pass__stage { display: none; }
+  .ccg-pass::before { display: block; }
+  html[data-pass="closing"] .ccg-pass::before { animation: ccg-pass-dim 160ms linear both; }
+  html[data-pass="shut"] .ccg-pass::before { opacity: 1; }
+  html[data-pass="opening"] .ccg-pass::before { animation: ccg-pass-dim 220ms linear reverse both; }
+}
+@media print { .ccg-pass { display: none; } }

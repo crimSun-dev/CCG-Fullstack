@@ -103,6 +103,12 @@ The Cs are turned apart: the outer 45° anticlockwise of rest and the inner 45°
 
 **12. Cross-change wording.** In the open change `reduce-ccg-photo-rotation`, "Every closing panel shows the same photograph" changes "the faces of the four people in it" to "the faces of the people in it", in the requirement and in its scenario. The behaviour is unchanged; only the count was tied to `c0025`.
 
+**13. Refinements made while building (11 Dec 2026).**
+- **The real mark, not strokes.** The Cs are the flat mark's filled parts (`ccg-mark.svg`): the outer C, and the inner C with its pale wedge. At passage size the stroked Cs of the living-field mark read as a diagram. The filled parts are the logo itself, so the lock is the logo completing.
+- **The sheet is the ground.** At `shut` the sheet stays at `scale(1)` with its hole under the pale disc, and the mark and the name stand over it. There is no separate black backdrop. The sheet is 160vmax across, not 80: at 80 a wide screen's sides showed the old page in strips once it had closed onto the disc (filmed at 1440 px).
+- **Through the centre.** The mark no longer lifts in one step at 280 ms. That left some 200 ms of near-black while the hole started slowly from the disc. Now, when the lock completes at 260 ms (`data-pass-clear`, from the outer C's `animationend`), the hole widens from under the disc while the mark grows to 2.2 times and fades over 340 ms, mostly gone by two thirds, as if the view went through the logo's centre. A later fade left the blue Cs over the new page's photograph (filmed at 390 px).
+- **The compositor is measured into Privacy.** Philosophy's own photograph opening takes 8 compositor passes on a direct visit with no passage, so a passage into it measures the page, not the passage. Into Privacy, the passage peaks at 3 passes; one passage paints its parts 8 times.
+
 ## Risks / Trade-offs
 
 - **[Risk] A passage on every navigation makes a content site feel slower.** → The passage stays at about 1.1 s plus loading, the length the owner accepted on the C-Suite; prefetch runs while it closes; it opens two frames after the page paints. If the owner finds it long on CCG's more frequent page changes, the lock can shorten first, then the hole.

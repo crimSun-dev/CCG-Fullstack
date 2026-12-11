@@ -5,6 +5,7 @@ import { ConstructionField } from "@/components/ConstructionField";
 import { EMBLEM_GLB_SRC, MARK_CENTRED_SRC, PEOPLE_ICON_SRC } from "@/components/LogoMark";
 import { BRAND, LOGO_STORY } from "@/content/deck-copy";
 import type { Film, FilmFrame } from "./emblem-film";
+import { whenPassOpen } from "@/lib/ccg-pass";
 
 // Act 1 of the home page. One stage, one assembly sequence, in the logo deck's order:
 //   whole mark -> outer C -> inner C -> center disc -> inner C + disc + wedge -> disc + wedge
@@ -291,6 +292,7 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
       { threshold: 0.25 },
     );
 
+    let holdPass: () => void = () => undefined;
     const wait = window.setTimeout(() => showStill(`no model after ${MODEL_WAIT} ms`), MODEL_WAIT);
     (async () => {
       try {
@@ -304,7 +306,8 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
         window.clearTimeout(wait);
         film = made;
         sec.classList.add("is-live");
-        io.observe(sec);
+        // Arriving through the passage, the film starts as the passage opens (lib/ccg-pass.ts).
+        holdPass = whenPassOpen(() => io.observe(sec));
         sized.observe(stg);
         setButton();
         applyCues(0);
@@ -319,6 +322,7 @@ export function AssemblyHero({ tagline }: { tagline: string }) {
     return () => {
       disposed = true;
       window.clearTimeout(wait);
+      holdPass();
       io.disconnect();
       sized.disconnect();
       if (raf) cancelAnimationFrame(raf);
