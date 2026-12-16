@@ -72,8 +72,10 @@ API. Animate only `transform` and `opacity`. Stage by path, never `git add -A`. 
   - *Notes (16 Dec 2026):* DESIGN.md ("Photography"): the brief bullet notes the 7, 11 and 16 Dec amendments and the per-photo `consent`, `on` and `denoise`; the international bullet no longer names `s0102` and names the Locations page's tower as the one place a city is named; a new bullet records the 16 Dec placement, the tower's source and blur, and the 0.62 phone veil. PRODUCT.md ("International photographs") records the 16 Dec changes and that The Prominence's photograph is the owner's, confirmed for use. `s0102`, `c0048` and `s0103` appear in the docs only as held back. "Living photograph fields" needed no change: Pause still stops every field that takes turns.
 ## 4. Close
 
-- [ ] 4.1 Commit checkpoints 0–3 on `main-clean`, staged by path. Verify that `git log` shows the commits and that `git status` is clean for product files, with `CRIMSUN_POOL/` and `Assets/` still untracked.
-- [ ] 4.2 Record the owner's go-ahead to push in this task's notes. The tower's rights were already confirmed on 16 Dec 2026.
+- [x] 4.1 Commit checkpoints 0–3 on `main-clean`, staged by path. Verify that `git log` shows the commits and that `git status` is clean for product files, with `CRIMSUN_POOL/` and `Assets/` still untracked.
+  - *Notes (16 Dec 2026):* one commit for checkpoints 0–3, `278c515` on `main-clean`, staged by path: 69 files (17 added, 34 deleted, 18 modified), with the change's own artifacts. No trailer. Afterwards `git status` shows no tracked change; `CRIMSUN_POOL/`, `Assets/`, `GG8/` and the decks remain untracked. Ahead of `origin/main-clean` by this commit alone.
+- [x] 4.2 Record the owner's go-ahead to push in this task's notes. The tower's rights were already confirmed on 16 Dec 2026.
+  - *Notes (16 Dec 2026):* the owner said to push ("WPUSH", 16 Dec 2026), after the gate results, the crown-trim finding and the flaky tests were reported. The tower's rights were confirmed earlier the same day.
 - [ ] 4.3 Push to `main-clean`. Verify the deploy by watching ajarin.org: the build ID changes, and `/philosophy` Values and Benefits, `/why` research and `/locations` show the new photographs.
 - [ ] 4.4 The owner looks on the Samsung tablet. Leave this open until they really have; an emulator does not count.
 - [ ] 4.5 Before archiving, confirm that `reduce-ccg-photo-rotation` has been archived first (proposal.md, "Archive order"). Verify `openspec validate ccg-values-research-locations-photos` passes.
