@@ -69,13 +69,14 @@ function frameCountByPage(frames: readonly EventFrame[]): Map<string, number> {
 describe("photo ledger", () => {
   const held = Object.keys(NOT_PUBLISHED);
 
-  it("accounts for all 90 frames, 40 CCG, 45 C-Suite, 4 new on 4 Dec (one replaced on 7 Dec) and 1 on 6 Dec: published, or held back with a reason", () => {
+  it("accounts for all 91 frames, 40 CCG, 45 C-Suite, 4 new on 4 Dec (one replaced on 7 Dec), 1 on 6 Dec and 1 on 16 Dec: published, or held back with a reason", () => {
     expect(EVENT_FRAMES.filter((p) => p.set === "ccg").length + held.filter((f) => f.startsWith("CCG/")).length).toBe(40);
     expect(EVENT_FRAMES.filter((p) => p.set === "csuite").length + held.filter((f) => f.startsWith("C-Suite/")).length).toBe(45);
     expect(EVENT_FRAMES.filter((p) => p.set === "dec4").map((p) => p.id)).toEqual(["n0002", "n0003", "n0004"]);
     // n0001, the five at the restaurant table, left the /contact opening on 7 Dec 2026; its file moved to Removed Parts.
     expect(held.filter((f) => f.startsWith("Updated Format/CCG/"))).toEqual(["Updated Format/CCG/Removed Parts/WhatsApp Image 2026-12-04 at 14.41.50.jpeg"]);
     expect(EVENT_FRAMES.filter((p) => p.set === "dec6").map((p) => p.id)).toEqual(["n0005"]);
+    expect(EVENT_FRAMES.filter((p) => p.set === "dec16").map((p) => p.id)).toEqual(["n0006"]);
     for (const [file, reason] of Object.entries(NOT_PUBLISHED)) expect(reason.trim(), file).not.toBe("");
   });
 
@@ -199,6 +200,14 @@ describe("photo ledger", () => {
     const banned = ["0157", "0107", "0115", "0129", "0131", "0141"].map((n) => `C-Suite/IMG-20261202-WA${n}.jpg`);
     const published = [...EVENT_FRAMES.map((p) => p.source), ...VIEW_IDS.map((id) => (photoById(VIEWS[id].frame) as EventFrame).source)];
     expect(published.filter((s) => banned.includes(s))).toEqual([]);
+    for (const file of banned) expect(NOT_PUBLISHED[file], file).toBeTruthy();
+  });
+
+  // Owner, 16 Dec 2026: the "Hungry Tiger" slide (Korean text on the screen) leaves "What the research says",
+  // and the Gangnam tower leaves the /locations opening. Neither may come back unnoticed.
+  it("never publishes the slide with Korean text or the Seoul tower (owner, 16 Dec 2026)", () => {
+    const banned = ["CCG/IMG-20261202-WA0048.jpg", "C-Suite/IMG-20261202-WA0103.jpg"];
+    expect(EVENT_FRAMES.map((p) => p.source).filter((s) => banned.includes(s))).toEqual([]);
     for (const file of banned) expect(NOT_PUBLISHED[file], file).toBeTruthy();
   });
 

@@ -230,25 +230,6 @@
       1920
     ]
   },
-  "c0048": {
-    "edgeLuma": 0.1716,
-    "edges": {
-      "top": 0.385,
-      "right": 0.0855,
-      "bottom": 0.0976,
-      "left": 0.1228
-    },
-    "p95Luma": 0.6468,
-    "source": {
-      "width": 4000,
-      "height": 1868
-    },
-    "widths": [
-      640,
-      1280,
-      1920
-    ]
-  },
   "c0051": {
     "edgeLuma": 0.124,
     "edges": {
@@ -474,6 +455,25 @@
       1280
     ]
   },
+  "n0006": {
+    "edgeLuma": 0.0918,
+    "edges": {
+      "top": 0.2149,
+      "right": 0.0462,
+      "bottom": 0.0642,
+      "left": 0.0449
+    },
+    "p95Luma": 0.3435,
+    "source": {
+      "width": 1519,
+      "height": 760
+    },
+    "widths": [
+      640,
+      1280,
+      1519
+    ]
+  },
   "p-ck-song": {
     "edgeLuma": 0.0283,
     "edges": {
@@ -557,43 +557,6 @@
     },
     "widths": [
       288
-    ]
-  },
-  "s0102": {
-    "edgeLuma": 0.2272,
-    "edges": {
-      "top": 0.2934,
-      "right": 0.1674,
-      "bottom": 0.2032,
-      "left": 0.244
-    },
-    "p95Luma": 0.495,
-    "source": {
-      "width": 585,
-      "height": 740
-    },
-    "widths": [
-      480,
-      585
-    ]
-  },
-  "s0103": {
-    "edgeLuma": 0.2931,
-    "edges": {
-      "top": 0.455,
-      "right": 0.3501,
-      "bottom": 0.093,
-      "left": 0.2739
-    },
-    "p95Luma": 0.5442,
-    "source": {
-      "width": 1080,
-      "height": 1407
-    },
-    "widths": [
-      480,
-      960,
-      1080
     ]
   },
   "s0105": {

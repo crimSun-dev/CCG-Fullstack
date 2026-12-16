@@ -38,7 +38,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageCms, ImageOps
+from PIL import Image, ImageCms, ImageFilter, ImageOps
 from scipy import ndimage
 
 WEB = Path(__file__).resolve().parent.parent
@@ -85,8 +85,19 @@ VIEWS_JSON = json.loads((WEB / "src" / "content" / "c-suite-views.json").read_te
 VIEWS = VIEWS_JSON["views"]
 REVISIONS = json.loads((WEB / "src" / "content" / "photo-revisions.json").read_text(encoding="utf-8"))
 BRIEF_ROOT = "Updated Format/CCG"
+# The consent and day of the 4 December brief's new files. A file supplied later carries its own in the
+# brief (`consent`, `on`): The Prominence, 16 December 2026.
 CONSENT_NEW = "owner-confirmed 2026-12-04"
 NEW_ON = "2026-12-04"
+OWN_PROVENANCE = {
+    f"{BRIEF_ROOT}/{folder}/{p['file']}": (p["consent"], p["on"])
+    for folder, f in BRIEF["folders"].items()
+    for p in f["photos"]
+    if "consent" in p
+}
+# A light Gaussian blur (radius in px) before encoding, for a source whose colours were reduced to a GIF
+# palette: it removes the dither from the sky and keeps the tower's light lines (16 Dec 2026).
+DENOISE = {p["frame"]: p["denoise"] for f in BRIEF["folders"].values() for p in f["photos"] if "denoise" in p}
 OPENS = {p["frame"] for f in BRIEF["folders"].values() if "fields" in f for p in f["photos"]}
 NEW = {
     p["frame"]: f"{BRIEF_ROOT}/{folder}/{p['file']}"
@@ -140,6 +151,8 @@ def provenance(source: str) -> tuple[str, str]:
     """(consent, the day it was supplied) for a ledger source path."""
     if source in LATER:
         return f"owner-supplied {LATER[source]}", LATER[source]
+    if source in OWN_PROVENANCE:
+        return OWN_PROVENANCE[source]
     return (CONSENT_NEW, NEW_ON) if source.startswith(BRIEF_ROOT) else (CONSENT, SUPPLIED_ON)
 
 
@@ -150,6 +163,8 @@ def open_frame(pid: str, file: Path) -> tuple[Image.Image, tuple[int, int]]:
     if pid in FRAME_CROPS:
         c = FRAME_CROPS[pid]
         im = im.crop((c["x"], c["y"], c["x"] + c["w"], c["y"] + c["h"]))
+    if pid in DENOISE:
+        im = im.filter(ImageFilter.GaussianBlur(DENOISE[pid]))
     return im, original
 
 

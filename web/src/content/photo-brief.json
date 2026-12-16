@@ -1,5 +1,5 @@
 {
-  "_": "The owner's photo brief of 4 December 2026, as amended by the owner on 7 December 2026 (Vision keeps one photograph, on Home only; Contact Us opens on the Get In Touch photograph), and by the owner on 11 December 2026 (international photographs in place of the Seoul street photographs: the Contact Us and Get In Touch photograph and the Values photograph are cropped clear of their Korean signs, frame-crops.json; Philosophy's second photograph is the banquet, WA0118), as data. `folders` are under Assets/Updated Format/CCG. A supplied file is matched to the original we already hold (`frame`); only `new` ones are built from the supplied file. Read by closeups.ts, photos.ts, scripts/build-photos.py and tests/unit/photo-brief.test.ts.",
+  "_": "The owner's photo brief of 4 December 2026, as amended by the owner on 7 December 2026 (Vision keeps one photograph, on Home only; Contact Us opens on the Get In Touch photograph), and by the owner on 11 December 2026 (international photographs in place of the Seoul street photographs: the Contact Us and Get In Touch photograph and the Values photograph are cropped clear of their Korean signs, frame-crops.json; Philosophy's second photograph is the banquet, WA0118), and by the owner on 16 December 2026 (Values takes the Benefits photograph \"Money is Meaning\", c0040, in place of the group photograph s0102; the research section keeps c0042 alone, the \"Hungry Tiger\" slide c0048 leaving it; the /locations opening shows The Prominence, the tower that houses the Jakarta head office, n0006, in place of the Seoul tower s0103), as data. `folders` are under Assets/Updated Format/CCG. A supplied file is matched to the original we already hold (`frame`); only `new` ones are built from the supplied file. Read by closeups.ts, photos.ts, scripts/build-photos.py and tests/unit/photo-brief.test.ts.",
   "folders": {
     "Home": {
       "still": [
@@ -67,8 +67,8 @@
       ],
       "photos": [
         {
-          "file": "WhatsApp Image 2026-12-04 at 14.03.28.jpeg",
-          "frame": "s0102"
+          "file": "WhatsApp Image 2026-12-04 at 14.06.57.jpeg",
+          "frame": "c0040"
         }
       ]
     },
@@ -80,10 +80,6 @@
         {
           "file": "WhatsApp Image 2026-12-04 at 14.06.07.jpeg",
           "frame": "c0038"
-        },
-        {
-          "file": "WhatsApp Image 2026-12-04 at 14.06.57.jpeg",
-          "frame": "c0040"
         }
       ]
     },
@@ -95,10 +91,6 @@
         {
           "file": "WhatsApp Image 2026-12-04 at 14.14.46.jpeg",
           "frame": "c0042"
-        },
-        {
-          "file": "WhatsApp Image 2026-12-04 at 14.14.46d.jpeg",
-          "frame": "c0048"
         }
       ]
     },
@@ -163,8 +155,12 @@
       ],
       "photos": [
         {
-          "file": "WhatsApp Image 2026-12-02 at 16.23.33.jpeg",
-          "frame": "s0103"
+          "file": "prominence-5.png",
+          "frame": "n0006",
+          "new": true,
+          "consent": "owner-confirmed 2026-12-16 (The Prominence, the building that houses the Jakarta head office; photograph supplied by the owner)",
+          "on": "2026-12-16",
+          "denoise": 0.6
         },
         {
           "file": "WhatsApp Image 2026-12-04 at 14.46.04.jpeg",
@@ -402,6 +398,33 @@
       "field": "philosophy",
       "closeups": [
         "c0078"
+      ]
+    },
+    {
+      "captures": [
+        "Screenshot 2026-12-16 194927"
+      ],
+      "field": "philosophy-values",
+      "closeups": [
+        "s0102"
+      ]
+    },
+    {
+      "captures": [
+        "Screenshot_20261216_135537_Chrome"
+      ],
+      "field": "why-research",
+      "closeups": [
+        "c0048"
+      ]
+    },
+    {
+      "captures": [
+        "Screenshot 2026-12-16 195436"
+      ],
+      "field": "locations",
+      "closeups": [
+        "s0103"
       ]
     }
   ]

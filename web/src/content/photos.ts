@@ -42,7 +42,7 @@ export type PhotoPage =
   // Nowhere whole: only crops of the frame are published, for slots on the C-Suite pages (c-suite-views.ts).
   | "views";
 
-export type EventSet = "ccg" | "csuite" | "dec4" | "dec6";
+export type EventSet = "ccg" | "csuite" | "dec4" | "dec6" | "dec16";
 
 /** Golf frames belong to the C-Suite section and never appear on a CCG page. */
 export type Topic = "golf";
@@ -123,7 +123,6 @@ function supplied(id: string): string {
 const CROPPED = {
   c0070: { width: FRAME_CROPS.c0070.w, height: FRAME_CROPS.c0070.h },
   c0025: { width: FRAME_CROPS.c0025.w, height: FRAME_CROPS.c0025.h },
-  s0102: { width: FRAME_CROPS.s0102.w, height: FRAME_CROPS.s0102.h },
 };
 function f(x: number, y: number, w: number, h: number): Focal {
   return { x, y, w, h };
@@ -171,17 +170,17 @@ export const EVENT_FRAMES: readonly EventFrame[] = [
   { id: "c0040", set: "ccg", source: ccg("0040"), width: W.w, height: W.h, focal: f(0.25, 0.4, 0.5, 0.35), kind: "band", page: "fields", section: "fields", alt: "A seminar room from the back, the speaker beside a slide reading “Money is Meaning”" },
   { id: "c0042", set: "ccg", source: ccg("0042"), width: W.w, height: W.h, focal: f(0.3, 0.4, 0.5, 0.35), kind: "band", page: "fields", section: "fields", alt: "A seminar room from the back, the speaker beside a slide reading “Timing beats speed”" },
   { id: "c0045", set: "ccg", source: ccg("0045"), width: W.w, height: W.h, focal: f(0.35, 0.5, 0.18, 0.35), kind: "inset", page: "fields", section: "fields", alt: "A speaker presenting beside a slide that lists integrity, generosity, competence and fresh ideas" },
-  { id: "c0048", set: "ccg", source: ccg("0048"), width: W.w, height: W.h, focal: f(0.4, 0.38, 0.25, 0.4), kind: "band", page: "fields", section: "fields", alt: "A speaker with a microphone in front of a slide titled “Smart Cash Flow”" },
   { id: "c0053", set: "ccg", source: ccg("0053"), width: W.w, height: W.h, focal: f(0.35, 0.3, 0.35, 0.4), kind: "inset", page: "fields", section: "fields", alt: "A large seminar room from the back, every seat facing the presentation screen" },
   { id: "c0058", set: "ccg", source: ccg("0058"), width: W.w, height: W.h, focal: f(0.3, 0.3, 0.45, 0.4), kind: "band", page: "fields", section: "fields", alt: "CK Song before a slide reading “Power Talk 2.0 Leadership Building”, the room seen from the back" },
-  { id: "s0102", set: "csuite", source: cs("0102"), ...CROPPED.s0102, focal: f(0.38, 0.14, 0.6, 0.15), kind: "panel", page: "fields", section: "fields", alt: "Four colleagues standing together on a paved city plaza at dusk" },
   { id: "s0118", set: "csuite", source: cs("0118"), width: 4160, height: 3120, focal: f(0.2, 0.3, 0.75, 0.35), kind: "band", page: "fields", section: "fields", alt: "Guests in suits along a long dressed banquet table, applauding a speaker with a microphone" },
-  { id: "s0103", set: "csuite", source: cs("0103"), width: 1080, height: 1407, focal: f(0.1, 0.05, 0.7, 0.7), kind: "panel", page: "fields", section: "fields", alt: "Glass towers and lit shopfronts around a Seoul plaza at dusk" },
   { id: "s0168", set: "csuite", source: cs("0168"), width: W.w, height: W.h, focal: f(0.2, 0.25, 0.65, 0.3), kind: "band", page: "fields", section: "fields", alt: "Colleagues seated at a café table in a sunlit room with large windows" },
   { id: "s0176", set: "csuite", source: cs("0176"), width: W.w, height: W.h, focal: f(0.1, 0.2, 0.8, 0.3), kind: "band", page: "fields", section: "fields", alt: "A working session around a table, a laptop open and notes spread out" },
   { id: "n0002", set: "dec4", source: supplied("n0002"), width: 960, height: 1280, focal: f(0.05, 0.2, 0.85, 0.5), kind: "panel", page: "fields", section: "fields", alt: "An office corridor curving past a blue reception desk and a signposted wall" },
   { id: "n0003", set: "dec4", source: supplied("n0003"), width: 1280, height: 960, focal: f(0.05, 0.35, 0.9, 0.5), kind: "band", page: "fields", section: "fields", alt: "A bright open office with rows of desks under a lit ceiling" },
   { id: "n0004", set: "dec4", source: supplied("n0004"), width: 1280, height: 960, focal: f(0.05, 0.1, 0.9, 0.6), kind: "band", page: "fields", section: "fields", alt: "CK Hall: tiered seating with blue cushions against red walls" },
+  // The Prominence, the tower that houses the Jakarta head office (owner, 16 Dec 2026): built from a GIF of 100
+  // colours, blurred 0.6 px so its sky keeps no dither (photo-brief.json, `denoise`).
+  { id: "n0006", set: "dec16", source: supplied("n0006"), width: 1519, height: 760, focal: f(0.27, 0.03, 0.2, 0.86), kind: "panel", page: "fields", section: "fields", alt: "The Prominence, the tower that houses CCG's Jakarta head office, its glass lit in blue at dusk" },
 ];
 
 // Cropped so the five read as one team: heads at about the same size, eyes near the same line. The

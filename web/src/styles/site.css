@@ -1626,7 +1626,9 @@ a.logo-button:focus-visible .logo-button__face { border-color: var(--ccg-pale); 
   .living-section.living-section { --band: clamp(12.5rem, 58vw, 20rem); grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: calc(var(--band) + 0.75rem); --veil: rgb(3 8 16 / 0.74); }
   .living-section.living-section[data-photos="1"] {
     --band: clamp(15rem, 70vw, 25rem); padding-bottom: 3.5rem;
-    --veil: linear-gradient(180deg, rgb(3 8 16 / 0.1) 55%, rgb(3 8 16 / 0.6));
+    /* 0.62, not 0.6: since 16 Dec 2026 Benefits shows "Miracle of $1" alone, the brightest single photograph
+       (p95 0.72), and its list needs 4.5:1 here (framing-contrast.test.ts). */
+    --veil: linear-gradient(180deg, rgb(3 8 16 / 0.1) 55%, rgb(3 8 16 / 0.62));
   }
   /* A single photograph keeps to the band its close-up was in, above the words, and fades out behind the
      first of them: opened for good behind a whole column, the people in it would be behind the words. */

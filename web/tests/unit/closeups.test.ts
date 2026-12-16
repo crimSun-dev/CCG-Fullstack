@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import CROPS from "@/content/closeup-crops.json";
-import { backdropOf, closeupPath, closeupWidths, FIELDS, frameOfCloseup, type CloseupId, type FieldName } from "@/content/closeups";
+import { backdropOf, closeupPath, closeupWidths, FIELDS, frameOfCloseup, LAYOUTS, type CloseupId, type FieldName } from "@/content/closeups";
 import BRIEF from "@/content/photo-brief.json";
 import { EVENT_FRAMES, NOT_PUBLISHED } from "@/content/photos";
 
@@ -25,6 +25,13 @@ describe("close-ups", () => {
     expect(idsOf("vision")).toEqual(["c0058"]);
     expect(Object.keys(FIELDS).filter((f) => f.includes("vision"))).toEqual(["vision"]);
     expect(IDS.filter((id) => frameOfCloseup(id) === "c0035")).toEqual([]);
+  });
+
+  // Owner, 16 Dec 2026: one photograph each, so each opens once and stays.
+  it("leave Values, Benefits and \"What the research says\" one photograph each", () => {
+    expect(idsOf("philosophy-values").map(frameOfCloseup)).toEqual(["c0040"]);
+    expect(idsOf("philosophy-benefits").map(frameOfCloseup)).toEqual(["c0038"]);
+    expect(idsOf("why-research").map(frameOfCloseup)).toEqual(["c0042"]);
   });
 
   it("are all used, and all built with their provenance", () => {
@@ -66,8 +73,8 @@ describe("close-ups", () => {
 
   it("open behind the whole section only when they are wide and large enough for it", () => {
     const reach = (id: CloseupId) => backdropOf(id)!.reach;
-    expect((["s0102", "s0103", "n0002", "n0003", "n0004", "c0004", "c0012", "c0025"] as const).map(reach)).toEqual(Array(8).fill("side"));
-    expect((["c0058", "c0070", "s0118"] as const).map(reach)).toEqual(Array(3).fill("section"));
+    expect((["n0006", "n0002", "n0003", "n0004", "c0004", "c0012", "c0025"] as const).map(reach)).toEqual(Array(7).fill("side"));
+    expect((["c0058", "c0070", "s0118", "c0040", "c0038", "c0042"] as const).map(reach)).toEqual(Array(6).fill("section"));
   });
 
   // Recorded from the build before the owner's brief (119eeb4): this one field was to stay as it was.
@@ -81,6 +88,10 @@ describe("close-ups", () => {
     const narrowest = (field: FieldName) => Math.min(...FIELDS[field].spots.map((s) => s.at[2]));
     expect(narrowest("programs")).toBeGreaterThan(narrowest("philosophy"));
     expect(narrowest("philosophy")).toBeGreaterThan(narrowest("locations"));
-    expect(narrowest("philosophy-mission")).toBeGreaterThan(narrowest("philosophy-benefits"));
+    // Since 16 Dec 2026 no section has two photographs behind it; the layout for two is still the count's own.
+    const widest = (places: readonly { at: [number, number, number] }[]) => Math.min(...places.map((p) => p.at[2]));
+    expect(widest(LAYOUTS.behind[1])).toBeGreaterThan(widest(LAYOUTS.behind[2]));
+    expect(widest(LAYOUTS.head[1])).toBeGreaterThan(widest(LAYOUTS.head[2]));
+    expect(widest(LAYOUTS.head[2])).toBeGreaterThan(widest(LAYOUTS.head[4]));
   });
 });

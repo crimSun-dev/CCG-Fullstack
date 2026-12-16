@@ -3,9 +3,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { VIEW_IDS, VIEWS, viewPath, viewWidths } from "@/content/c-suite-views";
+import BRIEF from "@/content/photo-brief.json";
 import { builtOf, measuresOf, PHOTOS, photoPath, publishedWidths } from "@/content/photos";
 
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
+/** A file supplied after the 4 December brief carries its own consent in the brief (The Prominence, 16 Dec 2026). */
+const OWN_CONSENT = new Map(
+  Object.values(BRIEF.folders).flatMap((f) => (f.photos as { frame: string; consent?: string }[]).filter((p) => p.consent).map((p) => [p.frame, p.consent!] as const)),
+);
 const DIRS = ["photos", "partners"];
 
 function webps(): { rel: string; abs: string }[] {
@@ -26,9 +31,11 @@ describe("published photo files", () => {
       expect(existsSync(`${abs}.json`), rel).toBe(true);
       const s = sidecar(abs);
       expect(typeof s.origin === "string" && s.origin.length > 0, rel).toBe(true);
-      // JS OH's portrait was supplied a day after the first set, the n frames on 4 December, and n0005 on 6 December.
+      // JS OH's portrait was supplied a day after the first set, the n frames on 4 December, n0005 on 6 December,
+      // and a frame with its own consent in the brief on the day it names.
+      const own = OWN_CONSENT.get(rel.slice("photos/".length, "photos/".length + 5));
       expect(s.consent, rel).toBe(
-        rel.startsWith("photos/p-oh-") ? "owner-supplied 2026-12-03" : rel.startsWith("photos/n0005-") ? "owner-supplied 2026-12-06" : rel.startsWith("photos/n") ? "owner-confirmed 2026-12-04" : "owner-confirmed 2026-12-02",
+        own && rel.startsWith("photos/") ? own : rel.startsWith("photos/p-oh-") ? "owner-supplied 2026-12-03" : rel.startsWith("photos/n0005-") ? "owner-supplied 2026-12-06" : rel.startsWith("photos/n") ? "owner-confirmed 2026-12-04" : "owner-confirmed 2026-12-02",
       );
       expect(String(s.createdAt), rel).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       const source = s.source as { file: string; width: number; height: number };

@@ -22,6 +22,14 @@ describe("the owner's photo brief", () => {
     expect(Object.keys(FIELDS).sort()).toEqual([...briefed, ...Object.keys(BRIEF.kept)].sort());
   });
 
+  // Owner, 16 Dec 2026: "Money is Meaning" moves up from Benefits to Values; Benefits keeps "Miracle of $1".
+  it("gives Values the \"Money is Meaning\" photograph and leaves Benefits \"Miracle of $1\" alone", () => {
+    const frames = (folder: keyof typeof BRIEF.folders) => (BRIEF.folders[folder].photos as Folder["photos"]).map((p) => p.frame);
+    expect(frames("Values")).toEqual(["c0040"]);
+    expect(BRIEF.folders.Values.photos[0].file).toBe("WhatsApp Image 2026-12-04 at 14.06.57.jpeg");
+    expect(frames("Benefits")).toEqual(["c0038"]);
+  });
+
   it("puts the still photographs where their folders say", () => {
     for (const [folder, { still, photos }] of FOLDERS) {
       if (!still) continue;

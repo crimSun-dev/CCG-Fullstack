@@ -96,7 +96,7 @@ test("scrolling away and back, touching it or pausing the others changes nothing
   await page.locator(".living__pause").first().evaluate((b) => (b as HTMLElement).click());
   await page.waitForTimeout(1200);
   await isOpen(page, stage);
-  expect(await openings(page, "s0102")).toBe(1);
+  expect(await openings(page, "c0040")).toBe(1);
 });
 
 test("left while it is opening, it is open on return @motion", async ({ page }) => {
@@ -109,7 +109,7 @@ test("left while it is opening, it is open on return @motion", async ({ page }) 
   await page.waitForTimeout(1500);
   await centre(page, stage);
   await isOpen(page, stage);
-  expect(await openings(page, "s0102")).toBe(1);
+  expect(await openings(page, "c0040")).toBe(1);
 });
 
 test("paused before it has opened, it waits for Play @motion", async ({ page }) => {
@@ -143,11 +143,12 @@ for (const [name, options] of [["reduced motion", { reducedMotion: "reduce" }], 
   test(`with ${name} it is the background from the start, and its close-up never shows @motion`, async ({ browser, baseURL }) => {
     const context = await browser.newContext(options);
     const page = await context.newPage();
-    for (const path of ["/", "/programs", "/programs/premium-coaching", "/contact", "/philosophy"]) {
+    // /philosophy: Mission, Purpose, Values and Benefits (owner, 16 Dec 2026); /why: "What the research says".
+    for (const path of ["/", "/programs", "/programs/premium-coaching", "/contact", "/philosophy", "/why"]) {
       await page.goto(`${baseURL}${path}`);
       const rests = page.locator(REST);
       const single = page.locator(".living--1 .living__item");
-      expect(await rests.count(), path).toBe(path === "/philosophy" ? 3 : 1);
+      expect(await rests.count(), path).toBe(path === "/philosophy" ? 4 : 1);
       expect(await single.count(), path).toBe(await rests.count());
       for (const rest of await rests.all()) await expect(rest, path).toHaveCSS("visibility", "visible");
       for (const item of await single.all()) await expect(item, path).toHaveCSS("visibility", "hidden");
@@ -225,19 +226,23 @@ test("in a window so tall that the page's opening never reaches its middle, it s
   await settled(page, ".page-head");
 });
 
-test("a small photograph stands beside the words, never stretched", async ({ page }) => {
+// Since 16 Dec 2026 Values shows "Money is Meaning" (c0040), a wide 4000 px frame that fills its section; the
+// small photographs are the /locations opening's four, The Prominence among them.
+test("a small photograph stands beside the words, never stretched, and a large one fills its section", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const drawn = (e: Element) => {
     const i = e.querySelector("img")!, r = i.getBoundingClientRect(), ratio = i.naturalWidth / i.naturalHeight, b = e.getBoundingClientRect();
-    return { by: Math.max(r.width, r.height * ratio) / i.naturalWidth, from: b.left / innerWidth, to: b.right / innerWidth, mask: getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage };
+    const drawn = Math.max(r.width, r.height * ratio);
+    return { by: drawn / i.naturalWidth, drawn, from: b.left / innerWidth, to: b.right / innerWidth, mask: getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage };
   };
   await page.goto("/philosophy");
   await centre(page, ".statement--values");
   await settled(page, ".statement--values");
   const values = await page.locator(`.statement--values > ${REST}`).evaluate(drawn);
-  expect(values.by).toBeLessThanOrEqual(1.1);
-  expect(values.to, "the words are on the right").toBeLessThan(0.65);
-  expect(values.mask, "it fades out on its inner edge").toContain("linear-gradient(270deg");
+  await expect(page.locator(`.statement--values > ${REST}`)).toHaveAttribute("data-reach", "section");
+  // The browser may load a smaller candidate of the srcset; what matters is that the largest file (1920 px) is enough.
+  expect(values.drawn, "never drawn wider than its largest file allows").toBeLessThanOrEqual(1920 * 1.1);
+  expect(values.from, "it fills the section from its left edge").toBeLessThanOrEqual(0.01);
   await page.goto("/locations");
   const seen = new Set<string>();
   await expect.poll(async () => {
@@ -276,4 +281,47 @@ test("on a phone no face is left behind the words", async ({ browser, baseURL })
     expect(faceTop, path).toBeGreaterThanOrEqual(wordsBottom);
   }
   await context.close();
+});
+
+// Owner, 16 Dec 2026: Values takes "Money is Meaning" (c0040) from Benefits, which keeps "Miracle of $1" (c0038);
+// "What the research says" keeps "Timing beats speed" (c0042). Each opens once through the mark and stays.
+const SINGLES = [
+  ["/philosophy", ".statement--values", "c0040"],
+  ["/philosophy", ".statement--benefits", "c0038"],
+  ["/why", ".why__block.living-section", "c0042"],
+] as const;
+for (const width of [390, 1440]) {
+  for (const [path, stage, frame] of SINGLES) {
+    test(`${path} ${stage} opens ${frame} once and keeps it, with nothing to pause, at ${width}px @motion`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await countOpenings(page);
+      await page.goto(path);
+      await expect(page.locator(`${stage} [data-closeup]`)).toHaveCount(1);
+      await centre(page, stage);
+      await settled(page, stage);
+      await expect(page.locator(`${stage} > ${REST}`)).toHaveAttribute("data-frame", frame);
+      await expect(page.locator(`${stage} .living__pause`), "nothing there keeps changing").toHaveCount(0);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.waitForTimeout(1500);
+      await centre(page, stage);
+      await page.waitForTimeout(3000);
+      await isOpen(page, stage);
+      expect(await openings(page, frame)).toBe(1);
+    });
+  }
+}
+
+test("with reduced motion, Values, Benefits and the research section show their photograph from the first paint", async ({ browser, baseURL }) => {
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    for (const [path, stage, frame] of SINGLES) {
+      await page.goto(`${baseURL}${path}`);
+      await centre(page, stage);
+      await expect(page.locator(`${stage} > ${REST}[data-frame="${frame}"]`), `${stage} at ${width}`).toBeVisible();
+      await expect(page.locator(`${stage} > .living__backdrop`), "no opening plays").toHaveCount(0);
+    }
+    await context.close();
+  }
 });

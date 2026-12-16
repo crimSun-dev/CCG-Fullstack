@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 // ccg-public-site: "Living photograph fields". These are the fields of two or more, which take turns;
 // a field of one is single-photo.spec.ts. Vision, on Home and /philosophy, has none (owner, 7 Dec 2026).
+// Benefits and the research section keep one photograph each since 16 Dec 2026, so they are single too.
 const FIELDS = [
   ["/philosophy", ".page-head"],
-  ["/philosophy", ".statement--benefits"],
   ["/why", ".why__forces"],
   ["/locations", ".page-head"],
 ] as const;
@@ -80,20 +80,33 @@ for (const [path, sel] of FIELDS) {
   });
 }
 
-test("photographs take turns by themselves, and Pause stops every field on the page", async ({ page }) => {
+// Owner, 16 Dec 2026: on /philosophy only the opening still takes turns; Values and Benefits each open once
+// and stay, so Pause stops the opening and leaves them as they are.
+test("photographs take turns by themselves, and Pause stops them and leaves the ones that stay", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/philosophy");
+  const singles = [".statement--values", ".statement--benefits"];
+  for (const stage of singles) {
+    await centre(page, stage);
+    await expect(page.locator(`${stage} > .living__rest.is-open`)).toBeVisible({ timeout: 20_000 });
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const head = page.locator(".page-head");
   await expect(head).toHaveClass(/is-taken/, { timeout: 12_000 });
   await head.getByRole("button", { name: "Pause photos" }).click();
   await expect(head).not.toHaveClass(/is-taken/);
-  await expect(page.getByRole("button", { name: "Play photos" }), "the opening and Benefits; the single photographs have nothing to pause").toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Play photos" }), "only the opening takes turns; the single photographs have nothing to pause").toHaveCount(1);
   await page.waitForTimeout(1200);
-  const places = () => page.locator(".living__item").evaluateAll((els) => els.map((e) => getComputedStyle(e).transform));
+  const places = () => head.locator(".living__item").evaluateAll((els) => els.map((e) => getComputedStyle(e).transform));
   const before = await places();
   await page.waitForTimeout(5000);
   expect(await places()).toEqual(before);
-  await expect(page.locator(".is-taken")).toHaveCount(0);
+  await expect(head).not.toHaveClass(/is-taken/);
+  for (const stage of singles) {
+    await expect(page.locator(stage), `${stage} stays open`).toHaveClass(/is-taken/);
+    await expect(page.locator(`${stage} > .living__rest`)).toBeVisible();
+  }
 });
 
 // Owner, 7 Dec 2026: Home's Vision keeps only CK Song speaking (c0058); /philosophy's Vision is words only.
@@ -159,9 +172,10 @@ test("on a phone, an opening never asks for a huge layer or a per-frame repaint"
   test.setTimeout(60_000);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
-  for (const [path, sel] of [["/philosophy", ".statement--benefits"], ["/why", ".why__forces"], ["/programs", ".page-head"]] as const) {
+  for (const [path, sel] of [["/locations", ".page-head"], ["/why", ".why__forces"], ["/programs", ".page-head"]] as const) {
     await page.goto(`${baseURL}${path}`);
-    await page.locator(sel).first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY + Math.max(0, e.getBoundingClientRect().height - innerHeight) / 2));
+    // Centred: a section shorter than the screen (the /locations opening on a phone) must cross its middle to take a turn.
+    await page.locator(sel).first().evaluate((e) => window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + scrollY + (e.getBoundingClientRect().height - innerHeight) / 2)));
     await page.waitForFunction((s) => document.querySelector(`${s} > .living__backdrop .living__mark`), sel, { polling: "raf", timeout: 15_000 });
     const opened = await page.evaluate((s) => {
       const layer = document.querySelector(`${s} > .living__backdrop`) as HTMLElement;
@@ -195,6 +209,32 @@ test("two photographs alternate, never the same one twice running", async ({ pag
   const order = await opened();
   expect(new Set(order)).toEqual(new Set(["c0070", "s0118"]));
   expect(order.filter((id, i) => id === order[i - 1])).toEqual([]);
+});
+
+// Owner, 16 Dec 2026: the /locations opening shows The Prominence among the office's three, in a shuffled
+// order, every one once before any comes round again, and Pause stops them.
+test("four photographs take turns in a shuffled order, each once a round, and Pause stops them", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const seen: string[] = ((window as unknown as { __opened: string[] }).__opened = []);
+    new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.matches(".living__backdrop")) seen.push(n.dataset.frame!);
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("/locations");
+  const opened = () => page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
+  await expect.poll(async () => (await opened()).length, { timeout: 60_000 }).toBeGreaterThanOrEqual(8);
+  const order = await opened();
+  const four = ["n0002", "n0003", "n0004", "n0006"];
+  expect([...order.slice(0, 4)].sort(), "the first round").toEqual(four);
+  expect([...order.slice(4, 8)].sort(), "the second round").toEqual(four);
+  const head = page.locator(".page-head");
+  await head.getByRole("button", { name: "Pause photos" }).click();
+  await expect(head).not.toHaveClass(/is-taken/);
+  const count = (await opened()).length;
+  await page.waitForTimeout(6000);
+  expect((await opened()).length, "no turn while paused").toBe(count);
 });
 
 // Owner, 4 Dec 2026: "the less images there are, the bigger the image bubble is".

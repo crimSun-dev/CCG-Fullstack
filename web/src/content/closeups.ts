@@ -94,6 +94,10 @@ const BEHIND: Record<number, Place[]> = {
   ],
 };
 
+/** The layouts by count, read-only: the two-photograph layout behind a section stays although no field
+ * uses it after 16 Dec 2026, because a field's behaviour and layout follow its count, not a list of fields. */
+export const LAYOUTS: Readonly<Record<"head" | "behind", Readonly<Record<number, readonly Place[]>>>> = { head: HEAD, behind: BEHIND };
+
 function layout(table: Record<number, Place[]>, ids: Ids): Place[] {
   const places = table[ids.length];
   if (!places) throw new Error(`There is no layout for ${ids.length} photographs.`);
@@ -121,8 +125,8 @@ export const FIELDS = {
   philosophy: head("CCG's guests together, at a lunch and at a formal banquet", "c0070", "s0118"),
   "philosophy-mission": behind("CK Song beside a slide that lists integrity, generosity, competence and fresh ideas", "right", "c0045b"),
   "philosophy-purpose": behind("CK Song at the head of a long table in a working session", "left", "c0004"),
-  "philosophy-values": behind("Four colleagues standing together on a city plaza", "right", "s0102"),
-  "philosophy-benefits": behind("CK Song speaking to a seminar room", "left", "c0038", "c0040"),
+  "philosophy-values": behind("A seminar room from the back, the speaker beside a slide reading “Money is Meaning”", "right", "c0040"),
+  "philosophy-benefits": behind("CK Song speaking to a seminar room", "left", "c0038"),
   /** /why, "The forces on a CEO": either side of the ring on a wide screen, in bands above and below it on others. */
   "why-forces": {
     label: "Leaders and coaches at CCG sessions and dinners",
@@ -136,12 +140,12 @@ export const FIELDS = {
       { id: "c0086", at: [91, 77, 13], phone: [72, 100, 22], row: [72, 1] },
     ],
   },
-  "why-research": behind("CK Song speaking to a seminar room", "left", "c0042", "c0048"),
+  "why-research": behind("CK Song speaking to a seminar room", "left", "c0042"),
   programs: head("CK Song speaking to a full seminar room", "c0051"),
   "leadership-advisory": head("A small working session around a table", "c0021"),
   "group-coaching": head("A seminar room of leaders facing the speaker", "c0053"),
   "premium-coaching": head("CK Song and a colleague, arms folded, before a wall bearing a large letter G", "c0012"),
-  locations: head("A Seoul plaza at dusk, and the office: its corridor, its desks and CK Hall", "s0103", "n0002", "n0003", "n0004"),
+  locations: head("The Prominence at dusk, home of the Jakarta head office, and the office: its corridor, its desks and CK Hall", "n0006", "n0002", "n0003", "n0004"),
   /** The owner's choice of 7 Dec 2026: the closing panel's photograph, on the one page without that panel. */
   contact: head("Four colleagues in dark business clothes standing together", "c0025"),
 } satisfies Record<string, Field>;
