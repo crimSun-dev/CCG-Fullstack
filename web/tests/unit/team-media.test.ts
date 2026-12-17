@@ -25,11 +25,11 @@ describe("team media", () => {
     }
   });
 
-  it("crops CK Song's portrait from the existing one, and marks Sandi's replaceable", () => {
+  it("crops CK Song's portrait from the existing one, and no longer marks Sandi's replaceable", () => {
     const ck = photoById(TEAM_MEDIA["CK Song"].photo);
     expect(ck.kind === "portrait" && ck.source).toBe("/brand/ck-song.jpg");
     const sandi = photoById(TEAM_MEDIA["Sandi Benedicta"].photo);
-    expect(sandi.kind === "portrait" && sandi.replaceable).toBe(true);
+    expect(sandi.kind === "portrait" && sandi.replaceable).toBeUndefined();
     expect(Math.max(...publishedWidths(sandi))).toBeLessThanOrEqual(sandi.width);
   });
 
