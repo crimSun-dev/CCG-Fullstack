@@ -47,7 +47,7 @@ When a visitor follows a link from one public CCG page to another public CCG pag
 - **THEN** no part of it is animating or kept on its own layer
 
 ### Requirement: CCG's own pages show no photograph with Korean signage
-No photograph on a public CCG page SHALL show Korean shop signs, Korean-text screens, or the Korean finger-heart gesture, in its close-up, its whole frame or its crop as published. Every photograph SHALL be one of the site's own real event or office photographs, or a photograph of a building that houses a CCG office, supplied by the owner; none SHALL be generated or stock. A photograph's description SHALL describe the picture as published, and SHALL name a city only where the picture shows it as fact (the Locations page's offices). The C-Suite section's photographs are outside this requirement.
+No photograph on a public CCG page SHALL show Korean shop signs, Korean-text screens, or the Korean finger-heart gesture, in its close-up, its whole frame or its crop as published. Every photograph SHALL be one of the site's own real event or office photographs, a photograph of a building that houses a CCG office, supplied by the owner, or a portrait of a CCG team member, supplied by the owner; none SHALL be generated or stock. A photograph's description SHALL describe the picture as published, and SHALL name a city only where the picture shows it as fact (the Locations page's offices). The C-Suite section's photographs are outside this requirement.
 
 #### Scenario: The Contact page and the closing panel
 - **WHEN** a visitor opens `/contact`, or reaches the "Get in touch" panel on any page that ends with it
@@ -71,7 +71,7 @@ No photograph on a public CCG page SHALL show Korean shop signs, Korean-text scr
 
 #### Scenario: Real photographs only
 - **WHEN** any photograph on a public CCG page is traced to its source
-- **THEN** it is one of the supplied event or office photographs, or the owner-supplied photograph of the building that houses the Jakarta head office
+- **THEN** it is one of the supplied event or office photographs, the owner-supplied photograph of the building that houses the Jakarta head office, or an owner-supplied portrait of a CCG team member
 
 ### Requirement: The owner's placement of 16 December 2026
 On `/philosophy`, the Values section SHALL show one photograph: the seminar room before the slide reading "Money is Meaning". The Benefits section SHALL show one photograph: the speaker before the slide reading "Miracle of $1". On `/why`, "What the research says" SHALL show one photograph: the seminar room before the slide reading "Timing beats speed". The `/locations` opening SHALL show four photographs: The Prominence at dusk, and the office's corridor, desks and CK Hall. The group photograph formerly behind Values, the "Hungry Tiger" slide and the Seoul tower SHALL appear on no public CCG page. Each section SHALL behave by the number of photographs it holds: one opens once through the mark and stays, and three or more take turns in shuffled order with Pause.
@@ -103,3 +103,52 @@ On `/philosophy`, the Values section SHALL show one photograph: the seminar room
 #### Scenario: The words stay readable
 - **WHEN** the Values or Benefits photograph has opened and stays
 - **THEN** the Values heading keeps a contrast of at least 3:1 and the Benefits list at least 4.5:1 against the photograph behind them
+
+### Requirement: The coach page presents CK Song and Erry Sunarli
+`/coach` SHALL present two people, each in a section of their own with a name, a tagline, a role, a description and a photograph: CK Song first, then Erry Sunarli, then "Coaching program benefits". Erry Sunarli's section SHALL use the same type styles and the same arrangement of words and photograph as CK Song's at every width. His role and description SHALL be the ones staff edit at `/admin`; an empty role or description SHALL leave no empty line, and if his record is absent the page SHALL show no part of his section. The section SHALL show no email address or phone number. The page SHALL keep the heading "The coach".
+
+#### Scenario: Two people in order
+- **WHEN** a visitor opens `/coach`
+- **THEN** CK Song's section comes first, Erry Sunarli's section follows it with his name, tagline, "GM Indonesia", description and photograph, and "Coaching program benefits" comes after both
+
+#### Scenario: On a phone
+- **WHEN** a visitor opens `/coach` at 390 px wide
+- **THEN** each person's photograph stands above that person's words, no words cover a face, and the page does not scroll sideways
+
+#### Scenario: Staff edit the description
+- **WHEN** staff change Erry Sunarli's description at `/admin`
+- **THEN** `/coach` and `/team` show the new description
+
+#### Scenario: No record
+- **WHEN** the team has no record named Erry Sunarli
+- **THEN** `/coach` shows CK Song and the benefits, with no empty section between them
+
+### Requirement: CK Song is titled Head of Coach
+CK Song's role SHALL read "Head of Coach" on `/coach`, on `/team` and in Home's team strip. Home's welcome note SHALL keep its signature "CK Song, PhD, CCG Founder". On a database that is already populated, the new role SHALL replace only "CCG Founder", and Erry Sunarli's description SHALL fill only an empty one, so that wording edited at `/admin` is never overwritten and a second run changes nothing.
+
+#### Scenario: The title everywhere it is shown
+- **WHEN** a visitor reads CK Song's role on `/coach`, `/team` or Home's team strip
+- **THEN** it reads "Head of Coach"
+
+#### Scenario: The welcome note
+- **WHEN** a visitor reads Home's welcome note
+- **THEN** it is signed "CK Song, PhD, CCG Founder"
+
+#### Scenario: Edited wording survives
+- **WHEN** the update runs on a database where CK Song's role or Erry Sunarli's description was already edited
+- **THEN** the edited wording stays
+
+### Requirement: Erry Sunarli's photographs of 23 December 2026
+`/team` and Home's team strip SHALL show Erry Sunarli in the owner's management photograph, and `/coach` SHALL show him in the owner's coach photograph; the earlier photograph of him in a leather chair SHALL appear on no public page. The team portrait SHALL match the other four in head size and eye line. The coach photograph SHALL show his whole head and SHALL dissolve into the page ground on every side with no visible rectangle. It SHALL be a still portrait like CK Song's: it does not open through the mark, take turns or offer Pause.
+
+#### Scenario: The team portrait
+- **WHEN** a visitor opens `/team` or reaches Home's team strip
+- **THEN** Erry Sunarli is shown in a dark suit and striped tie, his head about the size of the other four, and the leather-chair photograph is nowhere on the page
+
+#### Scenario: The coach photograph on the dark ground
+- **WHEN** a visitor reaches Erry Sunarli's section at 390, 1024 or 1440 px
+- **THEN** his face is fully visible and no straight edge of the bright background shows against the page
+
+#### Scenario: Still
+- **WHEN** a visitor stays on `/coach`
+- **THEN** his photograph does not change or animate, and his section offers no Pause
