@@ -8,8 +8,8 @@ allowBuilds:
   "@prisma/engines": true
   prisma: true
   esbuild: true
-# Security pins for packages the Prisma 7.10.1 CLI pulls in at exact, vulnerable versions.
-# Each selector rewrites only the vulnerable range, so it matches nothing once Prisma ships
+# Security pins for packages that others pull in at vulnerable versions, mostly the Prisma 7.10.1 CLI.
+# Each selector rewrites only the vulnerable range, so it matches nothing once the parent ships
 # the fix itself; delete the line then.
 overrides:
   # GHSA-f763-mv98-7rv9 (SQL injection under NO_BACKSLASH_ESCAPES), GHSA-mccj-fxgw-vqw2
@@ -27,3 +27,10 @@ overrides:
   "effect@<3.22.1": "3.22.1"
   # CVE-2026-110306, -110180, -110095, -110725, via @prisma/dev > @prisma/streams-local > ajv
   "fast-uri@<3.1.9": "3.1.9"
+  # CVE-2026-137201 / GHSA-rfgr-cjwv-66j6 (ReDoS in range parsing), via next > sharp. The range
+  # keeps the pin inside semver 7.
+  "semver@>=7.0.0 <7.8.6": "7.8.6"
+  # GHSA-q8wm-54mj-r36p (slow multipart boundary matching) and GHSA-jh3p-792r-98gm (a sender's domain
+  # cut short), via resend, which pins 2.7.6 up to its newest release, 6.51.0. This crosses two majors:
+  # resend calls it only to forward received mail, which this site never does.
+  "postal-mime@<4.2.1": "4.2.1"

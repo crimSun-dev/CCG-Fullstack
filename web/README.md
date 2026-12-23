@@ -2,12 +2,12 @@
 
 The build contract is `CRIMSUN_POOL/TDD_CCG_WEBSITE.md`. Every route, the data layer, lead capture, and admin, with the visual world from the logo deck. Design system: `DESIGN.md`. Product truth: `PRODUCT.md`. Home scroll brief: `../scrollcraft/builds/ccg-home/BRIEF.md`.
 
-One Next.js 16.4 app, one Postgres database, one deployment. No separate API, queue, Redis, or CMS.
+One Next.js 16.5 app, one Postgres database, one deployment. No separate API, queue, Redis, or CMS.
 
 ## Pins that matter
 
 - **Prisma 7.10.x** for both `prisma` and `@prisma/client`. The npm `latest` tag is a Prisma 8 RC whose CLI has no `migrate`. Never run `pnpm add prisma` without a version. `pnpm check:prisma-pin` fails if either package drifts.
-- Next 16.4.2, React 19.2.x, TypeScript 5.9, Zod 4, Vitest 5, Playwright 1.64. All exact in `package.json`.
+- Next 16.5.3, React 19.2.x, TypeScript 5.9, Zod 4, Vitest 5, Playwright 1.64. All exact in `package.json`.
 
 ## Local setup
 
