@@ -3,7 +3,7 @@ import { readdirSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { EVENT_FRAMES, LOGOS, NOT_PUBLISHED, PORTRAITS } from "@/content/photos";
+import { COACH_PORTRAITS, EVENT_FRAMES, LOGOS, NOT_PUBLISHED, PORTRAITS } from "@/content/photos";
 
 const WEB = fileURLToPath(new URL("../..", import.meta.url));
 const CAP_BYTES = 25 * 1024 * 1024;
@@ -31,7 +31,7 @@ describe("published photo set", () => {
     const supplied = new Set(
       [
         ...EVENT_FRAMES.map((p) => p.source),
-        ...PORTRAITS.filter((p) => !p.source.startsWith("/brand/")).map((p) => p.source),
+        ...[...PORTRAITS, ...COACH_PORTRAITS].filter((p) => !p.source.startsWith("/brand/")).map((p) => p.source),
         ...Object.keys(NOT_PUBLISHED),
         ...LOGOS.map((l) => l.source),
       ].map((s) => basename(s).toLowerCase()),

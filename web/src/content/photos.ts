@@ -193,11 +193,16 @@ function portrait(id: keyof typeof CROPS, person: string, source: string, alt: s
 export const PORTRAITS: readonly PortraitPhoto[] = [
   // Cropped from the existing /coach portrait, whose own file and rendering are untouched.
   portrait("p-ck-song", "CK Song", "/brand/ck-song.jpg", "CK Song speaking on stage, microphone in hand"),
-  portrait("p-erry", "Erry Sunarli", "PEOPLE/ERRY.jpg", "Erry Sunarli seated in a leather chair at night"),
+  portrait("p-erry", "Erry Sunarli", "PEOPLE/ERRY SUNARLI MANAGEMENT.jpeg", "Erry Sunarli smiling, in glasses, a dark suit and a striped tie"),
   // The owner's replacement of 17 December 2026: a square file with white bars at both sides, cropped inside them.
   portrait("p-sandi", "Sandi Benedicta", "PEOPLE/SANDI.jpg", "Sandi Benedicta smiling, in glasses and a burgundy sweater"),
   portrait("p-oh", "JS OH", "PEOPLE/OH3.jpeg", "JS OH in a navy jacket and dark-framed glasses"),
   portrait("p-draven", "Draven Chen", "PEOPLE/Draven.jpg", "Draven Chen in sunglasses and a quilted jacket"),
+];
+
+/** Portraits on /coach, beside the person's own words (23 Dec 2026). CK Song's there is /brand/ck-song.jpg, outside this registry. */
+export const COACH_PORTRAITS: readonly PortraitPhoto[] = [
+  portrait("p-erry-coach", "Erry Sunarli", "PEOPLE/ERRY SUNARLI for COACH.jpeg", "Erry Sunarli smiling, hands folded, in a dark suit before a white portico"),
 ];
 
 /** Supplied files that are deliberately not published, with the reason. */
@@ -208,7 +213,7 @@ export const LOGOS: readonly LogoPhoto[] = [
   { id: "l-k-nity", kind: "logo", source: "Neon Gradient K-nity Logo.png", width: 2153, height: 692, focal: f(0, 0, 1, 1), alt: "K-nity" },
 ];
 
-export const PHOTOS: readonly Photo[] = [...EVENT_FRAMES, ...PORTRAITS, ...LOGOS];
+export const PHOTOS: readonly Photo[] = [...EVENT_FRAMES, ...PORTRAITS, ...COACH_PORTRAITS, ...LOGOS];
 
 /**
  * Placements that carry type over the photograph, and the type's size class (WCAG "large" is 24px,
@@ -229,6 +234,8 @@ const TALL_WIDTHS = [480, 960] as const;
 /** A tall frame that opens behind a whole section is also published this wide, and at its own width. */
 const TALL_OPEN_WIDTH = 1440;
 const TOP_WIDTH = 1920;
+/** A portrait crop wider than the last of these is published at both; a smaller one at its own width. */
+const PORTRAIT_WIDTHS = [640, 1088] as const;
 
 /** The frames the owner's brief gives to living fields: they open behind a section. */
 const OPENS = new Set(Object.values(BRIEF.folders).flatMap((f) => ("fields" in f ? f.photos.map((p) => p.frame) : [])));
@@ -240,7 +247,7 @@ const OPENS = new Set(Object.values(BRIEF.folders).flatMap((f) => ("fields" in f
  */
 export function publishedWidths(photo: Photo): number[] {
   if ("page" in photo && photo.page === "views") return [];
-  if (photo.kind === "portrait") return [photo.width];
+  if (photo.kind === "portrait") return photo.width > PORTRAIT_WIDTHS[1] ? [...PORTRAIT_WIDTHS] : [photo.width];
   if (photo.kind === "logo") return [Math.min(320, photo.width), Math.min(640, photo.width)].filter((w, i, a) => a.indexOf(w) === i);
   const tall = photo.width / photo.height < WIDE_RATIO;
   if (tall && OPENS.has(photo.id)) {

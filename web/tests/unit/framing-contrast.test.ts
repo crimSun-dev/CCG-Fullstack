@@ -43,7 +43,7 @@ describe("type over photographs", () => {
 
   it("darkens bright-edged frames more and fades them longer than dark-edged ones", () => {
     const bright = framing(photoById("p-oh")); // edgeLuma 0.52
-    const dark = framing(photoById("p-erry")); // edgeLuma 0.03
+    const dark = framing(photoById("p-ck-song")); // edgeLuma 0.03
     expect(bright.feather).toBeGreaterThan(dark.feather);
     expect(bright.dim).toBeLessThan(dark.dim);
   });

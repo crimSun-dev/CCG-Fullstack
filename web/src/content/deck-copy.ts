@@ -37,6 +37,13 @@ export const COACH = {
   tagline: "Inspiring Executive Mastery for CEOs and C-Suite Clients",
 } as const;
 
+// Not from the deck: his section on /coach (owner, 23 Dec 2026), its tagline drawn from his own site,
+// https://www.errysunarli.com/. His role and description are in Postgres, under this exact name.
+export const COACH_ERRY = {
+  name: "Erry Sunarli",
+  tagline: "Speaker, author and guest lecturer",
+} as const;
+
 export const BENEFITS = [
   // slide 26
   "Achieve more growth and profitability",

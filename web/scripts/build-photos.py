@@ -14,7 +14,7 @@ Updated Format/ later (LATER_FRAMES), plus the two logo PNGs) and writes:
   Wide frames (ratio >= 1.3) at 640 / 1280 / 1920; tall frames at 480 / 960, and those that open
   behind a section also at 1440 and their own width; frames the owner cropped (frame-crops.json) only
   inside that crop; portraits cropped
-  (portrait-crops.json) and published at the crop's own size. Files in photos-held-back.json are
+  (portrait-crops.json) and published at the crop's own size, or at 640 / 1088 when it is wider. Files in photos-held-back.json are
   skipped. A source narrower than the top width is published at its own width instead.
 - public/photos/v-<view>-<width>.webp: crops of golf frames cut for one C-Suite slot each
   (c-suite-views.json), at quality 82 and 640 / 1280 / up to 1920 px.
@@ -56,6 +56,7 @@ WIDE_WIDTHS = (640, 1280, 1920)
 TALL_WIDTHS = (480, 960)
 TALL_OPEN_WIDTH = 1440
 TOP_WIDTH = 1920
+PORTRAIT_WIDTHS = (640, 1088)  # for a portrait crop wider than the last of them
 CLOSEUP_WIDTHS = (240, 480)
 CLOSEUP_TOP = 960
 LOGO_WIDTHS = (320, 640)
@@ -64,7 +65,8 @@ SUPPLIED_ON = "2026-12-02"
 # Files the owner supplied after the first set, whose consent was confirmed on 2 December.
 # The owner's fairway for the C-Suite Learn card, supplied loose in Updated Format/ on 6 December.
 DEC6_FAIRWAY = "Updated Format/WhatsApp Image 2026-12-06 at 11.55.07.jpeg"
-LATER = {"PEOPLE/OH3.jpeg": "2026-12-03", DEC6_FAIRWAY: "2026-12-06", "PEOPLE/SANDI.jpg": "2026-12-17"}
+LATER = {"PEOPLE/OH3.jpeg": "2026-12-03", DEC6_FAIRWAY: "2026-12-06", "PEOPLE/SANDI.jpg": "2026-12-17",
+         "PEOPLE/ERRY SUNARLI MANAGEMENT.jpeg": "2026-12-23", "PEOPLE/ERRY SUNARLI for COACH.jpeg": "2026-12-23"}
 # Event frames supplied after the brief of 4 December, by id; src/content/photos.ts names the same files.
 LATER_FRAMES = {"n0005": DEC6_FAIRWAY}
 # Frames the owner later took out of the brief, by id, at the path their file was moved to. They are held
@@ -72,7 +74,7 @@ LATER_FRAMES = {"n0005": DEC6_FAIRWAY}
 # was retired from one whose source has gone missing.
 RETIRED_FRAMES = {"n0001": "Updated Format/CCG/Removed Parts/WhatsApp Image 2026-12-04 at 14.41.50.jpeg"}
 # A portrait whose file is not named after its person.
-PORTRAIT_IDS = {"OH3.jpeg": "p-oh"}
+PORTRAIT_IDS = {"OH3.jpeg": "p-oh", "ERRY SUNARLI MANAGEMENT.jpeg": "p-erry", "ERRY SUNARLI for COACH.jpeg": "p-erry-coach"}
 EDGE = 0.06  # each edge strip is 6% of the frame
 
 # Shared with src/content/photos.ts: supplied files not published (with reasons), and portrait crops.
@@ -229,8 +231,8 @@ def view_widths(width: int) -> list[int]:
 def widths_for(pid: str, width: int, height: int) -> list[int]:
     if pid in VIEWS_JSON["only"]:  # nothing of it is published but its views
         return []
-    if pid.startswith("p-"):  # a crop is already small; publish it at its own size
-        return [width]
+    if pid.startswith("p-"):  # a small crop is published at its own size
+        return list(PORTRAIT_WIDTHS) if width > PORTRAIT_WIDTHS[-1] else [width]
     tall = width / height < WIDE_RATIO
     if tall and pid in OPENS:
         top = min(width, TOP_WIDTH)

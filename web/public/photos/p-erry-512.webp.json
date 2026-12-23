@@ -1,0 +1,14 @@
+{
+  "origin": "Owner-supplied photograph Assets/PEOPLE/ERRY SUNARLI MANAGEMENT.jpeg, downscaled to 512w WebP for the CCG public site.",
+  "consent": "owner-supplied 2026-12-23",
+  "createdAt": "2026-12-23",
+  "source": {
+    "file": "PEOPLE/ERRY SUNARLI MANAGEMENT.jpeg",
+    "width": 1080,
+    "height": 1434
+  },
+  "width": 512,
+  "height": 640,
+  "edgeLuma": 0.2584,
+  "p95Luma": 0.6735
+}

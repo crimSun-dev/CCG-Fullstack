@@ -509,20 +509,38 @@
     ]
   },
   "p-erry": {
-    "edgeLuma": 0.0256,
+    "edgeLuma": 0.2584,
     "edges": {
-      "top": 0.0244,
-      "right": 0.0533,
-      "bottom": 0.0164,
-      "left": 0.0082
+      "top": 0.5605,
+      "right": 0.2327,
+      "bottom": 0.012,
+      "left": 0.2288
     },
-    "p95Luma": 0.354,
+    "p95Luma": 0.6735,
     "source": {
-      "width": 464,
-      "height": 580
+      "width": 512,
+      "height": 640
     },
     "widths": [
-      464
+      512
+    ]
+  },
+  "p-erry-coach": {
+    "edgeLuma": 0.3616,
+    "edges": {
+      "top": 0.4877,
+      "right": 0.355,
+      "bottom": 0.2202,
+      "left": 0.3836
+    },
+    "p95Luma": 0.6289,
+    "source": {
+      "width": 1500,
+      "height": 1709
+    },
+    "widths": [
+      640,
+      1088
     ]
   },
   "p-oh": {

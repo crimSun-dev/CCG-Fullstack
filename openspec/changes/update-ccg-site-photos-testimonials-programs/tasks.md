@@ -100,6 +100,7 @@ Working rules for every task below. Work from `web/`; read `web/AGENTS.md` and t
     - If Hostinger's build directory keeps `.next/cache` between deploys, Draven will not appear after the deploy until a people save at `/admin` revalidates the `people` tag. Check after the deploy (raised with the owner).
 
 - [ ] 5.4 Add Erry Sunarli's website and a description (owner request, 2 Dec 2026). Give his `team-media.ts` entry the link `https://www.errysunarli.com/` (`target="_blank"`, `rel="noopener noreferrer"`, the screen-reader "opens in a new tab" suffix, as Draven's), and give him a short description (his `person.bio`, editable at `/admin`). Draft the description from his own site, and show it to the owner and Erry for approval before it ships; until approved, the bio stays empty. His title stays omitted until confirmed, as before. Amend the `ccg-public-site` Team requirement to name his link. Verify unit tests (his entry links out with the new-tab attributes) and the `public.spec.ts` team test (his link present, still no title line, no email or phone), and record the approved wording and who approved it in this task's notes.
+  - *Notes (23 Dec 2026):* replaced by the change `add-erry-coach-section`, which carries his description, its approval and its release; his link and title were already live.
 
 ## 6. Testimonials (content and gate)
 

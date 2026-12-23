@@ -75,6 +75,46 @@ test("team page lists the five people in order, with Draven's portfolio in a new
   expect(await team.innerHTML()).not.toMatch(/mailto:|tel:|@[a-z0-9-]+\.[a-z]{2,}/i);
 });
 
+test("CK Song is Head of Coach on every page that shows his role, and founder in the welcome note", async ({ page }) => {
+  await page.goto("/coach");
+  await expect(page.locator(".coach__lead").first().locator(".coach__role")).toHaveText("Head of Coach");
+  await page.goto("/team");
+  await expect(page.locator('li[data-person="CK Song"]')).toContainText("Head of Coach");
+  await expect(page.locator('li[data-person="Erry Sunarli"] img')).toHaveAttribute("src", /\/photos\/p-erry-512\.webp$/);
+  await page.goto("/");
+  await expect(page.locator(".team-home__list li").first().locator(".team-home__role")).toHaveText("Head of Coach");
+  await expect(page.locator(".team-home__list img[data-photo='p-erry']")).toHaveAttribute("src", /\/photos\/p-erry-512\.webp$/);
+  await expect(page.locator(".welcome__sign")).toHaveText("CK Song, PhD, CCG Founder");
+});
+
+for (const width of [390, 1024, 1440]) {
+  test(`the coach page presents CK Song, then Erry Sunarli, then the benefits, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/coach");
+    await expect(page.locator("h1")).toHaveText("The coach");
+    await expect(page.locator("main h2").filter({ hasText: /CK Song|Erry|benefits/ })).toHaveText(["CK Song, PhD", "Erry Sunarli", "Coaching program benefits"]);
+    const erry = page.locator('section[data-person="Erry Sunarli"]');
+    await expect(erry.locator(".coach__tagline")).toHaveText("Speaker, author and guest lecturer");
+    await expect(erry.locator(".coach__role")).toHaveText("GM Indonesia");
+    await expect(erry.locator(".coach__bio")).toContainText("Universitas Gadjah Mada");
+    await expect(erry.locator("button")).toHaveCount(0);
+    expect(await erry.innerHTML()).not.toMatch(/mailto:|tel:|@[a-z0-9-]+\.[a-z]{2,}/i);
+
+    const photo = erry.locator("img");
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    expect(await photo.evaluate((i) => [getComputedStyle(i).animationName, i.closest("[data-photos]")])).toEqual(["none", null]);
+    const img = (await photo.boundingBox())!;
+    const name = (await erry.locator("h2").boundingBox())!;
+    if (width === 390) {
+      // Photograph first; the name may rise into its faded floor, well under the face (the top 30% of it).
+      expect(img.y).toBeLessThan(name.y);
+      expect(name.y).toBeGreaterThan(img.y + img.height * 0.6);
+    } else expect(name.x + name.width).toBeLessThanOrEqual(img.x + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
 test("why page has the seven deck pressures and cited stats", async ({ page }) => {
   await page.goto("/why");
   await expect(page.locator("ol > li")).toHaveCount(7);

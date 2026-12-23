@@ -69,6 +69,5 @@ DB and e2e tests run `prisma migrate deploy` and the seed against `TEST_DATABASE
 
 ## Open content decisions
 
-- **Erry Sunarli's title.** Slide 29 says "GM Indonesia". The card mock says "Director | Executive Coach" and shows a phone and a `kmk.co.id` email. The seed leaves `role` null, and phone/email are not columns. Set the role in `/admin` once one is chosen.
 - **Program summaries** are short lines written from the deck's facts. The deck has no paragraph copy for the programs. Edit them in `/admin`.
 - **Logo.** `ccg-mark.svg` is the slide 2 emblem redrawn from measurements of `image2.png`. The 3D hero uses the Meshy emblem converted to `ccg-emblem.glb`.

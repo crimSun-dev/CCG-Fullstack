@@ -62,7 +62,7 @@ describe("team media", () => {
   });
 
   it("links CK Song's row to /coach in the same tab", () => {
-    const html = renderToStaticMarkup(createElement(TeamPerson, { person: { name: "CK Song", role: "CCG Founder", bio: "" } }));
+    const html = renderToStaticMarkup(createElement(TeamPerson, { person: { name: "CK Song", role: "Head of Coach", bio: "" } }));
     expect(html).toContain('href="/coach"');
     expect(html).not.toContain("target=");
   });

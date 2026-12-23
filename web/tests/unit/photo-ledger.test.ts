@@ -7,6 +7,7 @@ import { VIEW_IDS, VIEWS } from "@/content/c-suite-views";
 import FRAME_CROPS from "@/content/frame-crops.json";
 import {
   CLOSING_FRAME,
+  COACH_PORTRAITS,
   EVENT_FRAMES,
   LOGOS,
   NOT_PUBLISHED,
@@ -103,7 +104,7 @@ describe("photo ledger", () => {
     expect(placed).toEqual(supplied.sort());
 
     const people = suppliedFiles("PEOPLE");
-    const accounted = [...PORTRAITS.map((p) => p.source), ...Object.keys(NOT_PUBLISHED)];
+    const accounted = [...PORTRAITS, ...COACH_PORTRAITS].map((p) => p.source).concat(Object.keys(NOT_PUBLISHED));
     expect(people.filter((file) => !accounted.includes(file))).toEqual([]);
   });
 
@@ -167,6 +168,13 @@ describe("photo ledger", () => {
       expect(p.crop.w / p.crop.h, p.id).toBeCloseTo(0.8, 2);
       expect(publishedWidths(p), p.id).toEqual([p.crop.w]);
     }
+  });
+
+  it("holds Erry Sunarli's coach portrait apart from the team's, at the widths /coach draws, and retires his earlier photograph", () => {
+    expect(COACH_PORTRAITS.map((p) => [p.id, p.person])).toEqual([["p-erry-coach", "Erry Sunarli"]]);
+    expect(publishedWidths(COACH_PORTRAITS[0])).toEqual([640, 1088]);
+    expect(PORTRAITS.find((p) => p.person === "Erry Sunarli")?.source).toBe("PEOPLE/ERRY SUNARLI MANAGEMENT.jpeg");
+    expect(held).toContain("PEOPLE/ERRY.jpg");
   });
 
   it("holds the five team portraits in order and the two partner logos", () => {

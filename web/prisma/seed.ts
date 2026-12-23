@@ -5,6 +5,8 @@ type Db = ReturnType<typeof createClient>;
 
 // Seed from CK COACHING_2026.pptx. No prices, no internship, no camp, no university.
 // Erry Sunarli's role is the one on slide 29, CCG's own management-team page (owner asked for it, 3 Dec 2026).
+// His description comes from his own site, and CK Song's title from the owner (23 Dec 2026); populated databases get both
+// from migration 20261223000000_person_head_of_coach_and_erry_bio.
 
 const programs = [
   {
@@ -42,12 +44,18 @@ const programs = [
 export const people = [
   {
     name: "CK Song",
-    role: "CCG Founder",
+    role: "Head of Coach",
     bio: "CK Coaching Group (CCG) was founded to provide coaching and counseling that many leaders and organizations need to tackle their business challenges and capture great opportunities.",
     sortOrder: 0,
     isFounder: true,
   },
-  { name: "Erry Sunarli", role: "GM Indonesia", bio: "", sortOrder: 1, isFounder: false },
+  {
+    name: "Erry Sunarli",
+    role: "GM Indonesia",
+    bio: "Erry Sunarli leads CCG in Indonesia. He studied International Relations at Universitas Gadjah Mada and was named among SWA magazine's Top 10 Indonesia Future Business Leaders in 2012. In 2013 the company he led was recognized as a Best of the Best Corporate Transformation Company. He speaks at events, is a guest lecturer at universities, and wrote Recipe of Life.",
+    sortOrder: 1,
+    isFounder: false,
+  },
   { name: "Sandi Benedicta", role: "Creation Director", bio: "", sortOrder: 2, isFounder: false },
   { name: "JS OH", role: "GM Korea", bio: "", sortOrder: 3, isFounder: false },
   // Also added to populated databases by migrations 20261203000000_person_draven_chen and

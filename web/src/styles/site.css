@@ -516,6 +516,22 @@ html:not([data-motion="on"]) .hero__line { grid-column: 1 / -1; }
 }
 /* With room beside the title, the portrait rises to stand next to it. */
 @media (min-width: 1200px) { .coach__portrait { margin-top: -9rem; max-width: 34rem; } }
+/* Erry Sunarli's section, under CK Song's: the same words and grid. His photograph has a bright ground,
+   which the .frame recipe left as a pale box around a dulled face: here the fade is an ellipse about him, so the
+   building falls away and his face keeps its own light. */
+.coach__lead--next { margin-top: clamp(4rem, 11vh, 7rem); }
+.photo.coach__photo {
+  --cap: 32rem; justify-self: end;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 62%, transparent), radial-gradient(ellipse 46% 72% at 56% 44%, #000 20%, rgb(0 0 0 / 0.55) 60%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 62%, transparent), radial-gradient(ellipse 46% 72% at 56% 44%, #000 20%, rgb(0 0 0 / 0.55) 60%, transparent);
+  mask-composite: intersect;
+  filter: saturate(0.92) contrast(1.04);
+}
+@media (min-width: 1200px) { .photo.coach__photo { --cap: 34rem; } }
+@media (max-width: 860px) {
+  .photo.coach__photo { order: -1; justify-self: stretch; width: calc(100% + 2 * var(--sc-gutter)); max-width: none; margin-inline: calc(-1 * var(--sc-gutter)); }
+}
 
 /* ---- Photography: the coach portrait's recipe, generalised (design D4) ----------------------
    Every frame dissolves into whatever ground is behind it: no box, border, shadow or radius. Each
