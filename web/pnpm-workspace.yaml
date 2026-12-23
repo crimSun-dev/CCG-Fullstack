@@ -31,6 +31,7 @@ overrides:
   # keeps the pin inside semver 7.
   "semver@>=7.0.0 <7.8.6": "7.8.6"
   # GHSA-q8wm-54mj-r36p (slow multipart boundary matching) and GHSA-jh3p-792r-98gm (a sender's domain
-  # cut short), via resend, which pins 2.7.6 up to its newest release, 6.51.0. This crosses two majors:
+  # cut short), via resend, which pins 2.7.6 up to its newest release, 6.51.0; 4.2.2 adds
+  # GHSA-mj7g-3mmm-m3wc (the same at a Unicode space). This crosses two majors:
   # resend calls it only to forward received mail, which this site never does.
-  "postal-mime@<4.2.1": "4.2.1"
+  "postal-mime@<4.2.2": "4.2.2"

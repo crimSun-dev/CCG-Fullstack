@@ -32,6 +32,16 @@ Builds and Playwright run on the NTFS copy (`C:\Users\Draven Chen\src\ccg-public
 
 - [x] 4.1 Show the owner the results and ask before pushing. Verify by recording the answer here.
   - *Notes (23 Dec 2026):* while the database tests were running, the owner wrote "push when finished". Read as: push once the checks in group 3 pass; anything new that fails goes back to the owner first.
-- [ ] 4.2 Commit by path (the three dependency files, the two docs and this change folder) and push `main-clean`. Verify the push fast-forwards.
-- [ ] 4.3 Watch ajarin.org until the new build is live. Verify `/`, `/coach`, `/team`, `/contact`, `/c-suite`, `/c-suite/membership` and `/login` answer as before, and that the GitHub Pages workflow succeeds.
+- [x] 4.2 Commit by path (the three dependency files, the two docs and this change folder) and push `main-clean`. Verify the push fast-forwards.
+  - *Notes (23 Dec 2026):* `4f8de1d` pushed, fast-forward from `032f3ad`.
+- [x] 4.3 Watch ajarin.org until the new build is live. Verify `/`, `/coach`, `/team`, `/contact`, `/c-suite`, `/c-suite/membership` and `/login` answer as before, and that the GitHub Pages workflow succeeds.
+  - *Notes (23 Dec 2026):* ajarin.org moved from build `2ZkgccnHDIymocyrdqE-P` to `6yXXc-1VrMpKpWAGbdhNH` about two minutes after the push, and its scripts report Next 16.5.3. All seven pages listed return 200, as do the other public pages, the image optimizer and `/lab`; `/gg8` still redirects to `/c-suite` and `/office` to `/login`. The GitHub Pages workflow runs only for pushes to `main`, so this push did not start it: the Turbopack build of 16.5.3 is untested.
 - [ ] 4.4 Ask the owner to confirm in GitHub that all 12 alerts have closed. Verify by recording the result here.
+
+## 5. postal-mime 4.2.2 (added 23 Dec 2026)
+
+- [x] 5.1 Raise the `postal-mime` override to 4.2.2 for GHSA-mj7g-3mmm-m3wc (Moderate: 4.2.1 still cut a sender's domain short at a Unicode space). Re-resolve with pnpm 11 and verify the lockfile diff touches only `postal-mime`.
+  - *Notes (23 Dec 2026):* 4.2.2 was published 2026-12-21T08:16Z, past the 24-hour release age. The diff is `postal-mime` and its `overrides:` line only.
+- [x] 5.2 Verify a clean pnpm 11 frozen hoisted install, the audit, loading `resend`, typecheck, unit tests, the build, and the lead form and admin browser tests.
+  - *Notes (23 Dec 2026):* all pass, apart from the known `lab-bridge` unit test: 453 unit tests and 13 browser tests passed. The full browser suite was not repeated: only `postal-mime` moved since it ran. A first attempt failed because C: was full; it was rerun after the scratch copies were deleted.
+- [ ] 5.3 Commit and push `main-clean` with the owner's go-ahead. Verify the new build on ajarin.org, and that GitHub drops GHSA-mj7g-3mmm-m3wc.

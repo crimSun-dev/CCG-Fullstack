@@ -37,7 +37,7 @@ Vite is an automatically installed peer of Vitest. In the trial, an override lef
 ### 3. `semver` and `postal-mime`: overrides in `pnpm-workspace.yaml`
 ```yaml
   "semver@>=7.0.0 <7.8.6": "7.8.6"
-  "postal-mime@<4.2.1": "4.2.1"
+  "postal-mime@<4.2.2": "4.2.2"
 ```
 This is the block and style the project already uses. Each line carries a comment naming its advisories and its parent, and stops matching once the parent moves. The `semver` range is bounded so it cannot pull an older major across.
 
