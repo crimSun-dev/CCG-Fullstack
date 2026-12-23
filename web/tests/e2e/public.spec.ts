@@ -122,7 +122,7 @@ for (const width of [390, 1024, 1440]) {
         expect(name.y).toBeGreaterThan(img.y + img.height * 0.6);
       } else expect(name.x + name.width).toBeLessThanOrEqual(img.x + 1);
     }
-    expect((await sandi.locator("img").boundingBox())!.width).toBeLessThanOrEqual(392);
+    expect((await sandi.locator("img").boundingBox())!.width).toBeLessThanOrEqual(512);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }

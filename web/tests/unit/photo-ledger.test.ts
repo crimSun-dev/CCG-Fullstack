@@ -177,6 +177,11 @@ describe("photo ledger", () => {
     expect(held).toContain("PEOPLE/ERRY.jpg");
   });
 
+  it("shows Sandi Benedicta in the owner's photograph of 23 December, and retires the earlier one", () => {
+    expect(PORTRAITS.find((p) => p.person === "Sandi Benedicta")?.source).toBe("PEOPLE/SANDI.jpeg");
+    expect(held).toContain("PEOPLE/SANDI.jpg");
+  });
+
   it("holds the five team portraits in order and the two partner logos", () => {
     expect(PORTRAITS.map((p) => p.person)).toEqual(["CK Song", "Erry Sunarli", "Sandi Benedicta", "JS OH", "Draven Chen"]);
     expect(LOGOS.map((l) => l.alt)).toEqual(["C-Suite Business Coaching & Golf", "K-nity"]);

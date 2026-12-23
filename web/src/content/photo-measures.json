@@ -561,20 +561,20 @@
     ]
   },
   "p-sandi": {
-    "edgeLuma": 0.5349,
+    "edgeLuma": 0.223,
     "edges": {
-      "top": 0.8248,
-      "right": 0.5198,
-      "bottom": 0.0784,
-      "left": 0.7113
+      "top": 0.5267,
+      "right": 0.0997,
+      "bottom": 0.0063,
+      "left": 0.2597
     },
-    "p95Luma": 0.8469,
+    "p95Luma": 0.8652,
     "source": {
-      "width": 392,
-      "height": 490
+      "width": 512,
+      "height": 640
     },
     "widths": [
-      392
+      512
     ]
   },
   "s0105": {

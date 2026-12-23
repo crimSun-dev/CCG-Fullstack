@@ -13,7 +13,7 @@ export const TEAM_MEDIA: Readonly<Record<string, TeamMedia>> = {
   // Cropped from the existing /coach portrait.
   "CK Song": { photo: "p-ck-song", link: { href: "/coach", label: "About CK Song", external: false } },
   "Erry Sunarli": { photo: "p-erry", link: { href: "https://www.errysunarli.com/", label: "Website", external: true } },
-  // SANDI.jpg as replaced by the owner on 17 December 2026, cropped inside its white side bars.
+  // SANDI.jpeg, the stage photograph the owner supplied on 23 December 2026.
   "Sandi Benedicta": { photo: "p-sandi" },
   "JS OH": { photo: "p-oh" },
   "Draven Chen": {

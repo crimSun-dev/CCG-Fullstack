@@ -154,11 +154,11 @@ CK Song's role SHALL read "Head of Coach" on `/coach`, on `/team` and in Home's 
 - **THEN** his photograph does not change or animate, and his section offers no Pause
 
 ### Requirement: Sandi Benedicta's section on the coach page
-Sandi Benedicta's role SHALL read "Creation Director" on `/coach`, `/team` and Home's team strip. On a database that is already populated, the new description SHALL fill only an empty one, so that wording edited at `/admin` is never overwritten and a second run changes nothing. The photograph on `/coach` SHALL never be drawn wider than its source, SHALL show the whole face, and SHALL dissolve into the page ground on every side with no visible rectangle of its white wall. It SHALL be a still portrait: it does not open through the mark, take turns or offer Pause.
+Sandi Benedicta's role SHALL read "Creation Director" on `/coach`, `/team` and Home's team strip. On a database that is already populated, the new description SHALL fill only an empty one, so that wording edited at `/admin` is never overwritten and a second run changes nothing. The photograph on `/coach` SHALL never be drawn wider than its source, SHALL show the whole face, and SHALL dissolve into the page ground on every side with no visible rectangle of its background. It SHALL be a still portrait: it does not open through the mark, take turns or offer Pause.
 
 #### Scenario: The photograph on the dark ground
 - **WHEN** a visitor reaches Sandi Benedicta's section at 390, 1024 or 1440 px
-- **THEN** the face is fully visible, no straight edge of the white wall shows, and the photograph is no wider than its published file
+- **THEN** the face is fully visible, no straight edge of its background shows, and the photograph is no wider than its published file
 
 #### Scenario: Edited wording survives
 - **WHEN** the update runs on a database where Sandi Benedicta's description was already edited

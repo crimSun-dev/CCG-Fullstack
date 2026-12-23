@@ -1,0 +1,14 @@
+{
+  "origin": "Owner-supplied photograph Assets/PEOPLE/SANDI.jpeg, downscaled to 512w WebP for the CCG public site.",
+  "consent": "owner-supplied 2026-12-23",
+  "createdAt": "2026-12-23",
+  "source": {
+    "file": "PEOPLE/SANDI.jpeg",
+    "width": 1086,
+    "height": 1448
+  },
+  "width": 512,
+  "height": 640,
+  "edgeLuma": 0.223,
+  "p95Luma": 0.8652
+}

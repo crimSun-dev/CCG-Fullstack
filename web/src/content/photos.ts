@@ -194,8 +194,8 @@ export const PORTRAITS: readonly PortraitPhoto[] = [
   // Cropped from the existing /coach portrait, whose own file and rendering are untouched.
   portrait("p-ck-song", "CK Song", "/brand/ck-song.jpg", "CK Song speaking on stage, microphone in hand"),
   portrait("p-erry", "Erry Sunarli", "PEOPLE/ERRY SUNARLI MANAGEMENT.jpeg", "Erry Sunarli smiling, in glasses, a dark suit and a striped tie"),
-  // The owner's replacement of 17 December 2026: a square file with white bars at both sides, cropped inside them.
-  portrait("p-sandi", "Sandi Benedicta", "PEOPLE/SANDI.jpg", "Sandi Benedicta smiling, in glasses and a burgundy sweater"),
+  // The owner's replacement of 23 December 2026, SANDI.jpeg; the earlier SANDI.jpg is held back.
+  portrait("p-sandi", "Sandi Benedicta", "PEOPLE/SANDI.jpeg", "Sandi Benedicta speaking on stage in a black suit, microphone in hand"),
   portrait("p-oh", "JS OH", "PEOPLE/OH3.jpeg", "JS OH in a navy jacket and dark-framed glasses"),
   portrait("p-draven", "Draven Chen", "PEOPLE/Draven.jpg", "Draven Chen in sunglasses and a quilted jacket"),
 ];
