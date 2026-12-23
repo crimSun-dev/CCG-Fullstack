@@ -37,12 +37,13 @@ export const COACH = {
   tagline: "Inspiring Executive Mastery for CEOs and C-Suite Clients",
 } as const;
 
-// Not from the deck: his section on /coach (owner, 23 Dec 2026), its tagline drawn from his own site,
-// https://www.errysunarli.com/. His role and description are in Postgres, under this exact name.
-export const COACH_ERRY = {
-  name: "Erry Sunarli",
-  tagline: "Speaker, author and guest lecturer",
-} as const;
+// Not from the deck: the people after CK Song on /coach, in order (owner, 23 Dec 2026). Roles and
+// descriptions are in Postgres, under these exact names. Erry Sunarli's tagline is drawn from his own site,
+// https://www.errysunarli.com/; none was supplied for Sandi Benedicta, so none is shown.
+export const COACHES: readonly { name: string; tagline?: string; photo: string; photoClass?: string }[] = [
+  { name: "Erry Sunarli", tagline: "Speaker, author and guest lecturer", photo: "p-erry-coach" },
+  { name: "Sandi Benedicta", photo: "p-sandi", photoClass: "coach__photo--sandi" },
+];
 
 export const BENEFITS = [
   // slide 26

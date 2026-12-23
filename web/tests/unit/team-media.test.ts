@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TeamPerson } from "@/components/TeamPerson";
+import { COACHES } from "@/content/deck-copy";
 import { photoById, publishedWidths } from "@/content/photos";
 import { TEAM_MEDIA, teamMediaFor } from "@/content/team-media";
 
@@ -23,6 +24,16 @@ describe("team media", () => {
     for (const [name, media] of Object.entries(TEAM_MEDIA)) {
       expect(photoById(media.photo).kind, name).toBe("portrait");
     }
+  });
+
+  it("presents Erry Sunarli, then Sandi Benedicta after CK Song on /coach, each a seeded person with their own portrait", () => {
+    expect(COACHES.map((c) => c.name)).toEqual(["Erry Sunarli", "Sandi Benedicta"]);
+    for (const { name, photo } of COACHES) {
+      expect(SEEDED).toContain(name);
+      const portrait = photoById(photo);
+      expect(portrait.kind === "portrait" && portrait.person, name).toBe(name);
+    }
+    expect(COACHES[1].tagline).toBeUndefined();
   });
 
   it("crops CK Song's portrait from the existing one, and no longer marks Sandi's replaceable", () => {

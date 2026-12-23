@@ -67,6 +67,9 @@ test("team page lists the five people in order, with Draven's portfolio in a new
   await expect(link).toHaveAccessibleName(/opens in a new tab/);
   const erry = team.locator('li[data-person="Erry Sunarli"]');
   await expect(erry).toContainText("GM Indonesia");
+  const sandi = team.locator('li[data-person="Sandi Benedicta"]');
+  await expect(sandi).toContainText("Creation Director");
+  await expect(sandi).toContainText("Sandi is also one of its coaches.");
   const site = erry.locator('a[href="https://www.errysunarli.com/"]');
   await expect(site).toHaveAttribute("target", "_blank");
   await expect(site).toHaveAttribute("rel", "noopener noreferrer");
@@ -87,30 +90,39 @@ test("CK Song is Head of Coach on every page that shows his role, and founder in
   await expect(page.locator(".welcome__sign")).toHaveText("CK Song, PhD, CCG Founder");
 });
 
+const SANDI_BIO = "Sandi Benedicta is Creation Director at CK Coaching Group (CCG). Sandi is also one of its coaches.";
+
 for (const width of [390, 1024, 1440]) {
-  test(`the coach page presents CK Song, then Erry Sunarli, then the benefits, at ${width}px`, async ({ page }) => {
+  test(`the coach page presents CK Song, Erry Sunarli, Sandi Benedicta, then the benefits, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/coach");
     await expect(page.locator("h1")).toHaveText("The coach");
-    await expect(page.locator("main h2").filter({ hasText: /CK Song|Erry|benefits/ })).toHaveText(["CK Song, PhD", "Erry Sunarli", "Coaching program benefits"]);
+    await expect(page.locator("main h2").filter({ hasText: /CK Song|Erry|Sandi|benefits/ })).toHaveText(["CK Song, PhD", "Erry Sunarli", "Sandi Benedicta", "Coaching program benefits"]);
     const erry = page.locator('section[data-person="Erry Sunarli"]');
     await expect(erry.locator(".coach__tagline")).toHaveText("Speaker, author and guest lecturer");
     await expect(erry.locator(".coach__role")).toHaveText("GM Indonesia");
     await expect(erry.locator(".coach__bio")).toContainText("Universitas Gadjah Mada");
-    await expect(erry.locator("button")).toHaveCount(0);
-    expect(await erry.innerHTML()).not.toMatch(/mailto:|tel:|@[a-z0-9-]+\.[a-z]{2,}/i);
+    const sandi = page.locator('section[data-person="Sandi Benedicta"]');
+    await expect(sandi.locator(".coach__tagline")).toHaveCount(0);
+    await expect(sandi.locator(".coach__role")).toHaveText("Creation Director");
+    await expect(sandi.locator(".coach__bio")).toHaveText(SANDI_BIO);
 
-    const photo = erry.locator("img");
-    await photo.scrollIntoViewIfNeeded();
-    await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-    expect(await photo.evaluate((i) => [getComputedStyle(i).animationName, i.closest("[data-photos]")])).toEqual(["none", null]);
-    const img = (await photo.boundingBox())!;
-    const name = (await erry.locator("h2").boundingBox())!;
-    if (width === 390) {
-      // Photograph first; the name may rise into its faded floor, well under the face (the top 30% of it).
-      expect(img.y).toBeLessThan(name.y);
-      expect(name.y).toBeGreaterThan(img.y + img.height * 0.6);
-    } else expect(name.x + name.width).toBeLessThanOrEqual(img.x + 1);
+    for (const person of [erry, sandi]) {
+      await expect(person.locator("button")).toHaveCount(0);
+      expect(await person.innerHTML()).not.toMatch(/mailto:|tel:|@[a-z0-9-]+\.[a-z]{2,}/i);
+      const photo = person.locator("img");
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+      expect(await photo.evaluate((i) => [getComputedStyle(i).animationName, i.closest("[data-photos]")])).toEqual(["none", null]);
+      const img = (await photo.boundingBox())!;
+      const name = (await person.locator("h2").boundingBox())!;
+      if (width === 390) {
+        // Photograph first; the name may rise into its faded floor, well under the face (the top 40% of it).
+        expect(img.y).toBeLessThan(name.y);
+        expect(name.y).toBeGreaterThan(img.y + img.height * 0.6);
+      } else expect(name.x + name.width).toBeLessThanOrEqual(img.x + 1);
+    }
+    expect((await sandi.locator("img").boundingBox())!.width).toBeLessThanOrEqual(392);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }

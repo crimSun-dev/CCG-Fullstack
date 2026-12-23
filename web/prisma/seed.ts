@@ -56,7 +56,14 @@ export const people = [
     sortOrder: 1,
     isFounder: false,
   },
-  { name: "Sandi Benedicta", role: "Creation Director", bio: "", sortOrder: 2, isFounder: false },
+  // This description reaches populated databases through migration 20261223010000_person_sandi_bio.
+  {
+    name: "Sandi Benedicta",
+    role: "Creation Director",
+    bio: "Sandi Benedicta is Creation Director at CK Coaching Group (CCG). Sandi is also one of its coaches.",
+    sortOrder: 2,
+    isFounder: false,
+  },
   { name: "JS OH", role: "GM Korea", bio: "", sortOrder: 3, isFounder: false },
   // Also added to populated databases by migrations 20261203000000_person_draven_chen and
   // 20261203010000_person_draven_title.

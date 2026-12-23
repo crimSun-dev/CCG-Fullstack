@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageFrame } from "@/components/ConstructionField";
 import { Photo } from "@/components/Photo";
 import { EnquireBand } from "@/components/scenes/EnquireBand";
-import { BENEFITS, COACH, COACH_ERRY, WELCOME } from "@/content/deck-copy";
+import { BENEFITS, COACH, COACHES, WELCOME } from "@/content/deck-copy";
 import { photoById } from "@/content/photos";
 import { content } from "@/lib/content";
 
@@ -13,7 +13,11 @@ const PORTRAIT_SRC = "/brand/ck-song.jpg";
 export default async function CoachPage() {
   const people = await content.listPeople();
   const founder = people.find((p) => p.isFounder);
-  const erry = people.find((p) => p.name === COACH_ERRY.name);
+  // A person with no record is left out, not shown empty.
+  const coaches = COACHES.flatMap((coach) => {
+    const person = people.find((p) => p.name === coach.name);
+    return person ? [{ ...coach, person }] : [];
+  });
 
   return (
     <>
@@ -40,22 +44,22 @@ export default async function CoachPage() {
           height={688}
         />
       </div>
-      {erry && (
-        <section className="coach__lead coach__lead--next" data-person={erry.name}>
+      {coaches.map(({ person, tagline, photo, photoClass }) => (
+        <section key={person.id} className="coach__lead coach__lead--next" data-person={person.name}>
           <div className="coach__intro">
-            <h2 className="coach__name">{erry.name}</h2>
-            <p className="coach__tagline">{COACH_ERRY.tagline}</p>
-            {erry.role && <p className="coach__role">{erry.role}</p>}
-            {erry.bio && <p className="coach__bio">{erry.bio}</p>}
+            <h2 className="coach__name">{person.name}</h2>
+            {tagline && <p className="coach__tagline">{tagline}</p>}
+            {person.role && <p className="coach__role">{person.role}</p>}
+            {person.bio && <p className="coach__bio">{person.bio}</p>}
           </div>
           {/* A still portrait, like CK Song's; its fade follows the person, not the frame (site.css). */}
           <Photo
-            photo={photoById("p-erry-coach")}
+            photo={photoById(photo)}
             sizes="(min-width: 1200px) 34rem, (min-width: 861px) 40vw, 100vw"
-            className="frame coach__photo"
+            className={photoClass ? `frame coach__photo ${photoClass}` : "frame coach__photo"}
           />
         </section>
-      )}
+      ))}
       <section className="coach__benefits">
         <h2>Coaching program benefits</h2>
         <ol className="benefits-home__list">
