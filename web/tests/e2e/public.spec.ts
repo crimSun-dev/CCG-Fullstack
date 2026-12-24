@@ -84,6 +84,7 @@ test("CK Song is Head of Coach on every page that shows his role, and founder in
   await page.goto("/team");
   await expect(page.locator('li[data-person="CK Song"]')).toContainText("Head of Coach");
   await expect(page.locator('li[data-person="Erry Sunarli"] img')).toHaveAttribute("src", /\/photos\/p-erry-512\.webp$/);
+  await expect(page.locator('li[data-person="Sandi Benedicta"] img')).toHaveAttribute("src", /\/photos\/p-sandi-512\.webp$/);
   await page.goto("/");
   await expect(page.locator(".team-home__list li").first().locator(".team-home__role")).toHaveText("Head of Coach");
   await expect(page.locator(".team-home__list img[data-photo='p-erry']")).toHaveAttribute("src", /\/photos\/p-erry-512\.webp$/);
@@ -122,7 +123,11 @@ for (const width of [390, 1024, 1440]) {
         expect(name.y).toBeGreaterThan(img.y + img.height * 0.6);
       } else expect(name.x + name.width).toBeLessThanOrEqual(img.x + 1);
     }
-    expect((await sandi.locator("img").boundingBox())!.width).toBeLessThanOrEqual(512);
+    // Sandi's photograph has the frame of Erry's, and is never enlarged.
+    const [erryBox, sandiBox] = [(await erry.locator("img").boundingBox())!, (await sandi.locator("img").boundingBox())!];
+    expect(Math.abs(sandiBox.width - erryBox.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(sandiBox.height - erryBox.height)).toBeLessThanOrEqual(1);
+    expect(sandiBox.width).toBeLessThanOrEqual(900);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }

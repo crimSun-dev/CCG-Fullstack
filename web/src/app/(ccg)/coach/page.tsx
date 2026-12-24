@@ -44,7 +44,7 @@ export default async function CoachPage() {
           height={688}
         />
       </div>
-      {coaches.map(({ person, tagline, photo, photoClass }) => (
+      {coaches.map(({ person, tagline, photo }) => (
         <section key={person.id} className="coach__lead coach__lead--next" data-person={person.name}>
           <div className="coach__intro">
             <h2 className="coach__name">{person.name}</h2>
@@ -56,7 +56,7 @@ export default async function CoachPage() {
           <Photo
             photo={photoById(photo)}
             sizes="(min-width: 1200px) 34rem, (min-width: 861px) 40vw, 100vw"
-            className={photoClass ? `frame coach__photo ${photoClass}` : "frame coach__photo"}
+            className="frame coach__photo"
           />
         </section>
       ))}

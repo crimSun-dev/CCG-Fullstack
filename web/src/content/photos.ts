@@ -203,6 +203,8 @@ export const PORTRAITS: readonly PortraitPhoto[] = [
 /** Portraits on /coach, beside the person's own words (23 Dec 2026). CK Song's there is /brand/ck-song.jpg, outside this registry. */
 export const COACH_PORTRAITS: readonly PortraitPhoto[] = [
   portrait("p-erry-coach", "Erry Sunarli", "PEOPLE/ERRY SUNARLI for COACH.jpeg", "Erry Sunarli smiling, hands folded, in a dark suit before a white portico"),
+  // A wider crop of the team portrait's photograph, so that the three on /coach match in head size and frame (24 Dec 2026).
+  portrait("p-sandi-coach", "Sandi Benedicta", "PEOPLE/SANDI.jpeg", "Sandi Benedicta speaking on stage in a black suit, microphone in one hand and a cue card in the other"),
 ];
 
 /** Supplied files that are deliberately not published, with the reason. */

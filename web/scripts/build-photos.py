@@ -75,6 +75,8 @@ LATER_FRAMES = {"n0005": DEC6_FAIRWAY}
 RETIRED_FRAMES = {"n0001": "Updated Format/CCG/Removed Parts/WhatsApp Image 2026-12-04 at 14.41.50.jpeg"}
 # A portrait whose file is not named after its person.
 PORTRAIT_IDS = {"OH3.jpeg": "p-oh", "ERRY SUNARLI MANAGEMENT.jpeg": "p-erry", "ERRY SUNARLI for COACH.jpeg": "p-erry-coach"}
+# A second crop of a file that already gives a portrait, for /coach.
+SECOND_CROPS = {"p-sandi-coach": "SANDI.jpeg"}
 EDGE = 0.06  # each edge strip is 6% of the frame
 
 # Shared with src/content/photos.ts: supplied files not published (with reasons), and portrait crops.
@@ -177,6 +179,7 @@ def sources() -> list[tuple[str, str, Path]]:
         if f"PEOPLE/{file.name}" in HELD_BACK or file.suffix.lower() not in (".jpg", ".jpeg"):
             continue
         out.append((PORTRAIT_IDS.get(file.name, f"p-{file.stem.lower()}"), f"PEOPLE/{file.name}", file))
+    out += [(pid, f"PEOPLE/{name}", find_folder("PEOPLE") / name) for pid, name in SECOND_CROPS.items()]
     out.append(("p-ck-song", "/brand/ck-song.jpg", WEB / "public" / "brand" / "ck-song.jpg"))
     return out
 

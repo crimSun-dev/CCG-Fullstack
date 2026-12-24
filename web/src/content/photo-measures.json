@@ -577,6 +577,23 @@
       512
     ]
   },
+  "p-sandi-coach": {
+    "edgeLuma": 0.1265,
+    "edges": {
+      "top": 0.3433,
+      "right": 0.0048,
+      "bottom": 0.0064,
+      "left": 0.1504
+    },
+    "p95Luma": 0.8634,
+    "source": {
+      "width": 900,
+      "height": 1025
+    },
+    "widths": [
+      900
+    ]
+  },
   "s0105": {
     "edgeLuma": 0.2998,
     "edges": {

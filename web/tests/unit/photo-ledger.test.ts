@@ -170,9 +170,13 @@ describe("photo ledger", () => {
     }
   });
 
-  it("holds Erry Sunarli's coach portrait apart from the team's, at the widths /coach draws, and retires his earlier photograph", () => {
-    expect(COACH_PORTRAITS.map((p) => [p.id, p.person])).toEqual([["p-erry-coach", "Erry Sunarli"]]);
+  it("holds the coach portraits apart from the team's, at the widths /coach draws, and retires Erry's earlier photograph", () => {
+    expect(COACH_PORTRAITS.map((p) => [p.id, p.person])).toEqual([["p-erry-coach", "Erry Sunarli"], ["p-sandi-coach", "Sandi Benedicta"]]);
     expect(publishedWidths(COACH_PORTRAITS[0])).toEqual([640, 1088]);
+    const [erry, sandi] = COACH_PORTRAITS;
+    expect(sandi.source).toBe("PEOPLE/SANDI.jpeg");
+    expect(publishedWidths(sandi)).toEqual([900]);
+    expect(Math.abs(sandi.width / sandi.height - erry.width / erry.height)).toBeLessThan(0.01);
     expect(PORTRAITS.find((p) => p.person === "Erry Sunarli")?.source).toBe("PEOPLE/ERRY SUNARLI MANAGEMENT.jpeg");
     expect(held).toContain("PEOPLE/ERRY.jpg");
   });
